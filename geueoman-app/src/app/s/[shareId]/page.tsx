@@ -72,6 +72,11 @@ export default async function SharePage({ params }: Props) {
         ))}
       </ul>
       <p className="mt-4 text-center text-[11px] text-muted-foreground">이동 시간은 지하철 기준 추정 · 장소 정보 카카오</p>
+      <p className="mt-4 text-center">
+        <a href={`/s/${shareId}/story?dl=1`} download className="inline-block rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold">
+          스토리 이미지 저장
+        </a>
+      </p>
       <p className="mt-6 text-center text-sm">
         <Link href="/map" className="underline underline-offset-2">다른 사람들은 어디서 만날까?</Link>
       </p>

@@ -72,7 +72,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
                       <p className="truncate font-bold">{p.label}</p>
                       <p className="text-xs text-muted-foreground">{p.district} · {p.count}번</p>
                     </div>
-                    <MapItemLink href="/?from=map" id={p.hotspotId}>여기로 추천받기</MapItemLink>
+                    <MapItemLink href={`/place/${p.hotspotId}`} id={p.hotspotId}>여기로 추천받기</MapItemLink>
                   </li>
                 ))}
               </ol>
