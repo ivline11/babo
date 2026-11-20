@@ -1,0 +1,166 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import type { Recommendation } from "@/engine/types";
+import { VIBE_LABEL } from "@/engine/config";
+import { formToParams, formToQuery, paramsToForm, track } from "@/lib/client";
+import { DartOverlay, type DartOption } from "./DartOverlay";
+import { PlaceCard } from "./PlaceCard";
+import { PlanSheet } from "./PlanSheet";
+import { ShareBar, shareResult } from "./ShareBar";
+
+type Resp = { recommendations: Recommendation[]; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
+
+const LOADING = ["동선 그어보는 중…", "다들 몇 분 걸리는지 재는 중…", "붐비는 곳 피하는 중…"];
+
+export function Results() {
+  const params = useSearchParams();
+  const form = useMemo(() => paramsToForm(params), [params]);
+  const [data, setData] = useState<Resp | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [open, setOpen] = useState<Recommendation | null>(null);
+  const [dartSeed, setDartSeed] = useState<number | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [loadingMsg, setLoadingMsg] = useState(0);
+
+  const load = useCallback(async () => {
+    setError(null);
+    setData(null);
+    if (!form.origins.length) return setError("출발역을 입력해 주세요");
+    try {
+      const r = await fetch("/api/recommend", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(formToQuery(form)),
+      });
+      const d = await r.json();
+      if (!r.ok) return setError(d.error ?? "추천하지 못했어요");
+      setData(d);
+      track("recommend", { n: form.origins.length, vibe: form.vibe, when: form.when, crowd: d.crowdSource });
+    } catch {
+      setError("인터넷 연결을 확인해 주세요");
+    }
+  }, [form]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (data || error) return;
+    const t = setInterval(() => setLoadingMsg((m) => (m + 1) % LOADING.length), 900);
+    return () => clearInterval(t);
+  }, [data, error]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const doShare = async (ids: string[], viaDart: boolean) => {
+    if (!data) return;
+    const labels = ids.map((id) => data.recommendations.find((r) => r.hotspot.id === id)?.hotspot.label ?? data.dartPool.find((d) => d.hotspotId === id)?.label);
+    try {
+      const msg = await shareResult({ queryId: data.queryId, ids, viaDart, title: `${data.origins.join(" · ")} → ${labels.filter(Boolean).join(", ")}` });
+      if (msg) setToast(msg);
+    } catch (e) {
+      setToast((e as Error).message);
+    }
+  };
+
+  const summary = [form.when === "now" ? "지금" : form.when === "tonight" ? "오늘 저녁" : "주말", VIBE_LABEL[form.vibe]].join(" · ");
+
+  return (
+    <div className="min-h-dvh pb-32">
+      <header className="sticky top-0 z-10 flex items-center gap-2 bg-background/95 px-3 py-3 backdrop-blur">
+        <Link href={`/?${formToParams(form)}`} aria-label="다시 입력" className="grid size-10 place-items-center rounded-full active:bg-muted">
+          <ArrowLeft className="size-5" />
+        </Link>
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-bold">{form.origins.join(" · ")}</p>
+          <p className="text-xs text-muted-foreground">{summary}</p>
+        </div>
+      </header>
+
+      <main className="space-y-3 px-5 pt-2">
+        {!data && !error && (
+          <div className="space-y-3" aria-busy="true">
+            <p className="py-2 text-center text-sm font-semibold text-muted-foreground">{LOADING[loadingMsg]}</p>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-44 animate-pulse rounded-2xl bg-muted" />
+            ))}
+          </div>
+        )}
+        {error && (
+          <div className="rounded-2xl bg-muted p-6 text-center">
+            <p className="text-3xl">🧭</p>
+            <p className="mt-2 font-semibold">{error}</p>
+            <div className="mt-4 flex justify-center gap-2">
+              <Link href={`/?${formToParams(form)}`} className="rounded-xl bg-card px-4 py-2.5 text-sm font-semibold">다시 입력</Link>
+              <button type="button" onClick={load} className="rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background">다시 시도</button>
+            </div>
+          </div>
+        )}
+        {data && !data.recommendations.length && (
+          <div className="rounded-2xl bg-muted p-6 text-center">
+            <p className="text-3xl">🫥</p>
+            <p className="mt-2 font-semibold">조건에 맞는 곳이 없어요</p>
+            <Link href={`/?${formToParams({ ...form, vibe: "any", budget: "any" })}`} className="mt-3 inline-block text-sm underline">조건 풀고 다시 보기</Link>
+          </div>
+        )}
+        {data?.recommendations.map((r) => (
+          <PlaceCard
+            key={r.hotspot.id}
+            rec={r}
+            selected={selected.includes(r.hotspot.id)}
+            onSelect={() => {
+              track("select", { hotspot: r.hotspot.id });
+              setSelected((s) => (s.includes(r.hotspot.id) ? s.filter((x) => x !== r.hotspot.id) : [...s, r.hotspot.id]));
+            }}
+            onOpen={() => {
+              track("card_open", { hotspot: r.hotspot.id, rank: r.rank });
+              setOpen(r);
+            }}
+          />
+        ))}
+        {data && data.recommendations.length > 0 && (
+          <p className="pt-1 text-center text-[11px] text-muted-foreground">
+            이동 시간은 지하철 기준 추정 · 혼잡도 {data.crowdSource === "live" ? "서울시 실시간 도시데이터" : "추정"}
+          </p>
+        )}
+      </main>
+
+      {data && data.recommendations.length > 0 && (
+        <ShareBar
+          count={selected.length}
+          onDart={() => {
+            track("dart");
+            setDartSeed(Math.floor(Math.random() * 2 ** 31));
+          }}
+          onShare={() => doShare(selected.length ? selected : [data.recommendations[0].hotspot.id], false)}
+        />
+      )}
+
+      {open && <PlanSheet rec={open} vibe={form.vibe} budget={form.budget} withRoutes={open.rank === 1} onClose={() => setOpen(null)} />}
+      {data && dartSeed !== null && (
+        <DartOverlay
+          pool={data.dartPool}
+          seed={dartSeed}
+          onRetry={() => setDartSeed(Math.floor(Math.random() * 2 ** 31))}
+          onClose={() => setDartSeed(null)}
+          onPick={async (o) => {
+            setDartSeed(null);
+            await doShare([o.hotspotId], true);
+          }}
+        />
+      )}
+      {toast && (
+        <div role="status" className="animate-pop-in fixed inset-x-0 bottom-28 z-50 mx-auto w-fit rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

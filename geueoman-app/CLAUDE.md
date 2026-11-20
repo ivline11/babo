@@ -469,8 +469,8 @@ Each phase has an exit condition. Update checkboxes as you go.
 - Exit: with every external API disabled, recommend still returns 3 places labelled `estimate`
 
 ### Day 5 — Main + results UI
-- [ ] Main screen exactly per §4.2, GPS button, chips, sticky CTA
-- [ ] Results cards, travel bars, crowd badge, plan bottom sheet with map, swap, dart overlay
+- [x] Main screen exactly per §4.2, GPS button, chips, sticky CTA
+- [x] Results cards, travel bars, crowd badge, plan bottom sheet with map, swap, dart overlay
 - Exit: on a phone, first paint → result in ≤ 3 taps and < 3 s
 
 ### Day 6 — Share & Meet Map
@@ -525,6 +525,9 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-19 | Meet Map = district-level anonymous aggregates, k ≥ 3 | Privacy |
 | 2026-11-19 | Monetisation via labelled sponsored places/events | Owner's choice; data model built now |
 | 2026-11-19 | Coverage = whole metro area | Mid-term users entered Cheonan/Pyeongtaek/Incheon origins |
+| 2026-11-20 | Visual direction (provisional): light warm-paper background, coral primary `#ff5a36`, Pretendard | Share cards read better light in KakaoTalk previews; owner can override (tokens in `globals.css`) |
+| 2026-11-20 | GPS → nearest station via `/api/nearest`; only the station name enters URLs/queries | Raw GPS never reaches URLs, logs or the DB |
+| 2026-11-20 | `queryId` = base64url of the station-only query (stateless); shares fall back to a stateless `x…` id when Supabase is off | App works end-to-end before keys exist |
 
 ---
 

@@ -1,0 +1,141 @@
+import "server-only";
+import { customAlphabet } from "nanoid";
+import { CONFIG, type Query } from "@/engine";
+import { hotspotById, kstClock, stationByName } from "@/lib/data";
+import { db } from "@/lib/supabase";
+import { decodeQuery, type StoredQuery } from "@/lib/schemas";
+import { fromStoredQuery, scoreForHotspots } from "./recommend";
+import { planService } from "./plan";
+
+const newId = customAlphabet("23456789abcdefghjkmnpqrstuvwxyz", 8);
+
+export type ShareStop = { label: string; name: string; lat: number; lng: number; url: string };
+export type ShareItem = {
+  hotspotId: string;
+  label: string;
+  district: string;
+  station: string;
+  travel: { originLabel: string; minutes: number }[];
+  stops: ShareStop[];
+};
+export type ShareView = {
+  id: string;
+  query: StoredQuery;
+  items: ShareItem[];
+  viaDart: boolean;
+  decided: string;
+  persisted: boolean;
+  reactions: Record<string, number>;
+};
+
+/** Monday of the current KST week, YYYY-MM-DD. */
+export function weekStart(now = new Date()): string {
+  const k = new Date(now.getTime() + 9 * 3600_000);
+  const day = (k.getUTCDay() + 6) % 7;
+  k.setUTCDate(k.getUTCDate() - day);
+  return k.toISOString().slice(0, 10);
+}
+
+async function buildItems(q: Query, ids: string[], withPlan: boolean): Promise<ShareItem[]> {
+  const rows = scoreForHotspots(q, ids);
+  const date = kstClock().date;
+  return Promise.all(
+    rows.map(async (r) => {
+      const plan = withPlan ? await planService(r.hotspot, q.vibe, q.budget, date) : null;
+      return {
+        hotspotId: r.hotspot.id,
+        label: r.hotspot.label,
+        district: r.hotspot.district,
+        station: r.hotspot.stations[0],
+        travel: r.travel.map((t) => ({ originLabel: t.originLabel, minutes: t.minutes })),
+        // Kakao policy: keep only id-level fields needed to render the share.
+        stops: (plan?.stops ?? [])
+          .filter((s) => s.place)
+          .map((s) => ({ label: s.label, name: s.place!.name, lat: s.place!.lat, lng: s.place!.lng, url: s.place!.url })),
+      };
+    }),
+  );
+}
+
+function statelessId(queryId: string, ids: string[], viaDart: boolean) {
+  return "x" + Buffer.from(JSON.stringify({ q: queryId, h: ids, d: viaDart ? 1 : 0 }), "utf8").toString("base64url");
+}
+
+export async function createShare(input: { queryId: string; hotspotIds: string[]; viaDart: boolean; anonId?: string }) {
+  const sq = decodeQuery(input.queryId);
+  if (!sq) return { error: "추천 결과가 만료됐어요. 다시 추천받아 주세요" } as const;
+  const ids = [...new Set(input.hotspotIds)].filter((id) => hotspotById.has(id)).slice(0, 3);
+  if (!ids.length) return { error: "공유할 장소를 골라 주세요" } as const;
+
+  const client = db();
+  if (!client) return { shareId: statelessId(input.queryId, ids, input.viaDart) } as const;
+
+  const q = fromStoredQuery(sq);
+  const items = await buildItems(q, ids, true);
+  const districts = [...new Set(sq.s.map((s) => stationByName.get(s)?.district).filter((d): d is string => !!d))];
+  const id = newId();
+  const { error } = await client.from("shares").insert({
+    id,
+    anon_id: input.anonId ?? null,
+    query: sq,
+    origin_districts: districts,
+    items,
+    decided_hotspot: ids[0],
+    via_dart: input.viaDart,
+  });
+  if (error) {
+    console.error("[share] insert failed");
+    return { shareId: statelessId(input.queryId, ids, input.viaDart) } as const;
+  }
+  if (districts.length) {
+    await client.rpc("add_meet_edges", { p_week: weekStart(), p_districts: districts, p_hotspot: ids[0], p_vibe: sq.v });
+  }
+  return { shareId: id } as const;
+}
+
+export async function getShare(id: string): Promise<ShareView | null> {
+  if (id.startsWith("x")) {
+    try {
+      const raw = JSON.parse(Buffer.from(id.slice(1), "base64url").toString("utf8")) as { q: string; h: string[]; d: number };
+      const sq = decodeQuery(raw.q);
+      const ids = (raw.h ?? []).filter((h) => hotspotById.has(h)).slice(0, 3);
+      if (!sq || !ids.length) return null;
+      const items = await buildItems(fromStoredQuery(sq), ids, true);
+      return { id, query: sq, items, viaDart: !!raw.d, decided: ids[0], persisted: false, reactions: {} };
+    } catch {
+      return null;
+    }
+  }
+  if (!/^[a-z0-9]{8}$/.test(id)) return null;
+  const client = db();
+  if (!client) return null;
+  const { data } = await client.from("shares").select("id,query,items,via_dart,decided_hotspot").eq("id", id).maybeSingle();
+  if (!data) return null;
+  return {
+    id,
+    query: data.query,
+    items: data.items,
+    viaDart: data.via_dart,
+    decided: data.decided_hotspot,
+    persisted: true,
+    reactions: await reactionCounts(id),
+  };
+}
+
+export async function reactionCounts(shareId: string): Promise<Record<string, number>> {
+  const client = db();
+  if (!client) return {};
+  const { data } = await client.from("share_reactions").select("hotspot_id").eq("share_id", shareId);
+  const out: Record<string, number> = {};
+  for (const r of data ?? []) out[r.hotspot_id] = (out[r.hotspot_id] ?? 0) + 1;
+  return out;
+}
+
+export async function react(shareId: string, hotspotId: string, anonId: string) {
+  const client = db();
+  if (!client || shareId.startsWith("x")) return null;
+  await client.from("share_reactions").upsert({ share_id: shareId, hotspot_id: hotspotId, anon_id: anonId }, { ignoreDuplicates: true });
+  return reactionCounts(shareId);
+}
+
+export const MEETMAP_MIN = CONFIG.meetMapMinCount;
