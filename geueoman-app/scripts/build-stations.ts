@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(__dirname, "..");
-process.loadEnvFile?.(path.join(root, ".env.local"));
+try { process.loadEnvFile?.(path.join(root, ".env.local")); } catch { /* no .env.local */ }
 const KEY = process.env.KAKAO_REST_API_KEY;
 if (!KEY) {
   console.error("KAKAO_REST_API_KEY missing (.env.local)");

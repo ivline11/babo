@@ -1,0 +1,43 @@
+import { z } from "zod";
+
+export const OriginSchema = z.union([
+  z.object({ kind: z.literal("station"), station: z.string().trim().min(1).max(30) }),
+  z.object({ kind: z.literal("gps"), lat: z.number().min(33).max(39), lng: z.number().min(124).max(132) }),
+]);
+
+export const QuerySchema = z.object({
+  origins: z.array(OriginSchema).min(1, "출발역을 입력해 주세요").max(8, "출발은 8곳까지 돼요"),
+  when: z.enum(["now", "tonight", "weekend"]).default("now"),
+  vibe: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]).default("any"),
+  budget: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3)]).default("any"),
+  age: z.enum(["10", "20", "30", "40+"]).optional(),
+  exclude: z.array(z.string().max(60)).max(50).optional(),
+  seed: z.number().int().optional(),
+});
+export type QueryInput = z.infer<typeof QuerySchema>;
+
+/** Station-only query (GPS already resolved) encoded into a stateless queryId. */
+export const StoredQuerySchema = z.object({
+  s: z.array(z.string().min(1).max(30)).min(1).max(8),
+  w: z.enum(["now", "tonight", "weekend"]),
+  v: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]),
+  b: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3)]),
+  a: z.enum(["10", "20", "30", "40+"]).optional(),
+});
+export type StoredQuery = z.infer<typeof StoredQuerySchema>;
+
+export function encodeQuery(q: StoredQuery): string {
+  return Buffer.from(JSON.stringify(q), "utf8").toString("base64url");
+}
+export function decodeQuery(id: string): StoredQuery | null {
+  try {
+    const r = StoredQuerySchema.safeParse(JSON.parse(Buffer.from(id, "base64url").toString("utf8")));
+    return r.success ? r.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function zodMessage(err: z.ZodError): string {
+  return err.issues[0]?.message && !err.issues[0].message.startsWith("Invalid") ? err.issues[0].message : "입력값을 확인해 주세요";
+}

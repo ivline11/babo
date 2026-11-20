@@ -17,7 +17,7 @@ function grab(name: string, re: RegExp): string {
 }
 
 // EDGES is a JSON object literal on one line.
-const edgesSrc = grab("EDGES", /var EDGES = (\{.*?\});\n/s);
+const edgesSrc = grab("EDGES", /var EDGES = (\{[^\n]*?\});\n/);
 const edges = JSON.parse(edgesSrc) as Record<string, string>;
 
 const stations = new Set<string>();

@@ -21,9 +21,9 @@
 - [!] Vercel 미리보기 배포 — Vercel 계정 필요
 
 ## 3. API 연결 확인
-- [ ] `scripts/check-apis.ts`: 서울 혼잡도, 카카오 키워드·카테고리, ODsay 경로, Supabase
-- [ ] 서울 API 응답 필드명 정리
-- [ ] ODsay 키 방식 결정 → §12 기록
+- [!] `scripts/check-apis.ts`: 서울 혼잡도, 카카오 키워드·카테고리, ODsay 경로, Supabase — 스크립트 완료(`pnpm check:apis`), 키 발급 후 실행
+- [!] 서울 API 응답 필드명 정리 — 공개 명세 기준 zod 작성, 실제 응답으로 확인 필요(키 필요)
+- [!] ODsay 키 방식 결정 → §12 기록 — 코드는 Web 키 기본 + `ODSAY_PROXY_URL` 둘 다 지원, 본인 결정 필요
 
 ## 4. 데이터
 - [x] 랜딩 `EDGES` → `data/subway/edges.json` (노선 24, 역 640)
@@ -40,11 +40,11 @@
 - [x] 엔진 테스트 전부 통과, 50ms 이하 (23개)
 
 ## 6. 서버
-- [ ] 어댑터: 캐시, 서울 혼잡도, 카카오, ODsay (실패 시 추정값)
-- [ ] 서비스: 추천, 코스
-- [ ] API: `/api/recommend`, `/api/plan`, `/api/stations`, `/api/route-detail`
-- [ ] Supabase 테이블 + RLS (§8.1)
-- [ ] 외부 API 다 꺼도 추천이 나오는지 확인
+- [x] 어댑터: 캐시, 서울 혼잡도, 카카오, ODsay (실패 시 추정값)
+- [x] 서비스: 추천, 코스
+- [x] API: `/api/recommend`, `/api/plan`, `/api/stations`, `/api/route-detail`
+- [x] Supabase 테이블 + RLS (§8.1) — `supabase/migrations/0001_init.sql`, 프로젝트 생성 후 SQL Editor에서 실행
+- [x] 외부 API 다 꺼도 추천이 나오는지 확인 (`DISABLE_EXTERNAL_APIS=1` → 3곳, `estimate`)
 
 ## 7. 메인 화면 (§4.2)
 - [ ] 디자인 방향 결정 (§13)

@@ -1,0 +1,93 @@
+import "server-only";
+import {
+  CONFIG,
+  crowdCandidates,
+  EngineError,
+  finalize,
+  nearestStations,
+  scoreAll,
+  type EngineContext,
+  type Query,
+  type Recommendation,
+} from "@/engine";
+import { fetchCrowdMany } from "@/adapters/seoulCitydata";
+import { getGraph, hotspotById, hotspots, kstClock, stations } from "@/lib/data";
+import { db } from "@/lib/supabase";
+import { encodeQuery, type StoredQuery } from "@/lib/schemas";
+
+export type DartOption = { hotspotId: string; label: string; worst: number };
+export type RecommendResult = {
+  recommendations: Recommendation[];
+  queryId: string;
+  /** Top-10 ranked options for the client-side dart (engine.dartIndex). */
+  dartPool: DartOption[];
+  origins: string[];
+  crowdSource: "live" | "estimate";
+};
+
+/** This week's most recommended (shared) places, for the novelty bonus. Empty when unknown. */
+async function weeklyTop(): Promise<string[]> {
+  const client = db();
+  if (!client) return [];
+  const since = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const res = await Promise.race([
+    client.from("meet_edges").select("hotspot_id,count").gte("week", since),
+    new Promise<null>((r) => setTimeout(() => r(null), 800)),
+  ]);
+  if (!res || res.error || !res.data) return [];
+  const sum = new Map<string, number>();
+  for (const r of res.data as { hotspot_id: string; count: number }[]) sum.set(r.hotspot_id, (sum.get(r.hotspot_id) ?? 0) + r.count);
+  return [...sum.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+}
+
+/** GPS origins → nearest station name (raw coordinates are dropped here). */
+export function toStoredQuery(q: Query): StoredQuery {
+  const s = q.origins.map((o) => {
+    if (o.kind === "station") return o.station;
+    if (!stations.length) throw new EngineError("gps_unavailable", "현재 위치로 역을 찾을 수 없어요. 역 이름을 입력해 주세요");
+    return nearestStations(stations, o.lat, o.lng, 1)[0].station;
+  });
+  return { s, w: q.when, v: q.vibe, b: q.budget, ...(q.age ? { a: q.age } : {}) };
+}
+
+export function fromStoredQuery(sq: StoredQuery): Query {
+  return { origins: sq.s.map((station) => ({ kind: "station" as const, station })), when: sq.w, vibe: sq.v, budget: sq.b, age: sq.a };
+}
+
+export async function recommendService(q: Query): Promise<RecommendResult> {
+  const clock = kstClock();
+  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, weeklyTop: await weeklyTop() };
+
+  // Pass 1: graph scoring only. Pass 2: inject live crowd for the top candidates and rescore.
+  const first = scoreAll(ctx, q);
+  let ranked = first;
+  let crowdSource: "live" | "estimate" = "estimate";
+  if (q.when === "now") {
+    const ids = crowdCandidates(first);
+    const live = await fetchCrowdMany(ids.map((id) => ({ id, name: hotspotById.get(id)!.seoulCitydataName! })));
+    if (Object.keys(live).length) {
+      ranked = scoreAll({ ...ctx, liveCrowd: live }, q);
+      crowdSource = "live";
+    }
+  }
+  const recommendations = finalize(ranked, q);
+  const stored = toStoredQuery(q);
+  return {
+    recommendations,
+    queryId: encodeQuery(stored),
+    dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, worst: r.worst })),
+    origins: recommendations[0]?.travel.map((t) => t.originLabel) ?? [],
+    crowdSource,
+  };
+}
+
+/** Recompute the scored rows for specific hotspots (share pages, dart picks). Uses estimates only. */
+export function scoreForHotspots(q: Query, ids: string[]) {
+  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock: kstClock(), weeklyTop: [] };
+  const all = scoreAll({ ...ctx }, { ...q, exclude: [] });
+  const byId = new Map(all.map((r) => [r.hotspot.id, r]));
+  // scoreAll may have filtered some out (vibe/budget); fall back to an unfiltered vibe=any pass.
+  const loose = ids.some((id) => !byId.has(id)) ? scoreAll(ctx, { ...q, vibe: "any", budget: "any" }) : [];
+  for (const r of loose) if (!byId.has(r.hotspot.id)) byId.set(r.hotspot.id, r);
+  return ids.map((id) => byId.get(id)).filter((r) => !!r);
+}

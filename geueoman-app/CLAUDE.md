@@ -464,8 +464,8 @@ Each phase has an exit condition. Update checkboxes as you go.
 - Exit: all tests pass, scoring < 50 ms
 
 ### Day 4 — Adapters & services
-- [ ] Seoul crowd (timeout, cache, zod, fallback), Kakao local (autocomplete, category, coord2address), ODsay (lazy)
-- [ ] `/api/recommend`, `/api/plan`, `/api/stations`, `/api/route-detail`
+- [x] Seoul crowd (timeout, cache, zod, fallback), Kakao local (autocomplete, category, coord2address), ODsay (lazy)
+- [x] `/api/recommend`, `/api/plan`, `/api/stations`, `/api/route-detail`
 - Exit: with every external API disabled, recommend still returns 3 places labelled `estimate`
 
 ### Day 5 — Main + results UI

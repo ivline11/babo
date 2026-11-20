@@ -81,15 +81,19 @@ export function rng(seed: number): () => number {
   };
 }
 
-/** Dart: weighted random among top N (weight ∝ 1/rank²), reproducible with seed. */
-export function dart(ranked: Scored[], seed: number): Scored {
-  const pool = ranked.slice(0, CONFIG.dartTopN);
-  const w = pool.map((_, i) => 1 / (i + 1) ** 2);
-  const total = w.reduce((a, b) => a + b, 0);
-  let x = rng(seed)() * total;
-  for (let i = 0; i < pool.length; i++) {
+/** Dart index among n ranked options (weight ∝ 1/rank², top N only), reproducible with seed. */
+export function dartIndex(n: number, seed: number): number {
+  const m = Math.min(n, CONFIG.dartTopN);
+  const w = Array.from({ length: m }, (_, i) => 1 / (i + 1) ** 2);
+  let x = rng(seed)() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < m; i++) {
     x -= w[i];
-    if (x <= 0) return pool[i];
+    if (x <= 0) return i;
   }
-  return pool[pool.length - 1];
+  return m - 1;
+}
+
+/** Dart: weighted random among top N scored rows. */
+export function dart(ranked: Scored[], seed: number): Scored {
+  return ranked[dartIndex(ranked.length, seed)];
 }

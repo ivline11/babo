@@ -1,0 +1,80 @@
+import "server-only";
+import { z } from "zod";
+import type { PlacePoint } from "@/engine";
+import { env } from "@/lib/env";
+import { cached, HOUR } from "./cache";
+import { getJson } from "./http";
+
+const Doc = z.object({
+  id: z.string(),
+  place_name: z.string(),
+  category_name: z.string().default(""),
+  category_group_code: z.string().optional().default(""),
+  address_name: z.string().default(""),
+  x: z.string(),
+  y: z.string(),
+  place_url: z.string().default(""),
+});
+const SearchResp = z.object({ documents: z.array(Doc) });
+const AddrResp = z.object({
+  documents: z.array(z.object({ address: z.object({ region_1depth_name: z.string(), region_2depth_name: z.string(), region_3depth_name: z.string() }).nullable() })),
+});
+
+const BASE = "https://dapi.kakao.com/v2/local";
+export function kakaoEnabled() {
+  return !!env.kakaoRestKey && !env.disableExternal;
+}
+const headers = () => ({ Authorization: `KakaoAK ${env.kakaoRestKey}` });
+
+function toPoint(d: z.infer<typeof Doc>, i: number): PlacePoint {
+  return { id: d.id, name: d.place_name, category: d.category_name.split(" > ").slice(-1)[0] ?? "", lat: Number(d.y), lng: Number(d.x), url: d.place_url, accuracyRank: i };
+}
+
+export async function categorySearch(code: string, lat: number, lng: number, radius: number): Promise<PlacePoint[]> {
+  if (!kakaoEnabled()) return [];
+  const key = `kakao:cat:${code}:${lat.toFixed(4)},${lng.toFixed(4)}:${radius}`;
+  return cached(key, 12 * HOUR, async () => {
+    const u = new URL(`${BASE}/search/category.json`);
+    Object.entries({ category_group_code: code, x: String(lng), y: String(lat), radius: String(radius), sort: "accuracy", size: "15" }).forEach(([k, v]) => u.searchParams.set(k, v));
+    const r = await getJson("kakao-category", u.toString(), SearchResp, { headers: headers() });
+    return r.documents.map(toPoint);
+  }).catch(() => []);
+}
+
+export async function keywordSearch(query: string, opts: { lat?: number; lng?: number; radius?: number; category?: string } = {}): Promise<PlacePoint[]> {
+  if (!kakaoEnabled()) return [];
+  const key = `kakao:kw:${query}:${opts.lat?.toFixed(4)},${opts.lng?.toFixed(4)}:${opts.radius}:${opts.category}`;
+  return cached(key, 12 * HOUR, async () => {
+    const u = new URL(`${BASE}/search/keyword.json`);
+    u.searchParams.set("query", query);
+    u.searchParams.set("size", "15");
+    if (opts.lat != null && opts.lng != null) {
+      u.searchParams.set("x", String(opts.lng));
+      u.searchParams.set("y", String(opts.lat));
+      if (opts.radius) u.searchParams.set("radius", String(opts.radius));
+    }
+    if (opts.category) u.searchParams.set("category_group_code", opts.category);
+    const r = await getJson("kakao-keyword", u.toString(), SearchResp, { headers: headers() });
+    return r.documents.map(toPoint);
+  }).catch(() => []);
+}
+
+/** Station coordinates when data/subway/stations.json is missing an entry. */
+export async function stationPoint(name: string): Promise<{ lat: number; lng: number } | null> {
+  const base = name.replace(/\(.*\)$/, "");
+  const r = await keywordSearch(`${base}역`, { category: "SW8" });
+  const hit = r.find((p) => p.name.startsWith(`${base}역`)) ?? r[0];
+  return hit ? { lat: hit.lat, lng: hit.lng } : null;
+}
+
+/** GPS → district (구/시). The coordinates are not stored anywhere. */
+export async function coordToDistrict(lat: number, lng: number): Promise<string | null> {
+  if (!kakaoEnabled()) return null;
+  const u = `${BASE}/geo/coord2address.json?x=${lng}&y=${lat}`;
+  try {
+    const r = await getJson("kakao-coord2address", u, AddrResp, { headers: headers() });
+    return r.documents[0]?.address?.region_2depth_name.split(" ")[0] ?? null;
+  } catch {
+    return null;
+  }
+}
