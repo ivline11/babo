@@ -19,6 +19,7 @@ import {
   type Station,
 } from "@/engine";
 import { eventId, fixCoords, nextSaturday, validEvent, ymd } from "@/lib/eventsNormalize";
+import { computeMetrics } from "@/lib/metrics";
 
 const graph = buildGraph(edges as Record<string, string>);
 const hotspots = hotspotsJson as unknown as Hotspot[];
@@ -263,5 +264,22 @@ describe("events normalisation", () => {
   it("next Saturday", () => {
     expect(nextSaturday("2026-11-20")).toBe("2026-11-21"); // Fri → Sat
     expect(nextSaturday("2026-11-21")).toBe("2026-11-21");
+  });
+});
+
+describe("admin metrics", () => {
+  const r = (anon: string, event: string, day: string) => ({ anon_id: anon, event, created_at: `${day}T03:00:00Z` });
+  it("computes activation, share rate and D1 retention", () => {
+    const m = computeMetrics([
+      r("a", "view", "2026-11-01"), r("a", "recommend", "2026-11-01"), r("a", "share_create", "2026-11-01"),
+      r("b", "view", "2026-11-01"),
+      r("a", "view", "2026-11-02"),
+      r("c", "share_open", "2026-11-02"), r("c", "share_cta_click", "2026-11-02"),
+    ]);
+    expect(m.users).toBe(2);
+    expect(m.activation).toBe(0.5);
+    expect(m.shareRate).toBe(1);
+    expect(m.ctaRate).toBe(1);
+    expect(m.d1).toEqual({ cohort: 2, rate: 0.5 }); // a and b observable, a came back
   });
 });

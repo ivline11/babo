@@ -489,8 +489,8 @@ Each phase has an exit condition. Update checkboxes as you go.
 ### Days 8–14 — v1.1
 - [x] Events job: TourAPI + Seoul culture + web search/LLM extraction → `events` (daily cron)
 - [x] "오늘 행사" tags, events in plan sheet, event can fill slot 3
-- [ ] Meet Map polish (weekly insights), sponsored-slot rendering with "광고" label (no paid partners yet)
-- [ ] `/admin` metrics
+- [x] Meet Map polish (weekly insights), sponsored-slot rendering with "광고" label (no paid partners yet)
+- [x] `/admin` metrics
 - Exit: events shown for ≥ 50% of Seoul recommendations on weekends; next XYZ test running
 
 ### Next XYZ hypotheses (product validation)

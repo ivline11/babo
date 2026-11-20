@@ -21,6 +21,8 @@ import { listEvents } from "./events";
 export type DartOption = { hotspotId: string; label: string; worst: number };
 export type RecommendResult = {
   recommendations: Recommendation[];
+  /** Separate, clearly labelled ad card. Never inserted into or reordering the organic 3. */
+  sponsored: Recommendation | null;
   queryId: string;
   /** Top-10 ranked options for the client-side dart (engine.dartIndex). */
   dartPool: DartOption[];
@@ -77,6 +79,7 @@ export async function recommendService(q: Query): Promise<RecommendResult> {
   const stored = toStoredQuery(q);
   return {
     recommendations,
+    sponsored: await sponsoredCard(ranked, recommendations, clock.date),
     queryId: encodeQuery(stored),
     dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, worst: r.worst })),
     origins: recommendations[0]?.travel.map((t) => t.originLabel) ?? [],
@@ -108,4 +111,23 @@ async function eventCounts(ids: string[], date: string): Promise<Record<string, 
     if (n) out[id] = n;
   }
   return out;
+}
+
+/** Active sponsored hotspot that is reachable for this group (within the organic eligible set) and not already shown. */
+async function sponsoredCard(ranked: ReturnType<typeof scoreAll>, organic: Recommendation[], date: string): Promise<Recommendation | null> {
+  const client = db();
+  if (!client) return null;
+  const res = await Promise.race([
+    client.from("sponsored_slots").select("id,hotspot_id").eq("active", true).lte("starts_on", date).gte("ends_on", date).not("hotspot_id", "is", null),
+    new Promise<null>((r) => setTimeout(() => r(null), 600)),
+  ]);
+  if (!res || res.error || !res.data?.length) return null;
+  const shown = new Set(organic.map((r) => r.hotspot.id));
+  for (const slot of res.data as { id: string; hotspot_id: string }[]) {
+    const row = ranked.find((r) => r.hotspot.id === slot.hotspot_id);
+    if (!row || shown.has(row.hotspot.id)) continue;
+    const [rec] = finalize([row], { origins: [], when: "now", vibe: "any", budget: "any" });
+    return { ...rec, reasons: [`가장 먼 사람도 ${row.worst}분`], tags: [], sponsored: { id: slot.id, label: "광고", hotspotId: row.hotspot.id } };
+  }
+  return null;
 }

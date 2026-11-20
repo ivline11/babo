@@ -33,7 +33,7 @@ export function PlaceCard({
               className="grid size-11 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-white"
               style={{ background: `hsl(${hue} 85% 58%)` }}
             >
-              {rec.rank}
+              {rec.sponsored ? <span className="text-xs">광고</span> : rec.rank}
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="truncate text-[19px] font-bold leading-tight">{rec.hotspot.label}</h3>

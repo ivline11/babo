@@ -10,7 +10,7 @@ import { PlaceCard } from "./PlaceCard";
 import { PlanSheet } from "./PlanSheet";
 import { ShareBar, shareResult } from "./ShareBar";
 
-type Resp = { recommendations: Recommendation[]; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
+type Resp = { recommendations: Recommendation[]; sponsored: Recommendation | null; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
 
 const LOADING = ["동선 그어보는 중…", "다들 몇 분 걸리는지 재는 중…", "붐비는 곳 피하는 중…"];
 
@@ -123,6 +123,19 @@ export function Results({ search }: { search: string }) {
             }}
           />
         ))}
+        {data?.sponsored && (
+          <div className="pt-2 opacity-90">
+            <PlaceCard
+              rec={data.sponsored}
+              selected={selected.includes(data.sponsored.hotspot.id)}
+              onSelect={() => {
+                const id = data.sponsored!.hotspot.id;
+                setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+              }}
+              onOpen={() => setOpen(data.sponsored)}
+            />
+          </div>
+        )}
         {data && data.recommendations.length > 0 && (
           <p className="pt-1 text-center text-[11px] text-muted-foreground">
             이동 시간은 지하철 기준 추정 · 혼잡도 {data.crowdSource === "live" ? "서울시 실시간 도시데이터" : "추정"}
@@ -141,7 +154,7 @@ export function Results({ search }: { search: string }) {
         />
       )}
 
-      {open && <PlanSheet rec={open} vibe={form.vibe} budget={form.budget} withRoutes={open.rank === 1} onClose={() => setOpen(null)} />}
+      {open && <PlanSheet rec={open} vibe={form.vibe} budget={form.budget} withRoutes={open.rank === 1 && !open.sponsored} onClose={() => setOpen(null)} />}
       {data && dartSeed !== null && (
         <DartOverlay
           pool={data.dartPool}
