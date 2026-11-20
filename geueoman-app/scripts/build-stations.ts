@@ -2,7 +2,7 @@
  * Station coordinates + district → data/subway/stations.json
  * Uses Kakao Local keyword search restricted to category SW8 (subway station).
  * Needs KAKAO_REST_API_KEY in .env.local. Prints misses for manual fixing (add them to MANUAL below).
- * Run: pnpm data:stations   (then re-run scripts/build-hotspots.ts to fill hotspot coordinates)
+ * Run: pnpm data:stations   (then run scripts/fill-hotspot-coords.ts)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +32,7 @@ const QUERY: Record<string, string> = {
   "양평(경의중앙)": "양평역 경의중앙선",
   중앙: "중앙역 안산",
   양평: "양평역 5호선",
+  "운동장·송담대": "용인중앙시장역", // renamed station (Everline)
 };
 // Manual coordinates for persistent misses: name → [lat, lng, district]
 const MANUAL: Record<string, [number, number, string]> = {};

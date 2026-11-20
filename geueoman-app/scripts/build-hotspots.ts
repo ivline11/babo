@@ -2,7 +2,7 @@
  * One-time curation: data/hotspots.draft.json (landing AREAS) + Seoul city-data places
  * → data/hotspots.json. After this, edit data/hotspots.json directly (it is the reviewed source).
  * Coordinates are filled from data/subway/stations.json when it exists (scripts/build-stations.ts).
- * Run: pnpm tsx scripts/build-hotspots.ts
+ * Run once only: pnpm tsx scripts/build-hotspots.ts — it OVERWRITES data/hotspots.json. For coordinates use scripts/fill-hotspot-coords.ts.
  */
 import fs from "node:fs";
 import path from "node:path";

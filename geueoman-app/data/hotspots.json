@@ -6,8 +6,8 @@
   "stations": [
    "홍대입구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5568707448873,
+  "lng": 126.923778562273,
   "region": "seoul",
   "district": "마포구",
   "seoulCitydataName": "홍대 관광특구",
@@ -39,8 +39,8 @@
   "stations": [
    "홍대입구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5568707448873,
+  "lng": 126.923778562273,
   "region": "seoul",
   "district": "마포구",
   "seoulCitydataName": "연남동",
@@ -70,8 +70,8 @@
   "stations": [
    "합정"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.54991315995173,
+  "lng": 126.91445406513526,
   "region": "seoul",
   "district": "마포구",
   "seoulCitydataName": "합정역",
@@ -102,8 +102,8 @@
   "stations": [
    "망원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5560826563712,
+  "lng": 126.910094329982,
   "region": "seoul",
   "district": "마포구",
   "seoulCitydataName": "망원한강공원",
@@ -131,8 +131,8 @@
   "stations": [
    "신촌"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.555198169366435,
+  "lng": 126.93698075993808,
   "region": "seoul",
   "district": "서대문구",
   "seoulCitydataName": "신촌·이대역",
@@ -161,8 +161,8 @@
   "stations": [
    "성수"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5445888153751,
+  "lng": 127.056066999327,
   "region": "seoul",
   "district": "성동구",
   "seoulCitydataName": "성수카페거리",
@@ -194,8 +194,8 @@
   "stations": [
    "뚝섬"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.547241554679,
+  "lng": 127.04738727881,
   "region": "seoul",
   "district": "성동구",
   "seoulCitydataName": "뚝섬역",
@@ -224,8 +224,8 @@
   "stations": [
    "서울숲"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.543645796605,
+  "lng": 127.044746216358,
   "region": "seoul",
   "district": "성동구",
   "seoulCitydataName": "서울숲공원",
@@ -254,8 +254,8 @@
   "stations": [
    "건대입구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.54040751726388,
+  "lng": 127.06920291650829,
   "region": "seoul",
   "district": "광진구",
   "seoulCitydataName": "건대입구역",
@@ -284,8 +284,8 @@
   "stations": [
    "강남"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.49808633653005,
+  "lng": 127.02800140627488,
   "region": "seoul",
   "district": "강남구",
   "seoulCitydataName": "강남역",
@@ -315,8 +315,8 @@
   "stations": [
    "교대"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4927431676548,
+  "lng": 127.013867969161,
   "region": "seoul",
   "district": "서초구",
   "seoulCitydataName": "교대역",
@@ -345,8 +345,8 @@
   "stations": [
    "역삼"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5006744185994,
+  "lng": 127.03646946847,
   "region": "seoul",
   "district": "강남구",
   "seoulCitydataName": "역삼역",
@@ -374,8 +374,8 @@
   "stations": [
    "신사"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.51643597531432,
+  "lng": 127.02030856272764,
   "region": "seoul",
   "district": "강남구",
   "seoulCitydataName": "가로수길",
@@ -406,8 +406,8 @@
   "stations": [
    "압구정로데오"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5275184818021,
+  "lng": 127.0406027693898,
   "region": "seoul",
   "district": "강남구",
   "seoulCitydataName": "압구정로데오거리",
@@ -437,8 +437,8 @@
   "stations": [
    "고속터미널"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.50454885557265,
+  "lng": 127.00512100872538,
   "region": "seoul",
   "district": "서초구",
   "seoulCitydataName": "고속터미널역",
@@ -466,8 +466,8 @@
   "stations": [
    "사당"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.47656223234824,
+  "lng": 126.98155858357366,
   "region": "seoul",
   "district": "동작구",
   "seoulCitydataName": "사당역",
@@ -495,8 +495,8 @@
   "stations": [
    "잠실"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.51331105877401,
+  "lng": 127.10023101886318,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "잠실롯데타워·석촌호수",
@@ -527,8 +527,8 @@
   "stations": [
    "잠실새내"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5116263587296,
+  "lng": 127.086314327913,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "잠실새내역",
@@ -556,8 +556,8 @@
   "stations": [
    "이태원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5345252050511,
+  "lng": 126.994333861918,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "이태원 관광특구",
@@ -587,8 +587,8 @@
   "stations": [
    "용산"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.52977356999725,
+  "lng": 126.96462961258051,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "용산역",
@@ -617,8 +617,8 @@
   "stations": [
    "이촌"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.52241291408466,
+  "lng": 126.97354382085399,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "국립중앙박물관·용산가족공원",
@@ -647,8 +647,8 @@
   "stations": [
    "혜화"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.58204391787134,
+  "lng": 127.00194500977393,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "혜화역",
@@ -680,8 +680,8 @@
   "stations": [
    "종로3가"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.570420844523,
+  "lng": 126.992153252476,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "익선동",
@@ -713,8 +713,8 @@
   "stations": [
    "안국"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57650192060523,
+  "lng": 126.98542143228659,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "북촌한옥마을",
@@ -745,8 +745,8 @@
   "stations": [
    "명동"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.56096526943837,
+  "lng": 126.98640235001736,
   "region": "seoul",
   "district": "중구",
   "seoulCitydataName": "명동 관광특구",
@@ -775,8 +775,8 @@
   "stations": [
    "종각"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.570227990912244,
+  "lng": 126.98315081716676,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "종로·청계 관광특구",
@@ -806,8 +806,8 @@
   "stations": [
    "동대문역사문화공원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.56566440553802,
+  "lng": 127.00900417014896,
   "region": "seoul",
   "district": "중구",
   "seoulCitydataName": "DDP(동대문디자인플라자)",
@@ -836,8 +836,8 @@
   "stations": [
    "왕십리"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.561268363317176,
+  "lng": 127.03710337610202,
   "region": "seoul",
   "district": "성동구",
   "seoulCitydataName": "왕십리역",
@@ -867,8 +867,8 @@
   "stations": [
    "여의도"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5217753947299,
+  "lng": 126.924397990207,
   "region": "seoul",
   "district": "영등포구",
   "seoulCitydataName": "여의도",
@@ -897,8 +897,8 @@
   "stations": [
    "여의나루"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5271469489465,
+  "lng": 126.93298596744,
   "region": "seoul",
   "district": "영등포구",
   "seoulCitydataName": "여의도한강공원",
@@ -926,8 +926,8 @@
   "stations": [
    "영등포"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5156726288261,
+  "lng": 126.907550274975,
   "region": "seoul",
   "district": "영등포구",
   "seoulCitydataName": "영등포 타임스퀘어",
@@ -955,8 +955,8 @@
   "stations": [
    "신림"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.484267135140364,
+  "lng": 126.9297453749671,
   "region": "seoul",
   "district": "관악구",
   "seoulCitydataName": "신림역",
@@ -984,8 +984,8 @@
   "stations": [
    "수원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.26568218296588,
+  "lng": 127.00004960484385,
   "region": "gyeonggi",
   "district": "수원시",
   "vibes": [
@@ -1013,8 +1013,8 @@
   "stations": [
    "수원시청"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.2619226180172,
+  "lng": 127.030857188083,
   "region": "gyeonggi",
   "district": "수원시",
   "vibes": [
@@ -1042,8 +1042,8 @@
   "stations": [
    "영통"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.2515035095752,
+  "lng": 127.07133191773,
   "region": "gyeonggi",
   "district": "수원시",
   "vibes": [
@@ -1071,8 +1071,8 @@
   "stations": [
    "망포"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.245654330704845,
+  "lng": 127.0573246372016,
   "region": "gyeonggi",
   "district": "수원시",
   "vibes": [
@@ -1100,8 +1100,8 @@
   "stations": [
    "성균관대"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3003290017027,
+  "lng": 126.971022000022,
   "region": "gyeonggi",
   "district": "수원시",
   "vibes": [
@@ -1129,8 +1129,8 @@
   "stations": [
    "광교중앙"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.2883843017536,
+  "lng": 127.051726324729,
   "region": "gyeonggi",
   "district": "수원시",
   "vibes": [
@@ -1158,8 +1158,8 @@
   "stations": [
    "동탄"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.19975553877124,
+  "lng": 127.0954940655877,
   "region": "gyeonggi",
   "district": "화성시",
   "vibes": [
@@ -1187,8 +1187,8 @@
   "stations": [
    "병점"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.206754501269934,
+  "lng": 127.03320150038793,
   "region": "gyeonggi",
   "district": "화성시",
   "vibes": [
@@ -1216,8 +1216,8 @@
   "stations": [
    "오산"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.1447171633287,
+  "lng": 127.066630122646,
   "region": "gyeonggi",
   "district": "오산시",
   "vibes": [
@@ -1245,8 +1245,8 @@
   "stations": [
    "평택"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 36.9908490091432,
+  "lng": 127.085272971043,
   "region": "gyeonggi",
   "district": "평택시",
   "vibes": [
@@ -1274,8 +1274,8 @@
   "stations": [
    "지제"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.01890215095567,
+  "lng": 127.07051382655925,
   "region": "gyeonggi",
   "district": "평택시",
   "vibes": [
@@ -1303,8 +1303,8 @@
   "stations": [
    "천안"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 36.81052305989757,
+  "lng": 127.14648879876161,
   "region": "other",
   "district": "천안시",
   "vibes": [
@@ -1332,8 +1332,8 @@
   "stations": [
    "두정"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 36.833981274461074,
+  "lng": 127.14894257701431,
   "region": "other",
   "district": "천안시",
   "vibes": [
@@ -1361,8 +1361,8 @@
   "stations": [
    "아산"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 36.7921165665983,
+  "lng": 127.104076682696,
   "region": "other",
   "district": "아산시",
   "vibes": [
@@ -1390,8 +1390,8 @@
   "stations": [
    "온양온천"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 36.7805448837693,
+  "lng": 127.003181472942,
   "region": "other",
   "district": "아산시",
   "vibes": [
@@ -1419,8 +1419,8 @@
   "stations": [
    "판교"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.39477752734142,
+  "lng": 127.11119782955879,
   "region": "gyeonggi",
   "district": "성남시",
   "vibes": [
@@ -1448,8 +1448,8 @@
   "stations": [
    "정자"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3661737923199,
+  "lng": 127.108097457244,
   "region": "gyeonggi",
   "district": "성남시",
   "vibes": [
@@ -1477,8 +1477,8 @@
   "stations": [
    "서현"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3850154269126,
+  "lng": 127.123431479636,
   "region": "gyeonggi",
   "district": "성남시",
   "vibes": [
@@ -1506,8 +1506,8 @@
   "stations": [
    "수내"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3784687674046,
+  "lng": 127.114288846291,
   "region": "gyeonggi",
   "district": "성남시",
   "vibes": [
@@ -1535,8 +1535,8 @@
   "stations": [
    "미금"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.35007159880101,
+  "lng": 127.10900662549734,
   "region": "gyeonggi",
   "district": "성남시",
   "vibes": [
@@ -1564,8 +1564,8 @@
   "stations": [
    "죽전"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3243773830569,
+  "lng": 127.107505020642,
   "region": "gyeonggi",
   "district": "용인시",
   "vibes": [
@@ -1593,8 +1593,8 @@
   "stations": [
    "기흥"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.27545287699772,
+  "lng": 127.11704645705142,
   "region": "gyeonggi",
   "district": "용인시",
   "vibes": [
@@ -1622,8 +1622,8 @@
   "stations": [
    "야탑"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4113736407028,
+  "lng": 127.128742990837,
   "region": "gyeonggi",
   "district": "성남시",
   "vibes": [
@@ -1651,8 +1651,8 @@
   "stations": [
    "모란"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4340382896277,
+  "lng": 127.129970457799,
   "region": "gyeonggi",
   "district": "성남시",
   "vibes": [
@@ -1680,8 +1680,8 @@
   "stations": [
    "안양"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4016838636508,
+  "lng": 126.922729807594,
   "region": "gyeonggi",
   "district": "안양시",
   "vibes": [
@@ -1709,8 +1709,8 @@
   "stations": [
    "범계"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3897837540429,
+  "lng": 126.950783269518,
   "region": "gyeonggi",
   "district": "안양시",
   "vibes": [
@@ -1738,8 +1738,8 @@
   "stations": [
    "평촌"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.39423950914369,
+  "lng": 126.9638080221341,
   "region": "gyeonggi",
   "district": "안양시",
   "vibes": [
@@ -1767,8 +1767,8 @@
   "stations": [
    "인덕원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4014941709597,
+  "lng": 126.976679855187,
   "region": "gyeonggi",
   "district": "안양시",
   "vibes": [
@@ -1796,8 +1796,8 @@
   "stations": [
    "금정"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.37246820714397,
+  "lng": 126.94347315682283,
   "region": "gyeonggi",
   "district": "군포시",
   "vibes": [
@@ -1825,8 +1825,8 @@
   "stations": [
    "산본"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3580193085257,
+  "lng": 126.933046329836,
   "region": "gyeonggi",
   "district": "군포시",
   "vibes": [
@@ -1854,8 +1854,8 @@
   "stations": [
    "광명사거리"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4792983082726,
+  "lng": 126.854873735158,
   "region": "gyeonggi",
   "district": "광명시",
   "vibes": [
@@ -1883,8 +1883,8 @@
   "stations": [
    "철산"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4761928424537,
+  "lng": 126.868211027014,
   "region": "gyeonggi",
   "district": "광명시",
   "vibes": [
@@ -1912,8 +1912,8 @@
   "stations": [
    "중앙"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.31599451967913,
+  "lng": 126.83883035405907,
   "region": "gyeonggi",
   "district": "안산시",
   "vibes": [
@@ -1941,8 +1941,8 @@
   "stations": [
    "한대앞"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.309429480381965,
+  "lng": 126.85402320176591,
   "region": "gyeonggi",
   "district": "안산시",
   "vibes": [
@@ -1970,8 +1970,8 @@
   "stations": [
    "시흥대야"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4500998726813,
+  "lng": 126.792993796201,
   "region": "gyeonggi",
   "district": "시흥시",
   "vibes": [
@@ -1999,8 +1999,8 @@
   "stations": [
    "월곶"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3918207044367,
+  "lng": 126.742707561155,
   "region": "gyeonggi",
   "district": "시흥시",
   "vibes": [
@@ -2028,8 +2028,8 @@
   "stations": [
    "소래포구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4009402347666,
+  "lng": 126.733492081979,
   "region": "incheon",
   "district": "남동구",
   "vibes": [
@@ -2057,8 +2057,8 @@
   "stations": [
    "부천"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.483989787369545,
+  "lng": 126.78308287157131,
   "region": "gyeonggi",
   "district": "부천시",
   "vibes": [
@@ -2086,8 +2086,8 @@
   "stations": [
    "상동"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.50578860265,
+  "lng": 126.753192450274,
   "region": "gyeonggi",
   "district": "부천시",
   "vibes": [
@@ -2115,8 +2115,8 @@
   "stations": [
    "부평"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4894490429055,
+  "lng": 126.724331088618,
   "region": "incheon",
   "district": "부평구",
   "vibes": [
@@ -2144,8 +2144,8 @@
   "stations": [
    "인천시청"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.45773583769292,
+  "lng": 126.70223575350143,
   "region": "incheon",
   "district": "남동구",
   "vibes": [
@@ -2173,8 +2173,8 @@
   "stations": [
    "주안"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.46505238644672,
+  "lng": 126.67996793218974,
   "region": "incheon",
   "district": "미추홀구",
   "vibes": [
@@ -2202,8 +2202,8 @@
   "stations": [
    "인천"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.476166712082836,
+  "lng": 126.61682219568799,
   "region": "incheon",
   "district": "중구(인천)",
   "vibes": [
@@ -2231,8 +2231,8 @@
   "stations": [
    "동인천"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.475402366741136,
+  "lng": 126.63261605851727,
   "region": "incheon",
   "district": "중구(인천)",
   "vibes": [
@@ -2260,8 +2260,8 @@
   "stations": [
    "계양"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57177084709832,
+  "lng": 126.73627367694554,
   "region": "incheon",
   "district": "계양구",
   "vibes": [
@@ -2289,8 +2289,8 @@
   "stations": [
    "센트럴파크"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3928455432657,
+  "lng": 126.634988814949,
   "region": "incheon",
   "district": "연수구",
   "vibes": [
@@ -2318,8 +2318,8 @@
   "stations": [
    "인천대입구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3862063921103,
+  "lng": 126.639542234479,
   "region": "incheon",
   "district": "연수구",
   "vibes": [
@@ -2347,8 +2347,8 @@
   "stations": [
    "청라국제도시"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.55646363416569,
+  "lng": 126.62465954982133,
   "region": "incheon",
   "district": "서구(인천)",
   "vibes": [
@@ -2376,8 +2376,8 @@
   "stations": [
    "검단사거리"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.6016603285598,
+  "lng": 126.65643839685526,
   "region": "incheon",
   "district": "서구(인천)",
   "vibes": [
@@ -2405,8 +2405,8 @@
   "stations": [
    "구래"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.64539340715656,
+  "lng": 126.62857604330732,
   "region": "gyeonggi",
   "district": "김포시",
   "vibes": [
@@ -2434,8 +2434,8 @@
   "stations": [
    "의정부"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.7383624923599,
+  "lng": 127.045956826767,
   "region": "gyeonggi",
   "district": "의정부시",
   "vibes": [
@@ -2463,8 +2463,8 @@
   "stations": [
    "회룡"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.7238058806629,
+  "lng": 127.047295368138,
   "region": "gyeonggi",
   "district": "의정부시",
   "vibes": [
@@ -2492,8 +2492,8 @@
   "stations": [
    "정발산"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.659480619983,
+  "lng": 126.773405960872,
   "region": "gyeonggi",
   "district": "고양시",
   "vibes": [
@@ -2521,8 +2521,8 @@
   "stations": [
    "주엽"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.6701494878278,
+  "lng": 126.761263524195,
   "region": "gyeonggi",
   "district": "고양시",
   "vibes": [
@@ -2550,8 +2550,8 @@
   "stations": [
    "마두"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.65224113444557,
+  "lng": 126.77761059652867,
   "region": "gyeonggi",
   "district": "고양시",
   "vibes": [
@@ -2579,8 +2579,8 @@
   "stations": [
    "백석"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.6429623651607,
+  "lng": 126.788131509803,
   "region": "gyeonggi",
   "district": "고양시",
   "vibes": [
@@ -2608,8 +2608,8 @@
   "stations": [
    "화정"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.6346440058753,
+  "lng": 126.832688422366,
   "region": "gyeonggi",
   "district": "고양시",
   "vibes": [
@@ -2637,8 +2637,8 @@
   "stations": [
    "행신"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.612121606726944,
+  "lng": 126.83428827682994,
   "region": "gyeonggi",
   "district": "고양시",
   "vibes": [
@@ -2666,8 +2666,8 @@
   "stations": [
    "대곡"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.63169736298744,
+  "lng": 126.81093112718072,
   "region": "gyeonggi",
   "district": "고양시",
   "vibes": [
@@ -2695,8 +2695,8 @@
   "stations": [
    "운정"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.72560181256856,
+  "lng": 126.76716330229101,
   "region": "gyeonggi",
   "district": "파주시",
   "vibes": [
@@ -2724,8 +2724,8 @@
   "stations": [
    "금촌"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.7662265030421,
+  "lng": 126.774633255205,
   "region": "gyeonggi",
   "district": "파주시",
   "vibes": [
@@ -2753,8 +2753,8 @@
   "stations": [
    "구리"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.603268938528196,
+  "lng": 127.14335098072823,
   "region": "gyeonggi",
   "district": "구리시",
   "vibes": [
@@ -2782,8 +2782,8 @@
   "stations": [
    "도농"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.6087726045416,
+  "lng": 127.161178663222,
   "region": "gyeonggi",
   "district": "남양주시",
   "vibes": [
@@ -2811,8 +2811,8 @@
   "stations": [
    "별내"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.642067071704496,
+  "lng": 127.1269691476328,
   "region": "gyeonggi",
   "district": "남양주시",
   "vibes": [
@@ -2840,8 +2840,8 @@
   "stations": [
    "미사"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.562991348199,
+  "lng": 127.192490980441,
   "region": "gyeonggi",
   "district": "하남시",
   "vibes": [
@@ -2869,8 +2869,8 @@
   "stations": [
    "하남풍산"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5522898049699,
+  "lng": 127.204006631381,
   "region": "gyeonggi",
   "district": "하남시",
   "vibes": [
@@ -2898,8 +2898,8 @@
   "stations": [
    "경기광주"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.3989438131636,
+  "lng": 127.253282668137,
   "region": "gyeonggi",
   "district": "광주시",
   "vibes": [
@@ -2927,8 +2927,8 @@
   "stations": [
    "이천"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.264225761758865,
+  "lng": 127.44216788016918,
   "region": "gyeonggi",
   "district": "이천시",
   "vibes": [
@@ -2956,8 +2956,8 @@
   "stations": [
    "춘천"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.884512737384,
+  "lng": 127.716698593345,
   "region": "other",
   "district": "춘천시",
   "vibes": [
@@ -2985,8 +2985,8 @@
   "stations": [
    "남춘천"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.8640466747977,
+  "lng": 127.723850659304,
   "region": "other",
   "district": "춘천시",
   "vibes": [
@@ -3014,8 +3014,8 @@
   "stations": [
    "가평"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.8145200514507,
+  "lng": 127.51073942455,
   "region": "gyeonggi",
   "district": "가평군",
   "vibes": [
@@ -3043,8 +3043,8 @@
   "stations": [
    "양평"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5255796429707,
+  "lng": 126.886419282885,
   "region": "gyeonggi",
   "district": "양평군",
   "vibes": [
@@ -3072,8 +3072,8 @@
   "stations": [
    "삼성"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.508822740225305,
+  "lng": 127.06302321147605,
   "region": "seoul",
   "district": "강남구",
   "seoulCitydataName": "강남 MICE 관광특구",
@@ -3104,8 +3104,8 @@
   "stations": [
    "동대문"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57166940579655,
+  "lng": 127.0106338108367,
   "region": "seoul",
   "district": "중구",
   "seoulCitydataName": "동대문 관광특구",
@@ -3135,8 +3135,8 @@
   "stations": [
    "잠실"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.51331105877401,
+  "lng": 127.10023101886318,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "잠실 관광특구",
@@ -3168,8 +3168,8 @@
   "stations": [
    "경복궁"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5758061234865,
+  "lng": 126.973691352767,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "경복궁",
@@ -3200,8 +3200,8 @@
   "stations": [
    "시청"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.56534539636417,
+  "lng": 126.97719821079865,
   "region": "seoul",
   "district": "중구",
   "seoulCitydataName": "광화문·덕수궁",
@@ -3232,8 +3232,8 @@
   "stations": [
    "종각"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.570227990912244,
+  "lng": 126.98315081716676,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "보신각",
@@ -3263,8 +3263,8 @@
   "stations": [
    "암사"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.55015818096496,
+  "lng": 127.12754072968517,
   "region": "seoul",
   "district": "강동구",
   "seoulCitydataName": "서울 암사동 유적",
@@ -3294,8 +3294,8 @@
   "stations": [
    "종로3가"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.570420844523,
+  "lng": 126.992153252476,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "창덕궁·종묘",
@@ -3326,8 +3326,8 @@
   "stations": [
    "가산디지털단지"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4803959660982,
+  "lng": 126.882661758356,
   "region": "seoul",
   "district": "금천구",
   "seoulCitydataName": "가산디지털단지역",
@@ -3353,8 +3353,8 @@
   "stations": [
    "고덕"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.55504766830918,
+  "lng": 127.15416500963447,
   "region": "seoul",
   "district": "강동구",
   "seoulCitydataName": "고덕역",
@@ -3383,8 +3383,8 @@
   "stations": [
    "구로디지털단지"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4852605752505,
+  "lng": 126.901473080039,
   "region": "seoul",
   "district": "구로구",
   "seoulCitydataName": "구로디지털단지역",
@@ -3414,8 +3414,8 @@
   "stations": [
    "구로"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.50334155631282,
+  "lng": 126.88230806229326,
   "region": "seoul",
   "district": "구로구",
   "seoulCitydataName": "구로역",
@@ -3444,8 +3444,8 @@
   "stations": [
    "군자"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.557151488837924,
+  "lng": 127.0795106156054,
   "region": "seoul",
   "district": "광진구",
   "seoulCitydataName": "군자역",
@@ -3475,8 +3475,8 @@
   "stations": [
    "대림"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4933099444417,
+  "lng": 126.894931036051,
   "region": "seoul",
   "district": "영등포구",
   "seoulCitydataName": "대림역",
@@ -3506,8 +3506,8 @@
   "stations": [
    "동대문"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57166940579655,
+  "lng": 127.0106338108367,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "동대문역",
@@ -3537,8 +3537,8 @@
   "stations": [
    "미아사거리"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.61327836400571,
+  "lng": 127.03008663628454,
   "region": "seoul",
   "district": "강북구",
   "seoulCitydataName": "미아사거리역",
@@ -3568,8 +3568,8 @@
   "stations": [
    "발산"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.558677743241596,
+  "lng": 126.83773640693936,
   "region": "seoul",
   "district": "강서구",
   "seoulCitydataName": "발산역",
@@ -3599,8 +3599,8 @@
   "stations": [
    "삼각지"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5344393447708,
+  "lng": 126.972922951307,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "삼각지역",
@@ -3632,8 +3632,8 @@
   "stations": [
    "서울대입구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4812845080678,
+  "lng": 126.952713197762,
   "region": "seoul",
   "district": "관악구",
   "seoulCitydataName": "서울대입구역",
@@ -3662,8 +3662,8 @@
   "stations": [
    "마곡나루"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5667126094974,
+  "lng": 126.827420928424,
   "region": "seoul",
   "district": "강서구",
   "seoulCitydataName": "서울식물원·마곡나루역",
@@ -3695,8 +3695,8 @@
   "stations": [
    "서울역"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5554875216741,
+  "lng": 126.972636930856,
   "region": "seoul",
   "district": "중구",
   "seoulCitydataName": "서울역",
@@ -3726,8 +3726,8 @@
   "stations": [
    "선릉"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.505167825521674,
+  "lng": 127.04870992465413,
   "region": "seoul",
   "district": "강남구",
   "seoulCitydataName": "선릉역",
@@ -3757,8 +3757,8 @@
   "stations": [
    "성신여대입구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.59296812939267,
+  "lng": 127.0171260607647,
   "region": "seoul",
   "district": "성북구",
   "seoulCitydataName": "성신여대입구역",
@@ -3786,8 +3786,8 @@
   "stations": [
    "수유"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.63788539420793,
+  "lng": 127.02550910860451,
   "region": "seoul",
   "district": "강북구",
   "seoulCitydataName": "수유역",
@@ -3816,8 +3816,8 @@
   "stations": [
    "신논현"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.504811111562,
+  "lng": 127.025492036104,
   "region": "seoul",
   "district": "강남구",
   "seoulCitydataName": "신논현역·논현역",
@@ -3847,8 +3847,8 @@
   "stations": [
    "신도림"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.508908482648,
+  "lng": 126.891312500851,
   "region": "seoul",
   "district": "구로구",
   "seoulCitydataName": "신도림역",
@@ -3878,8 +3878,8 @@
   "stations": [
    "양재"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.48457681195669,
+  "lng": 127.03416413380752,
   "region": "seoul",
   "district": "서초구",
   "seoulCitydataName": "양재역",
@@ -3909,8 +3909,8 @@
   "stations": [
    "연신내"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.61920414913163,
+  "lng": 126.92110296894133,
   "region": "seoul",
   "district": "은평구",
   "seoulCitydataName": "연신내역",
@@ -3936,8 +3936,8 @@
   "stations": [
    "오목교"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5245340839144,
+  "lng": 126.875307312696,
   "region": "seoul",
   "district": "양천구",
   "seoulCitydataName": "오목교역·목동운동장",
@@ -3965,8 +3965,8 @@
   "stations": [
    "이태원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5345252050511,
+  "lng": 126.994333861918,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "이태원역",
@@ -3997,8 +3997,8 @@
   "stations": [
    "장지"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4786316933099,
+  "lng": 127.12617656737,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "장지역",
@@ -4028,8 +4028,8 @@
   "stations": [
    "장한평"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5616038910656,
+  "lng": 127.06370373106944,
   "region": "seoul",
   "district": "동대문구",
   "seoulCitydataName": "장한평역",
@@ -4057,8 +4057,8 @@
   "stations": [
    "천호"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5385112120297,
+  "lng": 127.12392845044,
   "region": "seoul",
   "district": "강동구",
   "seoulCitydataName": "천호역",
@@ -4089,8 +4089,8 @@
   "stations": [
    "총신대입구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4867995957995,
+  "lng": 126.982211871752,
   "region": "seoul",
   "district": "동작구",
   "seoulCitydataName": "총신대입구(이수)역",
@@ -4120,8 +4120,8 @@
   "stations": [
    "충정로"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.55976328822766,
+  "lng": 126.96449207476172,
   "region": "seoul",
   "district": "서대문구",
   "seoulCitydataName": "충정로역",
@@ -4150,8 +4150,8 @@
   "stations": [
    "홍대입구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5568707448873,
+  "lng": 126.923778562273,
   "region": "seoul",
   "district": "마포구",
   "seoulCitydataName": "홍대입구역(2호선)",
@@ -4183,8 +4183,8 @@
   "stations": [
    "회기"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5897962196601,
+  "lng": 127.058048369273,
   "region": "seoul",
   "district": "동대문구",
   "seoulCitydataName": "회기역",
@@ -4213,8 +4213,8 @@
   "stations": [
    "가락시장"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4930992522183,
+  "lng": 127.118262745146,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "가락시장",
@@ -4243,8 +4243,8 @@
   "stations": [
    "종로5가"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57097610838373,
+  "lng": 127.00153834521934,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "광장(전통)시장",
@@ -4274,8 +4274,8 @@
   "stations": [
    "김포공항"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.56196757232288,
+  "lng": 126.80191361988808,
   "region": "seoul",
   "district": "강서구",
   "seoulCitydataName": "김포공항",
@@ -4305,8 +4305,8 @@
   "stations": [
    "노량진"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5135856714992,
+  "lng": 126.940893179777,
   "region": "seoul",
   "district": "동작구",
   "seoulCitydataName": "노량진",
@@ -4336,8 +4336,8 @@
   "stations": [
    "시청"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.56534539636417,
+  "lng": 126.97719821079865,
   "region": "seoul",
   "district": "중구",
   "seoulCitydataName": "덕수궁길·정동길",
@@ -4368,8 +4368,8 @@
   "stations": [
    "경복궁"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5758061234865,
+  "lng": 126.973691352767,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "서촌",
@@ -4401,8 +4401,8 @@
   "stations": [
    "쌍문"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.6485426057036,
+  "lng": 127.03465609756,
   "region": "seoul",
   "district": "도봉구",
   "seoulCitydataName": "쌍문역",
@@ -4429,8 +4429,8 @@
   "stations": [
    "신용산"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5292591489375,
+  "lng": 126.967965039183,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "용리단길",
@@ -4462,8 +4462,8 @@
   "stations": [
    "녹사평"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5347227952064,
+  "lng": 126.9865496751,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "이태원 앤틱가구거리",
@@ -4493,8 +4493,8 @@
   "stations": [
    "안국"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57650192060523,
+  "lng": 126.98542143228659,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "인사동",
@@ -4526,8 +4526,8 @@
   "stations": [
    "창동"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.6533385121404,
+  "lng": 127.047644999036,
   "region": "seoul",
   "district": "도봉구",
   "seoulCitydataName": "창동 신경제 중심지",
@@ -4555,8 +4555,8 @@
   "stations": [
    "청담"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.519455579961,
+  "lng": 127.053717937903,
   "region": "seoul",
   "district": "강남구",
   "seoulCitydataName": "청담동 명품거리",
@@ -4587,8 +4587,8 @@
   "stations": [
    "청량리"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.580037056302906,
+  "lng": 127.04472723023305,
   "region": "seoul",
   "district": "동대문구",
   "seoulCitydataName": "청량리 제기동 일대 전통시장",
@@ -4616,8 +4616,8 @@
   "stations": [
    "녹사평"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5347227952064,
+  "lng": 126.9865496751,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "해방촌·경리단길",
@@ -4649,8 +4649,8 @@
   "stations": [
    "디지털미디어시티"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57601374718818,
+  "lng": 126.90127778415635,
   "region": "seoul",
   "district": "마포구",
   "seoulCitydataName": "DMC(디지털미디어시티)",
@@ -4680,8 +4680,8 @@
   "stations": [
    "개화"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5783445148797,
+  "lng": 126.796891362602,
   "region": "seoul",
   "district": "강서구",
   "seoulCitydataName": "강서한강공원",
@@ -4710,8 +4710,8 @@
   "stations": [
    "구일"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.496254517687,
+  "lng": 126.86969110539,
   "region": "seoul",
   "district": "구로구",
   "seoulCitydataName": "고척돔",
@@ -4740,8 +4740,8 @@
   "stations": [
    "광나루"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5452991715677,
+  "lng": 127.103521464507,
   "region": "seoul",
   "district": "강동구",
   "seoulCitydataName": "광나루한강공원",
@@ -4770,8 +4770,8 @@
   "stations": [
    "광화문"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57164772321996,
+  "lng": 126.97649672672797,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "광화문광장",
@@ -4802,8 +4802,8 @@
   "stations": [
    "월드컵경기장"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5696355653344,
+  "lng": 126.899098148061,
   "region": "seoul",
   "district": "마포구",
   "seoulCitydataName": "난지한강공원",
@@ -4832,8 +4832,8 @@
   "stations": [
    "명동"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.56096526943837,
+  "lng": 126.98640235001736,
   "region": "seoul",
   "district": "중구",
   "seoulCitydataName": "남산공원",
@@ -4864,8 +4864,8 @@
   "stations": [
    "노들"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5126721234205,
+  "lng": 126.953096069577,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "노들섬",
@@ -4896,8 +4896,8 @@
   "stations": [
    "뚝섬유원지"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.53155927720518,
+  "lng": 127.06679509976304,
   "region": "seoul",
   "district": "광진구",
   "seoulCitydataName": "뚝섬한강공원",
@@ -4927,8 +4927,8 @@
   "stations": [
    "고속터미널"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.50454885557265,
+  "lng": 127.00512100872538,
   "region": "seoul",
   "district": "서초구",
   "seoulCitydataName": "반포한강공원",
@@ -4958,8 +4958,8 @@
   "stations": [
    "미아사거리"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.61327836400571,
+  "lng": 127.03008663628454,
   "region": "seoul",
   "district": "강북구",
   "seoulCitydataName": "북서울꿈의숲",
@@ -4987,8 +4987,8 @@
   "stations": [
    "서초"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4918499338918,
+  "lng": 127.007662120039,
   "region": "seoul",
   "district": "서초구",
   "seoulCitydataName": "서리풀공원·몽마르뜨공원",
@@ -5017,8 +5017,8 @@
   "stations": [
    "시청"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.56534539636417,
+  "lng": 126.97719821079865,
   "region": "seoul",
   "district": "중구",
   "vibes": [
@@ -5047,8 +5047,8 @@
   "stations": [
    "대공원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4360557449009,
+  "lng": 127.006752481821,
   "region": "gyeonggi",
   "district": "과천시",
   "seoulCitydataName": "서울대공원",
@@ -5074,8 +5074,8 @@
   "stations": [
    "아차산"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.55224917071854,
+  "lng": 127.08956495447913,
   "region": "seoul",
   "district": "광진구",
   "seoulCitydataName": "아차산",
@@ -5104,8 +5104,8 @@
   "stations": [
    "선유도"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.53815865606546,
+  "lng": 126.89333386450167,
   "region": "seoul",
   "district": "영등포구",
   "seoulCitydataName": "양화한강공원",
@@ -5135,8 +5135,8 @@
   "stations": [
    "어린이대공원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.54796087622509,
+  "lng": 127.07465525507352,
   "region": "seoul",
   "district": "광진구",
   "seoulCitydataName": "어린이대공원",
@@ -5165,8 +5165,8 @@
   "stations": [
    "월드컵경기장"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5696355653344,
+  "lng": 126.899098148061,
   "region": "seoul",
   "district": "마포구",
   "seoulCitydataName": "월드컵공원",
@@ -5195,8 +5195,8 @@
   "stations": [
    "응봉"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5499526279456,
+  "lng": 127.034483653629,
   "region": "seoul",
   "district": "성동구",
   "seoulCitydataName": "응봉산",
@@ -5225,8 +5225,8 @@
   "stations": [
    "이촌"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.52241291408466,
+  "lng": 126.97354382085399,
   "region": "seoul",
   "district": "용산구",
   "seoulCitydataName": "이촌한강공원",
@@ -5255,8 +5255,8 @@
   "stations": [
    "종합운동장"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5111446632705,
+  "lng": 127.073849447402,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "잠실종합운동장",
@@ -5285,8 +5285,8 @@
   "stations": [
    "잠실새내"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5116263587296,
+  "lng": 127.086314327913,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "잠실한강공원",
@@ -5315,8 +5315,8 @@
   "stations": [
    "잠원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5128899169357,
+  "lng": 127.011419491429,
   "region": "seoul",
   "district": "서초구",
   "seoulCitydataName": "잠원한강공원",
@@ -5345,8 +5345,8 @@
   "stations": [
    "청계산입구"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4483547387397,
+  "lng": 127.054720327179,
   "region": "seoul",
   "district": "서초구",
   "seoulCitydataName": "청계산",
@@ -5375,8 +5375,8 @@
   "stations": [
    "경복궁"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5758061234865,
+  "lng": 126.973691352767,
   "region": "seoul",
   "district": "종로구",
   "vibes": [
@@ -5405,8 +5405,8 @@
   "stations": [
    "시청"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.56534539636417,
+  "lng": 126.97719821079865,
   "region": "seoul",
   "district": "중구",
   "seoulCitydataName": "북창동 먹자골목",
@@ -5436,8 +5436,8 @@
   "stations": [
    "회현"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.55876114587941,
+  "lng": 126.9784372569283,
   "region": "seoul",
   "district": "중구",
   "seoulCitydataName": "남대문시장",
@@ -5467,8 +5467,8 @@
   "stations": [
    "신정네거리"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5202231231721,
+  "lng": 126.852889567642,
   "region": "seoul",
   "district": "양천구",
   "seoulCitydataName": "신정네거리역",
@@ -5495,8 +5495,8 @@
   "stations": [
    "잠실"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.51331105877401,
+  "lng": 127.10023101886318,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "잠실역",
@@ -5526,8 +5526,8 @@
   "stations": [
    "석촌"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5054141216925,
+  "lng": 127.107004062699,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "송리단길·호수단길",
@@ -5558,8 +5558,8 @@
   "stations": [
    "보라매공원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.4954456720422,
+  "lng": 126.918140532784,
   "region": "seoul",
   "district": "동작구",
   "seoulCitydataName": "보라매공원",
@@ -5588,8 +5588,8 @@
   "stations": [
    "독립문"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57446627898665,
+  "lng": 126.95791371132584,
   "region": "seoul",
   "district": "서대문구",
   "seoulCitydataName": "서대문독립공원",
@@ -5619,8 +5619,8 @@
   "stations": [
    "올림픽공원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5163389870117,
+  "lng": 127.130963675401,
   "region": "seoul",
   "district": "송파구",
   "seoulCitydataName": "올림픽공원",
@@ -5651,8 +5651,8 @@
   "stations": [
    "홍제"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5887953806088,
+  "lng": 126.944158007985,
   "region": "seoul",
   "district": "서대문구",
   "seoulCitydataName": "홍제폭포",
@@ -5681,8 +5681,8 @@
   "stations": [
    "혜화"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.58204391787134,
+  "lng": 127.00194500977393,
   "region": "seoul",
   "district": "종로구",
   "vibes": [
@@ -5711,8 +5711,8 @@
   "stations": [
    "문래"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5179757181801,
+  "lng": 126.894778820701,
   "region": "seoul",
   "district": "영등포구",
   "vibes": [
@@ -5744,8 +5744,8 @@
   "stations": [
    "망원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5560826563712,
+  "lng": 126.910094329982,
   "region": "seoul",
   "district": "마포구",
   "vibes": [
@@ -5775,8 +5775,8 @@
   "stations": [
    "상수"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.54776618366393,
+  "lng": 126.92242989321456,
   "region": "seoul",
   "district": "마포구",
   "vibes": [
@@ -5807,8 +5807,8 @@
   "stations": [
    "을지로3가"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.56629149790628,
+  "lng": 126.99098443539428,
   "region": "seoul",
   "district": "중구",
   "vibes": [
@@ -5838,8 +5838,8 @@
   "stations": [
    "노원"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.6563403513278,
+  "lng": 127.063449137455,
   "region": "seoul",
   "district": "노원구",
   "vibes": [
@@ -5865,8 +5865,8 @@
   "stations": [
    "혜화"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.58204391787134,
+  "lng": 127.00194500977393,
   "region": "seoul",
   "district": "종로구",
   "vibes": [
@@ -5896,8 +5896,8 @@
   "stations": [
    "신촌"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.555198169366435,
+  "lng": 126.93698075993808,
   "region": "seoul",
   "district": "서대문구",
   "seoulCitydataName": "신촌 스타광장",
@@ -5928,8 +5928,8 @@
   "stations": [
    "오목교"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5245340839144,
+  "lng": 126.875307312696,
   "region": "seoul",
   "district": "양천구",
   "seoulCitydataName": "안양천",
@@ -5957,8 +5957,8 @@
   "stations": [
    "여의나루"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.5271469489465,
+  "lng": 126.93298596744,
   "region": "seoul",
   "district": "영등포구",
   "seoulCitydataName": "여의서로",
@@ -5988,8 +5988,8 @@
   "stations": [
    "안국"
   ],
-  "lat": null,
-  "lng": null,
+  "lat": 37.57650192060523,
+  "lng": 126.98542143228659,
   "region": "seoul",
   "district": "종로구",
   "seoulCitydataName": "송현녹지광장",

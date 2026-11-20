@@ -348,6 +348,7 @@ geueoman-app/
 ├─ scripts/
 │  ├─ extract-landing-data.ts   # ../index.html → edges.json, hotspots draft
 │  ├─ build-stations.ts         # station coordinates
+│  ├─ fill-hotspot-coords.ts    # hotspot lat/lng from stations.json (build-hotspots.ts is one-time: it overwrites)
 │  └─ check-apis.ts             # live check of every key/quota/IP rule
 ├─ src/
 │  ├─ app/
@@ -450,14 +451,14 @@ Each phase has an exit condition. Update checkboxes as you go.
 
 ### Day 1 — Setup & keys
 - [x] Next.js + TS + Tailwind + shadcn + Vitest + Playwright scaffold, `pnpm dev` runs
-- [ ] Keys: Seoul Open Data, Kakao (REST + JS, domain), ODsay, Supabase. (TourAPI, Anthropic, search: day 8)
-- [ ] `scripts/check-apis.ts` passes; ODsay key mode decided (Web key vs proxy)
+- [x] Keys: Seoul Open Data, Kakao (REST + JS, domain), ODsay, Supabase. (TourAPI, Anthropic, search: day 8)
+- [x] `scripts/check-apis.ts` passes; ODsay key mode decided (Web key vs proxy)
 - Exit: check script green, Vercel preview deploy live
 
 ### Day 2 — Data
 - [x] `extract-landing-data.ts` → `edges.json` (640 stations asserted)
-- [ ] `build-stations.ts` → coordinates for all stations (misses listed and fixed)
-- [x] `hotspots.json` merged (104 + 121, deduped, districts, tags) — 196 places; metro tags + Seoul API names need review
+- [x] `build-stations.ts` → coordinates for all stations (misses listed and fixed)
+- [x] `hotspots.json` merged (104 + 121, deduped, districts, tags) — 200 places; Seoul API names verified against the official 121 list; metro tags need review
 - Exit: test "every hotspot station exists in graph" passes
 
 ### Day 3 — Engine

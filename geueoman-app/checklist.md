@@ -7,9 +7,9 @@
 
 ## 1. 키 발급 (본인)
 - [x] 서울 열린데이터광장 인증키 (실시간 도시데이터) — `.env.local`, 혼잡도·문화행사 둘 다 확인
-- [!] 카카오 REST 키 · JavaScript 키 (`http://localhost:3000` 도메인 등록) — 키 입력됨, 앱에서 카카오맵 사용 설정 켜야 함 (403 OPEN_MAP_AND_LOCAL)
+- [x] 카카오 REST 키 · JavaScript 키 (`http://localhost:3000` 도메인 등록) — 배포 후 실제 도메인 추가 등록
 - [x] ODsay 키 (Server / Web 중 선택) — Web 키, localhost 동작 확인
-- [!] Supabase 프로젝트 (URL, anon, service role) — 키 연결 확인, `0001_init.sql` 실행 필요
+- [x] Supabase 프로젝트 (URL, anon, service role) — 테이블 생성 확인
 - [!] Vercel 계정 + GitHub 저장소 — 본인 계정 필요
 
 ## 2. 프로젝트 세팅
@@ -21,13 +21,13 @@
 - [!] Vercel 미리보기 배포 — Vercel 계정 필요
 
 ## 3. API 연결 확인
-- [!] `scripts/check-apis.ts`: 서울 혼잡도, 카카오 키워드·카테고리, ODsay 경로, Supabase — 스크립트 완료(`pnpm check:apis`), 키 발급 후 실행
+- [x] `scripts/check-apis.ts`: 서울 혼잡도, 카카오 키워드·카테고리, ODsay 경로, Supabase — 전부 ✔ (TourAPI는 2주차)
 - [x] 서울 API 응답 필드명 정리 — 실제 응답과 zod 스키마 일치 확인 (citydata_ppltn, culturalEventInfo)
 - [x] ODsay 키 방식 결정 → §12 기록 — Web 키 (배포 도메인을 ODsay에 추가 등록)
 
 ## 4. 데이터
 - [x] 랜딩 `EDGES` → `data/subway/edges.json` (노선 24, 역 640)
-- [!] 역 좌표 → `data/subway/stations.json` — 스크립트 준비됨(`pnpm data:stations`), 카카오 REST 키 필요
+- [x] 역 좌표 → `data/subway/stations.json` — 640역, 인접역 거리 검증 통과. 운동장·송담대 = 현 용인중앙시장역 (별칭 추가)
 - [x] 후보 장소 150~200곳 + 태그 → `data/hotspots.json` (§6.2) — 200곳, 실시간 119곳은 공식 121장소 목록과 일치(테스트). 검토 필요: 수도권 72곳 태그는 랜딩 기본값
 
 ## 5. 추천 엔진 (§7)
@@ -48,13 +48,13 @@
 
 ## 7. 메인 화면 (§4.2)
 - [x] 디자인 방향 결정 (§13) — 잠정: 밝은 종이색 + 코랄 포인트, Pretendard (§12 기록, 바꾸려면 `globals.css` 토큰만 수정)
-- [x] 출발역 입력 + 현재 위치 + 추가 (현재 위치는 역 좌표 생성 후 동작)
+- [x] 출발역 입력 + 현재 위치 + 추가
 - [x] 칩: 언제 / 뭐 해 / 예산 / 나잇대
 - [x] 추천 버튼
 
 ## 8. 결과 화면 (§4.3)
 - [x] 장소 카드 3개 (혼잡, 이동시간, 이유, 태그, 선택 체크)
-- [x] 코스 시트 (지도, 코스, 교체, 경로) — 지도·코스 장소는 카카오 키, 경로는 ODsay 키 넣으면 표시 (없으면 추정/카카오맵 링크)
+- [x] 코스 시트 (지도, 코스, 교체, 경로) — 카카오 코스·ODsay 실제 경로 동작 확인
 - [x] 다트
 - [x] 로딩 · 결과 없음 · 오류 상태
 

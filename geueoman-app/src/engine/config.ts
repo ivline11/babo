@@ -60,6 +60,7 @@ export const STATION_ALIAS: Record<string, string> = {
   건대: "건대입구",
   서울대: "서울대입구",
   고터: "고속터미널",
+  용인중앙시장: "운동장·송담대", // renamed (Everline)
 };
 
 const C = (code: "FD6" | "CE7" | "AT4" | "CT1", label: string, keyword?: string): SlotKind => ({ type: "category", code, label, keyword });
