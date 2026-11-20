@@ -1,0 +1,1198 @@
+[
+ {
+  "name": "홍대 관광특구",
+  "label": "홍대",
+  "st": "홍대입구",
+  "base": 4,
+  "p": 2,
+  "v": "food cafe drink shop",
+  "ag": 2,
+  "alt": [
+   "연남동",
+   "합정역",
+   "망원한강공원"
+  ]
+ },
+ {
+  "name": "연남동",
+  "label": "연남동",
+  "st": "홍대입구",
+  "base": 3,
+  "p": 2,
+  "v": "food cafe date",
+  "ag": 2,
+  "alt": [
+   "합정역",
+   "망원한강공원"
+  ]
+ },
+ {
+  "name": "합정역",
+  "label": "합정",
+  "st": "합정",
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink date",
+  "ag": 2,
+  "alt": [
+   "연남동",
+   "망원한강공원"
+  ]
+ },
+ {
+  "name": "망원한강공원",
+  "label": "망원 한강공원",
+  "st": "망원",
+  "base": 2,
+  "p": 1,
+  "v": "walk date",
+  "ag": 2,
+  "alt": [
+   "여의도한강공원"
+  ]
+ },
+ {
+  "name": "신촌·이대역",
+  "label": "신촌·이대",
+  "st": "신촌",
+  "base": 3,
+  "p": 1,
+  "v": "food drink cafe",
+  "ag": 2,
+  "alt": [
+   "합정역"
+  ]
+ },
+ {
+  "name": "성수카페거리",
+  "label": "성수",
+  "st": "성수",
+  "base": 4,
+  "p": 3,
+  "v": "cafe food shop date",
+  "ag": 2,
+  "alt": [
+   "뚝섬역",
+   "서울숲공원",
+   "건대입구역"
+  ]
+ },
+ {
+  "name": "뚝섬역",
+  "label": "뚝섬",
+  "st": "뚝섬",
+  "base": 2,
+  "p": 2,
+  "v": "cafe food",
+  "ag": 2,
+  "alt": [
+   "서울숲공원",
+   "건대입구역"
+  ]
+ },
+ {
+  "name": "서울숲공원",
+  "label": "서울숲",
+  "st": "서울숲",
+  "base": 2,
+  "p": 1,
+  "v": "walk cafe date",
+  "ag": 1,
+  "alt": [
+   "뚝섬역"
+  ]
+ },
+ {
+  "name": "건대입구역",
+  "label": "건대입구",
+  "st": "건대입구",
+  "base": 3,
+  "p": 1,
+  "v": "food drink",
+  "ag": 2,
+  "alt": [
+   "왕십리역",
+   "잠실새내역"
+  ]
+ },
+ {
+  "name": "강남역",
+  "label": "강남",
+  "st": "강남",
+  "base": 4,
+  "p": 2,
+  "v": "food drink shop",
+  "ag": 1,
+  "alt": [
+   "교대역",
+   "역삼역"
+  ]
+ },
+ {
+  "name": "교대역",
+  "label": "교대",
+  "st": "교대",
+  "base": 2,
+  "p": 2,
+  "v": "food drink",
+  "ag": 1,
+  "alt": [
+   "역삼역",
+   "사당역"
+  ]
+ },
+ {
+  "name": "역삼역",
+  "label": "역삼",
+  "st": "역삼",
+  "base": 2,
+  "p": 2,
+  "v": "food drink",
+  "ag": 3,
+  "alt": [
+   "교대역"
+  ]
+ },
+ {
+  "name": "가로수길",
+  "label": "가로수길",
+  "st": "신사",
+  "base": 3,
+  "p": 3,
+  "v": "cafe shop food date",
+  "ag": 3,
+  "alt": [
+   "압구정로데오거리",
+   "고속터미널역"
+  ]
+ },
+ {
+  "name": "압구정로데오거리",
+  "label": "압구정로데오",
+  "st": "압구정로데오",
+  "base": 2,
+  "p": 3,
+  "v": "food shop cafe date",
+  "ag": 3,
+  "alt": [
+   "가로수길"
+  ]
+ },
+ {
+  "name": "고속터미널역",
+  "label": "고속터미널",
+  "st": "고속터미널",
+  "base": 3,
+  "p": 2,
+  "v": "shop food",
+  "ag": 1,
+  "alt": [
+   "교대역"
+  ]
+ },
+ {
+  "name": "사당역",
+  "label": "사당",
+  "st": "사당",
+  "base": 3,
+  "p": 1,
+  "v": "food drink",
+  "ag": 1,
+  "alt": [
+   "교대역"
+  ]
+ },
+ {
+  "name": "잠실롯데타워·석촌호수",
+  "label": "잠실·석촌호수",
+  "st": "잠실",
+  "base": 4,
+  "p": 2,
+  "v": "walk shop food culture date",
+  "ag": 1,
+  "alt": [
+   "잠실새내역"
+  ]
+ },
+ {
+  "name": "잠실새내역",
+  "label": "잠실새내",
+  "st": "잠실새내",
+  "base": 2,
+  "p": 1,
+  "v": "food drink",
+  "ag": 2,
+  "alt": [
+   "건대입구역"
+  ]
+ },
+ {
+  "name": "이태원 관광특구",
+  "label": "이태원",
+  "st": "이태원",
+  "base": 3,
+  "p": 3,
+  "v": "food drink date",
+  "ag": 2,
+  "alt": [
+   "용산역",
+   "합정역"
+  ]
+ },
+ {
+  "name": "용산역",
+  "label": "용산",
+  "st": "용산",
+  "base": 3,
+  "p": 2,
+  "v": "shop food culture",
+  "ag": 1,
+  "alt": [
+   "국립중앙박물관·용산가족공원"
+  ]
+ },
+ {
+  "name": "국립중앙박물관·용산가족공원",
+  "label": "국립중앙박물관",
+  "st": "이촌",
+  "base": 2,
+  "p": 1,
+  "v": "culture walk date",
+  "ag": 1,
+  "alt": [
+   "용산역"
+  ]
+ },
+ {
+  "name": "혜화역",
+  "label": "혜화·대학로",
+  "st": "혜화",
+  "base": 3,
+  "p": 1,
+  "v": "culture food drink cafe date",
+  "ag": 2,
+  "alt": [
+   "익선동",
+   "왕십리역"
+  ]
+ },
+ {
+  "name": "익선동",
+  "label": "익선동",
+  "st": "종로3가",
+  "base": 3,
+  "p": 2,
+  "v": "cafe food drink date",
+  "ag": 2,
+  "alt": [
+   "북촌한옥마을",
+   "혜화역",
+   "종로·청계 관광특구"
+  ]
+ },
+ {
+  "name": "북촌한옥마을",
+  "label": "북촌·안국",
+  "st": "안국",
+  "base": 3,
+  "p": 2,
+  "v": "walk cafe culture date",
+  "ag": 1,
+  "alt": [
+   "익선동",
+   "혜화역"
+  ]
+ },
+ {
+  "name": "명동 관광특구",
+  "label": "명동",
+  "st": "명동",
+  "base": 4,
+  "p": 2,
+  "v": "shop food",
+  "ag": 1,
+  "alt": [
+   "DDP(동대문디자인플라자)",
+   "종로·청계 관광특구"
+  ]
+ },
+ {
+  "name": "종로·청계 관광특구",
+  "label": "종로·청계천",
+  "st": "종각",
+  "base": 3,
+  "p": 2,
+  "v": "food drink walk",
+  "ag": 1,
+  "alt": [
+   "익선동",
+   "혜화역"
+  ]
+ },
+ {
+  "name": "DDP(동대문디자인플라자)",
+  "label": "DDP",
+  "st": "동대문역사문화공원",
+  "base": 2,
+  "p": 2,
+  "v": "culture shop date",
+  "ag": 2,
+  "alt": [
+   "혜화역"
+  ]
+ },
+ {
+  "name": "왕십리역",
+  "label": "왕십리",
+  "st": "왕십리",
+  "base": 2,
+  "p": 1,
+  "v": "food drink shop",
+  "ag": 2,
+  "alt": [
+   "건대입구역",
+   "뚝섬역"
+  ]
+ },
+ {
+  "name": "여의도",
+  "label": "여의도",
+  "st": "여의도",
+  "base": 3,
+  "p": 3,
+  "v": "food shop",
+  "ag": 3,
+  "alt": [
+   "여의도한강공원",
+   "영등포 타임스퀘어"
+  ]
+ },
+ {
+  "name": "여의도한강공원",
+  "label": "여의도 한강공원",
+  "st": "여의나루",
+  "base": 2,
+  "p": 1,
+  "v": "walk date",
+  "ag": 1,
+  "alt": [
+   "망원한강공원"
+  ]
+ },
+ {
+  "name": "영등포 타임스퀘어",
+  "label": "영등포",
+  "st": "영등포",
+  "base": 3,
+  "p": 2,
+  "v": "shop food",
+  "ag": 1,
+  "alt": [
+   "여의도"
+  ]
+ },
+ {
+  "name": "신림역",
+  "label": "신림",
+  "st": "신림",
+  "base": 3,
+  "p": 1,
+  "v": "food drink",
+  "ag": 2,
+  "alt": [
+   "사당역"
+  ]
+ },
+ {
+  "name": "수원역",
+  "label": "수원역",
+  "st": "수원",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "인계동",
+  "label": "인계동",
+  "st": "수원시청",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "영통",
+  "label": "영통",
+  "st": "영통",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "망포",
+  "label": "망포",
+  "st": "망포",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "성균관대",
+  "label": "성균관대",
+  "st": "성균관대",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "광교",
+  "label": "광교",
+  "st": "광교중앙",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "동탄",
+  "label": "동탄",
+  "st": "동탄",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "병점",
+  "label": "병점",
+  "st": "병점",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "오산",
+  "label": "오산",
+  "st": "오산",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "평택",
+  "label": "평택",
+  "st": "평택",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "평택지제",
+  "label": "평택지제",
+  "st": "지제",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "천안",
+  "label": "천안",
+  "st": "천안",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "두정",
+  "label": "두정",
+  "st": "두정",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "아산",
+  "label": "아산",
+  "st": "아산",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "온양온천",
+  "label": "온양온천",
+  "st": "온양온천",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "판교",
+  "label": "판교",
+  "st": "판교",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "정자",
+  "label": "정자",
+  "st": "정자",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "서현",
+  "label": "서현",
+  "st": "서현",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "수내",
+  "label": "수내",
+  "st": "수내",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "미금",
+  "label": "미금",
+  "st": "미금",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "죽전",
+  "label": "죽전",
+  "st": "죽전",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "기흥",
+  "label": "기흥",
+  "st": "기흥",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "야탑",
+  "label": "야탑",
+  "st": "야탑",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "모란",
+  "label": "모란",
+  "st": "모란",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "안양",
+  "label": "안양",
+  "st": "안양",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "범계",
+  "label": "범계",
+  "st": "범계",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "평촌",
+  "label": "평촌",
+  "st": "평촌",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "인덕원",
+  "label": "인덕원",
+  "st": "인덕원",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "금정",
+  "label": "금정",
+  "st": "금정",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "산본",
+  "label": "산본",
+  "st": "산본",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "광명사거리",
+  "label": "광명사거리",
+  "st": "광명사거리",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "철산",
+  "label": "철산",
+  "st": "철산",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "안산 중앙",
+  "label": "안산 중앙",
+  "st": "중앙",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "한양대 에리카",
+  "label": "한양대 에리카",
+  "st": "한대앞",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "시흥대야",
+  "label": "시흥대야",
+  "st": "시흥대야",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "월곶",
+  "label": "월곶",
+  "st": "월곶",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "소래포구",
+  "label": "소래포구",
+  "st": "소래포구",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "부천",
+  "label": "부천",
+  "st": "부천",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "상동",
+  "label": "상동",
+  "st": "상동",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "부평",
+  "label": "부평",
+  "st": "부평",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "구월동",
+  "label": "구월동",
+  "st": "인천시청",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "주안",
+  "label": "주안",
+  "st": "주안",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "인천",
+  "label": "인천",
+  "st": "인천",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "동인천",
+  "label": "동인천",
+  "st": "동인천",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "계양",
+  "label": "계양",
+  "st": "계양",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "송도",
+  "label": "송도",
+  "st": "센트럴파크",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "인천대입구",
+  "label": "인천대입구",
+  "st": "인천대입구",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "청라",
+  "label": "청라",
+  "st": "청라국제도시",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "검단",
+  "label": "검단",
+  "st": "검단사거리",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "김포 구래",
+  "label": "김포 구래",
+  "st": "구래",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "의정부",
+  "label": "의정부",
+  "st": "의정부",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "회룡",
+  "label": "회룡",
+  "st": "회룡",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "일산 라페스타",
+  "label": "일산 라페스타",
+  "st": "정발산",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "주엽",
+  "label": "주엽",
+  "st": "주엽",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "마두",
+  "label": "마두",
+  "st": "마두",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "백석",
+  "label": "백석",
+  "st": "백석",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "화정",
+  "label": "화정",
+  "st": "화정",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "행신",
+  "label": "행신",
+  "st": "행신",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "대곡",
+  "label": "대곡",
+  "st": "대곡",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "운정",
+  "label": "운정",
+  "st": "운정",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "금촌",
+  "label": "금촌",
+  "st": "금촌",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "구리",
+  "label": "구리",
+  "st": "구리",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "다산",
+  "label": "다산",
+  "st": "도농",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "별내",
+  "label": "별내",
+  "st": "별내",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "미사",
+  "label": "미사",
+  "st": "미사",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "하남풍산",
+  "label": "하남풍산",
+  "st": "하남풍산",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "경기광주",
+  "label": "경기광주",
+  "st": "경기광주",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "이천",
+  "label": "이천",
+  "st": "이천",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "춘천",
+  "label": "춘천",
+  "st": "춘천",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "남춘천",
+  "label": "남춘천",
+  "st": "남춘천",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "가평",
+  "label": "가평",
+  "st": "가평",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ },
+ {
+  "name": "양평",
+  "label": "양평",
+  "st": "양평",
+  "metro": true,
+  "base": 2,
+  "p": 2,
+  "v": "food cafe drink shop date",
+  "ag": 0,
+  "alt": []
+ }
+]

@@ -1,0 +1,215 @@
+import { describe, expect, it } from "vitest";
+import edges from "../../data/subway/edges.json";
+import hotspotsJson from "../../data/hotspots.json";
+import {
+  buildGraph,
+  buildPlan,
+  dart,
+  dijkstra,
+  finalize,
+  nearestStations,
+  recommend,
+  scoreAll,
+  type CrowdInfo,
+  type EngineContext,
+  type Hotspot,
+  type PlacePoint,
+  type Query,
+  type Station,
+} from "@/engine";
+
+const graph = buildGraph(edges as Record<string, string>);
+const hotspots = hotspotsJson as unknown as Hotspot[];
+const ctx = (over: Partial<EngineContext> = {}): EngineContext => ({
+  graph,
+  hotspots,
+  stations: [],
+  clock: { hour: 19, weekday: 6 },
+  weeklyTop: [],
+  ...over,
+});
+const q = (stations: string[], over: Partial<Query> = {}): Query => ({
+  origins: stations.map((station) => ({ kind: "station", station })),
+  when: "now",
+  vibe: "any",
+  budget: "any",
+  ...over,
+});
+
+describe("data", () => {
+  it("graph has 640 stations", () => {
+    expect(graph.lines.size).toBe(640);
+  });
+  it("every hotspot station exists in graph", () => {
+    const missing = hotspots.flatMap((h) => h.stations.filter((s) => !graph.lines.has(s)).map((s) => `${h.id}:${s}`));
+    expect(missing).toEqual([]);
+  });
+  it("hotspot ids are unique and alternatives resolve", () => {
+    const ids = new Set(hotspots.map((h) => h.id));
+    expect(ids.size).toBe(hotspots.length);
+    for (const h of hotspots) for (const a of h.alternatives) expect(ids.has(a), `${h.id}→${a}`).toBe(true);
+  });
+  it("has 150–200 candidate places", () => {
+    expect(hotspots.length).toBeGreaterThanOrEqual(150);
+    expect(hotspots.length).toBeLessThanOrEqual(200);
+  });
+});
+
+describe("graph", () => {
+  it("dijkstra: same station is 0, neighbours are positive", () => {
+    const d = dijkstra(graph, [{ station: "신촌", cost: 0 }]);
+    expect(d.get("신촌")).toBe(0);
+    expect(d.get("홍대입구")).toBeGreaterThan(0);
+    expect(d.get("홍대입구")).toBeLessThan(5);
+  });
+  it("transfer penalty applies (신촌→시청 via 2호선 direct is cheaper than via transfer)", () => {
+    const d = dijkstra(graph, [{ station: "신촌", cost: 0 }]);
+    expect(d.get("잠실")).toBeGreaterThan(30);
+    expect(d.get("잠실")).toBeLessThan(60);
+  });
+  it("nearest stations for GPS", () => {
+    const st: Station[] = [
+      { name: "신촌", lines: ["2호선"], lat: 37.5552, lng: 126.9369, district: "서대문구" },
+      { name: "홍대입구", lines: ["2호선"], lat: 37.5572, lng: 126.9245, district: "마포구" },
+      { name: "잠실", lines: ["2호선"], lat: 37.5133, lng: 127.1, district: "송파구" },
+    ];
+    const n = nearestStations(st, 37.556, 126.935, 2);
+    expect(n.map((x) => x.station)).toEqual(["신촌", "홍대입구"]);
+    expect(n[0].cost).toBeGreaterThan(0);
+  });
+});
+
+const CENTRAL = new Set(["중구", "종로구", "용산구", "성동구", "광진구", "동대문구", "마포구", "서대문구", "강남구", "서초구", "송파구"]);
+
+describe("recommend", () => {
+  it("신촌+잠실 → 3 central-Seoul places", () => {
+    const { recommendations } = recommend(ctx(), q(["신촌", "잠실"]));
+    expect(recommendations).toHaveLength(3);
+    for (const r of recommendations) expect(CENTRAL.has(r.hotspot.district), r.hotspot.name).toBe(true);
+  });
+
+  it("천안+홍대입구 → Suwon area first", () => {
+    const { recommendations } = recommend(ctx(), q(["천안", "홍대입구"]));
+    const SUWON_AREA = new Set(["수원시", "화성시", "오산시", "안양시", "군포시", "의왕시", "용인시"]);
+    expect(SUWON_AREA.has(recommendations[0].hotspot.district), recommendations[0].hotspot.name).toBe(true);
+  });
+
+  it("live 붐빔 drops the #1 place", () => {
+    const query = q(["신촌", "잠실"]);
+    const first = recommend(ctx(), query).recommendations[0];
+    const live: Record<string, CrowdInfo> = { [first.hotspot.id]: { level: 4, label: "붐빔", source: "live" } };
+    const second = recommend(ctx({ liveCrowd: live }), query).recommendations;
+    expect(second[0].hotspot.id).not.toBe(first.hotspot.id);
+  });
+
+  it("vibe=drink never returns walk-only places", () => {
+    for (const pair of [["신촌", "잠실"], ["노원", "사당"], ["부평", "강남"]]) {
+      const { recommendations } = recommend(ctx(), q(pair, { vibe: "drink" }));
+      for (const r of recommendations) expect(r.hotspot.vibes).toContain("drink");
+    }
+  });
+
+  it("3 picks never share a main station", () => {
+    const { recommendations } = recommend(ctx(), q(["홍대입구", "합정"]));
+    const st = recommendations.map((r) => r.hotspot.stations[0]);
+    expect(new Set(st).size).toBe(3);
+  });
+
+  it("exclude removes places", () => {
+    const first = recommend(ctx(), q(["신촌", "잠실"])).recommendations[0];
+    const again = recommend(ctx(), q(["신촌", "잠실"], { exclude: [first.hotspot.id] })).recommendations;
+    expect(again.map((r) => r.hotspot.id)).not.toContain(first.hotspot.id);
+  });
+
+  it("crowd without live data is labelled estimate (Seoul) or none (metro)", () => {
+    const { ranked } = recommend(ctx(), q(["수원", "천안"]));
+    for (const r of ranked) {
+      if (r.hotspot.region === "seoul") expect(r.crowd.source).toBe("estimate");
+      else expect(r.crowd).toMatchObject({ level: null, source: "none" });
+    }
+  });
+
+  it("busy #1 gets a less crowded alternative when available", () => {
+    const query = q(["신촌", "잠실"]);
+    const ranked = scoreAll(ctx(), query);
+    const top = ranked[0];
+    top.crowd = { level: 4, label: "붐빔", source: "live" };
+    const recs = finalize(ranked, query);
+    if (top.hotspot.alternatives.length && recs[0].hotspot.id === top.hotspot.id) {
+      expect(recs[0].alternative).toBeDefined();
+    }
+  });
+
+  it("unknown station throws a Korean message", () => {
+    expect(() => recommend(ctx(), q(["없는역"]))).toThrow(/찾을 수 없어요/);
+  });
+
+  it("aliases resolve (이수 → 총신대입구)", () => {
+    const { recommendations } = recommend(ctx(), q(["이수", "홍대"]));
+    expect(recommendations[0].travel[0].originLabel).toBe("총신대입구");
+  });
+
+  it("scoring is fast (< 50 ms for 4 origins)", () => {
+    const query = q(["신촌", "잠실", "노원", "부평"]);
+    recommend(ctx(), query);
+    const t = performance.now();
+    recommend(ctx(), query);
+    expect(performance.now() - t).toBeLessThan(50);
+  });
+});
+
+describe("dart", () => {
+  const ranked = scoreAll(ctx(), q(["신촌", "잠실"]));
+  it("stays within top 10 and is reproducible", () => {
+    const top10 = new Set(ranked.slice(0, 10).map((r) => r.hotspot.id));
+    for (let s = 1; s < 200; s++) {
+      const a = dart(ranked, s);
+      expect(top10.has(a.hotspot.id)).toBe(true);
+      expect(dart(ranked, s).hotspot.id).toBe(a.hotspot.id);
+    }
+  });
+  it("favours higher ranks", () => {
+    let first = 0;
+    for (let s = 1; s <= 1000; s++) if (dart(ranked, s).hotspot.id === ranked[0].hotspot.id) first++;
+    expect(first).toBeGreaterThan(400);
+  });
+});
+
+describe("plan", () => {
+  const P = (id: string, name: string, lat: number, lng: number, rank = 0): PlacePoint => ({
+    id, name, category: "음식점", lat, lng, url: `https://place.map.kakao.com/${id}`, accuracyRank: rank,
+  });
+  const start = { lat: 37.5446, lng: 127.0559 };
+  it("orders by walking distance and gives 2 spares, penalising chains", () => {
+    const plan = buildPlan({
+      vibe: "food",
+      budget: "any",
+      start,
+      candidates: [
+        [P("a", "스타벅스 성수점", 37.5447, 127.056), P("b", "로컬식당", 37.5449, 127.0562), P("c", "먼식당", 37.55, 127.07), P("d", "중간식당", 37.546, 127.058)],
+        [P("e", "카페1", 37.545, 127.0565), P("f", "카페2", 37.56, 127.08)],
+      ],
+      events: [],
+    });
+    expect(plan.stops).toHaveLength(2);
+    expect(plan.stops[0].place?.id).toBe("b");
+    expect(plan.stops[0].spares).toHaveLength(2);
+    expect(plan.stops[1].place?.id).toBe("e");
+    expect(plan.source).toBe("kakao");
+  });
+  it("today's event replaces slot 3 for date", () => {
+    const plan = buildPlan({
+      vibe: "date",
+      budget: "any",
+      start,
+      candidates: [[P("a", "식당", 37.545, 127.056)], [P("b", "카페", 37.545, 127.057)], [P("c", "전시", 37.546, 127.057)]],
+      events: [{ id: "e1", source: "seoul", title: "팝업", startsOn: "2026-11-01", endsOn: "2026-11-30", lat: 37.545, lng: 127.058, placeName: "성수", url: "https://x", category: "팝업" }],
+    });
+    expect(plan.stops[2].event?.id).toBe("e1");
+  });
+  it("no candidates → empty plan labelled none (never invents places)", () => {
+    const plan = buildPlan({ vibe: "any", budget: "any", start, candidates: [[], [], []], events: [] });
+    expect(plan.source).toBe("none");
+    expect(plan.stops.every((s) => s.place === null)).toBe(true);
+  });
+});

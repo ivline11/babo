@@ -1,0 +1,124 @@
+export type Vibe = "food" | "cafe" | "drink" | "date" | "walk" | "culture" | "shop";
+export type VibeQuery = "any" | Vibe;
+export type AgeGroup = "10" | "20" | "30" | "40+";
+export type When = "now" | "tonight" | "weekend";
+export type Region = "seoul" | "gyeonggi" | "incheon" | "other";
+export type CrowdLevel = 1 | 2 | 3 | 4;
+
+export type Hotspot = {
+  id: string;
+  name: string;
+  label: string;
+  stations: string[];
+  lat: number | null; // null until scripts/build-stations.ts has run
+  lng: number | null;
+  region: Region;
+  district: string;
+  seoulCitydataName?: string;
+  vibes: Vibe[];
+  priceLevel: 1 | 2 | 3;
+  ageBias: Record<AgeGroup, number>;
+  baseCrowd: CrowdLevel;
+  alternatives: string[];
+  curated?: boolean;
+};
+
+export type Station = { name: string; lines: string[]; lat: number; lng: number; district: string };
+
+export type Origin = { kind: "station"; station: string } | { kind: "gps"; lat: number; lng: number };
+
+export type Query = {
+  origins: Origin[];
+  when: When;
+  vibe: VibeQuery;
+  budget: "any" | 1 | 2 | 3;
+  age?: AgeGroup;
+  exclude?: string[];
+  seed?: number;
+};
+
+/** Injected clock (engine never reads Date). */
+export type Clock = { hour: number; weekday: number }; // weekday 0 = Sunday
+
+export type CrowdInfo = {
+  level: CrowdLevel | null;
+  label: string;
+  source: "live" | "estimate" | "none";
+  updatedAt?: string;
+};
+
+export type TravelLeg = { originLabel: string; station: string; minutes: number; source: "graph" | "odsay" | "estimate" };
+
+export type Tag = "오늘 행사" | "덜 붐빔" | "새로운 곳";
+
+export type SponsoredSlot = { id: string; label: "광고"; hotspotId: string };
+
+export type Recommendation = {
+  hotspot: Hotspot;
+  rank: 1 | 2 | 3;
+  score: number;
+  travel: TravelLeg[];
+  crowd: CrowdInfo;
+  reasons: string[];
+  tags: Tag[];
+  sponsored?: SponsoredSlot;
+  alternative?: { hotspotId: string; label: string; crowdLevel: number };
+};
+
+/** Internal scored row (all candidates). */
+export type Scored = {
+  hotspot: Hotspot;
+  travel: TravelLeg[];
+  worst: number;
+  spread: number;
+  mean: number;
+  fit: number;
+  novelty: number;
+  crowd: CrowdInfo;
+  crowdPenalty: number;
+  score: number;
+  vibeMatch: boolean;
+};
+
+export type ResolvedOrigin = { label: string; sources: { station: string; cost: number }[]; source: "graph" | "estimate" };
+
+/* ---------- content plan ---------- */
+
+export type SlotKind =
+  | { type: "category"; code: "FD6" | "CE7" | "AT4" | "CT1"; label: string; keyword?: string }
+  | { type: "keyword"; keyword: string; label: string };
+
+export type PlacePoint = {
+  id: string;
+  name: string;
+  category: string;
+  lat: number;
+  lng: number;
+  url: string;
+  accuracyRank: number; // order in the Kakao accuracy result (0 = best)
+};
+
+export type EventItem = {
+  id: string;
+  source: string;
+  title: string;
+  startsOn: string;
+  endsOn: string;
+  lat: number;
+  lng: number;
+  placeName: string;
+  url: string;
+  category: string;
+  summary?: string;
+};
+
+export type PlanStop = {
+  slot: number;
+  label: string;
+  place: PlacePoint | null;
+  event?: EventItem;
+  walkMin: number;
+  spares: PlacePoint[];
+};
+
+export type Plan = { stops: PlanStop[]; totalWalkMin: number; events: EventItem[]; source: "kakao" | "none" };

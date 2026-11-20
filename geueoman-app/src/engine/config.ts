@@ -1,0 +1,82 @@
+import type { CrowdLevel, SlotKind, VibeQuery } from "./types";
+
+export const CONFIG = {
+  /** Transfer at the same station name between lines: 4 min walk + 3 min wait. */
+  transferMin: 7,
+  /** GPS origin: walking speed (m/min) and detour factor. */
+  walkSpeed: 80,
+  walkDetour: 1.3,
+  gpsCandidateStations: 3,
+  /** Hard cap: nobody travels longer than this unless fewer than 3 places remain. */
+  maxTravelMin: 90,
+  weights: { worst: 1.0, spread: 0.6, mean: 0.3 },
+  fit: { vibeMatch: 6, vibeAny: 3, ageMax: 4, ageUnknown: 2, priceMax: 2 },
+  noveltyBonus: 3,
+  noveltyTopN: 10,
+  crowdPenalty: { 1: 0, 2: 3, 3: 8, 4: 15 } as Record<CrowdLevel, number>,
+  /** Penalty used when crowd is unknown (non-Seoul): neutral, equal to 보통. */
+  crowdUnknownPenalty: 3,
+  crowdFetchTopN: 10,
+  diversify: { pool: 15, sameDistrict: 6, similarVibes: 4 },
+  dartTopN: 10,
+  /** Meet Map k-anonymity threshold. */
+  meetMapMinCount: 3,
+  /** Plan: walking speed between stops and search radius. */
+  planRadiusM: 700,
+  planSpares: 2,
+} as const;
+
+export const CROWD_LABEL: Record<CrowdLevel, string> = { 1: "여유", 2: "보통", 3: "약간 붐빔", 4: "붐빔" };
+export const CROWD_FROM_LABEL: Record<string, CrowdLevel> = { 여유: 1, 보통: 2, "약간 붐빔": 3, 붐빔: 4 };
+
+export const VIBE_LABEL: Record<VibeQuery, string> = {
+  any: "아무거나",
+  date: "데이트",
+  drink: "술",
+  cafe: "카페",
+  food: "맛집",
+  walk: "산책",
+  culture: "전시",
+  shop: "쇼핑",
+};
+
+export const VIBE_REASON: Record<VibeQuery, string> = {
+  any: "",
+  date: "데이트하기 좋아요",
+  drink: "한잔하기 좋아요",
+  cafe: "카페 많은 곳",
+  food: "맛집 많은 곳",
+  walk: "걷기 좋아요",
+  culture: "볼거리 있는 곳",
+  shop: "쇼핑하기 좋아요",
+};
+
+/** Station name aliases users type → graph keys. */
+export const STATION_ALIAS: Record<string, string> = {
+  이수: "총신대입구",
+  불암산: "당고개",
+  동대문역사공원: "동대문역사문화공원",
+  홍대: "홍대입구",
+  건대: "건대입구",
+  서울대: "서울대입구",
+  고터: "고속터미널",
+};
+
+const C = (code: "FD6" | "CE7" | "AT4" | "CT1", label: string, keyword?: string): SlotKind => ({ type: "category", code, label, keyword });
+const K = (keyword: string, label: string): SlotKind => ({ type: "keyword", keyword, label });
+
+/** §7.3 slots by vibe. Slot 3 of any/date/culture may be replaced by a today's event. */
+export const PLAN_SLOTS: Record<VibeQuery, SlotKind[]> = {
+  any: [C("FD6", "식사"), C("CE7", "카페"), C("AT4", "구경")],
+  date: [C("FD6", "식사"), C("CE7", "카페"), C("CT1", "구경")],
+  drink: [C("FD6", "식사"), K("술집", "1차"), K("바", "2차")],
+  cafe: [C("CE7", "카페"), C("AT4", "구경"), C("CE7", "디저트", "디저트")],
+  food: [C("FD6", "식사"), C("CE7", "카페")],
+  walk: [K("공원", "산책"), C("CE7", "카페"), C("FD6", "식사")],
+  culture: [C("CT1", "전시"), C("CE7", "카페"), C("FD6", "식사")],
+  shop: [K("편집숍", "쇼핑"), C("CE7", "카페"), C("FD6", "식사")],
+};
+export const EVENT_CAN_REPLACE: VibeQuery[] = ["any", "date", "culture", "shop"];
+
+/** Chains get a small penalty in plan slots (prefer local places). */
+export const CHAIN_WORDS = ["스타벅스", "투썸", "이디야", "메가MGC", "메가커피", "빽다방", "컴포즈", "맥도날드", "버거킹", "롯데리아", "파리바게뜨", "할리스", "엔제리너스", "커피빈", "폴바셋", "KFC", "맘스터치", "서브웨이"];

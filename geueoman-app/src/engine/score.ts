@@ -1,0 +1,158 @@
+import { CONFIG, CROWD_LABEL } from "./config";
+import { dijkstra, nearestStations, resolveStationName, type Graph } from "./graph";
+import type { Clock, CrowdInfo, CrowdLevel, Hotspot, Query, ResolvedOrigin, Scored, Station } from "./types";
+
+export type EngineContext = {
+  graph: Graph;
+  hotspots: Hotspot[];
+  stations: Station[]; // may be empty until coordinates are built (GPS origins then unavailable)
+  clock: Clock;
+  /** Hotspot ids most recommended this week (for novelty). Empty = no data → no novelty bonus/tag. */
+  weeklyTop: string[];
+  /** Live crowd by hotspot id (only what was actually fetched). */
+  liveCrowd?: Record<string, CrowdInfo>;
+};
+
+export class EngineError extends Error {
+  constructor(
+    public code: "unknown_station" | "gps_unavailable" | "no_origins",
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export function resolveOrigins(ctx: EngineContext, q: Query): ResolvedOrigin[] {
+  if (!q.origins.length) throw new EngineError("no_origins", "출발역을 입력해 주세요");
+  return q.origins.map((o) => {
+    if (o.kind === "station") {
+      const st = resolveStationName(ctx.graph, o.station);
+      if (!st) throw new EngineError("unknown_station", `'${o.station}' 역을 찾을 수 없어요`);
+      return { label: st, sources: [{ station: st, cost: 0 }], source: "graph" as const };
+    }
+    if (!ctx.stations.length) throw new EngineError("gps_unavailable", "현재 위치로 역을 찾을 수 없어요. 역 이름을 입력해 주세요");
+    const near = nearestStations(ctx.stations, o.lat, o.lng);
+    return {
+      label: `${near[0].station} 근처`,
+      sources: near.map((n) => ({ station: n.station, cost: n.cost })),
+      source: "estimate" as const,
+    };
+  });
+}
+
+/** Estimated crowd from curated baseCrowd and the injected clock. Never labelled live. */
+export function estimateCrowd(h: Hotspot, when: Query["when"], clock: Clock): CrowdInfo {
+  if (h.region !== "seoul") return { level: null, label: "혼잡 정보 없음", source: "none" };
+  let adj = 0;
+  if (when === "now") {
+    const weekend = clock.weekday === 0 || clock.weekday === 6;
+    if (clock.hour < 11) adj = -2;
+    else if (clock.hour >= 23) adj = -1;
+    else if (!weekend && clock.hour < 18) adj = -1;
+  } else if (when === "tonight") {
+    const weekend = clock.weekday === 0 || clock.weekday === 6 || clock.weekday === 5;
+    adj = weekend ? 0 : -1;
+  }
+  const level = Math.max(1, Math.min(4, h.baseCrowd + adj)) as CrowdLevel;
+  return { level, label: CROWD_LABEL[level], source: "estimate" };
+}
+
+function crowdFor(ctx: EngineContext, h: Hotspot, q: Query): CrowdInfo {
+  // Live data only describes "now"; for later times we fall back to the estimate.
+  const live = q.when === "now" ? ctx.liveCrowd?.[h.id] : undefined;
+  return live && live.level ? live : estimateCrowd(h, q.when, ctx.clock);
+}
+
+function stddev(xs: number[]): number {
+  const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+  return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
+}
+
+function fitScore(h: Hotspot, q: Query): { fit: number; vibeMatch: boolean } {
+  const F = CONFIG.fit;
+  const vibeMatch = q.vibe === "any" || h.vibes.includes(q.vibe);
+  const vibe = q.vibe === "any" ? F.vibeAny : vibeMatch ? F.vibeMatch : 0;
+  const age = q.age ? h.ageBias[q.age] * F.ageMax : F.ageUnknown;
+  const price = q.budget === "any" ? F.priceMax : Math.max(0, F.priceMax - Math.abs(h.priceLevel - q.budget));
+  return { fit: vibe + age + price, vibeMatch };
+}
+
+/** Score every hotspot (lower = better), applying hard filters with graceful relaxation. */
+export function scoreAll(ctx: EngineContext, q: Query): Scored[] {
+  const origins = resolveOrigins(ctx, q);
+  const tables = origins.map((o) => dijkstra(ctx.graph, o.sources));
+  const W = CONFIG.weights;
+  const top = new Set(ctx.weeklyTop.slice(0, CONFIG.noveltyTopN));
+  const exclude = new Set(q.exclude ?? []);
+
+  const rows: Scored[] = [];
+  for (const h of ctx.hotspots) {
+    if (exclude.has(h.id)) continue;
+    const travel = origins.map((o, i) => {
+      let best = Infinity;
+      let station = h.stations[0];
+      for (const s of h.stations) {
+        const d = tables[i].get(s) ?? Infinity;
+        if (d < best) [best, station] = [d, s];
+      }
+      return { originLabel: o.label, station, minutes: Math.round(best), source: o.source };
+    });
+    const mins = travel.map((t) => t.minutes);
+    if (mins.some((m) => !Number.isFinite(m))) continue; // unreachable by rail
+    const worst = Math.max(...mins);
+    const mean = mins.reduce((a, b) => a + b, 0) / mins.length;
+    const spread = stddev(mins);
+    const { fit, vibeMatch } = fitScore(h, q);
+    const novelty = top.size && !top.has(h.id) ? CONFIG.noveltyBonus : 0;
+    const crowd = crowdFor(ctx, h, q);
+    const crowdPenalty = crowd.level ? CONFIG.crowdPenalty[crowd.level] : CONFIG.crowdUnknownPenalty;
+    const score = W.worst * worst + W.spread * spread + W.mean * mean + crowdPenalty - fit - novelty;
+    rows.push({ hotspot: h, travel, worst, spread, mean, fit, novelty, crowd, crowdPenalty, score, vibeMatch });
+  }
+
+  const passes = (r: Scored, opts: { vibe: boolean; budget: boolean; cap: boolean }) =>
+    (!opts.vibe || r.vibeMatch) &&
+    (!opts.budget || q.budget === "any" || r.hotspot.priceLevel <= q.budget + 1) &&
+    (!opts.cap || r.worst <= CONFIG.maxTravelMin);
+
+  // Relax filters in order (cap → budget → vibe) until at least 3 remain.
+  const tries = [
+    { vibe: true, budget: true, cap: true },
+    { vibe: true, budget: true, cap: false },
+    { vibe: true, budget: false, cap: false },
+    { vibe: false, budget: false, cap: false },
+  ];
+  let eligible: Scored[] = rows;
+  for (const t of tries) {
+    eligible = rows.filter((r) => passes(r, t));
+    if (eligible.length >= 3) break;
+  }
+  return eligible.sort((a, b) => a.score - b.score || a.hotspot.id.localeCompare(b.hotspot.id));
+}
+
+/** Greedy MMR-style pick: no shared main station, penalise same district / near-identical vibes. */
+export function diversify(sorted: Scored[], n = 3): Scored[] {
+  const D = CONFIG.diversify;
+  const pool = sorted.slice(0, Math.max(D.pool, n));
+  const picks: Scored[] = [];
+  while (picks.length < n && pool.length) {
+    let bestI = -1;
+    let bestS = Infinity;
+    pool.forEach((r, i) => {
+      if (picks.some((p) => p.hotspot.stations[0] === r.hotspot.stations[0])) return;
+      let s = r.score;
+      if (picks.some((p) => p.hotspot.district === r.hotspot.district)) s += D.sameDistrict;
+      if (picks.some((p) => jaccard(p.hotspot.vibes, r.hotspot.vibes) >= 0.75)) s += D.similarVibes;
+      if (s < bestS) [bestS, bestI] = [s, i];
+    });
+    if (bestI < 0) break;
+    picks.push(pool.splice(bestI, 1)[0]);
+  }
+  return picks;
+}
+
+function jaccard(a: string[], b: string[]): number {
+  const A = new Set(a);
+  const inter = b.filter((x) => A.has(x)).length;
+  return inter / (A.size + b.length - inter || 1);
+}
