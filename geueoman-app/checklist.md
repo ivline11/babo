@@ -6,7 +6,7 @@
 ---
 
 ## 1. 키 발급 (본인)
-- [!] 서울 열린데이터광장 인증키 (실시간 도시데이터) — 본인 계정 발급 필요
+- [x] 서울 열린데이터광장 인증키 (실시간 도시데이터) — `.env.local`, 혼잡도·문화행사 둘 다 확인
 - [!] 카카오 REST 키 · JavaScript 키 (`http://localhost:3000` 도메인 등록) — 본인 계정 발급 필요
 - [!] ODsay 키 (Server / Web 중 선택) — 본인 계정 발급 필요
 - [!] Supabase 프로젝트 (URL, anon, service role) — 본인 계정 필요
@@ -22,13 +22,13 @@
 
 ## 3. API 연결 확인
 - [!] `scripts/check-apis.ts`: 서울 혼잡도, 카카오 키워드·카테고리, ODsay 경로, Supabase — 스크립트 완료(`pnpm check:apis`), 키 발급 후 실행
-- [!] 서울 API 응답 필드명 정리 — 공개 명세 기준 zod 작성, 실제 응답으로 확인 필요(키 필요)
+- [x] 서울 API 응답 필드명 정리 — 실제 응답과 zod 스키마 일치 확인 (citydata_ppltn, culturalEventInfo)
 - [!] ODsay 키 방식 결정 → §12 기록 — 코드는 Web 키 기본 + `ODSAY_PROXY_URL` 둘 다 지원, 본인 결정 필요
 
 ## 4. 데이터
 - [x] 랜딩 `EDGES` → `data/subway/edges.json` (노선 24, 역 640)
 - [!] 역 좌표 → `data/subway/stations.json` — 스크립트 준비됨(`pnpm data:stations`), 카카오 REST 키 필요
-- [x] 후보 장소 150~200곳 + 태그 → `data/hotspots.json` (§6.2) — 196곳. 검토 필요: 수도권 72곳 태그는 랜딩 기본값, 서울 API 장소명은 실제 응답으로 확인
+- [x] 후보 장소 150~200곳 + 태그 → `data/hotspots.json` (§6.2) — 200곳, 실시간 119곳은 공식 121장소 목록과 일치(테스트). 검토 필요: 수도권 72곳 태그는 랜딩 기본값
 
 ## 5. 추천 엔진 (§7)
 - [x] 그래프 + 다익스트라 (환승 7분)

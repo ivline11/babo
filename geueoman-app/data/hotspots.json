@@ -5021,7 +5021,6 @@
   "lng": null,
   "region": "seoul",
   "district": "중구",
-  "seoulCitydataName": "서울광장",
   "vibes": [
    "walk",
    "culture"
@@ -5380,7 +5379,6 @@
   "lng": null,
   "region": "seoul",
   "district": "종로구",
-  "seoulCitydataName": "청와대",
   "vibes": [
    "culture",
    "walk"
@@ -5687,7 +5685,6 @@
   "lng": null,
   "region": "seoul",
   "district": "종로구",
-  "seoulCitydataName": "낙산공원·이화마을",
   "vibes": [
    "walk",
    "date"
@@ -5718,7 +5715,6 @@
   "lng": null,
   "region": "seoul",
   "district": "영등포구",
-  "seoulCitydataName": "문래동",
   "vibes": [
    "food",
    "drink",
@@ -5752,7 +5748,6 @@
   "lng": null,
   "region": "seoul",
   "district": "마포구",
-  "seoulCitydataName": "망원동",
   "vibes": [
    "food",
    "cafe",
@@ -5784,7 +5779,6 @@
   "lng": null,
   "region": "seoul",
   "district": "마포구",
-  "seoulCitydataName": "상수동",
   "vibes": [
    "food",
    "drink",
@@ -5817,7 +5811,6 @@
   "lng": null,
   "region": "seoul",
   "district": "중구",
-  "seoulCitydataName": "을지로3가",
   "vibes": [
    "food",
    "drink",
@@ -5849,7 +5842,6 @@
   "lng": null,
   "region": "seoul",
   "district": "노원구",
-  "seoulCitydataName": "노원역",
   "vibes": [
    "food",
    "drink",
@@ -5877,7 +5869,6 @@
   "lng": null,
   "region": "seoul",
   "district": "종로구",
-  "seoulCitydataName": "대학로",
   "vibes": [
    "culture",
    "food",
@@ -5891,6 +5882,130 @@
    "40+": 0.2
   },
   "baseCrowd": 3,
+  "alternatives": [
+   "혜화역",
+   "익선동",
+   "북촌한옥마을"
+  ],
+  "curated": true
+ },
+ {
+  "id": "신촌-스타광장",
+  "name": "신촌 스타광장",
+  "label": "신촌 스타광장",
+  "stations": [
+   "신촌"
+  ],
+  "lat": null,
+  "lng": null,
+  "region": "seoul",
+  "district": "서대문구",
+  "seoulCitydataName": "신촌 스타광장",
+  "vibes": [
+   "food",
+   "drink",
+   "cafe"
+  ],
+  "priceLevel": 1,
+  "ageBias": {
+   "10": 0.8,
+   "20": 1,
+   "30": 0.5,
+   "40+": 0.2
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "신촌-이대역",
+   "충정로역",
+   "서대문독립공원"
+  ],
+  "curated": true
+ },
+ {
+  "id": "안양천",
+  "name": "안양천",
+  "label": "안양천",
+  "stations": [
+   "오목교"
+  ],
+  "lat": null,
+  "lng": null,
+  "region": "seoul",
+  "district": "양천구",
+  "seoulCitydataName": "안양천",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 1,
+  "ageBias": {
+   "10": 0.6,
+   "20": 0.6,
+   "30": 0.6,
+   "40+": 0.6
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "오목교역-목동운동장",
+   "신정네거리역"
+  ],
+  "curated": true
+ },
+ {
+  "id": "여의서로",
+  "name": "여의서로",
+  "label": "여의서로",
+  "stations": [
+   "여의나루"
+  ],
+  "lat": null,
+  "lng": null,
+  "region": "seoul",
+  "district": "영등포구",
+  "seoulCitydataName": "여의서로",
+  "vibes": [
+   "walk",
+   "date"
+  ],
+  "priceLevel": 1,
+  "ageBias": {
+   "10": 0.6,
+   "20": 0.6,
+   "30": 0.6,
+   "40+": 0.6
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "여의도",
+   "여의도한강공원",
+   "영등포-타임스퀘어"
+  ],
+  "curated": true
+ },
+ {
+  "id": "송현녹지광장",
+  "name": "송현녹지광장",
+  "label": "송현녹지광장",
+  "stations": [
+   "안국"
+  ],
+  "lat": null,
+  "lng": null,
+  "region": "seoul",
+  "district": "종로구",
+  "seoulCitydataName": "송현녹지광장",
+  "vibes": [
+   "walk",
+   "date",
+   "culture"
+  ],
+  "priceLevel": 1,
+  "ageBias": {
+   "10": 0.6,
+   "20": 0.6,
+   "30": 0.6,
+   "40+": 0.6
+  },
+  "baseCrowd": 2,
   "alternatives": [
    "혜화역",
    "익선동",

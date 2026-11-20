@@ -283,3 +283,14 @@ describe("admin metrics", () => {
     expect(m.d1).toEqual({ cohort: 2, rate: 0.5 }); // a and b observable, a came back
   });
 });
+
+describe("seoul city-data names", () => {
+  it("every seoulCitydataName is in the official 121-place list", async () => {
+    const fs = await import("node:fs");
+    const file = "data/seoul-citydata-places.json";
+    if (!fs.existsSync(file)) return;
+    const official = new Set(JSON.parse(fs.readFileSync(file, "utf8")) as string[]);
+    const bad = hotspots.filter((h) => h.seoulCitydataName && !official.has(h.seoulCitydataName)).map((h) => h.seoulCitydataName);
+    expect(bad).toEqual([]);
+  });
+});
