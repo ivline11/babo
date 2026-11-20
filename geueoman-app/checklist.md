@@ -7,9 +7,9 @@
 
 ## 1. 키 발급 (본인)
 - [x] 서울 열린데이터광장 인증키 (실시간 도시데이터) — `.env.local`, 혼잡도·문화행사 둘 다 확인
-- [!] 카카오 REST 키 · JavaScript 키 (`http://localhost:3000` 도메인 등록) — 본인 계정 발급 필요
-- [!] ODsay 키 (Server / Web 중 선택) — 본인 계정 발급 필요
-- [!] Supabase 프로젝트 (URL, anon, service role) — 본인 계정 필요
+- [!] 카카오 REST 키 · JavaScript 키 (`http://localhost:3000` 도메인 등록) — 키 입력됨, 앱에서 카카오맵 사용 설정 켜야 함 (403 OPEN_MAP_AND_LOCAL)
+- [x] ODsay 키 (Server / Web 중 선택) — Web 키, localhost 동작 확인
+- [!] Supabase 프로젝트 (URL, anon, service role) — 키 연결 확인, `0001_init.sql` 실행 필요
 - [!] Vercel 계정 + GitHub 저장소 — 본인 계정 필요
 
 ## 2. 프로젝트 세팅
@@ -23,7 +23,7 @@
 ## 3. API 연결 확인
 - [!] `scripts/check-apis.ts`: 서울 혼잡도, 카카오 키워드·카테고리, ODsay 경로, Supabase — 스크립트 완료(`pnpm check:apis`), 키 발급 후 실행
 - [x] 서울 API 응답 필드명 정리 — 실제 응답과 zod 스키마 일치 확인 (citydata_ppltn, culturalEventInfo)
-- [!] ODsay 키 방식 결정 → §12 기록 — 코드는 Web 키 기본 + `ODSAY_PROXY_URL` 둘 다 지원, 본인 결정 필요
+- [x] ODsay 키 방식 결정 → §12 기록 — Web 키 (배포 도메인을 ODsay에 추가 등록)
 
 ## 4. 데이터
 - [x] 랜딩 `EDGES` → `data/subway/edges.json` (노선 24, 역 640)

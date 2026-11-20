@@ -10,7 +10,8 @@ export const env = {
   anthropicKey: e.ANTHROPIC_API_KEY || undefined,
   eventsModel: e.EVENTS_LLM_MODEL || "claude-sonnet-5-5",
   odsayProxyUrl: e.ODSAY_PROXY_URL || undefined,
-  supabaseUrl: e.NEXT_PUBLIC_SUPABASE_URL || undefined,
+  // Accept the project URL with or without a pasted "/rest/v1/" suffix.
+  supabaseUrl: e.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/rest\/v1\/?$/, "").replace(/\/$/, "") || undefined,
   supabaseServiceKey: e.SUPABASE_SERVICE_ROLE_KEY || undefined,
   cronSecret: e.CRON_SECRET || undefined,
   siteUrl: e.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
