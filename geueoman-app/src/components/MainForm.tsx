@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChevronDown, Map, Plus } from "lucide-react";
 import { ChipRow } from "./Chip";
@@ -37,9 +37,9 @@ const AGE = [
   { value: "40+", label: "40+" },
 ] as const;
 
-export function MainForm() {
+export function MainForm({ search }: { search: string }) {
   const router = useRouter();
-  const params = useSearchParams();
+  const params = useMemo(() => new URLSearchParams(search), [search]);
   const [f, setF] = useState<FormState>(() => {
     const init = paramsToForm(params);
     const extra = params.get("add") === "1" || init.origins.length === 1 ? [""] : [];

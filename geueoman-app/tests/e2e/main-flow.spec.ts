@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+
+test("main flow: two stations → 3 places → plan → share link → friend CTA", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto("/");
+  await page.getByLabel("출발역 1").fill("신촌");
+  await page.getByLabel("출발역 2").fill("잠실");
+  await page.getByRole("button", { name: "장소 추천" }).click();
+
+  await expect(page).toHaveURL(/\/r\?o=/);
+  const cards = page.locator("article");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toContainText("분");
+
+  // Plan sheet opens and closes.
+  await cards.first().getByRole("button").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "닫기" }).last().click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // Select two cards and share (no Web Share in headless → link copied).
+  await cards.nth(0).getByRole("button", { name: "공유할 곳으로 선택" }).click();
+  await cards.nth(1).getByRole("button", { name: "공유할 곳으로 선택" }).click();
+  await page.getByRole("button", { name: /공유하기 \(2\)/ }).click();
+  await expect(page.getByRole("status")).toContainText(/복사|공유/);
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  expect(url).toMatch(/\/s\//);
+
+  // Friend opens the share link.
+  await page.goto(new URL(url).pathname);
+  await expect(page.getByRole("heading", { name: "우리 여기서 만나요?" })).toBeVisible();
+  await expect(page.locator("li h2")).toHaveCount(2);
+  await page.getByRole("link", { name: "나도 장소 추천받기" }).click();
+  await expect(page).toHaveURL(/from=share/);
+  await expect(page.getByLabel("출발역 3")).toBeFocused();
+
+  expect(errors).toEqual([]);
+});
+
+test("dart lands on a place", async ({ page }) => {
+  await page.goto("/r?o=홍대입구,강남");
+  await expect(page.locator("article")).toHaveCount(3);
+  await page.getByRole("button", { name: /다트/ }).click();
+  await expect(page.getByText("여기로 정했어요")).toBeVisible({ timeout: 8000 });
+});
+
+test("unknown station shows a Korean error", async ({ page }) => {
+  await page.goto("/r?o=없는역");
+  await expect(page.getByText("'없는역' 역을 찾을 수 없어요")).toBeVisible();
+});

@@ -61,7 +61,10 @@ export function StationInput({
             onBlur={() => setTimeout(() => setOpen(false), 150)}
             placeholder={index === 0 ? "신촌" : index === 1 ? "잠실" : "출발역"}
             aria-label={`출발역 ${index + 1}`}
-            aria-controls={listId}
+            aria-controls={open && items.length ? listId : undefined}
+            aria-expanded={open && items.length > 0}
+            role="combobox"
+            aria-autocomplete="list"
             enterKeyHint="next"
             className="h-full min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-muted-foreground/60"
           />

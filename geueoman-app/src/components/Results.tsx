@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { Recommendation } from "@/engine/types";
 import { VIBE_LABEL } from "@/engine/config";
@@ -15,9 +14,8 @@ type Resp = { recommendations: Recommendation[]; queryId: string; dartPool: Dart
 
 const LOADING = ["동선 그어보는 중…", "다들 몇 분 걸리는지 재는 중…", "붐비는 곳 피하는 중…"];
 
-export function Results() {
-  const params = useSearchParams();
-  const form = useMemo(() => paramsToForm(params), [params]);
+export function Results({ search }: { search: string }) {
+  const form = useMemo(() => paramsToForm(new URLSearchParams(search)), [search]);
   const [data, setData] = useState<Resp | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);

@@ -447,7 +447,7 @@ Dashboards (`/admin` behind `CRON_SECRET`-style key):
 Each phase has an exit condition. Update checkboxes as you go.
 
 ### Day 1 — Setup & keys
-- [ ] Next.js + TS + Tailwind + shadcn + Vitest + Playwright scaffold, `pnpm dev` runs
+- [x] Next.js + TS + Tailwind + shadcn + Vitest + Playwright scaffold, `pnpm dev` runs
 - [ ] Keys: Seoul Open Data, Kakao (REST + JS, domain), ODsay, Supabase. (TourAPI, Anthropic, search: day 8)
 - [ ] `scripts/check-apis.ts` passes; ODsay key mode decided (Web key vs proxy)
 - Exit: check script green, Vercel preview deploy live
@@ -479,8 +479,8 @@ Each phase has an exit condition. Update checkboxes as you go.
 - Exit: share link previews correctly in KakaoTalk and Instagram DM
 
 ### Day 7 — Polish & launch
-- [ ] Loading/empty/error states, privacy notice, 404, PWA manifest + icons
-- [ ] Analytics wired, Lighthouse mobile ≥ 85, E2E main flow green
+- [x] Loading/empty/error states, privacy notice, 404, PWA manifest + icons
+- [x] Analytics wired, Lighthouse mobile ≥ 85, E2E main flow green
 - [ ] Production deploy, post to public channels (same channels as mid-term + 1 new)
 - Exit: live URL used by ≥ 20 real people
 
