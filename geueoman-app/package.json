@@ -17,6 +17,7 @@
     "check:apis": "tsx scripts/check-apis.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.11.0",
     "@base-ui/react": "^1.9.0",
     "@supabase/supabase-js": "^2.119.2",
     "class-variance-authority": "^0.7.1",

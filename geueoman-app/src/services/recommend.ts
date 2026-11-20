@@ -11,9 +11,12 @@ import {
   type Recommendation,
 } from "@/engine";
 import { fetchCrowdMany } from "@/adapters/seoulCitydata";
-import { getGraph, hotspotById, hotspots, kstClock, stations } from "@/lib/data";
+import { getGraph, hotspotById, hotspots, kstClock, stationByName, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { encodeQuery, type StoredQuery } from "@/lib/schemas";
+import { eventsNear } from "@/engine";
+import { nextSaturday } from "@/lib/eventsNormalize";
+import { listEvents } from "./events";
 
 export type DartOption = { hotspotId: string; label: string; worst: number };
 export type RecommendResult = {
@@ -70,7 +73,7 @@ export async function recommendService(q: Query): Promise<RecommendResult> {
       crowdSource = "live";
     }
   }
-  const recommendations = finalize(ranked, q);
+  const recommendations = finalize(ranked, q, await eventCounts(ranked.slice(0, 15).map((r) => r.hotspot.id), q.when === "weekend" ? nextSaturday(clock.date) : clock.date));
   const stored = toStoredQuery(q);
   return {
     recommendations,
@@ -90,4 +93,19 @@ export function scoreForHotspots(q: Query, ids: string[]) {
   const loose = ids.some((id) => !byId.has(id)) ? scoreAll(ctx, { ...q, vibe: "any", budget: "any" }) : [];
   for (const r of loose) if (!byId.has(r.hotspot.id)) byId.set(r.hotspot.id, r);
   return ids.map((id) => byId.get(id)).filter((r) => !!r);
+}
+
+/** Events active on `date` near each hotspot (needs coordinates; empty when unknown). */
+async function eventCounts(ids: string[], date: string): Promise<Record<string, number>> {
+  const events = await Promise.race([listEvents(date), new Promise<[]>((r) => setTimeout(() => r([]), 800))]);
+  if (!events.length) return {};
+  const out: Record<string, number> = {};
+  for (const id of ids) {
+    const h = hotspotById.get(id)!;
+    const p = h.lat != null && h.lng != null ? { lat: h.lat, lng: h.lng } : stationByName.get(h.stations[0]);
+    if (!p) continue;
+    const n = eventsNear(events, p.lat, p.lng, date).length;
+    if (n) out[id] = n;
+  }
+  return out;
 }

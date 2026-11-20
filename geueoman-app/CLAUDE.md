@@ -248,7 +248,9 @@ ODSAY_API_KEY=
 ODSAY_PROXY_URL=
 TOUR_API_KEY=                 # data.go.kr service key
 ANTHROPIC_API_KEY=            # events job only
-WEB_SEARCH_API_KEY=           # search provider for events job
+EVENTS_LLM_MODEL=claude-sonnet-5-5  # events job model (web search + extraction)
+TOUR_API_BASE=                # optional override of the TourAPI festival endpoint
+DISABLE_EXTERNAL_APIS=        # 1 = force every fallback (testing)
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
@@ -485,8 +487,8 @@ Each phase has an exit condition. Update checkboxes as you go.
 - Exit: live URL used by ≥ 20 real people
 
 ### Days 8–14 — v1.1
-- [ ] Events job: TourAPI + Seoul culture + web search/LLM extraction → `events` (daily cron)
-- [ ] "오늘 행사" tags, events in plan sheet, event can fill slot 3
+- [x] Events job: TourAPI + Seoul culture + web search/LLM extraction → `events` (daily cron)
+- [x] "오늘 행사" tags, events in plan sheet, event can fill slot 3
 - [ ] Meet Map polish (weekly insights), sponsored-slot rendering with "광고" label (no paid partners yet)
 - [ ] `/admin` metrics
 - Exit: events shown for ≥ 50% of Seoul recommendations on weekends; next XYZ test running
@@ -528,6 +530,7 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-20 | Visual direction (provisional): light warm-paper background, coral primary `#ff5a36`, Pretendard | Share cards read better light in KakaoTalk previews; owner can override (tokens in `globals.css`) |
 | 2026-11-20 | GPS → nearest station via `/api/nearest`; only the station name enters URLs/queries | Raw GPS never reaches URLs, logs or the DB |
 | 2026-11-20 | `queryId` = base64url of the station-only query (stateless); shares fall back to a stateless `x…` id when Supabase is off | App works end-to-end before keys exist |
+| 2026-11-20 | Events web search = Claude API server-side `web_search` + structured output (no separate search provider). Model `claude-sonnet-5-5` via `EVENTS_LLM_MODEL` | Smallest current model with the dynamic-filter web search tool; one key instead of two. Only URLs that appear in real search results are kept |
 
 ---
 
@@ -536,5 +539,5 @@ Each phase has an exit condition. Update checkboxes as you go.
 - Brand/visual direction: keep the landing page's dark style or design a new light, playful look?
 - Domain name and app name in stores (그어만 / Geueoman)?
 - Who issues each API key (must be the owner's accounts) and billing card for Anthropic/search provider.
-- Web search provider for the events job (choose by price and Korean result quality on day 8).
+- ~~Web search provider for the events job~~ → Claude web search (§12). Revisit if Korean result quality is poor.
 - Legal: privacy policy text and location-information terms before public launch (위치정보법 — GPS is processed and discarded, but get the notice right).

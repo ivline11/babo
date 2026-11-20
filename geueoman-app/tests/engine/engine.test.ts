@@ -18,6 +18,7 @@ import {
   type Query,
   type Station,
 } from "@/engine";
+import { eventId, fixCoords, nextSaturday, validEvent, ymd } from "@/lib/eventsNormalize";
 
 const graph = buildGraph(edges as Record<string, string>);
 const hotspots = hotspotsJson as unknown as Hotspot[];
@@ -235,5 +236,32 @@ describe("meet map", () => {
   });
   it("ignores unknown hotspots", () => {
     expect(aggregateMeet([{ origin_district: "x", hotspot_id: "nope", count: 9 }], byId, new Map()).edges).toEqual([]);
+  });
+});
+
+
+describe("events normalisation", () => {
+  it("parses dates", () => {
+    expect(ymd("20261121")).toBe("2026-11-21");
+    expect(ymd("2026-11-21 00:00:00.0")).toBe("2026-11-21");
+    expect(ymd("2026.11.21")).toBe("2026-11-21");
+    expect(ymd("곧")).toBeNull();
+  });
+  it("fixes swapped coordinates and rejects out-of-area points", () => {
+    expect(fixCoords("37.5", "127.0")).toEqual({ lat: 37.5, lng: 127 });
+    expect(fixCoords("127.0", "37.5")).toEqual({ lat: 37.5, lng: 127 });
+    expect(fixCoords("35.1", "129.0")).toBeNull();
+  });
+  it("drops events without URL, coordinates or valid dates, or already ended", () => {
+    const base = { id: eventId("web", "x"), source: "web", title: "팝업", startsOn: "2026-11-20", endsOn: "2026-11-30", lat: 37.5, lng: 127, placeName: "성수", url: "https://a.b", category: "팝업" };
+    expect(validEvent(base, "2026-11-20")).toBe(true);
+    expect(validEvent({ ...base, url: "" }, "2026-11-20")).toBe(false);
+    expect(validEvent({ ...base, lat: NaN }, "2026-11-20")).toBe(false);
+    expect(validEvent({ ...base, endsOn: "2026-11-19" }, "2026-11-20")).toBe(false);
+    expect(validEvent({ ...base, startsOn: "2026-12-01" }, "2026-11-20")).toBe(false);
+  });
+  it("next Saturday", () => {
+    expect(nextSaturday("2026-11-20")).toBe("2026-11-21"); // Fri → Sat
+    expect(nextSaturday("2026-11-21")).toBe("2026-11-21");
   });
 });
