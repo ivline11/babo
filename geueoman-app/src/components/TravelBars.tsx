@@ -1,5 +1,5 @@
 import type { TravelLeg } from "@/engine/types";
-import { originColor } from "./StationInput";
+import { originColor } from "@/lib/hue";
 
 /** One bar per person; width relative to the slowest trip (max 90 min scale). */
 export function TravelBars({ travel, compact }: { travel: TravelLeg[]; compact?: boolean }) {

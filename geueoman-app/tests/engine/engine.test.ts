@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import edges from "../../data/subway/edges.json";
 import hotspotsJson from "../../data/hotspots.json";
 import {
+  aggregateMeet,
   buildGraph,
   buildPlan,
   dart,
@@ -211,5 +212,28 @@ describe("plan", () => {
     const plan = buildPlan({ vibe: "any", budget: "any", start, candidates: [[], [], []], events: [] });
     expect(plan.source).toBe("none");
     expect(plan.stops.every((s) => s.place === null)).toBe(true);
+  });
+});
+
+
+describe("meet map", () => {
+  const byId = new Map(hotspots.map((h) => [h.id, h]));
+  const [a, b] = hotspots.filter((h) => h.region === "seoul");
+  it("drops district→place pairs seen fewer than 3 times", () => {
+    const agg = aggregateMeet(
+      [
+        { origin_district: "마포구", hotspot_id: a.id, count: 2 },
+        { origin_district: "마포구", hotspot_id: a.id, count: 1 }, // another week → 3 total
+        { origin_district: "송파구", hotspot_id: b.id, count: 2 },
+      ],
+      byId,
+      new Map(),
+    );
+    expect(agg.edges.map((e) => `${e.from}>${e.to}`)).toEqual([`마포구>${a.id}`]);
+    expect(agg.topPlaces).toEqual([{ hotspotId: a.id, label: a.label, district: a.district, count: 3 }]);
+    expect(agg.insights[0]).toMatchObject({ district: "마포구", hotspotId: a.id });
+  });
+  it("ignores unknown hotspots", () => {
+    expect(aggregateMeet([{ origin_district: "x", hotspot_id: "nope", count: 9 }], byId, new Map()).edges).toEqual([]);
   });
 });

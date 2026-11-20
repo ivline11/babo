@@ -2,11 +2,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { LocateFixed, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { originColor } from "@/lib/hue";
 
 type Suggestion = { name: string; lines: string[] };
 
-const DOT = ["#ff5a36", "#2f4bff", "#12b76a", "#f5b100", "#7a5af8", "#ec4899", "#0ea5e9", "#84cc16"];
-export const originColor = (i: number) => DOT[i % DOT.length];
 
 export function StationInput({
   index,

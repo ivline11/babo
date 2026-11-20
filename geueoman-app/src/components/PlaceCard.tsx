@@ -2,16 +2,9 @@
 import { Check, ChevronRight } from "lucide-react";
 import type { Recommendation } from "@/engine/types";
 import { cn } from "@/lib/utils";
+import { placeHue } from "@/lib/hue";
 import { CrowdBadge } from "./CrowdBadge";
 import { TravelBars } from "./TravelBars";
-
-const HUE = [12, 228, 152, 42, 262, 330];
-/** Deterministic illustration colour per place (no photos: we have no licensed images). */
-export function placeHue(id: string) {
-  let h = 0;
-  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return HUE[h % HUE.length];
-}
 
 export function PlaceCard({
   rec,

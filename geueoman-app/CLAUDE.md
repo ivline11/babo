@@ -474,8 +474,8 @@ Each phase has an exit condition. Update checkboxes as you go.
 - Exit: on a phone, first paint → result in ≤ 3 taps and < 3 s
 
 ### Day 6 — Share & Meet Map
-- [ ] `/api/share`, `/s/[id]` page, OG image, Web Share API + copy link, reactions
-- [ ] `meet_edges` write on share, `/map` page (arcs + top places, k ≥ 3)
+- [x] `/api/share`, `/s/[id]` page, OG image, Web Share API + copy link, reactions
+- [x] `meet_edges` write on share, `/map` page (arcs + top places, k ≥ 3)
 - Exit: share link previews correctly in KakaoTalk and Instagram DM
 
 ### Day 7 — Polish & launch

@@ -42,7 +42,8 @@ export function MainForm() {
   const params = useSearchParams();
   const [f, setF] = useState<FormState>(() => {
     const init = paramsToForm(params);
-    return { ...init, origins: init.origins.length ? [...init.origins, ...(init.origins.length < 2 ? [""] : [])] : ["", ""] };
+    const extra = params.get("add") === "1" || init.origins.length === 1 ? [""] : [];
+    return { ...init, origins: init.origins.length ? [...init.origins, ...extra].slice(0, 8) : ["", ""] };
   });
   const [showAge, setShowAge] = useState(!!f.age);
   const [gpsBusy, setGpsBusy] = useState(false);
@@ -113,6 +114,7 @@ export function MainForm() {
               onRemove={f.origins.length > 1 && i > 0 ? () => set({ origins: f.origins.filter((_, j) => j !== i) }) : undefined}
               onGps={i === 0 ? gps : undefined}
               gpsBusy={gpsBusy}
+              autoFocus={params.get("add") === "1" && i === f.origins.length - 1}
             />
           ))}
           {f.origins.length < 8 && (

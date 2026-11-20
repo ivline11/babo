@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ExternalLink } from "lucide-react";
+import { VIBE_LABEL } from "@/engine/config";
+import { TravelBars } from "@/components/TravelBars";
+import { placeHue } from "@/lib/hue";
+import { ReactButton, ShareCta, ShareOpenTracker } from "@/components/ShareActions";
+import { getShare } from "@/services/share";
+
+type Props = { params: Promise<{ shareId: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const s = await getShare((await params).shareId);
+  if (!s) return { title: "공유 결과" };
+  const title = "우리 여기서 만나요?";
+  const description = `${s.query.s.join(" · ")} → ${s.items.map((i) => i.label).join(", ")}`;
+  return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description }, robots: { index: false } };
+}
+
+export default async function SharePage({ params }: Props) {
+  const { shareId } = await params;
+  const s = await getShare(shareId);
+  if (!s) notFound();
+  const cta = `/?${new URLSearchParams({ o: s.query.s.join(","), add: "1", from: "share", ...(s.query.v !== "any" ? { v: s.query.v } : {}) })}`;
+
+  return (
+    <div className="min-h-dvh px-5 pt-8 pb-32">
+      <ShareOpenTracker id={shareId} />
+      <p className="text-sm font-semibold text-primary">{s.viaDart ? "🎯 다트로 정했어요" : "그어만이 골라봤어요"}</p>
+      <h1 className="mt-1 text-[26px] font-extrabold leading-tight">우리 여기서 만나요?</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {s.query.s.join(" · ")} 출발 · {VIBE_LABEL[s.query.v]}
+      </p>
+
+      <ul className="mt-6 space-y-3">
+        {s.items.map((it, i) => (
+          <li key={it.hotspotId} className="rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-white" style={{ background: `hsl(${placeHue(it.hotspotId)} 85% 58%)` }}>
+                {i + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate text-[19px] font-bold">{it.label}</h2>
+                <p className="text-xs text-muted-foreground">{it.district} · {it.station}역</p>
+              </div>
+              <ReactButton shareId={shareId} hotspotId={it.hotspotId} initial={s.reactions[it.hotspotId] ?? 0} enabled={s.persisted} />
+            </div>
+            <div className="mt-3.5">
+              <TravelBars travel={it.travel.map((t) => ({ ...t, station: it.station, source: "graph" as const }))} />
+            </div>
+            {it.stops.length > 0 && (
+              <ol className="mt-3.5 space-y-1 border-t border-border pt-3 text-sm">
+                {it.stops.map((st, j) => (
+                  <li key={j} className="flex items-center gap-2">
+                    <span className="grid size-5 place-items-center rounded-full bg-foreground text-[11px] font-bold text-background">{j + 1}</span>
+                    <span className="text-xs text-muted-foreground">{st.label}</span>
+                    <a href={st.url} target="_blank" rel="noreferrer" className="truncate font-medium">{st.name}</a>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <a
+              href={`https://map.kakao.com/?q=${encodeURIComponent(it.station + "역")}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground"
+            >
+              지도에서 보기 <ExternalLink className="size-3" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-center text-[11px] text-muted-foreground">이동 시간은 지하철 기준 추정 · 장소 정보 카카오</p>
+      <p className="mt-6 text-center text-sm">
+        <Link href="/map" className="underline underline-offset-2">다른 사람들은 어디서 만날까?</Link>
+      </p>
+      <ShareCta href={cta} />
+    </div>
+  );
+}

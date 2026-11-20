@@ -4,3 +4,4 @@ export * from "./graph";
 export * from "./score";
 export * from "./recommend";
 export * from "./plan";
+export * from "./meetmap";
