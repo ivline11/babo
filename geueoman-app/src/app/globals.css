@@ -153,4 +153,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
-:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+@layer base {
+  /* Keyboard focus ring for controls only. Text inputs show focus on their rounded field instead. */
+  :where(a, button, [role="option"], summary):focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+  :where(input, textarea):focus, :where(input, textarea):focus-visible { outline: none; }
+}
