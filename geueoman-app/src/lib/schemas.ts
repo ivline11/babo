@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
 export const OriginSchema = z.union([
@@ -26,12 +27,34 @@ export const StoredQuerySchema = z.object({
 });
 export type StoredQuery = z.infer<typeof StoredQuerySchema>;
 
-export function encodeQuery(q: StoredQuery): string {
-  return Buffer.from(JSON.stringify(q), "utf8").toString("base64url");
+/**
+ * queryId = base64url(payload) + "." + HMAC. The signature proves the query came from /api/recommend,
+ * so shares (and the Meet Map counts they write) can't be forged from hand-made queries.
+ * Secret: QUERY_SIGNING_SECRET, falling back to CRON_SECRET. Without either (local dev), ids are unsigned.
+ */
+function signingSecret(): string | undefined {
+  return process.env.QUERY_SIGNING_SECRET || process.env.CRON_SECRET || undefined;
 }
+function sign(payload: string, secret: string): string {
+  return createHmac("sha256", secret).update(payload).digest("base64url").slice(0, 22);
+}
+
+export function encodeQuery(q: StoredQuery): string {
+  const payload = Buffer.from(JSON.stringify(q), "utf8").toString("base64url");
+  const secret = signingSecret();
+  return secret ? `${payload}.${sign(payload, secret)}` : payload;
+}
+
 export function decodeQuery(id: string): StoredQuery | null {
   try {
-    const r = StoredQuerySchema.safeParse(JSON.parse(Buffer.from(id, "base64url").toString("utf8")));
+    const [payload, sig] = id.split(".");
+    const secret = signingSecret();
+    if (secret) {
+      const expected = Buffer.from(sign(payload, secret));
+      const given = Buffer.from(sig ?? "");
+      if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+    }
+    const r = StoredQuerySchema.safeParse(JSON.parse(Buffer.from(payload, "base64url").toString("utf8")));
     return r.success ? r.data : null;
   } catch {
     return null;

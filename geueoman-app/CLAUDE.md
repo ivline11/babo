@@ -255,6 +255,7 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 CRON_SECRET=
+QUERY_SIGNING_SECRET=         # HMAC for queryId (falls back to CRON_SECRET)
 NEXT_PUBLIC_SITE_URL=
 ```
 
@@ -533,6 +534,7 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-20 | `queryId` = base64url of the station-only query (stateless); shares fall back to a stateless `x…` id when Supabase is off | App works end-to-end before keys exist |
 | 2026-11-20 | Events web search = Claude API server-side `web_search` + structured output (no separate search provider). Model `claude-sonnet-5-5` via `EVENTS_LLM_MODEL` | Smallest current model with the dynamic-filter web search tool; one key instead of two. Only URLs that appear in real search results are kept |
 | 2026-11-20 | ODsay = Web key (domain allow-list, `Referer` header); no fixed-IP proxy | Verified working from localhost; add the production domain in ODsay before launch |
+| 2026-11-21 | `queryId` is HMAC-signed; Meet Map counts a device+place once per week; 👍 only for places on the share | Security review: forged queries could poison Meet Map and reactions. Rate limiting (per IP) still to add at launch |
 
 ---
 

@@ -87,7 +87,8 @@ export async function createShare(input: { queryId: string; hotspotIds: string[]
     console.error("[share] insert failed");
     return { shareId: statelessId(input.queryId, ids, input.viaDart) } as const;
   }
-  if (districts.length) {
+  // Meet Map: count a device's meet-up at a place at most once per week (re-sharing the same result doesn't inflate it).
+  if (districts.length && (await firstShareThisWeek(input.anonId, ids[0]))) {
     await client.rpc("add_meet_edges", { p_week: weekStart(), p_districts: districts, p_hotspot: ids[0], p_vibe: sq.v });
   }
   return { shareId: id } as const;
@@ -131,9 +132,25 @@ export async function reactionCounts(shareId: string): Promise<Record<string, nu
   return out;
 }
 
+async function firstShareThisWeek(anonId: string | undefined, hotspotId: string): Promise<boolean> {
+  const client = db();
+  if (!client || !anonId) return !!client;
+  const { count } = await client
+    .from("shares")
+    .select("id", { count: "exact", head: true })
+    .eq("anon_id", anonId)
+    .eq("decided_hotspot", hotspotId)
+    .gte("created_at", `${weekStart()}T00:00:00+09:00`);
+  return (count ?? 0) <= 1; // the share just inserted counts as 1
+}
+
 export async function react(shareId: string, hotspotId: string, anonId: string) {
   const client = db();
   if (!client || shareId.startsWith("x")) return null;
+  // Only places that are actually on this share can receive a reaction.
+  const { data: share } = await client.from("shares").select("items").eq("id", shareId).maybeSingle();
+  const allowed = new Set(((share?.items ?? []) as { hotspotId: string }[]).map((i) => i.hotspotId));
+  if (!allowed.has(hotspotId)) return null;
   await client.from("share_reactions").upsert({ share_id: shareId, hotspot_id: hotspotId, anon_id: anonId }, { ignoreDuplicates: true });
   return reactionCounts(shareId);
 }

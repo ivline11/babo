@@ -294,3 +294,17 @@ describe("seoul city-data names", () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe("signed queryId", () => {
+  const q = { s: ["신촌", "잠실"], w: "now" as const, v: "any" as const, b: "any" as const };
+  it("round-trips and rejects forged or tampered ids", async () => {
+    process.env.QUERY_SIGNING_SECRET = "test-secret";
+    const { encodeQuery, decodeQuery } = await import("@/lib/schemas");
+    const id = encodeQuery(q);
+    expect(decodeQuery(id)).toEqual(q);
+    const forged = Buffer.from(JSON.stringify({ ...q, s: ["강남"] })).toString("base64url");
+    expect(decodeQuery(forged)).toBeNull(); // unsigned
+    expect(decodeQuery(`${forged}.${id.split(".")[1]}`)).toBeNull(); // signature from another payload
+    delete process.env.QUERY_SIGNING_SECRET;
+  });
+});
