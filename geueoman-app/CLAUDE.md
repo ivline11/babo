@@ -266,7 +266,9 @@ NEXT_PUBLIC_SITE_URL=
 
 Commit `.env.example` with names only.
 
-No per-dataset key names (`TOUR_API_KEY`, `CULTURE_INFO_KEY`, `SEMAS_API_KEY` …): the portal issues one key per account. **Code still reads `TOUR_API_KEY` until checklist stage 15 renames it** — rename in `.env.local` and Vercel at the same time as that code change.
+No per-dataset key names (`TOUR_API_KEY`, `CULTURE_INFO_KEY`, `SEMAS_API_KEY` …): the portal issues one key per account. Code reads `DATA_GO_KR_KEY` and still accepts the legacy `TOUR_API_KEY`, so renaming in `.env.local`/Vercel is safe at any time.
+
+Verified endpoints (2026-11-21): TourAPI `KorService2/searchFestival2?lDongRegnCd=`, KCISA `B553457/cultureinfo/period2` (page size param `numOfrows`, XML; link only in `detail2`), SEMAS `B553077/api/open/sdsc2/storeListInRadius`, 기상청 `1360000/VilageFcstInfoService_2.0/getVilageFcst`, 특일 `B090041/openapi/service/SpcdeInfoService/getRestDeInfo`.
 
 ### 6.8 Additional public data (same `DATA_GO_KR_KEY` unless noted)
 

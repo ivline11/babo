@@ -7,7 +7,8 @@ export const env = {
   seoulKey: e.SEOUL_OPENAPI_KEY || undefined,
   kakaoRestKey: e.KAKAO_REST_API_KEY || undefined,
   odsayKey: e.ODSAY_API_KEY || undefined,
-  tourKey: e.TOUR_API_KEY || undefined,
+  /** One 공공데이터포털 key for every data.go.kr dataset. TOUR_API_KEY is the legacy name, still accepted. */
+  dataGoKrKey: e.DATA_GO_KR_KEY || e.TOUR_API_KEY || undefined,
   anthropicKey: e.ANTHROPIC_API_KEY || undefined,
   eventsModel: e.EVENTS_LLM_MODEL || "claude-sonnet-5-5",
   odsayProxyUrl: e.ODSAY_PROXY_URL || undefined,

@@ -64,13 +64,44 @@ async function main() {
     if (!row) throw new Error(`unexpected: ${JSON.stringify(d).slice(0, 200)}`);
     return `fields: ${Object.keys(row).join(", ")}`;
   });
-  await check("tourapi festival", e.TOUR_API_KEY, async () => {
+  const DK = e.DATA_GO_KR_KEY || e.TOUR_API_KEY; // one 공공데이터포털 key (TOUR_API_KEY = legacy name)
+  const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10).replaceAll("-", "");
+  await check("tourapi festival", DK, async () => {
     const base = e.TOUR_API_BASE || "https://apis.data.go.kr/B551011/KorService2/searchFestival2";
-    const today = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-    const d = await json(`${base}?MobileOS=ETC&MobileApp=geueoman&_type=json&numOfRows=2&pageNo=1&areaCode=1&eventStartDate=${today}&serviceKey=${e.TOUR_API_KEY}`);
-    const items = d.response?.body?.items;
-    if (items === undefined) throw new Error(`unexpected: ${JSON.stringify(d).slice(0, 200)}`);
-    return `ok, first=${items?.item?.[0]?.title ?? "(none)"}`;
+    const counts: string[] = [];
+    for (const [name, code] of [["서울", 11], ["경기", 41], ["인천", 28]] as const) {
+      const d = await json(`${base}?MobileOS=ETC&MobileApp=geueoman&_type=json&numOfRows=1&pageNo=1&lDongRegnCd=${code}&eventStartDate=${today}&serviceKey=${DK}`);
+      const n = Number(d.response?.body?.totalCount ?? NaN);
+      if (!Number.isFinite(n)) throw new Error(`unexpected: ${JSON.stringify(d).slice(0, 160)}`);
+      counts.push(`${name} ${n}`);
+    }
+    if (counts.every((c) => c.endsWith(" 0"))) throw new Error(`0 rows everywhere (${counts.join(", ")}) — check lDongRegnCd`);
+    return counts.join(" · ");
+  });
+  await check("culture info (KCISA)", DK, async () => {
+    const r = await fetch(`https://apis.data.go.kr/B553457/cultureinfo/period2?serviceKey=${DK}&from=${today}&to=${today}&PageNo=1&numOfrows=1`);
+    const t = await r.text();
+    const n = t.match(/<totalCount>(\d+)<\/totalCount>/)?.[1];
+    if (!r.ok || !n) throw new Error(`HTTP ${r.status} ${t.slice(0, 120)}`);
+    return `${n} events today (all regions)`;
+  });
+  await check("holidays (특일)", DK, async () => {
+    const d = await json(`https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo?solYear=${today.slice(0, 4)}&numOfRows=100&_type=json&ServiceKey=${DK}`);
+    const items = d.response?.body?.items?.item;
+    const n = Array.isArray(items) ? items.length : items ? 1 : 0;
+    if (!n) throw new Error("no holidays returned");
+    return `${n} holidays in ${today.slice(0, 4)}`;
+  });
+  await check("weather (기상청 단기예보)", DK, async () => {
+    const d = await json(`https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst?pageNo=1&numOfRows=1&dataType=JSON&base_date=${today}&base_time=0500&nx=60&ny=127&serviceKey=${DK}`);
+    if (d.response?.header?.resultCode !== "00") throw new Error(JSON.stringify(d.response?.header));
+    return "ok (Seoul grid 60,127)";
+  });
+  await check("상권정보 (SEMAS)", DK, async () => {
+    const d = await json(`https://apis.data.go.kr/B553077/api/open/sdsc2/storeListInRadius?radius=300&cx=127.0559&cy=37.5446&numOfRows=1&pageNo=1&type=json&serviceKey=${DK}`);
+    const n = d.body?.totalCount;
+    if (!n) throw new Error(`unexpected: ${JSON.stringify(d).slice(0, 160)}`);
+    return `${n} stores within 300 m of 성수`;
   });
   await check("anthropic", e.ANTHROPIC_API_KEY, async () => {
     const r = await fetch("https://api.anthropic.com/v1/models?limit=1", { headers: { "x-api-key": e.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" } });

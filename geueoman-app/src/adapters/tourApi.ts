@@ -10,7 +10,8 @@ import { getJson } from "./http";
  * Service path/version may change (KorService1 → KorService2): confirm with `pnpm check:apis`.
  */
 const BASE = process.env.TOUR_API_BASE ?? "https://apis.data.go.kr/B551011/KorService2/searchFestival2";
-const AREAS = [1, 2, 31]; // Seoul, Incheon, Gyeonggi
+/** 법정동 시도 코드: 서울 11, 경기 41, 인천 28. `areaCode` returns 0 rows on KorService2 (being retired). */
+const REGIONS = [11, 41, 28];
 
 const Item = z.object({
   contentid: z.union([z.string(), z.number()]),
@@ -30,13 +31,13 @@ const Resp = z.object({
 });
 
 export async function fetchTourFestivals(fromDate: string): Promise<Partial<EventItem>[]> {
-  if (!env.tourKey || env.disableExternal) return [];
+  if (!env.dataGoKrKey || env.disableExternal) return [];
   const out: Partial<EventItem>[] = [];
-  for (const area of AREAS) {
+  for (const region of REGIONS) {
     const u = new URL(BASE);
-    Object.entries({ MobileOS: "ETC", MobileApp: "geueoman", _type: "json", numOfRows: "200", pageNo: "1", areaCode: String(area), eventStartDate: fromDate.replaceAll("-", "") }).forEach(([k, v]) => u.searchParams.set(k, v));
+    Object.entries({ MobileOS: "ETC", MobileApp: "geueoman", _type: "json", numOfRows: "200", pageNo: "1", lDongRegnCd: String(region), eventStartDate: fromDate.replaceAll("-", "") }).forEach(([k, v]) => u.searchParams.set(k, v));
     // data.go.kr keys are often already URL-encoded; append raw.
-    const url = `${u.toString()}&serviceKey=${env.tourKey}`;
+    const url = `${u.toString()}&serviceKey=${env.dataGoKrKey}`;
     try {
       const r = await getJson("tourapi", url, Resp, { timeoutMs: 8000 });
       const items = r.response.body.items === "" ? [] : r.response.body.items.item;

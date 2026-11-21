@@ -12,7 +12,7 @@
 2. [x] 카카오 JS 도메인 등록 (localhost:3000, babo-six.vercel.app) — SDK 200 확인
 3. [x] ODsay 도메인 추가
 4. [x] 공공데이터 활용신청 전부 승인 (TourAPI, 문화정보, 상권정보, 한국철도공사 승하차, 기상청 단기예보, 특일 등)
-5. [ ] **공공데이터 키 이름 변경은 15단계 코드 변경과 동시에**: `.env.local`·Vercel의 `TOUR_API_KEY` → `DATA_GO_KR_KEY` (지금 먼저 바꾸면 현재 TourAPI 연동이 끊김)
+5. [ ] `.env.local`·Vercel의 `TOUR_API_KEY` → `DATA_GO_KR_KEY`로 이름 변경 (코드는 둘 다 읽으니 언제 바꿔도 안전)
 6. [ ] `NEXT_PUBLIC_SITE_URL`을 `https://babo-six.vercel.app`처럼 `https://`까지 (`.env.local`, Vercel 둘 다)
 7. [ ] Vercel 환경변수에 `CRON_SECRET` 있는지 확인 → 행사 수집 1회 수동 실행: `curl -H "Authorization: Bearer $CRON_SECRET" https://babo-six.vercel.app/api/cron/events`
 8. [ ] 서울 열린데이터에서 **지하철 역별 열차 시간표** 데이터셋이 지금 서울 키로 되는지 확인 (19단계 막차)
@@ -25,7 +25,7 @@
 - [x] ODsay 키 — Web 키, localhost 동작 확인 (배포 도메인 추가는 0장 3번)
 - [x] Supabase — 테이블 생성 확인, `sb_secret_` 키 동작
 - [x] Anthropic 키 — 동작 확인 (행사 웹 수집용)
-- [x] TourAPI 키 (현재 `TOUR_API_KEY` 이름, 15단계에서 `DATA_GO_KR_KEY`로 통일)
+- [x] 공공데이터포털 키 `DATA_GO_KR_KEY` (예전 이름 `TOUR_API_KEY`도 인식)
 - [x] 공공데이터 활용신청 승인 — 같은 키로 동작
 - [x] GitHub 저장소 (`ivline11/babo`)
 - [x] Vercel — https://babo-six.vercel.app
@@ -37,7 +37,7 @@
 - [x] 옛 랜딩 페이지(`index.html`, `css/`, `js/`) 삭제, 데이터는 `data/`로 이전 완료
 
 ## 3. API 연결
-- [x] `pnpm check:apis` — 전부 ✔. 단 TourAPI는 키만 확인됨: `areaCode=1`로 호출해서 결과 0건이어도 ✔로 보임 → 15단계에서 `lDongRegnCd`로 고치고 건수 확인
+- [x] `pnpm check:apis` — 12개 전부 ✔ (TourAPI 서울 27·경기 9·인천 6, 문화정보, 특일, 기상청, 상권정보 포함). TourAPI는 전부 0건이면 실패로 표시
 - [x] 서울 API 응답 필드 = zod 스키마 일치
 - [x] ODsay 키 방식 = Web 키 (§12)
 
@@ -99,7 +99,7 @@
 
 ## 12. 행사 추천 (§6.6)
 - [x] 서울 문화행사, Claude 웹 검색 수집 (실제 검색 결과 URL만 저장)
-- [!] TourAPI 축제 — 코드가 `areaCode`(1·2·31)를 써서 현재 0건. `lDongRegnCd`로 바꾸면 서울 27 · 경기 9 · 인천 6건 (2026-11-21 확인) → 15단계
+- [x] TourAPI 축제 — `lDongRegnCd` 11·41·28 (서울 27 · 경기 9 · 인천 6건, 2026-11-21)
 - [x] 하루 1회 cron (05:00 KST), 카드 "오늘 행사" 태그, 코스에 근처 행사(800m)
 - [!] 아직 수집 0건 — 배포 후 cron 1회 실행 필요 (0장 7번)
 - [ ] 주말 서울 추천의 50% 이상에 행사 표시 확인 (v1.1 Exit)
@@ -124,9 +124,9 @@
 **목표:** 서울 밖 어느 역이든 서울과 같은 품질 — 후보, 성격·가격 태그, 혼잡 추정, 행사, 코스, 시간대가 맞는 추천.
 
 ### 15단계 — 키 · 데이터 정리
-- [ ] 공공데이터 키 통일: 코드 `TOUR_API_KEY` → `DATA_GO_KR_KEY` (env.ts, check-apis, `.env.example`) + 👤 `.env.local`·Vercel 이름 변경 동시에. 활용신청 승인 완료: 문화정보·기상청·특일 포함
-- [ ] TourAPI `areaCode` → `lDongRegnCd` (서울 11, 경기 41, 인천 28) — 2026-11-21 `eventStartDate=20261121` 기준 `areaCode=1` 0건 / `lDongRegnCd` 서울 27 · 경기 9 · 인천 6건, 전부 좌표 있음. `check:apis`도 건수 0이면 실패로
-- [ ] `check:apis`에 문화정보·상권정보·기상청·특일·열차 시간표 확인 추가
+- [x] 공공데이터 키 통일: 코드는 `DATA_GO_KR_KEY` 우선, `TOUR_API_KEY`도 인식 (env.ts, check-apis, `.env.example`). 👤 이름 변경은 0장 5번
+- [x] TourAPI `areaCode` → `lDongRegnCd` (서울 11, 경기 41, 인천 28) — `areaCode=1` 0건 / `lDongRegnCd` 서울 27 · 경기 9 · 인천 6건
+- [x] `check:apis`에 문화정보(`cultureinfo/period2`, 페이지 크기 `numOfrows`, 링크는 `detail2`)·상권정보(`sdsc2/storeListInRadius`)·기상청(`VilageFcstInfoService_2.0`)·특일(`SpcdeInfoService/getRestDeInfo`) 추가. 열차 시간표는 19단계에서
 
 ### 16단계 — localhost 테스트 피드백 (버그·정직성)
 - [ ] 이동시간 일치: 카드 25분 vs 코스 시트 ODsay 42분(버스) → 1차는 둘 다 **지하철 기준**으로 통일 (ODsay는 지하철 경로만), 버스 포함은 27단계
