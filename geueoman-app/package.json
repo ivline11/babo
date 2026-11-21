@@ -12,7 +12,6 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
-    "data:extract": "tsx scripts/extract-landing-data.ts",
     "data:stations": "tsx scripts/build-stations.ts",
     "check:apis": "tsx scripts/check-apis.ts"
   },

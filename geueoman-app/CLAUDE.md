@@ -25,7 +25,7 @@ Goal: a product real people use and that can later be sold. Monetisation path: *
 - Mid-term landing test (2026-11-03): 47 unique visitors from public posts (Instagram, DC Inside), **22 tapped the demo button**, 17 left an email (36.2%).
 - **People tap before they read.** More users tried the button than left an email → the first screen must be a working tool, not an explanation.
 - Pain points users wrote: everyone lives far apart, "what do we even do", "always the same place", waiting lines, too many station exits.
-- Existing landing page `../index.html` (repo root) contains reusable data: `EDGES` (24 Seoul-metro lines, 640 stations, minutes between stations) and `AREAS` (32 Seoul + 72 metro-area hotspots). Port them, don't re-scrape (§6.1).
+- The old landing page's data (`EDGES`: 24 lines, 640 stations; `AREAS`: 104 hotspots) was ported to `data/` on 2026-11-20. The landing page itself was removed on 2026-11-21 (still in git history, commit `71eb2e7`). `data/` is now the source.
 
 ---
 
@@ -168,7 +168,7 @@ Track the loop: `share_create → share_open → share_cta_click → recommend` 
 
 ### 6.1 Own subway graph (core asset, no external calls)
 
-- Port `EDGES` from `../index.html` → `data/subway/edges.json` (line → "A,B,minutes;…"). 24 lines, 640 stations.
+- `data/subway/edges.json` (line → "A,B,minutes;…"), 24 lines, 640 stations — ported from the old landing page; edit this file directly.
 - Add station coordinates → `data/subway/stations.json` via `scripts/build-stations.ts` (Kakao Local category `SW8` per station name; print misses for manual fix).
 - Transfer penalty (same station name, different line): 4 min walk + 3 min wait, in `src/engine/config.ts`.
 - Used to score **all** candidate places for **all** origins instantly (Dijkstra, 640 nodes).
@@ -347,7 +347,6 @@ geueoman-app/
 │  ├─ subway/edges.json  subway/stations.json
 │  └─ hotspots.json
 ├─ scripts/
-│  ├─ extract-landing-data.ts   # ../index.html → edges.json, hotspots draft
 │  ├─ build-stations.ts         # station coordinates
 │  ├─ fill-hotspot-coords.ts    # hotspot lat/lng from stations.json (build-hotspots.ts is one-time: it overwrites)
 │  └─ check-apis.ts             # live check of every key/quota/IP rule
@@ -535,6 +534,7 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-20 | Events web search = Claude API server-side `web_search` + structured output (no separate search provider). Model `claude-sonnet-5-5` via `EVENTS_LLM_MODEL` | Smallest current model with the dynamic-filter web search tool; one key instead of two. Only URLs that appear in real search results are kept |
 | 2026-11-20 | ODsay = Web key (domain allow-list, `Referer` header); no fixed-IP proxy | Verified working from localhost; add the production domain in ODsay before launch |
 | 2026-11-21 | `queryId` is HMAC-signed; Meet Map counts a device+place once per week; 👍 only for places on the share | Security review: forged queries could poison Meet Map and reactions. Rate limiting (per IP) still to add at launch |
+| 2026-11-21 | Old landing page (`index.html`, `css/`, `js/`) removed from the repo root | Its data lives in `data/`; deployments served the landing instead of the app |
 
 ---
 
