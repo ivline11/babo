@@ -20,6 +20,7 @@ import {
 } from "@/engine";
 import { eventId, fixCoords, nextSaturday, validEvent, ymd } from "@/lib/eventsNormalize";
 import { computeMetrics } from "@/lib/metrics";
+import { lineFromTransitName, resolveStation, searchStations, stationColor } from "@/lib/lines";
 
 const graph = buildGraph(edges as Record<string, string>);
 const hotspots = hotspotsJson as unknown as Hotspot[];
@@ -306,5 +307,43 @@ describe("signed queryId", () => {
     expect(decodeQuery(forged)).toBeNull(); // unsigned
     expect(decodeQuery(`${forged}.${id.split(".")[1]}`)).toBeNull(); // signature from another payload
     delete process.env.QUERY_SIGNING_SECRET;
+  });
+});
+
+describe("station search", () => {
+  const names = (q: string) => searchStations(q).map((h) => h.name);
+  it("prefix, exact first", () => {
+    expect(names("신촌")[0]).toBe("신촌");
+    expect(names("신촌")).toContain("신촌(경의중앙)");
+  });
+  it("strips 역 and spaces, resolves aliases", () => {
+    expect(names("잠실역")[0]).toBe("잠실");
+    expect(names("홍대")[0]).toBe("홍대입구");
+    expect(resolveStation(" 이수 ")).toBe("총신대입구");
+    expect(resolveStation("용인중앙시장")).toBe("운동장·송담대");
+    expect(resolveStation("없는역")).toBeNull();
+  });
+  it("초성 search", () => {
+    expect(names("ㅅㅊ").slice(0, 3)).toContain("신촌"); // meet-up stations rank near the top
+    expect(names("ㄱㄴ")).toContain("강남");
+  });
+  it("contains search and limit", () => {
+    expect(names("터미널")).toContain("고속터미널");
+    expect(searchStations("ㅅ").length).toBeLessThanOrEqual(8);
+  });
+  it("line colours", () => {
+    expect(stationColor("신촌")).toBe("#00A84D");
+    expect(stationColor("신촌 근처")).toBe("#00A84D");
+    expect(stationColor("서울역")).toBe("#0052A4");
+  });
+});
+
+describe("ODsay lane names", () => {
+  it("maps to our lines", () => {
+    expect(lineFromTransitName("수도권 2호선")).toBe("2호선");
+    expect(lineFromTransitName("신분당선")).toBe("신분당선");
+    expect(lineFromTransitName("수도권 수인분당선")).toBe("수인분당선");
+    expect(lineFromTransitName("인천 1호선")).toBe("인천1호선");
+    expect(lineFromTransitName("뭔가")).toBeNull();
   });
 });

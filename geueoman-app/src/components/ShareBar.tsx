@@ -38,7 +38,7 @@ export function ShareBar({ count, onDart, onShare }: { count: number; onDart: ()
           setBusy(true);
           await onShare().finally(() => setBusy(false));
         }}
-        className="h-14 rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(255,90,54,.6)] disabled:opacity-60"
+        className="h-14 rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground disabled:opacity-60"
       >
         {busy ? "만드는 중…" : `공유하기${count ? ` (${count})` : ""}`}
       </button>

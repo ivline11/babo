@@ -7,10 +7,10 @@ export async function brandIcon(size: number, padding = 0) {
   const inner = size - padding * 2;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#ff5a36" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#17191d" }}>
         <div style={{ width: inner, height: inner, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
           <div style={{ fontSize: inner * 0.62, color: "#fff", fontFamily: "Pretendard", display: "flex", marginTop: -inner * 0.04 }}>그</div>
-          <div style={{ position: "absolute", left: inner * 0.14, right: inner * 0.14, bottom: inner * 0.2, height: Math.max(2, inner * 0.07), background: "#1b1a19", borderRadius: inner * 0.04 }} />
+          <div style={{ position: "absolute", left: inner * 0.14, right: inner * 0.14, bottom: inner * 0.2, height: Math.max(2, inner * 0.07), background: "#ffcc00", borderRadius: inner * 0.04 }} />
         </div>
       </div>
     ),

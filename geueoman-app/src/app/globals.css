@@ -12,6 +12,7 @@
   --color-lv2: var(--lv2);
   --color-lv3: var(--lv3);
   --color-lv4: var(--lv4);
+  --color-signal: var(--signal);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -53,43 +54,44 @@
 }
 
 :root {
-  /* Geueoman brand: warm paper, ink, coral primary (light, playful). */
-  --background: #faf7f2;
-  --foreground: #1b1a19;
+  /* Geueoman: subway-signage palette. Platform grey, ink, one signal yellow; line colours carry the rest. */
+  --background: #f1f2f4;
+  --foreground: #17191d;
   --card: #ffffff;
-  --card-foreground: #1b1a19;
+  --card-foreground: #17191d;
   --popover: #ffffff;
-  --popover-foreground: #1b1a19;
-  --primary: #ff5a36;
+  --popover-foreground: #17191d;
+  --primary: #17191d;
   --primary-foreground: #ffffff;
-  --secondary: #efe9e1;
-  --secondary-foreground: #1b1a19;
-  --muted: #f1ece5;
-  --muted-foreground: #6f6a64;
-  --accent: #2f4bff;
-  --accent-foreground: #ffffff;
+  --secondary: #e6e8ec;
+  --secondary-foreground: #17191d;
+  --muted: #e8eaee;
+  --muted-foreground: #5f656e;
+  --accent: #ffcc00;
+  --accent-foreground: #17191d;
   --destructive: #d92d20;
-  --border: #e7e0d7;
-  --input: #e7e0d7;
-  --ring: #ff5a36;
-  --chart-1: #ff5a36;
+  --border: #d9dce2;
+  --input: #d9dce2;
+  --ring: #17191d;
+  --chart-1: #17191d;
   --chart-2: #2f4bff;
   --chart-3: #12b76a;
   --chart-4: #f5b100;
   --chart-5: #7a5af8;
-  --radius: 0.875rem;
+  --radius: 0.75rem;
   --lv1: #12b76a;
   --lv2: #f5b100;
   --lv3: #f97316;
   --lv4: #e5383b;
-  --sidebar: #faf7f2;
-  --sidebar-foreground: #1b1a19;
-  --sidebar-primary: #ff5a36;
+  --signal: #ffcc00;
+  --sidebar: #f1f2f4;
+  --sidebar-foreground: #17191d;
+  --sidebar-primary: #17191d;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #efe9e1;
-  --sidebar-accent-foreground: #1b1a19;
-  --sidebar-border: #e7e0d7;
-  --sidebar-ring: #ff5a36;
+  --sidebar-accent: #e6e8ec;
+  --sidebar-accent-foreground: #17191d;
+  --sidebar-border: #d9dce2;
+  --sidebar-ring: #17191d;
 }
 
 .dark {
@@ -147,3 +149,8 @@
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .animate-pop-in { animation: pop-in .35s ease-out both; }
 .animate-sheet-up { animation: sheet-up .25s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }

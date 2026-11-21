@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ChevronDown, Map, Plus } from "lucide-react";
 import { ChipRow } from "./Chip";
 import { StationInput } from "./StationInput";
+import { StationNode } from "./Line";
+import { resolveStation } from "@/lib/lines";
 import { formToParams, paramsToForm, track, type FormState } from "@/lib/client";
 import type { AgeGroup } from "@/engine/types";
 
@@ -48,6 +50,7 @@ export function MainForm({ search }: { search: string }) {
   const [showAge, setShowAge] = useState(!!f.age);
   const [gpsBusy, setGpsBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState<number[]>([]);
 
   useEffect(() => track("view", { from: params.get("from") ?? "direct" }), [params]);
 
@@ -88,44 +91,68 @@ export function MainForm({ search }: { search: string }) {
   function submit(e?: React.FormEvent) {
     e?.preventDefault();
     if (!filled.length) return setMsg("출발역을 입력해 주세요");
-    router.push(`/r?${formToParams({ ...f, origins: filled })}`);
+    const bad = f.origins.map((o, i) => (o.trim() && !resolveStation(o) ? i : -1)).filter((i) => i >= 0);
+    setInvalid(bad);
+    if (bad.length) return;
+    const origins = filled.map((o) => resolveStation(o)!);
+    router.push(`/r?${formToParams({ ...f, origins })}`);
   }
 
   return (
     <form onSubmit={submit} className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-5 pt-5 pb-2">
-        <h1 className="text-[22px] font-extrabold tracking-tight">
-          그어만<span className="text-primary">.</span>
+        <h1 className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight">
+          <RouteMark />
+          그어만
         </h1>
         <Link href="/map" aria-label="만남 지도" className="grid size-10 place-items-center rounded-full active:bg-muted">
           <Map className="size-5" />
         </Link>
       </header>
 
-      <main className="flex-1 space-y-7 px-5 pt-4 pb-32">
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-muted-foreground">출발</h2>
-          {f.origins.map((o, i) => (
-            <StationInput
-              key={i}
-              index={i}
-              value={o}
-              onChange={(v) => setOrigin(i, v)}
-              onRemove={f.origins.length > 1 && i > 0 ? () => set({ origins: f.origins.filter((_, j) => j !== i) }) : undefined}
-              onGps={i === 0 ? gps : undefined}
-              gpsBusy={gpsBusy}
-              autoFocus={params.get("add") === "1" && i === f.origins.length - 1}
-            />
-          ))}
-          {f.origins.length < 8 && (
-            <button
-              type="button"
-              onClick={() => set({ origins: [...f.origins, ""] })}
-              className="flex h-11 items-center gap-1.5 rounded-xl px-2 text-[15px] font-medium text-muted-foreground active:bg-muted"
-            >
-              <Plus className="size-4" /> 추가
-            </button>
-          )}
+      <main className="flex-1 space-y-8 px-5 pt-5 pb-36">
+        <section aria-labelledby="origins-h">
+          <h2 id="origins-h" className="mb-2.5 text-[13px] font-semibold text-muted-foreground">출발</h2>
+          {/* Route-map stack: each origin is a station node on one vertical track. */}
+          <div className="relative">
+            <span aria-hidden className="absolute top-[26px] bottom-[22px] left-[10px] w-[3px] rounded-full bg-foreground/15" />
+            <ol className="space-y-2">
+              {f.origins.map((o, i) => (
+                <li key={i} className="relative flex items-start gap-3">
+                  <span className="relative z-10 flex h-[52px] w-[23px] shrink-0 items-center justify-center">
+                    <StationNode station={resolveStation(o)} size={i === 0 ? 23 : 19} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <StationInput
+                      index={i}
+                      value={o}
+                      invalid={invalid.includes(i)}
+                      onChange={(v) => {
+                        setOrigin(i, v);
+                        if (invalid.includes(i)) setInvalid(invalid.filter((x) => x !== i));
+                      }}
+                      onRemove={f.origins.length > 1 && i > 0 ? () => set({ origins: f.origins.filter((_, j) => j !== i) }) : undefined}
+                      onGps={i === 0 ? gps : undefined}
+                      gpsBusy={gpsBusy}
+                      autoFocus={params.get("add") === "1" && i === f.origins.length - 1}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {f.origins.length < 8 && (
+              <button
+                type="button"
+                onClick={() => set({ origins: [...f.origins, ""] })}
+                className="relative z-10 mt-2 flex h-11 items-center gap-3 rounded-xl pr-3 text-[15px] font-semibold text-muted-foreground active:bg-muted"
+              >
+                <span className="grid size-[23px] place-items-center rounded-full border-[2.5px] border-dashed border-foreground/30 bg-background">
+                  <Plus className="size-3" strokeWidth={3} />
+                </span>
+                추가
+              </button>
+            )}
+          </div>
         </section>
 
         <section className="space-y-3">
@@ -156,7 +183,7 @@ export function MainForm({ search }: { search: string }) {
       <footer className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full max-w-md bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <button
           type="submit"
-          className="h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(255,90,54,.6)] active:scale-[.99] disabled:opacity-40"
+          className="h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground active:scale-[.99] disabled:opacity-30"
           disabled={!filled.length}
         >
           장소 추천
@@ -166,5 +193,16 @@ export function MainForm({ search }: { search: string }) {
         </p>
       </footer>
     </form>
+  );
+}
+
+/** Brand mark: two stations joined by a line (그어 = "draw a line"). */
+function RouteMark() {
+  return (
+    <svg width="30" height="16" viewBox="0 0 30 16" aria-hidden>
+      <line x1="7" y1="8" x2="23" y2="8" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="7" cy="8" r="5" fill="var(--card)" stroke="currentColor" strokeWidth="3" />
+      <circle cx="23" cy="8" r="5" fill="var(--signal)" stroke="currentColor" strokeWidth="3" />
+    </svg>
   );
 }

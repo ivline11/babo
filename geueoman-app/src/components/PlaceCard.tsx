@@ -2,10 +2,14 @@
 import { Check, ChevronRight } from "lucide-react";
 import type { Recommendation } from "@/engine/types";
 import { cn } from "@/lib/utils";
-import { placeHue } from "@/lib/hue";
 import { CrowdBadge } from "./CrowdBadge";
+import { LineBadges } from "./Line";
 import { TravelBars } from "./TravelBars";
 
+/**
+ * Result card styled like a station sign: rank plate, place name, destination station with its line badges,
+ * then one coloured bar per person. Selection uses the signal yellow.
+ */
 export function PlaceCard({
   rec,
   selected,
@@ -17,44 +21,44 @@ export function PlaceCard({
   onSelect: () => void;
   onOpen: () => void;
 }) {
-  const hue = placeHue(rec.hotspot.id);
+  const station = rec.hotspot.stations[0];
   return (
     <article
       className={cn(
-        "animate-pop-in overflow-hidden rounded-2xl border bg-card transition-shadow",
-        selected ? "border-foreground shadow-[0_0_0_1px_var(--foreground)]" : "border-border",
+        "animate-pop-in overflow-hidden rounded-2xl border-2 bg-card transition-colors",
+        selected ? "border-foreground" : "border-transparent",
       )}
-      style={{ animationDelay: `${(rec.rank - 1) * 70}ms` }}
+      style={{ animationDelay: `${(rec.rank - 1) * 60}ms` }}
     >
       <div className="flex items-stretch">
-        <button type="button" onClick={onOpen} className="flex-1 p-4 text-left" aria-label={`${rec.hotspot.label} 코스 보기`}>
-          <div className="flex items-center gap-3">
-            <span
-              className="grid size-11 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-white"
-              style={{ background: `hsl(${hue} 85% 58%)` }}
-            >
-              {rec.sponsored ? <span className="text-xs">광고</span> : rec.rank}
+        <button type="button" onClick={onOpen} className="min-w-0 flex-1 p-4 text-left" aria-label={`${rec.hotspot.label} 코스 보기`}>
+          <div className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-foreground text-[17px] font-extrabold text-background">
+              {rec.sponsored ? <span className="text-[11px]">광고</span> : rec.rank}
             </span>
             <div className="min-w-0 flex-1">
-              <h3 className="truncate text-[19px] font-bold leading-tight">{rec.hotspot.label}</h3>
-              <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+              <h3 className="truncate text-[19px] leading-tight font-extrabold">{rec.hotspot.label}</h3>
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1 font-medium text-foreground/80">
+                  {station.endsWith("역") ? station : `${station}역`} <LineBadges station={station} size="xs" max={3} />
+                </span>
                 <span>{rec.hotspot.district}</span>
-                <CrowdBadge crowd={rec.crowd} />
-              </div>
+              </p>
             </div>
-            <ChevronRight className="size-5 text-muted-foreground" />
+            <ChevronRight className="mt-1 size-5 shrink-0 text-muted-foreground" />
           </div>
-          <div className="mt-3.5">
+          <div className="mt-4">
             <TravelBars travel={rec.travel} />
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-t border-border pt-3">
+            <CrowdBadge crowd={rec.crowd} />
             {rec.tags.map((t) => (
-              <span key={t} className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-bold text-primary">
+              <span key={t} className="rounded-md bg-signal px-1.5 py-0.5 text-[11px] font-bold text-foreground">
                 {t}
               </span>
             ))}
-            {rec.sponsored && <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-bold text-muted-foreground">광고</span>}
-            <span className="text-[13px] text-foreground/80">{rec.reasons.join(" · ")}</span>
+            {rec.sponsored && <span className="rounded-md border border-border px-1.5 py-0.5 text-[11px] font-bold text-muted-foreground">광고</span>}
+            {rec.reasons.length > 0 && <span className="text-[13px] text-foreground/75">{rec.reasons.join(", ")}</span>}
           </div>
           {rec.alternative && (
             <p className="mt-2 text-xs text-muted-foreground">
@@ -67,15 +71,15 @@ export function PlaceCard({
           onClick={onSelect}
           aria-pressed={selected}
           aria-label={selected ? "선택 해제" : "공유할 곳으로 선택"}
-          className="flex w-14 shrink-0 items-start justify-center border-l border-border pt-5"
+          className="flex w-14 shrink-0 items-start justify-center pt-5"
         >
           <span
             className={cn(
-              "grid size-6 place-items-center rounded-full border-2",
-              selected ? "border-foreground bg-foreground text-background" : "border-border",
+              "grid size-7 place-items-center rounded-full border-2 transition-colors",
+              selected ? "border-foreground bg-signal" : "border-border bg-card",
             )}
           >
-            {selected && <Check className="size-3.5" strokeWidth={3} />}
+            {selected && <Check className="size-4" strokeWidth={3.5} />}
           </span>
         </button>
       </div>

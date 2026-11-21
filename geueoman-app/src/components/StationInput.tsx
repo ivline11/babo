@@ -1,12 +1,14 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { LocateFixed, X } from "lucide-react";
+import { resolveStation, searchStations, type StationHit } from "@/lib/lines";
 import { cn } from "@/lib/utils";
-import { originColor } from "@/lib/hue";
+import { LineBadges, StationNode } from "./Line";
 
-type Suggestion = { name: string; lines: string[] };
-
-
+/**
+ * Station combobox. Searches the 640-station index locally (no network, no race conditions):
+ * prefix, contains, alias (홍대 → 홍대입구) and 초성 (ㅅㅊ → 신촌). Keyboard: ↑ ↓ Enter Esc.
+ */
 export function StationInput({
   index,
   value,
@@ -15,6 +17,7 @@ export function StationInput({
   onGps,
   gpsBusy,
   autoFocus,
+  invalid,
 }: {
   index: number;
   value: string;
@@ -23,53 +26,89 @@ export function StationInput({
   onGps?: () => void;
   gpsBusy?: boolean;
   autoFocus?: boolean;
+  invalid?: boolean;
 }) {
-  const [items, setItems] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const [composing, setComposing] = useState(false);
   const listId = useId();
-  const seq = useRef(0);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const q = value.trim();
-    if (!q || !open) return setItems([]);
-    const n = ++seq.current;
-    const t = setTimeout(async () => {
-      try {
-        const r = await fetch(`/api/stations?q=${encodeURIComponent(q)}`);
-        const d = (await r.json()) as Suggestion[];
-        if (n === seq.current) setItems(d.filter((s) => s.name !== q || d.length > 1));
-      } catch {
-        /* offline: keep typing */
-      }
-    }, 120);
-    return () => clearTimeout(t);
-  }, [value, open]);
+  const resolved = resolveStation(value);
+  const hits: StationHit[] = useMemo(() => {
+    const h = searchStations(value);
+    // Hide the list when the only suggestion is exactly what's typed.
+    return h.length === 1 && h[0].name === resolved ? [] : h;
+  }, [value, resolved]);
+  const show = open && hits.length > 0;
+
+  useEffect(() => setActive(0), [value]);
+
+  const pick = (name: string) => {
+    onChange(name);
+    setOpen(false);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (composing || e.nativeEvent.isComposing) return; // let the Korean IME finish the syllable
+    if (e.key === "ArrowDown" && hits.length) {
+      e.preventDefault();
+      setOpen(true);
+      setActive((a) => (a + 1) % hits.length);
+    } else if (e.key === "ArrowUp" && hits.length) {
+      e.preventDefault();
+      setActive((a) => (a - 1 + hits.length) % hits.length);
+    } else if (e.key === "Enter" && show) {
+      e.preventDefault(); // pick instead of submitting the form
+      pick(hits[active].name);
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  };
 
   return (
     <div className="relative">
       <div className="flex items-center gap-2">
-        <div className="flex h-12 flex-1 items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 focus-within:border-foreground">
-          <span className="size-2.5 shrink-0 rounded-full" style={{ background: originColor(index) }} />
+        <div
+          className={cn(
+            "flex h-[52px] flex-1 items-center gap-2 rounded-xl border bg-card pr-2 pl-3.5 transition-colors focus-within:border-foreground",
+            invalid ? "border-destructive" : "border-border",
+          )}
+        >
           <input
+            ref={inputRef}
             value={value}
             autoFocus={autoFocus}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={show}
+            aria-controls={show ? listId : undefined}
+            aria-activedescendant={show ? `${listId}-${active}` : undefined}
+            aria-invalid={invalid || undefined}
+            aria-label={`출발역 ${index + 1}`}
+            placeholder={index === 0 ? "신촌" : index === 1 ? "잠실" : "출발역"}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="done"
             onChange={(e) => {
               onChange(e.target.value);
               setOpen(true);
             }}
+            onCompositionStart={() => setComposing(true)}
+            onCompositionEnd={() => setComposing(false)}
             onFocus={() => setOpen(true)}
-            onBlur={() => setTimeout(() => setOpen(false), 150)}
-            placeholder={index === 0 ? "신촌" : index === 1 ? "잠실" : "출발역"}
-            aria-label={`출발역 ${index + 1}`}
-            aria-controls={open && items.length ? listId : undefined}
-            aria-expanded={open && items.length > 0}
-            role="combobox"
-            aria-autocomplete="list"
-            enterKeyHint="next"
-            className="h-full min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-muted-foreground/60"
+            onBlur={() => {
+              setOpen(false);
+              // Normalise aliases on blur: "홍대" → "홍대입구", "잠실역" → "잠실".
+              if (resolved && resolved !== value) onChange(resolved);
+            }}
+            onKeyDown={onKeyDown}
+            className="h-full min-w-0 flex-1 bg-transparent text-[17px] font-semibold outline-none focus-visible:outline-none placeholder:font-normal placeholder:text-muted-foreground/50"
           />
+          {resolved && <LineBadges station={resolved} />}
           {onRemove && (
-            <button type="button" onClick={onRemove} aria-label="출발역 삭제" className="-mr-1 p-1 text-muted-foreground">
+            <button type="button" onClick={onRemove} aria-label="출발역 삭제" className="grid size-8 place-items-center rounded-full text-muted-foreground active:bg-muted">
               <X className="size-4" />
             </button>
           )}
@@ -79,34 +118,51 @@ export function StationInput({
             type="button"
             onClick={onGps}
             aria-label="내 위치로 찾기"
-            className={cn("grid size-12 place-items-center rounded-xl border border-border bg-card", gpsBusy && "animate-pulse")}
+            className={cn("grid size-[52px] shrink-0 place-items-center rounded-xl border border-border bg-card active:bg-muted", gpsBusy && "animate-pulse")}
           >
             <LocateFixed className="size-5" />
           </button>
         )}
       </div>
-      {open && items.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-13 z-20 overflow-hidden rounded-xl border border-border bg-card shadow-lg">
-          {items.map((s) => (
-            <li key={s.name}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={false}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  onChange(s.name);
-                  setOpen(false);
-                }}
-                className="flex w-full items-center justify-between px-4 py-3 text-left active:bg-muted"
-              >
-                <span className="text-[16px]">{s.name}</span>
-                <span className="text-xs text-muted-foreground">{s.lines.slice(0, 3).join(" · ")}</span>
-              </button>
+
+      {show && (
+        <ul id={listId} role="listbox" className="absolute inset-x-0 top-[58px] z-30 max-h-80 overflow-y-auto rounded-xl border border-border bg-card py-1 shadow-[0_12px_32px_-12px_rgba(23,25,29,.35)]">
+          {hits.map((h, i) => (
+            <li
+              key={h.name}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={i === active}
+              // pointerdown + preventDefault keeps focus in the input on touch and mouse, so blur can't eat the tap
+              onPointerDown={(e) => {
+                e.preventDefault();
+                pick(h.name);
+              }}
+              onPointerEnter={() => setActive(i)}
+              className={cn("flex cursor-pointer items-center gap-2.5 px-3.5 py-2.5", i === active && "bg-muted")}
+            >
+              <StationNode station={h.name} size={14} />
+              <span className="flex-1 text-[16px]">
+                <Highlight text={h.name} match={h.match} />
+              </span>
+              <LineBadges station={h.name} size="xs" />
             </li>
           ))}
         </ul>
       )}
+      {invalid && <p className="mt-1 pl-1 text-xs font-medium text-destructive">이 역을 찾을 수 없어요. 목록에서 골라 주세요</p>}
     </div>
+  );
+}
+
+function Highlight({ text, match }: { text: string; match: [number, number] | null }) {
+  if (!match) return <>{text}</>;
+  const [a, b] = match;
+  return (
+    <>
+      {text.slice(0, a)}
+      <b className="font-bold">{text.slice(a, b)}</b>
+      {text.slice(b)}
+    </>
   );
 }

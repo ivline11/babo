@@ -23,4 +23,6 @@ for (const h of hs) {
   h.lng = s.lng;
 }
 fs.writeFileSync(hsPath, JSON.stringify(hs, null, 1) + "\n");
+// Stations people meet at: boosts them in client autocomplete (src/lib/lines.ts).
+fs.writeFileSync(path.join(root, "data/subway/popular-stations.json"), JSON.stringify([...new Set(hs.map((h) => h.stations[0]))].sort()));
 console.log(`hotspots=${hs.length} filled=${hs.length - missing.length} missing=${missing.join(",") || 0}`);

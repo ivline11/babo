@@ -8,4 +8,3 @@ export function ogFont() {
 }
 
 export const OG_SIZE = { width: 1200, height: 630 };
-export { originColor } from "./hue";

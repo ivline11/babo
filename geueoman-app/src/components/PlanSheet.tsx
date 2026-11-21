@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Footprints, RefreshCw, TrainFront, X } from "lucide-react";
 import type { Plan, PlacePoint, Query, Recommendation } from "@/engine/types";
 import { track } from "@/lib/client";
+import { LINE_SHORT, lineColor, lineFromTransitName } from "@/lib/lines";
 import { KakaoMap, type MapPin } from "./KakaoMap";
 
 type PlanResult = Plan & { center: { lat: number; lng: number } | null };
@@ -187,9 +188,24 @@ export function PlanSheet({
                       </span>
                     </div>
                     {r.route && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {r.route.legs.filter((l) => l.mode !== "walk").map((l) => l.line).filter(Boolean).join(" → ")}
-                        {r.route.fare ? ` · ${r.route.fare.toLocaleString()}원` : ""}
+                      <p className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                        {r.route.legs
+                          .filter((l) => l.mode !== "walk" && l.line)
+                          .map((l, k) => {
+                            const key = l.mode === "subway" ? lineFromTransitName(l.line) : null;
+                            return (
+                              <span key={k} className="inline-flex items-center gap-1">
+                                {k > 0 && <span aria-hidden>›</span>}
+                                <span
+                                  className="rounded-full px-1.5 py-px text-[11px] font-bold text-white"
+                                  style={{ background: key ? lineColor(key) : l.mode === "bus" ? "#3d9b35" : "#9aa0a9" }}
+                                >
+                                  {key ? (LINE_SHORT[key] ?? key) : l.mode === "bus" ? `버스 ${l.line}` : l.line}
+                                </span>
+                              </span>
+                            );
+                          })}
+                        {r.route.fare ? <span className="ml-1">{r.route.fare.toLocaleString()}원</span> : null}
                       </p>
                     )}
                   </li>

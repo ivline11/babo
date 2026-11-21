@@ -46,7 +46,7 @@ export function KakaoMap({ pins, lines = [], className, level = 4 }: { pins: Map
           const pos = new kakao.maps.LatLng(p.lat, p.lng);
           bounds.extend(pos);
           const el = document.createElement("div");
-          el.className = "rounded-full bg-[#1b1a19] px-2 py-0.5 text-xs font-bold text-white shadow";
+          el.className = "rounded-full bg-[#17191d] px-2 py-0.5 text-xs font-bold text-white shadow";
           el.textContent = p.n != null ? `${p.n} ${p.label}` : p.label;
           new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1.2 }).setMap(map);
         }
@@ -56,8 +56,8 @@ export function KakaoMap({ pins, lines = [], className, level = 4 }: { pins: Map
             map,
             path: [new kakao.maps.LatLng(l.from.lat, l.from.lng), new kakao.maps.LatLng(l.to.lat, l.to.lng)],
             strokeWeight: 2 + (l.weight / maxW) * 8,
-            strokeColor: "#ff5a36",
-            strokeOpacity: 0.55,
+            strokeColor: "#17191d",
+            strokeOpacity: 0.35,
           });
         }
         if (pins.length > 1) map.setBounds(bounds);

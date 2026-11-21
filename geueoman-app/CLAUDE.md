@@ -362,7 +362,7 @@ geueoman-app/
 │  │     ├─ recommend/route.ts          # POST Query → Recommendation[]
 │  │     ├─ plan/route.ts               # GET hotspot+vibe+budget → Plan
 │  │     ├─ route-detail/route.ts       # GET ODsay legs for opened place
-│  │     ├─ stations/route.ts           # GET autocomplete (local JSON first)
+│  │     ├─ stations/route.ts           # GET autocomplete (API; the UI searches locally via src/lib/lines.ts)
 │  │     ├─ share/route.ts              # POST selected cards → shareId
 │  │     ├─ share/[id]/react/route.ts   # POST 👍
 │  │     ├─ meetmap/route.ts            # GET aggregates
@@ -529,7 +529,7 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-19 | Meet Map = district-level anonymous aggregates, k ≥ 3 | Privacy |
 | 2026-11-19 | Monetisation via labelled sponsored places/events | Owner's choice; data model built now |
 | 2026-11-19 | Coverage = whole metro area | Mid-term users entered Cheonan/Pyeongtaek/Incheon origins |
-| 2026-11-20 | Visual direction (provisional): light warm-paper background, coral primary `#ff5a36`, Pretendard | Share cards read better light in KakaoTalk previews; owner can override (tokens in `globals.css`) |
+| 2026-11-21 | Visual direction: subway signage. Platform grey `#f1f2f4`, ink `#17191d`, one signal yellow `#ffcc00`; official line colours for station nodes, badges and travel bars; origins drawn as a route-map track | Owner asked for line colours; replaces the provisional warm-paper/coral look, which read as a generic AI palette |
 | 2026-11-20 | GPS → nearest station via `/api/nearest`; only the station name enters URLs/queries | Raw GPS never reaches URLs, logs or the DB |
 | 2026-11-20 | `queryId` = base64url of the station-only query (stateless); shares fall back to a stateless `x…` id when Supabase is off | App works end-to-end before keys exist |
 | 2026-11-20 | Events web search = Claude API server-side `web_search` + structured output (no separate search provider). Model `claude-sonnet-5-5` via `EVENTS_LLM_MODEL` | Smallest current model with the dynamic-filter web search tool; one key instead of two. Only URLs that appear in real search results are kept |
@@ -540,7 +540,7 @@ Each phase has an exit condition. Update checkboxes as you go.
 
 ## 13. Open questions
 
-- Brand/visual direction: keep the landing page's dark style or design a new light, playful look?
+- ~~Brand/visual direction~~ → subway-signage look (§12).
 - Domain name and app name in stores (그어만 / Geueoman)?
 - Who issues each API key (must be the owner's accounts) and billing card for Anthropic/search provider.
 - ~~Web search provider for the events job~~ → Claude web search (§12). Revisit if Korean result quality is poor.

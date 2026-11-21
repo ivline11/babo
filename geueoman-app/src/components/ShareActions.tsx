@@ -45,7 +45,7 @@ export function ShareCta({ href }: { href: string }) {
       <Link
         href={href}
         onClick={() => track("share_cta_click")}
-        className="grid h-14 w-full place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground shadow-[0_6px_20px_-6px_rgba(255,90,54,.6)]"
+        className="grid h-14 w-full place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground"
       >
         나도 장소 추천받기
       </Link>

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, TrainFront } from "lucide-react";
 import { VIBE_LABEL } from "@/engine/config";
-import { getGraph, hotspotById, hotspots } from "@/lib/data";
-import { placeHue } from "@/lib/hue";
+import { hotspotById, hotspots } from "@/lib/data";
+import { LineBadges, StationNode } from "@/components/Line";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -24,7 +24,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PlacePage({ params }: Props) {
   const h = hotspotById.get(decodeURIComponent((await params).id));
   if (!h) notFound();
-  const lines = h.stations.flatMap((s) => getGraph().lines.get(s) ?? []);
   const alts = h.alternatives.map((id) => hotspotById.get(id)).filter((a) => !!a);
   return (
     <div className="min-h-dvh px-5 pb-32">
@@ -34,14 +33,14 @@ export default async function PlacePage({ params }: Props) {
         </Link>
       </header>
       <div className="flex items-center gap-3">
-        <span className="size-12 rounded-2xl" style={{ background: `hsl(${placeHue(h.id)} 85% 58%)` }} />
+        <StationNode station={h.stations[0]} size={40} />
         <div>
           <h1 className="text-[26px] font-extrabold leading-tight">{h.label}</h1>
           <p className="text-sm text-muted-foreground">{h.district}</p>
         </div>
       </div>
-      <p className="mt-4 flex items-center gap-1.5 text-[15px]">
-        <TrainFront className="size-4" /> {h.stations[0]}역 · {[...new Set(lines)].join(", ")}
+      <p className="mt-4 flex items-center gap-2 text-[15px] font-medium">
+        <TrainFront className="size-4" /> {h.stations[0].endsWith("역") ? h.stations[0] : `${h.stations[0]}역`} <LineBadges station={h.stations[0]} />
       </p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {h.vibes.map((v) => (
