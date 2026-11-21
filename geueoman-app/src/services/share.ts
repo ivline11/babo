@@ -134,14 +134,16 @@ export async function reactionCounts(shareId: string): Promise<Record<string, nu
 
 async function firstShareThisWeek(anonId: string | undefined, hotspotId: string): Promise<boolean> {
   const client = db();
-  if (!client || !anonId) return !!client;
-  const { count } = await client
+  // Fail closed: without a device id or a successful check, don't count.
+  if (!client || !anonId || anonId === "no-storage") return false;
+  const { count, error } = await client
     .from("shares")
     .select("id", { count: "exact", head: true })
     .eq("anon_id", anonId)
     .eq("decided_hotspot", hotspotId)
     .gte("created_at", `${weekStart()}T00:00:00+09:00`);
-  return (count ?? 0) <= 1; // the share just inserted counts as 1
+  if (error || count == null) return false;
+  return count <= 1; // the share just inserted counts as 1
 }
 
 export async function react(shareId: string, hotspotId: string, anonId: string) {
