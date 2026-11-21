@@ -495,6 +495,13 @@ Each phase has an exit condition. Update checkboxes as you go.
 - [x] `/admin` metrics
 - Exit: events shown for ≥ 50% of Seoul recommendations on weekends; next XYZ test running
 
+### Phase 3 — Whole metro area at Seoul quality (roadmap: `checklist.md` §16)
+- [ ] Every station as a candidate: Kakao category counts per station (500 m) → auto vibe tags; drop "dead" stations as destinations
+- [ ] Price/age tags from 소상공인 상가(상권)정보 business mix; price level 1..5 to match the budget bands
+- [ ] Crowd estimate outside Seoul from hourly station ridership (Korail + operators), labelled "추정 (승하차 통계)"
+- [ ] Events: 경기도 문화행사, 인천 문화예술행사·지역축제, 한국문화정보원 문화정보 adapters
+- Exit: 20 random non-Seoul station pairs → 3 places each with tags, estimated crowd and a plan; "혼잡 정보 없음" ≤ 10%
+
 ### Next XYZ hypotheses (product validation)
 - "At least 30% of users who get a recommendation will share a result."
 - "At least 20% of share opens will tap '나도 장소 추천받기'."
@@ -537,6 +544,7 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-21 | `queryId` is HMAC-signed; Meet Map counts a device+place once per week; 👍 only for places on the share | Security review: forged queries could poison Meet Map and reactions. Rate limiting (per IP) still to add at launch |
 | 2026-11-21 | Old landing page (`index.html`, `css/`, `js/`) removed from the repo root | Its data lives in `data/`; deployments served the landing instead of the app |
 | 2026-11-21 | 언제 = 지금(live clock) / 평일·주말 × 낮(14시)·저녁(19시) / custom date-time; budget per person in 5 bands; 나잇대 always visible; empty station field browses by line | Owner request. Meeting time drives crowd estimates and the events date; live crowd only for "now". Legacy `tonight`/`weekend` URLs still open |
+| 2026-11-21 | Metro expansion plan: auto-tag all 640 station areas from counts (not raw Kakao records), ridership-based crowd estimates outside Seoul | 260 of 332 non-Seoul stations have no candidate; no public live crowd data outside Seoul |
 
 ---
 
