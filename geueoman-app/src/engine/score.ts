@@ -7,6 +7,8 @@ export type EngineContext = {
   hotspots: Hotspot[];
   stations: Station[]; // may be empty until coordinates are built (GPS origins then unavailable)
   clock: Clock;
+  /** Meeting time (from resolveTarget). Defaults to `clock` (= now). */
+  target?: Clock;
   /** Hotspot ids most recommended this week (for novelty). Empty = no data → no novelty bonus/tag. */
   weeklyTop: string[];
   /** Live crowd by hotspot id (only what was actually fetched). */
@@ -40,27 +42,27 @@ export function resolveOrigins(ctx: EngineContext, q: Query): ResolvedOrigin[] {
   });
 }
 
-/** Estimated crowd from curated baseCrowd and the injected clock. Never labelled live. */
-export function estimateCrowd(h: Hotspot, when: Query["when"], clock: Clock): CrowdInfo {
+/** Estimated crowd from curated baseCrowd and the meeting time. Never labelled live. */
+export function estimateCrowd(h: Hotspot, at: Clock): CrowdInfo {
   if (h.region !== "seoul") return { level: null, label: "혼잡 정보 없음", source: "none" };
+  const weekend = at.weekday === 0 || at.weekday === 6;
   let adj = 0;
-  if (when === "now") {
-    const weekend = clock.weekday === 0 || clock.weekday === 6;
-    if (clock.hour < 11) adj = -2;
-    else if (clock.hour >= 23) adj = -1;
-    else if (!weekend && clock.hour < 18) adj = -1;
-  } else if (when === "tonight") {
-    const weekend = clock.weekday === 0 || clock.weekday === 6 || clock.weekday === 5;
-    adj = weekend ? 0 : -1;
-  }
+  if (at.hour < 11) adj = -2;
+  else if (at.hour >= 23) adj = -1;
+  else if (!weekend && at.hour < 18) adj = -1;
   const level = Math.max(1, Math.min(4, h.baseCrowd + adj)) as CrowdLevel;
   return { level, label: CROWD_LABEL[level], source: "estimate" };
+}
+
+/** Budget choice → the area price level it aims at (areas are tagged 1..3). */
+export function budgetLevel(b: Query["budget"]): 1 | 2 | 3 | null {
+  return b === "any" ? null : b === 1 ? 1 : b === 2 ? 2 : 3;
 }
 
 function crowdFor(ctx: EngineContext, h: Hotspot, q: Query): CrowdInfo {
   // Live data only describes "now"; for later times we fall back to the estimate.
   const live = q.when === "now" ? ctx.liveCrowd?.[h.id] : undefined;
-  return live && live.level ? live : estimateCrowd(h, q.when, ctx.clock);
+  return live && live.level ? live : estimateCrowd(h, ctx.target ?? ctx.clock);
 }
 
 function stddev(xs: number[]): number {
@@ -73,7 +75,8 @@ function fitScore(h: Hotspot, q: Query): { fit: number; vibeMatch: boolean } {
   const vibeMatch = q.vibe === "any" || h.vibes.includes(q.vibe);
   const vibe = q.vibe === "any" ? F.vibeAny : vibeMatch ? F.vibeMatch : 0;
   const age = q.age ? h.ageBias[q.age] * F.ageMax : F.ageUnknown;
-  const price = q.budget === "any" ? F.priceMax : Math.max(0, F.priceMax - Math.abs(h.priceLevel - q.budget));
+  const lvl = budgetLevel(q.budget);
+  const price = lvl === null ? F.priceMax : Math.max(0, F.priceMax - Math.abs(h.priceLevel - lvl));
   return { fit: vibe + age + price, vibeMatch };
 }
 
@@ -112,7 +115,7 @@ export function scoreAll(ctx: EngineContext, q: Query): Scored[] {
 
   const passes = (r: Scored, opts: { vibe: boolean; budget: boolean; cap: boolean }) =>
     (!opts.vibe || r.vibeMatch) &&
-    (!opts.budget || q.budget === "any" || r.hotspot.priceLevel <= q.budget + 1) &&
+    (!opts.budget || budgetLevel(q.budget) === null || r.hotspot.priceLevel <= budgetLevel(q.budget)! + 1) &&
     (!opts.cap || r.worst <= CONFIG.maxTravelMin);
 
   // Relax filters in order (cap → budget → vibe) until at least 3 remain.

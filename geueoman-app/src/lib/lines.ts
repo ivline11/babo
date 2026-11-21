@@ -40,6 +40,21 @@ export const STATION_LINES: Map<string, string[]> = (() => {
   return m;
 })();
 
+/** Stations of each line in route order (first appearance along the edge list, as on a line map). */
+export const LINE_STATIONS: Map<string, string[]> = (() => {
+  const m = new Map<string, string[]>();
+  for (const line of ORDER) {
+    const list = (edges as Record<string, string>)[line];
+    if (!list) continue;
+    const seen: string[] = [];
+    for (const item of list.split(";")) {
+      for (const st of item.split(",").slice(0, 2)) if (!seen.includes(st)) seen.push(st);
+    }
+    m.set(line, seen);
+  }
+  return m;
+})();
+
 export function lineColor(line: string | undefined): string {
   return (line && LINE_COLORS[line]) || NEUTRAL;
 }
@@ -93,7 +108,7 @@ export type StationHit = { name: string; lines: string[]; match: [number, number
  * Local autocomplete: exact/alias, then prefix, then contains, then 초성 (e.g. ㅅㅊ → 신촌).
  * Transfer stations and shorter names rank first within each group.
  */
-export function searchStations(input: string, limit = 8): StationHit[] {
+export function searchStations(input: string, limit = 30): StationHit[] {
   const q = normalize(input);
   if (!q) return [];
   // Lower is better: meet-up stations first, then transfer stations, then shorter names.

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { normalizeWhen } from "@/engine/time";
 
 export const OriginSchema = z.union([
   z.object({ kind: z.literal("station"), station: z.string().trim().min(1).max(30) }),
@@ -8,9 +9,10 @@ export const OriginSchema = z.union([
 
 export const QuerySchema = z.object({
   origins: z.array(OriginSchema).min(1, "출발역을 입력해 주세요").max(8, "출발은 8곳까지 돼요"),
-  when: z.enum(["now", "tonight", "weekend"]).default("now"),
+  when: z.string().max(20).optional().transform((w) => normalizeWhen(w)),
+  at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
   vibe: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]).default("any"),
-  budget: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3)]).default("any"),
+  budget: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).default("any"),
   age: z.enum(["10", "20", "30", "40+"]).optional(),
   exclude: z.array(z.string().max(60)).max(50).optional(),
   seed: z.number().int().optional(),
@@ -20,12 +22,13 @@ export type QueryInput = z.infer<typeof QuerySchema>;
 /** Station-only query (GPS already resolved) encoded into a stateless queryId. */
 export const StoredQuerySchema = z.object({
   s: z.array(z.string().min(1).max(30)).min(1).max(8),
-  w: z.enum(["now", "tonight", "weekend"]),
+  w: z.string().max(20).transform((w) => normalizeWhen(w)),
+  t: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
   v: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]),
-  b: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3)]),
+  b: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
   a: z.enum(["10", "20", "30", "40+"]).optional(),
 });
-export type StoredQuery = z.infer<typeof StoredQuerySchema>;
+export type StoredQuery = z.input<typeof StoredQuerySchema>;
 
 /**
  * queryId = base64url(payload) + "." + HMAC. The signature proves the query came from /api/recommend,

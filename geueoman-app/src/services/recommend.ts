@@ -14,8 +14,7 @@ import { fetchCrowdMany } from "@/adapters/seoulCitydata";
 import { getGraph, hotspotById, hotspots, kstClock, stationByName, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { encodeQuery, type StoredQuery } from "@/lib/schemas";
-import { eventsNear } from "@/engine";
-import { nextSaturday } from "@/lib/eventsNormalize";
+import { eventsNear, normalizeWhen, resolveTarget, type Target } from "@/engine";
 import { listEvents } from "./events";
 
 export type DartOption = { hotspotId: string; label: string; worst: number };
@@ -28,6 +27,8 @@ export type RecommendResult = {
   dartPool: DartOption[];
   origins: string[];
   crowdSource: "live" | "estimate";
+  /** Resolved meeting time (KST) for the header and plan/events date. */
+  target: Target;
 };
 
 /** This week's most recommended (shared) places, for the novelty bonus. Empty when unknown. */
@@ -52,16 +53,17 @@ export function toStoredQuery(q: Query): StoredQuery {
     if (!stations.length) throw new EngineError("gps_unavailable", "현재 위치로 역을 찾을 수 없어요. 역 이름을 입력해 주세요");
     return nearestStations(stations, o.lat, o.lng, 1)[0].station;
   });
-  return { s, w: q.when, v: q.vibe, b: q.budget, ...(q.age ? { a: q.age } : {}) };
+  return { s, w: q.when, ...(q.when === "custom" && q.at ? { t: q.at } : {}), v: q.vibe, b: q.budget, ...(q.age ? { a: q.age } : {}) };
 }
 
 export function fromStoredQuery(sq: StoredQuery): Query {
-  return { origins: sq.s.map((station) => ({ kind: "station" as const, station })), when: sq.w, vibe: sq.v, budget: sq.b, age: sq.a };
+  return { origins: sq.s.map((station) => ({ kind: "station" as const, station })), when: normalizeWhen(sq.w), at: sq.t, vibe: sq.v, budget: sq.b, age: sq.a };
 }
 
 export async function recommendService(q: Query): Promise<RecommendResult> {
   const clock = kstClock();
-  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, weeklyTop: await weeklyTop() };
+  const target: Target = resolveTarget(q.when, q.at, clock);
+  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target, weeklyTop: await weeklyTop() };
 
   // Pass 1: graph scoring only. Pass 2: inject live crowd for the top candidates and rescore.
   const first = scoreAll(ctx, q);
@@ -75,7 +77,7 @@ export async function recommendService(q: Query): Promise<RecommendResult> {
       crowdSource = "live";
     }
   }
-  const recommendations = finalize(ranked, q, await eventCounts(ranked.slice(0, 15).map((r) => r.hotspot.id), q.when === "weekend" ? nextSaturday(clock.date) : clock.date));
+  const recommendations = finalize(ranked, q, await eventCounts(ranked.slice(0, 15).map((r) => r.hotspot.id), target.date));
   const stored = toStoredQuery(q);
   return {
     recommendations,
@@ -84,12 +86,14 @@ export async function recommendService(q: Query): Promise<RecommendResult> {
     dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, worst: r.worst })),
     origins: recommendations[0]?.travel.map((t) => t.originLabel) ?? [],
     crowdSource,
+    target,
   };
 }
 
 /** Recompute the scored rows for specific hotspots (share pages, dart picks). Uses estimates only. */
 export function scoreForHotspots(q: Query, ids: string[]) {
-  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock: kstClock(), weeklyTop: [] };
+  const clock = kstClock();
+  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target: resolveTarget(q.when, q.at, clock), weeklyTop: [] };
   const all = scoreAll({ ...ctx }, { ...q, exclude: [] });
   const byId = new Map(all.map((r) => [r.hotspot.id, r]));
   // scoreAll may have filtered some out (vibe/budget); fall back to an unfiltered vibe=any pass.

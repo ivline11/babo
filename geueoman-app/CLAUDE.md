@@ -95,11 +95,11 @@ The UI must be **simple and obvious**. No problem/solution copy like "약속 장
 │ [● 잠실        ]             │
 │ [+ 추가]                     │
 │                              │
-│ 언제   [지금][오늘 저녁][주말]│
+│ 언제   [지금 오후 7:38][평일 낮][평일 저녁][주말 낮][주말 저녁] + 시간 세부 설정 │
 │ 뭐 해  [아무거나][데이트][술][카페]│
 │        [맛집][산책][전시][쇼핑]│
-│ 예산   [상관없음][~2만][~5만][5만+]│
-│ 나잇대 [상관없음][10대][20대][30대][40+]│  ← collapsed by default
+│ 예산(인당) [상관없음][2만 이하][2~5만][5~10만][10~20만][20만 이상]│
+│ 나잇대 [상관없음][10대][20대][30대][40대+]│
 │                              │
 │ ┌──────────────────────────┐ │
 │ │       장소 추천           │ │  ← fixed bottom primary button
@@ -274,9 +274,10 @@ type Origin =
 
 type Query = {
   origins: Origin[];                  // 1..8
-  when: "now" | "tonight" | "weekend";
+  when: "now" | "weekday_day" | "weekday_eve" | "weekend_day" | "weekend_eve" | "custom"; // resolved by engine/time.ts
+  at?: string;                        // "YYYY-MM-DDTHH:mm" KST when when = "custom"
   vibe: "any" | "date" | "drink" | "cafe" | "food" | "walk" | "culture" | "shop";
-  budget: "any" | 1 | 2 | 3;
+  budget: "any" | 1 | 2 | 3 | 4 | 5;  // per person: ≤2만, 2~5만, 5~10만, 10~20만, 20만+ (→ area price level 1,2,3,3,3)
   age?: "10" | "20" | "30" | "40+";
   exclude?: string[];                 // hotspot ids (e.g. "늘 가던 곳")
   seed?: number;                      // dart reproducibility
@@ -535,6 +536,7 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-20 | ODsay = Web key (domain allow-list, `Referer` header); no fixed-IP proxy | Verified working from localhost; add the production domain in ODsay before launch |
 | 2026-11-21 | `queryId` is HMAC-signed; Meet Map counts a device+place once per week; 👍 only for places on the share | Security review: forged queries could poison Meet Map and reactions. Rate limiting (per IP) still to add at launch |
 | 2026-11-21 | Old landing page (`index.html`, `css/`, `js/`) removed from the repo root | Its data lives in `data/`; deployments served the landing instead of the app |
+| 2026-11-21 | 언제 = 지금(live clock) / 평일·주말 × 낮(14시)·저녁(19시) / custom date-time; budget per person in 5 bands; 나잇대 always visible; empty station field browses by line | Owner request. Meeting time drives crowd estimates and the events date; live crowd only for "now". Legacy `tonight`/`weekend` URLs still open |
 
 ---
 

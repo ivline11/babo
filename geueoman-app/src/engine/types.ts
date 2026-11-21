@@ -1,7 +1,9 @@
 export type Vibe = "food" | "cafe" | "drink" | "date" | "walk" | "culture" | "shop";
 export type VibeQuery = "any" | Vibe;
 export type AgeGroup = "10" | "20" | "30" | "40+";
-export type When = "now" | "tonight" | "weekend";
+export type When = "now" | "weekday_day" | "weekday_eve" | "weekend_day" | "weekend_eve" | "custom";
+/** Per-person budget: 1 ≤2만, 2 2~5만, 3 5~10만, 4 10~20만, 5 20만+. */
+export type Budget = "any" | 1 | 2 | 3 | 4 | 5;
 export type Region = "seoul" | "gyeonggi" | "incheon" | "other";
 export type CrowdLevel = 1 | 2 | 3 | 4;
 
@@ -30,8 +32,10 @@ export type Origin = { kind: "station"; station: string } | { kind: "gps"; lat: 
 export type Query = {
   origins: Origin[];
   when: When;
+  /** KST "YYYY-MM-DDTHH:mm" when `when` is "custom". */
+  at?: string;
   vibe: VibeQuery;
-  budget: "any" | 1 | 2 | 3;
+  budget: Budget;
   age?: AgeGroup;
   exclude?: string[];
   seed?: number;

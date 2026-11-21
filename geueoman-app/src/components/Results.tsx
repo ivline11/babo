@@ -4,13 +4,15 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { Recommendation } from "@/engine/types";
 import { VIBE_LABEL } from "@/engine/config";
+import type { Target } from "@/engine/time";
+import { formatTarget } from "@/lib/when";
 import { formToParams, formToQuery, paramsToForm, track } from "@/lib/client";
 import { DartOverlay, type DartOption } from "./DartOverlay";
 import { PlaceCard } from "./PlaceCard";
 import { PlanSheet } from "./PlanSheet";
 import { ShareBar, shareResult } from "./ShareBar";
 
-type Resp = { recommendations: Recommendation[]; sponsored: Recommendation | null; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
+type Resp = { recommendations: Recommendation[]; sponsored: Recommendation | null; target: Target; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
 
 const LOADING = ["동선 그어보는 중…", "다들 몇 분 걸리는지 재는 중…", "붐비는 곳 피하는 중…"];
 
@@ -68,7 +70,8 @@ export function Results({ search }: { search: string }) {
     }
   };
 
-  const summary = [form.when === "now" ? "지금" : form.when === "tonight" ? "오늘 저녁" : "주말", VIBE_LABEL[form.vibe]].join(" · ");
+  const whenText = form.when === "now" ? "지금" : data?.target ? formatTarget(data.target) : "";
+  const summary = [whenText, VIBE_LABEL[form.vibe]].filter(Boolean).join(" · ");
 
   return (
     <div className="min-h-dvh pb-32">
@@ -154,7 +157,7 @@ export function Results({ search }: { search: string }) {
         />
       )}
 
-      {open && <PlanSheet rec={open} vibe={form.vibe} budget={form.budget} withRoutes={open.rank === 1 && !open.sponsored} onClose={() => setOpen(null)} />}
+      {open && <PlanSheet rec={open} vibe={form.vibe} budget={form.budget} date={data?.target.date} withRoutes={open.rank === 1 && !open.sponsored} onClose={() => setOpen(null)} />}
       {data && dartSeed !== null && (
         <DartOverlay
           pool={data.dartPool}

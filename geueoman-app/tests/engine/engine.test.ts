@@ -20,6 +20,7 @@ import {
 } from "@/engine";
 import { eventId, fixCoords, nextSaturday, validEvent, ymd } from "@/lib/eventsNormalize";
 import { computeMetrics } from "@/lib/metrics";
+import { normalizeWhen, resolveTarget } from "@/engine/time";
 import { lineFromTransitName, resolveStation, searchStations, stationColor } from "@/lib/lines";
 
 const graph = buildGraph(edges as Record<string, string>);
@@ -329,7 +330,7 @@ describe("station search", () => {
   });
   it("contains search and limit", () => {
     expect(names("터미널")).toContain("고속터미널");
-    expect(searchStations("ㅅ").length).toBeLessThanOrEqual(8);
+    expect(searchStations("ㅅ").length).toBeLessThanOrEqual(30);
   });
   it("line colours", () => {
     expect(stationColor("신촌")).toBe("#00A84D");
@@ -345,5 +346,32 @@ describe("ODsay lane names", () => {
     expect(lineFromTransitName("수도권 수인분당선")).toBe("수인분당선");
     expect(lineFromTransitName("인천 1호선")).toBe("인천1호선");
     expect(lineFromTransitName("뭔가")).toBeNull();
+  });
+});
+
+describe("meeting time", () => {
+  const fri10 = { date: "2026-11-20", hour: 10, minute: 0, weekday: 5 };
+  const fri20 = { ...fri10, hour: 20 };
+  it("presets resolve to the next matching slot", () => {
+    expect(resolveTarget("weekday_eve", undefined, fri10)).toMatchObject({ date: "2026-11-20", hour: 19 });
+    expect(resolveTarget("weekday_eve", undefined, fri20)).toMatchObject({ date: "2026-11-23", hour: 19, weekday: 1 });
+    expect(resolveTarget("weekend_day", undefined, fri10)).toMatchObject({ date: "2026-11-21", hour: 14, weekday: 6 });
+    expect(resolveTarget("now", undefined, fri10)).toBe(fri10);
+  });
+  it("custom date/time", () => {
+    expect(resolveTarget("custom", "2026-12-24T18:30", fri10)).toEqual({ date: "2026-12-24", hour: 18, minute: 30, weekday: 4 });
+  });
+  it("legacy URL values", () => {
+    expect(normalizeWhen("tonight")).toBe("weekday_eve");
+    expect(normalizeWhen("weekend")).toBe("weekend_day");
+    expect(normalizeWhen("garbage")).toBe("now");
+  });
+  it("estimate follows the meeting time (weekday afternoon quieter than weekend evening)", () => {
+    const q2 = q(["신촌", "잠실"]);
+    const weekdayDay = scoreAll(ctx({ target: { hour: 14, weekday: 2 } }), q2);
+    const weekendEve = scoreAll(ctx({ target: { hour: 19, weekday: 6 } }), q2);
+    const lvl = (rows: typeof weekdayDay, id: string) => rows.find((r) => r.hotspot.id === id)?.crowd.level ?? 0;
+    const id = weekendEve.find((r) => r.hotspot.region === "seoul")!.hotspot.id;
+    expect(lvl(weekdayDay, id)).toBeLessThanOrEqual(lvl(weekendEve, id));
   });
 });

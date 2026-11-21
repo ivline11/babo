@@ -15,7 +15,7 @@ export function getGraph(): Graph {
 }
 
 /** Current KST hour/weekday (the only place the clock is read for the engine). */
-export function kstClock(now = new Date()): { hour: number; weekday: number; date: string } {
+export function kstClock(now = new Date()): { hour: number; minute: number; weekday: number; date: string } {
   const k = new Date(now.getTime() + 9 * 3600_000);
-  return { hour: k.getUTCHours(), weekday: k.getUTCDay(), date: k.toISOString().slice(0, 10) };
+  return { hour: k.getUTCHours(), minute: k.getUTCMinutes(), weekday: k.getUTCDay(), date: k.toISOString().slice(0, 10) };
 }
