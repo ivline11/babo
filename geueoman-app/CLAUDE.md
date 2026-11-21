@@ -112,6 +112,7 @@ The UI must be **simple and obvious**. No problem/solution copy like "약속 장
 - Top: 3 place cards in a vertical list (not a carousel — easier to compare).
   - Place name + area photo/illustration, crowd badge, **per-person travel bars**, 1-line reason, up to 2 tags (`오늘 행사`, `덜 붐빔`).
   - Checkbox on each card → selects it for sharing.
+- Travel minutes must match between the card and the plan sheet: both use the **subway-only** basis (graph minutes). ODsay routes in the sheet are filtered to subway paths; bus-inclusive routes come in checklist stage 27.
 - Tap a card → **Plan sheet** (bottom sheet): map with numbered stops, stop list (restaurant → cafe → activity) with walking minutes, "다른 곳" swap per stop, today's events nearby, transit route per person (top place only).
 - Bottom bar: **[다트 던지기]** (secondary) and **[공유하기 (n)]** (primary, n = selected cards; if none selected, shares the top card).
 
@@ -119,6 +120,7 @@ The UI must be **simple and obvious**. No problem/solution copy like "약속 장
 
 - What friends see from KakaoTalk/Instagram DM: the selected places as cards, plans, and **"나도 장소 추천받기"** CTA back to the main screen with their own station pre-filled slot.
 - Optional reaction buttons per card (👍 count, anonymous) — cheap social proof, no accounts.
+- Share failure (Web Share rejected, clipboard blocked, API error) never shows a raw/English error: show a short Korean message plus a read-only field with the link selected for manual copy.
 - OG image: title "우리 여기서 만나요?" + up to 3 place names + origin stations + travel bars.
 
 ### 4.5 Meet Map page (`/map`)
@@ -201,7 +203,7 @@ Track the loop: `share_create → share_open → share_cta_click → recommend` 
 - Constraints: **one place per call**; sample key only returns 광화문·덕수궁 → real key required; **no historical data**.
 - Fields to use (confirm names from a real response, then lock the zod schema): congestion level (여유/보통/약간 붐빔/붐빔), message, population range, updated-at.
 - Strategy: after graph scoring, fetch crowd for the **top 10** candidates in parallel, 2.5 s timeout, 5-min cache. On failure → `baseCrowd`, `source: "estimate"`.
-- Non-Seoul places: show "혼잡 정보 없음", never a guess presented as live.
+- Non-Seoul places (checklist stage 21): estimate from **Korail metropolitan-rail hourly boardings/alightings** (file data, **2023 only**) used as a weekday×hour *pattern*, labelled "추정 (2023 승하차 통계)". Stations opened after 2023 have no data → "혼잡 정보 없음", or the value of a station in the same area (measure the effect on the ≤ 10 % exit criterion). Never presented as live.
 - Refs: [OA-21285](https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do), [real-time population 15146353](https://www.data.go.kr/data/15146353/openapi.do)
 
 ### 6.4 Kakao Developers — verified
@@ -229,10 +231,13 @@ Collected by a **daily server job**, stored in `events`, matched to places by di
 
 | Source | What | Notes |
 |---|---|---|
-| Korea Tourism Organization **TourAPI** (data.go.kr) — festival search by date | Festivals nationwide with dates, coordinates | Official, free with key |
+| Korea Tourism Organization **TourAPI** (한국관광공사_국문 관광정보 서비스_GW, `KorService2`) — `searchFestival2` | Festivals with dates, coordinates | Filter by **`lDongRegnCd`** (서울 11, 경기 41, 인천 28). `areaCode` returns 0 rows (area-code lookup is being retired). Verified: Seoul → 27 rows |
+| **한국문화정보원_한눈에보는문화정보조회서비스** (data.go.kr) | Performances and exhibitions by period/region, nationwide | Replaces the planned per-province adapters for 경기·인천 (stage 22) |
 | **Seoul cultural events** (Seoul Open Data, OA-15486) | Exhibitions, performances, festivals with dates, place, lat/lng, fee, homepage | Updated daily |
 | Seoul city-data `citydata` cultural-event block | Events near each of the 121 places | Already in §6.3 response |
 | **Web search + LLM extraction** | Pop-ups, brand events, seasonal markets that public APIs miss | Search queries per area/date (e.g. "성수 팝업 11월"), LLM extracts `{title, place, dates, url}` as JSON; keep source URL; drop anything without a date and a source |
+
+**Dropped:** "경기도 문화행사" (data.go.kr 15062536) — it is actually 경상남도 data. Separate 경기/인천 culture adapters are replaced by 한국문화정보원 + TourAPI `lDongRegnCd` 41·28.
 
 **Not used:** Instagram/Threads/X scraping (terms risk). Official options exist but need review and are tightly limited — Instagram Hashtag Search requires a Business/Creator account, App Review, and allows **30 unique hashtags per 7 days**; Threads keyword search needs the `threads_keyword_search` permission (App Review) and is limited to 2,200 queries/24 h. Revisit after launch if events become a key retention driver.
 
@@ -246,7 +251,7 @@ KAKAO_REST_API_KEY=
 NEXT_PUBLIC_KAKAO_JS_KEY=
 ODSAY_API_KEY=
 ODSAY_PROXY_URL=
-TOUR_API_KEY=                 # data.go.kr service key
+DATA_GO_KR_KEY=               # ONE 공공데이터포털 key for every data.go.kr dataset (TourAPI, 문화정보, 상권정보, 기상청, 특일 …) — apply for each dataset, same key
 ANTHROPIC_API_KEY=            # events job only
 EVENTS_LLM_MODEL=claude-sonnet-5-5  # events job model (web search + extraction)
 TOUR_API_BASE=                # optional override of the TourAPI festival endpoint
@@ -260,6 +265,19 @@ NEXT_PUBLIC_SITE_URL=
 ```
 
 Commit `.env.example` with names only.
+
+No per-dataset key names (`TOUR_API_KEY`, `CULTURE_INFO_KEY`, `SEMAS_API_KEY` …): the portal issues one key per account. **Code still reads `TOUR_API_KEY` until checklist stage 15 renames it** — rename in `.env.local` and Vercel at the same time as that code change.
+
+### 6.8 Additional public data (same `DATA_GO_KR_KEY` unless noted)
+
+| Dataset | Use | Rule |
+|---|---|---|
+| 소상공인시장진흥공단 상가(상권)정보 API | Price level 1..5 and age bias per station area (stage 20) | **Collect once by script into `data/`; never call at runtime** (daily quota). Re-collect quarterly |
+| TourAPI `detailIntro2` | Rest days and opening hours of attractions/venues (stage 18) | Collected by script, stored as hours per place id |
+| 한국천문연구원_특일 정보 | Public holidays and substitute holidays (stage 18) | A holiday is never treated as a weekday in `resolveTarget` / crowd estimates |
+| 기상청_단기예보 조회서비스 | Weather for the meeting time (stage 26) | Rain → prefer indoor slots |
+| 지하철 역별 열차 시간표 (서울 열린데이터) | Last train per person (stage 19) | Check whether the existing `SEOUL_OPENAPI_KEY` covers it |
+| 한국철도공사 광역철도 승하차 (file, 2023) | Non-Seoul crowd pattern (stage 21) | See §6.3 |
 
 ---
 
@@ -295,15 +313,16 @@ type Query = {
    spread  = stddev_o t[o][h]
    mean    = avg_o t[o][h]
    fit     = vibeMatch(h, vibe) + ageMatch(h, age) + priceMatch(h, budget)   // minutes of bonus, 0..12
-   novelty = small bonus for places outside the top-10 most recommended this week (anti-"always the same")
+   novelty = small bonus for places outside this week's top-10 — ONLY when the week has enough shares to rank (threshold in config); otherwise 0
+   timeFit = time-of-day and opening-hours fit (stage 18): markets/museums/parks penalised in the evening or when closed; holidays from 특일 data
    crowd   = crowdPenalty(level)   // 여유 0, 보통 3, 약간 붐빔 8, 붐빔 15
-   score   = 1.0*worst + 0.6*spread + 0.3*mean + crowd - fit - novelty
+   score   = 1.0*worst + 0.6*spread + 0.3*mean + crowd - fit - novelty - timeFit
    ```
    Travel fairness constrains; **fit, novelty and crowd decide among the reachable places** — this is what makes it a place recommender, not a midpoint calculator.
 5. **Crowd injection** — live crowd for top 10 (§6.3), rescore.
-6. **Diversify** — pick 3 with MMR so they are not adjacent duplicates (different main stations, ideally different vibes).
+6. **Diversify** — pick 3 with MMR so they are not adjacent duplicates (different main stations, ideally different vibes). When novelty data exists: **1 safe pick (best score) + 2 new places**.
 7. **Alternative** — if #1 is 붐빔, attach the least crowded `alternatives` entry.
-8. **Reasons** — rule-based one-liners from the numbers ("가장 먼 사람도 38분", "지금 여유", "오늘 행사 2개").
+8. **Reasons & tags** — rule-based one-liners from the numbers ("가장 먼 사람도 38분", "지금 여유", "오늘 행사 2개"). Tag `덜 붐빔` only for **live level 1 (여유)** (not 보통). Tag `새로운 곳` only when novelty is active.
 9. **Dart** — weighted random among top 10 (weight ∝ 1/rank²), seeded.
 
 ### 7.3 Content plan (`src/engine/plan.ts`)
@@ -312,7 +331,7 @@ Slots by vibe:
 
 | Vibe | Slot 1 | Slot 2 | Slot 3 |
 |---|---|---|---|
-| any | FD6 | CE7 | AT4/CT1 or event |
+| any | FD6 | CE7 | AT4/CT1 or event (a food alley / 먹자골목 in the 구경 slot is acceptable) |
 | date | FD6 | CE7 | AT4/CT1 or event |
 | drink | FD6 | keyword "술집" | keyword "바" |
 | cafe | CE7 | AT4 | CE7 (dessert keyword) |
@@ -497,11 +516,12 @@ Each phase has an exit condition. Update checkboxes as you go.
 - [x] `/admin` metrics
 - Exit: events shown for ≥ 50% of Seoul recommendations on weekends; next XYZ test running
 
-### Phase 3 — Whole metro area at Seoul quality (roadmap: `checklist.md` §16)
+### Phase 3 — Whole metro area at Seoul quality (roadmap: `checklist.md` stages 15–27)
 - [x] Every station as a candidate: Kakao category counts per station (500 m) → auto vibe tags; drop "dead" stations as destinations (`data/hotspots.auto.json`, 322 generated, 494/640 stations)
-- [ ] Price/age tags from 소상공인 상가(상권)정보 business mix; price level 1..5 to match the budget bands
-- [ ] Crowd estimate outside Seoul from hourly station ridership (Korail + operators), labelled "추정 (승하차 통계)"
-- [ ] Events: 경기도 문화행사, 인천 문화예술행사·지역축제, 한국문화정보원 문화정보 adapters
+- [ ] Price/age tags from 소상공인 상가(상권)정보 business mix, collected once by script; price level 1..5 to match the budget bands
+- [ ] Crowd estimate outside Seoul from Korail 2023 hourly ridership pattern, labelled "추정 (2023 승하차 통계)"
+- [ ] Events: 한국문화정보원 문화정보 adapter + TourAPI `lDongRegnCd` 41·28 (경기도 15062536 dropped)
+- [ ] Time fit: opening hours (TourAPI `detailIntro2`) + holidays (특일) + time-of-day penalties
 - Exit: 20 random non-Seoul station pairs → 3 places each with tags, estimated crowd and a plan; "혼잡 정보 없음" ≤ 10%
 
 ### Next XYZ hypotheses (product validation)
@@ -547,6 +567,13 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-21 | Old landing page (`index.html`, `css/`, `js/`) removed from the repo root | Its data lives in `data/`; deployments served the landing instead of the app |
 | 2026-11-21 | 언제 = 지금(live clock) / 평일·주말 × 낮(14시)·저녁(19시) / custom date-time; budget per person in 5 bands; 나잇대 always visible; empty station field browses by line | Owner request. Meeting time drives crowd estimates and the events date; live crowd only for "now". Legacy `tonight`/`weekend` URLs still open |
 | 2026-11-21 | Metro expansion plan: auto-tag all 640 station areas from counts (not raw Kakao records), ridership-based crowd estimates outside Seoul | 260 of 332 non-Seoul stations have no candidate; no public live crowd data outside Seoul |
+| 2026-11-21 | One data.go.kr key `DATA_GO_KR_KEY` for every portal dataset; no per-dataset key names | The portal issues one key per account; each dataset only needs 활용신청 |
+| 2026-11-21 | TourAPI (KorService2) filters by `lDongRegnCd` (11/41/28), not `areaCode`; `detailIntro2` used for opening hours | `areaCode` returns 0 rows and its lookup is being retired; Seoul via `lDongRegnCd` returned 27 rows |
+| 2026-11-21 | Non-Seoul events = 한국문화정보원 문화정보 + TourAPI 41·28; "경기도 문화행사" (15062536) dropped | That dataset is actually 경상남도 data |
+| 2026-11-21 | Non-Seoul crowd = Korail 2023 boardings as a weekday×hour pattern, labelled "추정 (2023 승하차 통계)"; post-2023 stations → 정보 없음 or a same-area station | The file only covers up to 2023 |
+| 2026-11-21 | 상권정보 is collected once by script into `data/` (quarterly refresh), never called at runtime | Daily call quota |
+| 2026-11-21 | Extra datasets: 기상청 단기예보 (weather), 한국천문연구원 특일 (holidays), 지하철 열차 시간표 (last train) | Stages 26, 18, 19 |
+| 2026-11-21 | localhost test fixes: card and plan sheet both subway-only minutes; `덜 붐빔` only for live 여유; `새로운 곳` only with enough data, picks = 1 safe + 2 new; `timeFit` against evening markets/museums; 먹자골목 allowed in 구경; share errors in Korean + manual copy field | Card 25 min vs sheet 42 min (bus) confused users; tags appeared on almost every card |
 
 ---
 
