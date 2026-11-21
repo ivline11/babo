@@ -16,7 +16,7 @@
 6. [ ] `NEXT_PUBLIC_SITE_URL`을 `https://babo-six.vercel.app`처럼 `https://`까지 (`.env.local`, Vercel 둘 다)
 7. [ ] Vercel 환경변수에 `CRON_SECRET` 있는지 확인 → 행사 수집 1회 수동 실행: `curl -H "Authorization: Bearer $CRON_SECRET" https://babo-six.vercel.app/api/cron/events`
 8. [ ] 서울 열린데이터에서 **지하철 역별 열차 시간표** 데이터셋이 지금 서울 키로 되는지 확인 (19단계 막차)
-9. [ ] 홍보 전: Vercel Firewall `/api/*` IP당 요청 제한 (무료 호출 한도 보호, 만남 지도·👍 조작 방지)
+9. [ ] 홍보 전: Vercel → 프로젝트 → Firewall → Rate Limiting, `/api/*` IP당 분당 60회 (무료 호출 한도 보호, 만남 지도·👍 조작 방지). 코드 쪽 방어는 6장 참고
 10. [ ] 나중에: 카톡·인스타 미리보기 확인, 개인정보 처리방침 정식본·위치정보법, 홍보 → 실사용자 20명
 
 ## 1. 키 · 계정
@@ -37,7 +37,7 @@
 - [x] 옛 랜딩 페이지(`index.html`, `css/`, `js/`) 삭제, 데이터는 `data/`로 이전 완료
 
 ## 3. API 연결
-- [x] `pnpm check:apis` — 전부 ✔ (TourAPI 포함)
+- [x] `pnpm check:apis` — 전부 ✔. 단 TourAPI는 키만 확인됨: `areaCode=1`로 호출해서 결과 0건이어도 ✔로 보임 → 15단계에서 `lDongRegnCd`로 고치고 건수 확인
 - [x] 서울 API 응답 필드 = zod 스키마 일치
 - [x] ODsay 키 방식 = Web 키 (§12)
 
@@ -63,7 +63,8 @@
 - [x] Supabase 테이블 + RLS (`supabase/migrations/0001_init.sql`)
 - [x] 외부 API 전부 꺼도 추천 동작 (`DISABLE_EXTERNAL_APIS=1`)
 - [x] 보안: 추천 결과 ID 서명(HMAC), 만남 지도 기기·장소당 주 1회, 👍는 공유에 있는 장소만
-- [ ] 👤 IP당 요청 제한 → 0장 5번
+- [ ] 👤 ① 앞단 차단: Vercel Firewall IP당 요청 제한 → 0장 9번
+- [ ] ④ 외부 API 예산: ODsay 하루 호출 수 집계(Supabase 카운터) → 900회 넘으면 그날은 추정 경로로 전환, 서울시·카카오도 같은 방식으로 상한. 같은 요청은 캐시로 재호출 안 함 — **홍보 전 필수**
 
 ## 7. 메인 화면 (§4.2)
 - [x] 지하철 안내판 디자인 (노선색 역 점·배지·이동 막대, 출발역 노선도 트랙) (§12)
@@ -97,7 +98,8 @@
 - [ ] 👤 홍보 → 실사용자 20명 (Day 7 Exit)
 
 ## 12. 행사 추천 (§6.6)
-- [x] TourAPI 축제, 서울 문화행사, Claude 웹 검색 수집 (실제 검색 결과 URL만 저장)
+- [x] 서울 문화행사, Claude 웹 검색 수집 (실제 검색 결과 URL만 저장)
+- [!] TourAPI 축제 — 코드가 `areaCode`(1·2·31)를 써서 현재 0건. `lDongRegnCd`로 바꾸면 서울 27 · 경기 9 · 인천 6건 (2026-11-21 확인) → 15단계
 - [x] 하루 1회 cron (05:00 KST), 카드 "오늘 행사" 태그, 코스에 근처 행사(800m)
 - [!] 아직 수집 0건 — 배포 후 cron 1회 실행 필요 (0장 7번)
 - [ ] 주말 서울 추천의 50% 이상에 행사 표시 확인 (v1.1 Exit)
@@ -123,7 +125,7 @@
 
 ### 15단계 — 키 · 데이터 정리
 - [ ] 공공데이터 키 통일: 코드 `TOUR_API_KEY` → `DATA_GO_KR_KEY` (env.ts, check-apis, `.env.example`) + 👤 `.env.local`·Vercel 이름 변경 동시에. 활용신청 승인 완료: 문화정보·기상청·특일 포함
-- [ ] TourAPI `areaCode` → `lDongRegnCd` (서울 11, 경기 41, 인천 28) — `areaCode`는 0건, 서울 `lDongRegnCd`로 27건 확인됨
+- [ ] TourAPI `areaCode` → `lDongRegnCd` (서울 11, 경기 41, 인천 28) — 2026-11-21 `eventStartDate=20261121` 기준 `areaCode=1` 0건 / `lDongRegnCd` 서울 27 · 경기 9 · 인천 6건, 전부 좌표 있음. `check:apis`도 건수 0이면 실패로
 - [ ] `check:apis`에 문화정보·상권정보·기상청·특일·열차 시간표 확인 추가
 
 ### 16단계 — localhost 테스트 피드백 (버그·정직성)
@@ -174,6 +176,11 @@
 - [ ] 카카오 호출량 점검 (월 300만 무료)
 
 ### 24단계 — 공유 확산
+**공유 버튼을 퍼뜨리기 전에 남용 방지부터 (조작할 동기가 커지는 시점)**
+- [ ] ② 경로별 제한: Upstash Redis + `@upstash/ratelimit`, `middleware.ts`에서 적용 — 추천 분당 20회 · 공유 시간당 10회 · 👍는 공유 링크당 IP 1회
+- [ ] ③ 봇 확인: Cloudflare Turnstile 또는 Vercel BotID를 **쓰기 동작(공유·👍)에만** (추천 조회에는 안 넣음)
+- [ ] ⑤ 집계 보호: 만남 지도·👍 중복 제거를 기기 ID 대신 **IP+브라우저 정보 해시**(원본 IP 저장 안 함)로, 짧은 시간 한 곳에서 몰린 기록은 집계 제외
+- [ ] ⑥ 감시: 외부 API 사용량 80% 넘으면 알림 (메일/슬랙), `/admin`에 오늘 호출 수 표시
 - [ ] 카카오톡 공유 버튼 (카카오 공유 SDK, 메시지에 "나도 추천받기" 버튼)
 - [ ] 결과 화면에서 조건 바로 바꾸기 (뒤로 가지 않고 칩 변경)
 
