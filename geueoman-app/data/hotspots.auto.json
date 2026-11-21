@@ -1,0 +1,9639 @@
+[
+ {
+  "id": "st-을지로입구",
+  "name": "을지로입구역 일대",
+  "label": "을지로입구",
+  "stations": [
+   "을지로입구"
+  ],
+  "lat": 37.566035517712955,
+  "lng": 126.9821953112953,
+  "region": "seoul",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "culture",
+   "shop",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 4,
+  "alternatives": [
+   "광화문-덕수궁",
+   "덕수궁길-정동길",
+   "서울광장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-충무로",
+  "name": "충무로역 일대",
+  "label": "충무로",
+  "stations": [
+   "충무로"
+  ],
+  "lat": 37.56139658395457,
+  "lng": 126.99414960395544,
+  "region": "seoul",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 4,
+  "alternatives": [
+   "을지로3가",
+   "st-을지로4가",
+   "명동-관광특구"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-송파나루",
+  "name": "송파나루역 일대",
+  "label": "송파나루",
+  "stations": [
+   "송파나루"
+  ],
+  "lat": 37.51101671275264,
+  "lng": 127.11266171422027,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 4,
+  "alternatives": [
+   "st-몽촌토성",
+   "송리단길-호수단길",
+   "잠실롯데타워-석촌호수"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-문정",
+  "name": "문정역 일대",
+  "label": "문정",
+  "stations": [
+   "문정"
+  ],
+  "lat": 37.4860310539381,
+  "lng": 127.122484886901,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 4,
+  "alternatives": [
+   "가락시장",
+   "장지역",
+   "st-경찰병원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신당",
+  "name": "신당역 일대",
+  "label": "신당",
+  "stations": [
+   "신당"
+  ],
+  "lat": 37.5656730531732,
+  "lng": 127.019477533278,
+  "region": "seoul",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 4,
+  "alternatives": [
+   "st-청구",
+   "st-상왕십리",
+   "st-동묘앞"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-논현",
+  "name": "논현역 일대",
+  "label": "논현",
+  "stations": [
+   "논현"
+  ],
+  "lat": 37.51120000205266,
+  "lng": 127.02165424259898,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 4,
+  "alternatives": [
+   "가로수길",
+   "신논현역-논현역",
+   "잠원한강공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-예술회관",
+  "name": "예술회관역 일대",
+  "label": "예술회관",
+  "stations": [
+   "예술회관"
+  ],
+  "lat": 37.4485259845342,
+  "lng": 126.700916120922,
+  "region": "incheon",
+  "district": "남동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 4,
+  "alternatives": [
+   "st-인천터미널",
+   "구월동",
+   "st-석천사거리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-공덕",
+  "name": "공덕역 일대",
+  "label": "공덕",
+  "stations": [
+   "공덕"
+  ],
+  "lat": 37.5445416897534,
+  "lng": 126.951451177648,
+  "region": "seoul",
+  "district": "마포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-마포",
+   "st-대흥",
+   "st-효창공원앞"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신중동",
+  "name": "신중동역 일대",
+  "label": "신중동",
+  "stations": [
+   "신중동"
+  ],
+  "lat": 37.50295164139924,
+  "lng": 126.77689833819102,
+  "region": "gyeonggi",
+  "district": "부천시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "shop",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-춘의",
+   "st-부천시청",
+   "st-중동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-영등포구청",
+  "name": "영등포구청역 일대",
+  "label": "영등포구청",
+  "stations": [
+   "영등포구청"
+  ],
+  "lat": 37.5258305311402,
+  "lng": 126.89667739939,
+  "region": "seoul",
+  "district": "영등포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-영등포시장",
+   "문래동",
+   "양평"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-의정부중앙",
+  "name": "의정부중앙역 일대",
+  "label": "의정부중앙",
+  "stations": [
+   "의정부중앙"
+  ],
+  "lat": 37.7436803165603,
+  "lng": 127.049649812523,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-동오",
+   "의정부",
+   "st-가능"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-을지로4가",
+  "name": "을지로4가역 일대",
+  "label": "을지로4가",
+  "stations": [
+   "을지로4가"
+  ],
+  "lat": 37.5666405038268,
+  "lng": 126.997632059113,
+  "region": "seoul",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "culture",
+   "shop",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "을지로3가",
+   "광장-전통-시장",
+   "익선동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-샛강",
+  "name": "샛강역 일대",
+  "label": "샛강",
+  "stations": [
+   "샛강"
+  ],
+  "lat": 37.51737287009036,
+  "lng": 126.9283750591322,
+  "region": "seoul",
+  "district": "영등포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-대방",
+   "여의도",
+   "st-신길"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신촌(경의중앙)",
+  "name": "신촌(경의중앙)역 일대",
+  "label": "신촌(경의중앙)",
+  "stations": [
+   "신촌(경의중앙)"
+  ],
+  "lat": 37.55967513765615,
+  "lng": 126.94208931819857,
+  "region": "seoul",
+  "district": "서대문구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-이대",
+   "신촌-이대역",
+   "신촌-스타광장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-당곡",
+  "name": "당곡역 일대",
+  "label": "당곡",
+  "stations": [
+   "당곡"
+  ],
+  "lat": 37.490223280126,
+  "lng": 126.927560844494,
+  "region": "seoul",
+  "district": "관악구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-보라매병원",
+   "신림역",
+   "보라매공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-마포",
+  "name": "마포역 일대",
+  "label": "마포",
+  "stations": [
+   "마포"
+  ],
+  "lat": 37.53955402908912,
+  "lng": 126.94586257221307,
+  "region": "seoul",
+  "district": "마포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-공덕",
+   "st-대흥",
+   "st-효창공원앞"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-영등포시장",
+  "name": "영등포시장역 일대",
+  "label": "영등포시장",
+  "stations": [
+   "영등포시장"
+  ],
+  "lat": 37.522709383885,
+  "lng": 126.905179566968,
+  "region": "seoul",
+  "district": "영등포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "영등포-타임스퀘어",
+   "st-영등포구청",
+   "문래동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-부평시장",
+  "name": "부평시장역 일대",
+  "label": "부평시장",
+  "stations": [
+   "부평시장"
+  ],
+  "lat": 37.4983641942962,
+  "lng": 126.722285373949,
+  "region": "incheon",
+  "district": "부평구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "부평",
+   "st-부평구청",
+   "st-굴포천"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-길동",
+  "name": "길동역 일대",
+  "label": "길동",
+  "stations": [
+   "길동"
+  ],
+  "lat": 37.5378264874159,
+  "lng": 127.140021295948,
+  "region": "seoul",
+  "district": "강동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-강동",
+   "st-굽은다리",
+   "st-둔촌동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-숙대입구",
+  "name": "숙대입구역 일대",
+  "label": "숙대입구",
+  "stations": [
+   "숙대입구"
+  ],
+  "lat": 37.5445952301115,
+  "lng": 126.972118127373,
+  "region": "seoul",
+  "district": "용산구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-남영",
+   "st-효창공원앞",
+   "삼각지역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-마곡",
+  "name": "마곡역 일대",
+  "label": "마곡",
+  "stations": [
+   "마곡"
+  ],
+  "lat": 37.56022863776301,
+  "lng": 126.82469691791624,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "cafe",
+   "shop",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "서울식물원-마곡나루역",
+   "st-신방화",
+   "발산역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-봉천",
+  "name": "봉천역 일대",
+  "label": "봉천",
+  "stations": [
+   "봉천"
+  ],
+  "lat": 37.4824725161034,
+  "lng": 126.941686527151,
+  "region": "seoul",
+  "district": "관악구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-서원",
+   "서울대입구역",
+   "신림역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-연수",
+  "name": "연수역 일대",
+  "label": "연수",
+  "stations": [
+   "연수"
+  ],
+  "lat": 37.41792798381812,
+  "lng": 126.67874745918827,
+  "region": "incheon",
+  "district": "연수구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-동춘",
+   "st-선학"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-굴포천",
+  "name": "굴포천역 일대",
+  "label": "굴포천",
+  "stations": [
+   "굴포천"
+  ],
+  "lat": 37.50704649360379,
+  "lng": 126.7313475774674,
+  "region": "incheon",
+  "district": "부평구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-부평구청",
+   "st-부평시장",
+   "st-갈산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-시민공원",
+  "name": "시민공원역 일대",
+  "label": "시민공원",
+  "stations": [
+   "시민공원"
+  ],
+  "lat": 37.4583852139167,
+  "lng": 126.681074618963,
+  "region": "incheon",
+  "district": "미추홀구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "주안",
+   "st-석바위시장",
+   "st-간석"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신천",
+  "name": "신천역 일대",
+  "label": "신천",
+  "stations": [
+   "신천"
+  ],
+  "lat": 37.43924604520613,
+  "lng": 126.78678508124932,
+  "region": "gyeonggi",
+  "district": "시흥시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "시흥대야"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-서대문",
+  "name": "서대문역 일대",
+  "label": "서대문",
+  "stations": [
+   "서대문"
+  ],
+  "lat": 37.56575193662503,
+  "lng": 126.96663755850754,
+  "region": "seoul",
+  "district": "종로구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "충정로역",
+   "광화문-덕수궁",
+   "덕수궁길-정동길"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-강동",
+  "name": "강동역 일대",
+  "label": "강동",
+  "stations": [
+   "강동"
+  ],
+  "lat": 37.5358819145235,
+  "lng": 127.132396300314,
+  "region": "seoul",
+  "district": "강동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-길동",
+   "천호역",
+   "st-둔촌동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-국회의사당",
+  "name": "국회의사당역 일대",
+  "label": "국회의사당",
+  "stations": [
+   "국회의사당"
+  ],
+  "lat": 37.5281465047706,
+  "lng": 126.91783895106,
+  "region": "seoul",
+  "district": "영등포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "여의도",
+   "st-신길",
+   "st-영등포시장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-사가정",
+  "name": "사가정역 일대",
+  "label": "사가정",
+  "stations": [
+   "사가정"
+  ],
+  "lat": 37.5809403751459,
+  "lng": 127.088504554212,
+  "region": "seoul",
+  "district": "중랑구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-용마산",
+   "st-면목",
+   "st-상봉"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-역곡",
+  "name": "역곡역 일대",
+  "label": "역곡",
+  "stations": [
+   "역곡"
+  ],
+  "lat": 37.48531525961914,
+  "lng": 126.81205931841492,
+  "region": "gyeonggi",
+  "district": "부천시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-소사",
+   "st-소새울"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-구의",
+  "name": "구의역 일대",
+  "label": "구의",
+  "stations": [
+   "구의"
+  ],
+  "lat": 37.5371752725594,
+  "lng": 127.086180837795,
+  "region": "seoul",
+  "district": "광진구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-강변",
+   "건대입구역",
+   "어린이대공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-남영",
+  "name": "남영역 일대",
+  "label": "남영",
+  "stations": [
+   "남영"
+  ],
+  "lat": 37.540566672483216,
+  "lng": 126.97133096608212,
+  "region": "seoul",
+  "district": "용산구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-숙대입구",
+   "삼각지역",
+   "st-효창공원앞"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-상봉",
+  "name": "상봉역 일대",
+  "label": "상봉",
+  "stations": [
+   "상봉"
+  ],
+  "lat": 37.5955853328943,
+  "lng": 127.085754455388,
+  "region": "seoul",
+  "district": "중랑구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-망우",
+   "st-면목",
+   "st-중랑"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-부천시청",
+  "name": "부천시청역 일대",
+  "label": "부천시청",
+  "stations": [
+   "부천시청"
+  ],
+  "lat": 37.50465563053715,
+  "lng": 126.76401384887843,
+  "region": "gyeonggi",
+  "district": "부천시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "상동",
+   "st-신중동",
+   "st-중동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-압구정",
+  "name": "압구정역 일대",
+  "label": "압구정",
+  "stations": [
+   "압구정"
+  ],
+  "lat": 37.52649127416921,
+  "lng": 127.02850865895756,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "압구정로데오거리",
+   "가로수길",
+   "st-학동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-남부터미널",
+  "name": "남부터미널역 일대",
+  "label": "남부터미널",
+  "stations": [
+   "남부터미널"
+  ],
+  "lat": 37.4851996335293,
+  "lng": 127.01620028391,
+  "region": "seoul",
+  "district": "서초구",
+  "vibes": [
+   "food",
+   "cafe",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "교대역",
+   "서리풀공원-몽마르뜨공원",
+   "양재역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-상계",
+  "name": "상계역 일대",
+  "label": "상계",
+  "stations": [
+   "상계"
+  ],
+  "lat": 37.660720544722,
+  "lng": 127.073421632239,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "노원역",
+   "st-당고개",
+   "st-마들"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-이대",
+  "name": "이대역 일대",
+  "label": "이대",
+  "stations": [
+   "이대"
+  ],
+  "lat": 37.556814718869,
+  "lng": 126.94642954546576,
+  "region": "seoul",
+  "district": "마포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-신촌(경의중앙)",
+   "신촌-이대역",
+   "신촌-스타광장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-남구로",
+  "name": "남구로역 일대",
+  "label": "남구로",
+  "stations": [
+   "남구로"
+  ],
+  "lat": 37.48625714438263,
+  "lng": 126.88741505160269,
+  "region": "seoul",
+  "district": "구로구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "가산디지털단지역",
+   "대림역",
+   "구로디지털단지역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-안암",
+  "name": "안암역 일대",
+  "label": "안암",
+  "stations": [
+   "안암"
+  ],
+  "lat": 37.586307417971,
+  "lng": 127.029233420248,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-고려대",
+   "st-보문",
+   "st-제기동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-공릉",
+  "name": "공릉역 일대",
+  "label": "공릉",
+  "stations": [
+   "공릉"
+  ],
+  "lat": 37.6255427648558,
+  "lng": 127.073033585328,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-태릉입구",
+   "st-광운대",
+   "st-화랑대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-언주",
+  "name": "언주역 일대",
+  "label": "언주",
+  "stations": [
+   "언주"
+  ],
+  "lat": 37.5073353959717,
+  "lng": 127.033970921595,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "역삼역",
+   "신논현역-논현역",
+   "st-학동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-청구",
+  "name": "청구역 일대",
+  "label": "청구",
+  "stations": [
+   "청구"
+  ],
+  "lat": 37.5609165488093,
+  "lng": 127.014165812912,
+  "region": "seoul",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "ddp-동대문디자인플라자",
+   "st-신당",
+   "st-약수"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-화곡",
+  "name": "화곡역 일대",
+  "label": "화곡",
+  "stations": [
+   "화곡"
+  ],
+  "lat": 37.5416507925709,
+  "lng": 126.840455026335,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-우장산",
+   "st-까치산",
+   "발산역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-인천터미널",
+  "name": "인천터미널역 일대",
+  "label": "인천터미널",
+  "stations": [
+   "인천터미널"
+  ],
+  "lat": 37.4419166733897,
+  "lng": 126.699694889876,
+  "region": "incheon",
+  "district": "미추홀구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-예술회관",
+   "st-선학",
+   "구월동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-송내",
+  "name": "송내역 일대",
+  "label": "송내",
+  "stations": [
+   "송내"
+  ],
+  "lat": 37.48764140324914,
+  "lng": 126.75315944764172,
+  "region": "gyeonggi",
+  "district": "부천시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-중동",
+   "st-부개",
+   "상동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-둔촌동",
+  "name": "둔촌동역 일대",
+  "label": "둔촌동",
+  "stations": [
+   "둔촌동"
+  ],
+  "lat": 37.52765684247226,
+  "lng": 127.13621464981398,
+  "region": "seoul",
+  "district": "강동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-강동",
+   "st-길동",
+   "올림픽공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-대흥",
+  "name": "대흥역 일대",
+  "label": "대흥",
+  "stations": [
+   "대흥"
+  ],
+  "lat": 37.5476479056751,
+  "lng": 126.942473188734,
+  "region": "seoul",
+  "district": "마포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-공덕",
+   "st-광흥창",
+   "st-마포"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-경찰병원",
+  "name": "경찰병원역 일대",
+  "label": "경찰병원",
+  "stations": [
+   "경찰병원"
+  ],
+  "lat": 37.4960049150853,
+  "lng": 127.124482397777,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "가락시장",
+   "st-오금",
+   "st-개롱"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-수지구청",
+  "name": "수지구청역 일대",
+  "label": "수지구청",
+  "stations": [
+   "수지구청"
+  ],
+  "lat": 37.322492584304,
+  "lng": 127.094658560596,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "죽전",
+   "st-성복",
+   "st-동천"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동묘앞",
+  "name": "동묘앞역 일대",
+  "label": "동묘앞",
+  "stations": [
+   "동묘앞"
+  ],
+  "lat": 37.5732166600283,
+  "lng": 127.016364227103,
+  "region": "seoul",
+  "district": "종로구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "동대문-관광특구",
+   "동대문역",
+   "st-신설동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-태릉입구",
+  "name": "태릉입구역 일대",
+  "label": "태릉입구",
+  "stations": [
+   "태릉입구"
+  ],
+  "lat": 37.618459513199,
+  "lng": 127.075405300578,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-화랑대",
+   "st-공릉",
+   "st-먹골"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-불광",
+  "name": "불광역 일대",
+  "label": "불광",
+  "stations": [
+   "불광"
+  ],
+  "lat": 37.6100477979795,
+  "lng": 126.930315826401,
+  "region": "seoul",
+  "district": "은평구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-역촌",
+   "st-녹번",
+   "st-구산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-수색",
+  "name": "수색역 일대",
+  "label": "수색",
+  "stations": [
+   "수색"
+  ],
+  "lat": 37.5808625683358,
+  "lng": 126.895659474538,
+  "region": "seoul",
+  "district": "은평구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "dmc-디지털미디어시티",
+   "st-증산",
+   "난지한강공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-상왕십리",
+  "name": "상왕십리역 일대",
+  "label": "상왕십리",
+  "stations": [
+   "상왕십리"
+  ],
+  "lat": 37.56443666620397,
+  "lng": 127.02927241035283,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "왕십리역",
+   "st-행당",
+   "st-신당"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동암",
+  "name": "동암역 일대",
+  "label": "동암",
+  "stations": [
+   "동암"
+  ],
+  "lat": 37.4706957867304,
+  "lng": 126.702889753462,
+  "region": "incheon",
+  "district": "부평구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-간석오거리",
+   "st-간석",
+   "구월동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-서울대벤처타운",
+  "name": "서울대벤처타운역 일대",
+  "label": "서울대벤처타운",
+  "stations": [
+   "서울대벤처타운"
+  ],
+  "lat": 37.4720023242775,
+  "lng": 126.933959958388,
+  "region": "seoul",
+  "district": "관악구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-서원",
+   "st-봉천",
+   "신림역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-까치산",
+  "name": "까치산역 일대",
+  "label": "까치산",
+  "stations": [
+   "까치산"
+  ],
+  "lat": 37.5322306724471,
+  "lng": 126.846444264065,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-신정",
+   "st-화곡",
+   "신정네거리역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-방학",
+  "name": "방학역 일대",
+  "label": "방학",
+  "stations": [
+   "방학"
+  ],
+  "lat": 37.6674383662755,
+  "lng": 127.044321721307,
+  "region": "seoul",
+  "district": "도봉구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-마들",
+   "st-도봉",
+   "st-수락산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-인천논현",
+  "name": "인천논현역 일대",
+  "label": "인천논현",
+  "stations": [
+   "인천논현"
+  ],
+  "lat": 37.4006589466073,
+  "lng": 126.722452080127,
+  "region": "incheon",
+  "district": "남동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "소래포구",
+   "st-호구포",
+   "월곶"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-강남구청",
+  "name": "강남구청역 일대",
+  "label": "강남구청",
+  "stations": [
+   "강남구청"
+  ],
+  "lat": 37.51721617197854,
+  "lng": 127.0413109462156,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-선정릉",
+   "st-학동",
+   "청담동-명품거리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-원종",
+  "name": "원종역 일대",
+  "label": "원종",
+  "stations": [
+   "원종"
+  ],
+  "lat": 37.5241890956788,
+  "lng": 126.804845090802,
+  "region": "gyeonggi",
+  "district": "부천시",
+  "vibes": [
+   "food",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-평내호평",
+  "name": "평내호평역 일대",
+  "label": "평내호평",
+  "stations": [
+   "평내호평"
+  ],
+  "lat": 37.6532138128125,
+  "lng": 127.244438968688,
+  "region": "gyeonggi",
+  "district": "남양주시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-등촌",
+  "name": "등촌역 일대",
+  "label": "등촌",
+  "stations": [
+   "등촌"
+  ],
+  "lat": 37.550728980328884,
+  "lng": 126.86557100595411,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-염창",
+   "st-증미",
+   "st-가양"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-모래내시장",
+  "name": "모래내시장역 일대",
+  "label": "모래내시장",
+  "stations": [
+   "모래내시장"
+  ],
+  "lat": 37.4558628174958,
+  "lng": 126.719621557604,
+  "region": "incheon",
+  "district": "남동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-석천사거리",
+   "st-만수",
+   "구월동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-가정",
+  "name": "가정역 일대",
+  "label": "가정",
+  "stations": [
+   "가정"
+  ],
+  "lat": 37.52481776604172,
+  "lng": 126.67535855965953,
+  "region": "incheon",
+  "district": "서해구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-가정중앙시장",
+   "st-석남",
+   "st-서구청"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-야당",
+  "name": "야당역 일대",
+  "label": "야당",
+  "stations": [
+   "야당"
+  ],
+  "lat": 37.712611015679,
+  "lng": 126.761453983315,
+  "region": "gyeonggi",
+  "district": "파주시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "운정",
+   "st-탄현"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-낙성대",
+  "name": "낙성대역 일대",
+  "label": "낙성대",
+  "stations": [
+   "낙성대"
+  ],
+  "lat": 37.4770932409965,
+  "lng": 126.963523905001,
+  "region": "seoul",
+  "district": "관악구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "서울대입구역",
+   "st-남성",
+   "사당역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신설동",
+  "name": "신설동역 일대",
+  "label": "신설동",
+  "stations": [
+   "신설동"
+  ],
+  "lat": 37.5760299683175,
+  "lng": 127.024456700382,
+  "region": "seoul",
+  "district": "동대문구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-동묘앞",
+   "st-제기동",
+   "st-보문"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-중랑",
+  "name": "중랑역 일대",
+  "label": "중랑",
+  "stations": [
+   "중랑"
+  ],
+  "lat": 37.5948425975025,
+  "lng": 127.075680398461,
+  "region": "seoul",
+  "district": "중랑구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-상봉",
+   "st-중화",
+   "st-외대앞"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-운서",
+  "name": "운서역 일대",
+  "label": "운서",
+  "stations": [
+   "운서"
+  ],
+  "lat": 37.49280797761689,
+  "lng": 126.49372881738996,
+  "region": "incheon",
+  "district": "영종구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-신포",
+  "name": "신포역 일대",
+  "label": "신포",
+  "stations": [
+   "신포"
+  ],
+  "lat": 37.46845273050242,
+  "lng": 126.6245325645261,
+  "region": "incheon",
+  "district": "제물포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "동인천",
+   "인천",
+   "st-숭의"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-경인교대입구",
+  "name": "경인교대입구역 일대",
+  "label": "경인교대입구",
+  "stations": [
+   "경인교대입구"
+  ],
+  "lat": 37.538124360683,
+  "lng": 126.722631302651,
+  "region": "incheon",
+  "district": "계양구",
+  "vibes": [
+   "food",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-계산",
+   "st-작전",
+   "st-임학"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-장기",
+  "name": "장기역 일대",
+  "label": "장기",
+  "stations": [
+   "장기"
+  ],
+  "lat": 37.6440651946922,
+  "lng": 126.66907862282,
+  "region": "gyeonggi",
+  "district": "김포시",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-운양",
+   "st-마산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-삼거리신대방",
+  "name": "삼거리신대방역 일대",
+  "label": "삼거리신대방",
+  "stations": [
+   "삼거리신대방"
+  ],
+  "lat": 37.499757228908564,
+  "lng": 126.92821094566965,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-보라매",
+   "st-서울지방병무청",
+   "st-보라매병원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-응암",
+  "name": "응암역 일대",
+  "label": "응암",
+  "stations": [
+   "응암"
+  ],
+  "lat": 37.5984928632876,
+  "lng": 126.9155399209037,
+  "region": "seoul",
+  "district": "은평구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [
+   "st-새절",
+   "st-역촌",
+   "st-구산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-한성대입구",
+  "name": "한성대입구역 일대",
+  "label": "한성대입구",
+  "stations": [
+   "한성대입구"
+  ],
+  "lat": 37.58842461354086,
+  "lng": 127.00601781685579,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "혜화역",
+   "낙산공원-이화마을",
+   "대학로"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-중곡",
+  "name": "중곡역 일대",
+  "label": "중곡",
+  "stations": [
+   "중곡"
+  ],
+  "lat": 37.56592206115955,
+  "lng": 127.08431236632154,
+  "region": "seoul",
+  "district": "광진구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-용마산",
+   "군자역",
+   "아차산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-약수",
+  "name": "약수역 일대",
+  "label": "약수",
+  "stations": [
+   "약수"
+  ],
+  "lat": 37.5545053994984,
+  "lng": 127.010891666957,
+  "region": "seoul",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-동대입구",
+   "st-청구",
+   "st-금호"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-목동",
+  "name": "목동역 일대",
+  "label": "목동",
+  "stations": [
+   "목동"
+  ],
+  "lat": 37.526135115923466,
+  "lng": 126.86462527157516,
+  "region": "seoul",
+  "district": "양천구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-신정",
+   "오목교역-목동운동장",
+   "안양천"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-망우",
+  "name": "망우역 일대",
+  "label": "망우",
+  "stations": [
+   "망우"
+  ],
+  "lat": 37.5992960295399,
+  "lng": 127.092367383432,
+  "region": "seoul",
+  "district": "중랑구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-상봉",
+   "st-중화",
+   "st-면목"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-삼성중앙",
+  "name": "삼성중앙역 일대",
+  "label": "삼성중앙",
+  "stations": [
+   "삼성중앙"
+  ],
+  "lat": 37.5129614511319,
+  "lng": 127.053043676912,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-봉은사",
+   "청담동-명품거리",
+   "st-선정릉"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-계산",
+  "name": "계산역 일대",
+  "label": "계산",
+  "stations": [
+   "계산"
+  ],
+  "lat": 37.5433079533771,
+  "lng": 126.7277312169,
+  "region": "incheon",
+  "district": "계양구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-경인교대입구",
+   "st-임학",
+   "st-작전"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-태평",
+  "name": "태평역 일대",
+  "label": "태평",
+  "stations": [
+   "태평"
+  ],
+  "lat": 37.43978918729356,
+  "lng": 127.12774980543841,
+  "region": "gyeonggi",
+  "district": "성남시",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "모란",
+   "st-수진",
+   "st-신흥"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-석촌고분",
+  "name": "석촌고분역 일대",
+  "label": "석촌고분",
+  "stations": [
+   "석촌고분"
+  ],
+  "lat": 37.50246245994369,
+  "lng": 127.0965081858022,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-삼전",
+   "송리단길-호수단길",
+   "잠실롯데타워-석촌호수"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-새절",
+  "name": "새절역 일대",
+  "label": "새절",
+  "stations": [
+   "새절"
+  ],
+  "lat": 37.5908600479967,
+  "lng": 126.913580663181,
+  "region": "seoul",
+  "district": "은평구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-응암",
+   "st-증산",
+   "st-역촌"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-강동구청",
+  "name": "강동구청역 일대",
+  "label": "강동구청",
+  "stations": [
+   "강동구청"
+  ],
+  "lat": 37.5302111983522,
+  "lng": 127.12044373032,
+  "region": "seoul",
+  "district": "강동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "천호역",
+   "st-강동",
+   "st-둔촌동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-효창공원앞",
+  "name": "효창공원앞역 일대",
+  "label": "효창공원앞",
+  "stations": [
+   "효창공원앞"
+  ],
+  "lat": 37.5393087503306,
+  "lng": 126.96139810075,
+  "region": "seoul",
+  "district": "용산구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-남영",
+   "st-공덕",
+   "용산역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-완정",
+  "name": "완정역 일대",
+  "label": "완정",
+  "stations": [
+   "완정"
+  ],
+  "lat": 37.592840854841874,
+  "lng": 126.67303422497663,
+  "region": "incheon",
+  "district": "검단구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-마전",
+   "검단"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-서구청",
+  "name": "서구청역 일대",
+  "label": "서구청",
+  "stations": [
+   "서구청"
+  ],
+  "lat": 37.54404461232528,
+  "lng": 126.67684354152053,
+  "region": "incheon",
+  "district": "서해구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-아시아드경기장",
+   "st-가정"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-지행",
+  "name": "지행역 일대",
+  "label": "지행",
+  "stations": [
+   "지행"
+  ],
+  "lat": 37.892342734325595,
+  "lng": 127.05579309162063,
+  "region": "gyeonggi",
+  "district": "동두천시",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-동두천중앙"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-학동",
+  "name": "학동역 일대",
+  "label": "학동",
+  "stations": [
+   "학동"
+  ],
+  "lat": 37.51434578734927,
+  "lng": 127.03190190063152,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-언주",
+   "st-강남구청",
+   "st-논현"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신정",
+  "name": "신정역 일대",
+  "label": "신정",
+  "stations": [
+   "신정"
+  ],
+  "lat": 37.5250276134139,
+  "lng": 126.856097474225,
+  "region": "seoul",
+  "district": "양천구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "신정네거리역",
+   "st-목동",
+   "st-까치산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-봉은사",
+  "name": "봉은사역 일대",
+  "label": "봉은사",
+  "stations": [
+   "봉은사"
+  ],
+  "lat": 37.5142554489848,
+  "lng": 127.060233935114,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-삼성중앙",
+   "강남-mice-관광특구",
+   "청담동-명품거리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-보라매병원",
+  "name": "보라매병원역 일대",
+  "label": "보라매병원",
+  "stations": [
+   "보라매병원"
+  ],
+  "lat": 37.4929643194464,
+  "lng": 126.923549547206,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-당곡",
+   "보라매공원",
+   "st-보라매"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-양평(경의중앙)",
+  "name": "양평(경의중앙)역 일대",
+  "label": "양평(경의중앙)",
+  "stations": [
+   "양평(경의중앙)"
+  ],
+  "lat": 37.4926843397043,
+  "lng": 127.492247611418,
+  "region": "gyeonggi",
+  "district": "양평군",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-다산",
+  "name": "다산역 일대",
+  "label": "다산",
+  "stations": [
+   "다산"
+  ],
+  "lat": 37.6242782781657,
+  "lng": 127.14979716054,
+  "region": "gyeonggi",
+  "district": "남양주시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-동구릉",
+   "다산",
+   "구리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-당산",
+  "name": "당산역 일대",
+  "label": "당산",
+  "stations": [
+   "당산"
+  ],
+  "lat": 37.5347843171332,
+  "lng": 126.902611795523,
+  "region": "seoul",
+  "district": "영등포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "양화한강공원",
+   "st-영등포구청",
+   "st-영등포시장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-삼전",
+  "name": "삼전역 일대",
+  "label": "삼전",
+  "stations": [
+   "삼전"
+  ],
+  "lat": 37.504549097056476,
+  "lng": 127.08736363126373,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "잠실새내역",
+   "잠실한강공원",
+   "st-석촌고분"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-중화",
+  "name": "중화역 일대",
+  "label": "중화",
+  "stations": [
+   "중화"
+  ],
+  "lat": 37.6025526943256,
+  "lng": 127.079312037122,
+  "region": "seoul",
+  "district": "중랑구",
+  "vibes": [
+   "food",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-먹골",
+   "st-중랑",
+   "st-상봉"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-운동장·송담대",
+  "name": "운동장·송담대역 일대",
+  "label": "운동장·송담대",
+  "stations": [
+   "운동장·송담대"
+  ],
+  "lat": 37.23791130233472,
+  "lng": 127.20905151782907,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-김량장",
+   "st-명지대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-먹골",
+  "name": "먹골역 일대",
+  "label": "먹골",
+  "stations": [
+   "먹골"
+  ],
+  "lat": 37.6106193846197,
+  "lng": 127.077762187968,
+  "region": "seoul",
+  "district": "중랑구",
+  "vibes": [
+   "food",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-태릉입구",
+   "st-중화",
+   "st-화랑대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-답십리",
+  "name": "답십리역 일대",
+  "label": "답십리",
+  "stations": [
+   "답십리"
+  ],
+  "lat": 37.56697480965114,
+  "lng": 127.05256127651293,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-용답",
+   "st-신답",
+   "st-마장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-가정중앙시장",
+  "name": "가정중앙시장역 일대",
+  "label": "가정중앙시장",
+  "stations": [
+   "가정중앙시장"
+  ],
+  "lat": 37.51752639003585,
+  "lng": 126.67682219308772,
+  "region": "incheon",
+  "district": "서해구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-가정",
+   "st-석남",
+   "st-서부여성회관"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신흥",
+  "name": "신흥역 일대",
+  "label": "신흥",
+  "stations": [
+   "신흥"
+  ],
+  "lat": 37.4409230460675,
+  "lng": 127.147538132656,
+  "region": "gyeonggi",
+  "district": "성남시",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-수진",
+   "st-단대오거리",
+   "st-남한산성입구"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-사우",
+  "name": "사우역 일대",
+  "label": "사우",
+  "stations": [
+   "사우"
+  ],
+  "lat": 37.620321335136204,
+  "lng": 126.71976741873046,
+  "region": "gyeonggi",
+  "district": "김포시",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-풍무",
+   "st-걸포북변"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-가능",
+  "name": "가능역 일대",
+  "label": "가능",
+  "stations": [
+   "가능"
+  ],
+  "lat": 37.7483963196456,
+  "lng": 127.044288264841,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-의정부중앙",
+   "st-흥선",
+   "의정부"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-흑석",
+  "name": "흑석역 일대",
+  "label": "흑석",
+  "stations": [
+   "흑석"
+  ],
+  "lat": 37.5091654719404,
+  "lng": 126.963463063008,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "노들섬",
+   "st-상도",
+   "st-숭실대입구"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-단대오거리",
+  "name": "단대오거리역 일대",
+  "label": "단대오거리",
+  "stations": [
+   "단대오거리"
+  ],
+  "lat": 37.44502248894697,
+  "lng": 127.156769790167,
+  "region": "gyeonggi",
+  "district": "성남시",
+  "vibes": [
+   "food",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-남한산성입구",
+   "st-신흥",
+   "st-수진"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-수진",
+  "name": "수진역 일대",
+  "label": "수진",
+  "stations": [
+   "수진"
+  ],
+  "lat": 37.4373779787206,
+  "lng": 127.140534508419,
+  "region": "gyeonggi",
+  "district": "성남시",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-신흥",
+   "모란",
+   "st-태평"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-제기동",
+  "name": "제기동역 일대",
+  "label": "제기동",
+  "stations": [
+   "제기동"
+  ],
+  "lat": 37.57817349658033,
+  "lng": 127.03494949507864,
+  "region": "seoul",
+  "district": "동대문구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-용두",
+   "청량리-제기동-일대-전통시장",
+   "st-신설동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-송파",
+  "name": "송파역 일대",
+  "label": "송파",
+  "stations": [
+   "송파"
+  ],
+  "lat": 37.4997149535067,
+  "lng": 127.112193506363,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "송리단길-호수단길",
+   "가락시장",
+   "st-경찰병원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-면목",
+  "name": "면목역 일대",
+  "label": "면목",
+  "stations": [
+   "면목"
+  ],
+  "lat": 37.5887148877725,
+  "lng": 127.087503803859,
+  "region": "seoul",
+  "district": "중랑구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-상봉",
+   "st-사가정",
+   "st-중랑"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-명일",
+  "name": "명일역 일대",
+  "label": "명일",
+  "stations": [
+   "명일"
+  ],
+  "lat": 37.5513978958277,
+  "lng": 127.14404374474,
+  "region": "seoul",
+  "district": "강동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-굽은다리",
+   "고덕역",
+   "서울-암사동-유적"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-선부",
+  "name": "선부역 일대",
+  "label": "선부",
+  "stations": [
+   "선부"
+  ],
+  "lat": 37.3344084544244,
+  "lng": 126.809989544577,
+  "region": "gyeonggi",
+  "district": "안산시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-안산",
+   "st-고잔"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-역촌",
+  "name": "역촌역 일대",
+  "label": "역촌",
+  "stations": [
+   "역촌"
+  ],
+  "lat": 37.60622745935512,
+  "lng": 126.9228437430386,
+  "region": "seoul",
+  "district": "은평구",
+  "vibes": [
+   "food",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-구산",
+   "st-불광",
+   "st-응암"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-삼양사거리",
+  "name": "삼양사거리역 일대",
+  "label": "삼양사거리",
+  "stations": [
+   "삼양사거리"
+  ],
+  "lat": 37.6213181360851,
+  "lng": 127.020488845069,
+  "region": "seoul",
+  "district": "강북구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-솔샘",
+   "st-삼양",
+   "st-미아"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-보문",
+  "name": "보문역 일대",
+  "label": "보문",
+  "stations": [
+   "보문"
+  ],
+  "lat": 37.585541696968,
+  "lng": 127.020003515933,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-안암",
+   "성신여대입구역",
+   "st-신설동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-굽은다리",
+  "name": "굽은다리역 일대",
+  "label": "굽은다리",
+  "stations": [
+   "굽은다리"
+  ],
+  "lat": 37.54551759022203,
+  "lng": 127.14288387331297,
+  "region": "seoul",
+  "district": "강동구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-명일",
+   "st-길동",
+   "st-강동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-임학",
+  "name": "임학역 일대",
+  "label": "임학",
+  "stations": [
+   "임학"
+  ],
+  "lat": 37.5450120455649,
+  "lng": 126.738633379569,
+  "region": "incheon",
+  "district": "계양구",
+  "vibes": [
+   "food",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-계산",
+   "st-경인교대입구",
+   "st-작전"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-외대앞",
+  "name": "외대앞역 일대",
+  "label": "외대앞",
+  "stations": [
+   "외대앞"
+  ],
+  "lat": 37.596274142656114,
+  "lng": 127.06369251145765,
+  "region": "seoul",
+  "district": "동대문구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "회기역",
+   "st-중랑",
+   "st-중화"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-미아",
+  "name": "미아역 일대",
+  "label": "미아",
+  "stations": [
+   "미아"
+  ],
+  "lat": 37.6266544891889,
+  "lng": 127.026041090189,
+  "region": "seoul",
+  "district": "강북구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-삼양",
+   "st-삼양사거리",
+   "st-화계"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-삼송",
+  "name": "삼송역 일대",
+  "label": "삼송",
+  "stations": [
+   "삼송"
+  ],
+  "lat": 37.65326511526386,
+  "lng": 126.89573389994084,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-지축",
+   "st-원흥"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-방이",
+  "name": "방이역 일대",
+  "label": "방이",
+  "stations": [
+   "방이"
+  ],
+  "lat": 37.5087506251989,
+  "lng": 127.126096046986,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-오금",
+   "올림픽공원",
+   "st-송파나루"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-내방",
+  "name": "내방역 일대",
+  "label": "내방",
+  "stations": [
+   "내방"
+  ],
+  "lat": 37.4876585212369,
+  "lng": 126.993600180589,
+  "region": "seoul",
+  "district": "서초구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-방배",
+   "총신대입구-이수-역",
+   "서리풀공원-몽마르뜨공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-정부과천청사",
+  "name": "정부과천청사역 일대",
+  "label": "정부과천청사",
+  "stations": [
+   "정부과천청사"
+  ],
+  "lat": 37.4265047272927,
+  "lng": 126.989868044926,
+  "region": "gyeonggi",
+  "district": "과천시",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "서울대공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-부평구청",
+  "name": "부평구청역 일대",
+  "label": "부평구청",
+  "stations": [
+   "부평구청"
+  ],
+  "lat": 37.50743350044892,
+  "lng": 126.72143971800028,
+  "region": "incheon",
+  "district": "부평구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-굴포천",
+   "st-부평시장",
+   "st-갈산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-구산",
+  "name": "구산역 일대",
+  "label": "구산",
+  "stations": [
+   "구산"
+  ],
+  "lat": 37.61124669148435,
+  "lng": 126.91725947715172,
+  "region": "seoul",
+  "district": "은평구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-역촌",
+   "연신내역",
+   "st-불광"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-작전",
+  "name": "작전역 일대",
+  "label": "작전",
+  "stations": [
+   "작전"
+  ],
+  "lat": 37.5302710952892,
+  "lng": 126.722560827351,
+  "region": "incheon",
+  "district": "계양구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-경인교대입구",
+   "st-갈산",
+   "st-계산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-광명",
+  "name": "광명역 일대",
+  "label": "광명",
+  "stations": [
+   "광명"
+  ],
+  "lat": 37.4167362171922,
+  "lng": 126.884961689119,
+  "region": "gyeonggi",
+  "district": "광명시",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-보라매",
+  "name": "보라매역 일대",
+  "label": "보라매",
+  "stations": [
+   "보라매"
+  ],
+  "lat": 37.49992085496506,
+  "lng": 126.92061230710924,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "보라매공원",
+   "st-삼거리신대방",
+   "st-서울지방병무청"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-김량장",
+  "name": "김량장역 일대",
+  "label": "김량장",
+  "stations": [
+   "김량장"
+  ],
+  "lat": 37.23732377067836,
+  "lng": 127.19861087939051,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-명지대",
+   "st-운동장·송담대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-석계",
+  "name": "석계역 일대",
+  "label": "석계",
+  "stations": [
+   "석계"
+  ],
+  "lat": 37.61500552731744,
+  "lng": 127.06568946412851,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "food",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-태릉입구",
+   "st-돌곶이",
+   "st-광운대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-서정리",
+  "name": "서정리역 일대",
+  "label": "서정리",
+  "stations": [
+   "서정리"
+  ],
+  "lat": 37.0565637021655,
+  "lng": 127.052881703722,
+  "region": "gyeonggi",
+  "district": "평택시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-송탄"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-마포구청",
+  "name": "마포구청역 일대",
+  "label": "마포구청",
+  "stations": [
+   "마포구청"
+  ],
+  "lat": 37.5634871865932,
+  "lng": 126.903425598797,
+  "region": "seoul",
+  "district": "마포구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "난지한강공원",
+   "월드컵공원",
+   "망원한강공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-오류동",
+  "name": "오류동역 일대",
+  "label": "오류동",
+  "stations": [
+   "오류동"
+  ],
+  "lat": 37.49439720933549,
+  "lng": 126.84480744815397,
+  "region": "seoul",
+  "district": "구로구",
+  "vibes": [
+   "food",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-개봉",
+   "광명사거리",
+   "고척돔"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-돌곶이",
+  "name": "돌곶이역 일대",
+  "label": "돌곶이",
+  "stations": [
+   "돌곶이"
+  ],
+  "lat": 37.61054501416126,
+  "lng": 127.0564381246322,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-상월곡",
+   "st-석계",
+   "st-광운대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-우장산",
+  "name": "우장산역 일대",
+  "label": "우장산",
+  "stations": [
+   "우장산"
+  ],
+  "lat": 37.54881618721654,
+  "lng": 126.83632627213518,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-화곡",
+   "발산역",
+   "st-마곡"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-만수",
+  "name": "만수역 일대",
+  "label": "만수",
+  "stations": [
+   "만수"
+  ],
+  "lat": 37.4549755117309,
+  "lng": 126.731736248865,
+  "region": "incheon",
+  "district": "남동구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-남동구청",
+   "st-모래내시장",
+   "st-석천사거리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-숭실대입구",
+  "name": "숭실대입구역 일대",
+  "label": "숭실대입구",
+  "stations": [
+   "숭실대입구"
+  ],
+  "lat": 37.4963172817574,
+  "lng": 126.953621963422,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-상도",
+   "st-장승배기",
+   "st-흑석"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-염창",
+  "name": "염창역 일대",
+  "label": "염창",
+  "stations": [
+   "염창"
+  ],
+  "lat": 37.546982941543,
+  "lng": 126.874871603971,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-등촌",
+   "st-증미",
+   "양화한강공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-몽촌토성",
+  "name": "몽촌토성역 일대",
+  "label": "몽촌토성",
+  "stations": [
+   "몽촌토성"
+  ],
+  "lat": 37.5178055794687,
+  "lng": 127.11286534895457,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "cafe",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-송파나루",
+   "st-잠실나루",
+   "잠실롯데타워-석촌호수"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-석바위시장",
+  "name": "석바위시장역 일대",
+  "label": "석바위시장",
+  "stations": [
+   "석바위시장"
+  ],
+  "lat": 37.4576690774014,
+  "lng": 126.692353074376,
+  "region": "incheon",
+  "district": "미추홀구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-간석",
+   "구월동",
+   "st-시민공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-상도",
+  "name": "상도역 일대",
+  "label": "상도",
+  "stations": [
+   "상도"
+  ],
+  "lat": 37.5028706251049,
+  "lng": 126.947917975554,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-장승배기",
+   "st-숭실대입구",
+   "노들섬"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-간석오거리",
+  "name": "간석오거리역 일대",
+  "label": "간석오거리",
+  "stations": [
+   "간석오거리"
+  ],
+  "lat": 37.4670826685298,
+  "lng": 126.707918490817,
+  "region": "incheon",
+  "district": "남동구",
+  "vibes": [
+   "food",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-동암",
+   "구월동",
+   "st-석천사거리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-시흥능곡",
+  "name": "시흥능곡역 일대",
+  "label": "시흥능곡",
+  "stations": [
+   "시흥능곡"
+  ],
+  "lat": 37.3699465347315,
+  "lng": 126.808721340419,
+  "region": "gyeonggi",
+  "district": "시흥시",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-시흥시청"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-수락산",
+  "name": "수락산역 일대",
+  "label": "수락산",
+  "stations": [
+   "수락산"
+  ],
+  "lat": 37.6778814656816,
+  "lng": 127.055350968781,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-도봉",
+   "st-마들",
+   "st-방학"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-선정릉",
+  "name": "선정릉역 일대",
+  "label": "선정릉",
+  "stations": [
+   "선정릉"
+  ],
+  "lat": 37.5109326388803,
+  "lng": 127.043627289129,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-강남구청",
+   "선릉역",
+   "st-삼성중앙"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-한티",
+  "name": "한티역 일대",
+  "label": "한티",
+  "stations": [
+   "한티"
+  ],
+  "lat": 37.4962857047653,
+  "lng": 127.052909749417,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-도곡",
+   "st-대치",
+   "선릉역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-테크노파크",
+  "name": "테크노파크역 일대",
+  "label": "테크노파크",
+  "stations": [
+   "테크노파크"
+  ],
+  "lat": 37.3822809834253,
+  "lng": 126.656299104753,
+  "region": "incheon",
+  "district": "연수구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "인천대입구",
+   "송도"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-증산",
+  "name": "증산역 일대",
+  "label": "증산",
+  "stations": [
+   "증산"
+  ],
+  "lat": 37.583746353282,
+  "lng": 126.909494991105,
+  "region": "seoul",
+  "district": "은평구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-새절",
+   "dmc-디지털미디어시티",
+   "st-수색"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-개봉",
+  "name": "개봉역 일대",
+  "label": "개봉",
+  "stations": [
+   "개봉"
+  ],
+  "lat": 37.4946417150651,
+  "lng": 126.858715959622,
+  "region": "seoul",
+  "district": "구로구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "고척돔",
+   "st-오류동",
+   "광명사거리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-성복",
+  "name": "성복역 일대",
+  "label": "성복",
+  "stations": [
+   "성복"
+  ],
+  "lat": 37.3135324511783,
+  "lng": 127.08038367116,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-수지구청",
+   "st-상현"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-월곡",
+  "name": "월곡역 일대",
+  "label": "월곡",
+  "stations": [
+   "월곡"
+  ],
+  "lat": 37.6018044172918,
+  "lng": 127.041460725816,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-상월곡",
+   "st-고려대",
+   "st-길음"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-문산",
+  "name": "문산역 일대",
+  "label": "문산",
+  "stations": [
+   "문산"
+  ],
+  "lat": 37.854626895054,
+  "lng": 126.787395378931,
+  "region": "gyeonggi",
+  "district": "파주시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-증미",
+  "name": "증미역 일대",
+  "label": "증미",
+  "stations": [
+   "증미"
+  ],
+  "lat": 37.558133059903305,
+  "lng": 126.86063675500975,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-가양",
+   "st-등촌",
+   "st-염창"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-양천향교",
+  "name": "양천향교역 일대",
+  "label": "양천향교",
+  "stations": [
+   "양천향교"
+  ],
+  "lat": 37.5680808809647,
+  "lng": 126.841978835328,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "발산역",
+   "서울식물원-마곡나루역",
+   "st-가양"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-중동",
+  "name": "중동역 일대",
+  "label": "중동",
+  "stations": [
+   "중동"
+  ],
+  "lat": 37.486681622773176,
+  "lng": 126.76453398304898,
+  "region": "gyeonggi",
+  "district": "부천시",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-송내",
+   "부천",
+   "st-부천시청"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-방배",
+  "name": "방배역 일대",
+  "label": "방배",
+  "stations": [
+   "방배"
+  ],
+  "lat": 37.4814561268152,
+  "lng": 126.997553345516,
+  "region": "seoul",
+  "district": "서초구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-내방",
+   "서리풀공원-몽마르뜨공원",
+   "총신대입구-이수-역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-석남",
+  "name": "석남역 일대",
+  "label": "석남",
+  "stations": [
+   "석남"
+  ],
+  "lat": 37.5062431189861,
+  "lng": 126.676149271119,
+  "region": "incheon",
+  "district": "서해구",
+  "vibes": [
+   "food",
+   "drink",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-서부여성회관",
+   "st-가정중앙시장",
+   "st-인천가좌"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-석천사거리",
+  "name": "석천사거리역 일대",
+  "label": "석천사거리",
+  "stations": [
+   "석천사거리"
+  ],
+  "lat": 37.4567884972007,
+  "lng": 126.710422456642,
+  "region": "incheon",
+  "district": "남동구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "구월동",
+   "st-모래내시장",
+   "st-간석오거리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-상현",
+  "name": "상현역 일대",
+  "label": "상현",
+  "stations": [
+   "상현"
+  ],
+  "lat": 37.2978289663421,
+  "lng": 127.069363534097,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "광교",
+   "st-성복",
+   "st-광교"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-공항시장",
+  "name": "공항시장역 일대",
+  "label": "공항시장",
+  "stations": [
+   "공항시장"
+  ],
+  "lat": 37.56368922800772,
+  "lng": 126.81060964296609,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "drink"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-신방화",
+   "김포공항",
+   "st-개화산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-구파발",
+  "name": "구파발역 일대",
+  "label": "구파발",
+  "stations": [
+   "구파발"
+  ],
+  "lat": 37.6364357889145,
+  "lng": 126.918852820009,
+  "region": "seoul",
+  "district": "은평구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-지축",
+   "연신내역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-킨텍스",
+  "name": "킨텍스역 일대",
+  "label": "킨텍스",
+  "stations": [
+   "킨텍스"
+  ],
+  "lat": 37.665242745403,
+  "lng": 126.748256521974,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "food",
+   "cafe",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-대화",
+   "주엽",
+   "일산-라페스타"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-화계",
+  "name": "화계역 일대",
+  "label": "화계",
+  "stations": [
+   "화계"
+  ],
+  "lat": 37.6340873974011,
+  "lng": 127.017510491529,
+  "region": "seoul",
+  "district": "강북구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-삼양",
+   "수유역",
+   "st-가오리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-상록수",
+  "name": "상록수역 일대",
+  "label": "상록수",
+  "stations": [
+   "상록수"
+  ],
+  "lat": 37.30285235924208,
+  "lng": 126.8666056400078,
+  "region": "gyeonggi",
+  "district": "안산시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "한양대-에리카",
+   "st-사리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-아현",
+  "name": "아현역 일대",
+  "label": "아현",
+  "stations": [
+   "아현"
+  ],
+  "lat": 37.55740617797663,
+  "lng": 126.95614644008904,
+  "region": "seoul",
+  "district": "마포구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-애오개",
+   "충정로역",
+   "st-이대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-남성",
+  "name": "남성역 일대",
+  "label": "남성",
+  "stations": [
+   "남성"
+  ],
+  "lat": 37.484793511299706,
+  "lng": 126.97091020065321,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "총신대입구-이수-역",
+   "st-낙성대",
+   "사당역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신대방",
+  "name": "신대방역 일대",
+  "label": "신대방",
+  "stations": [
+   "신대방"
+  ],
+  "lat": 37.48765046104574,
+  "lng": 126.91350747615147,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "보라매공원",
+   "st-보라매병원",
+   "구로디지털단지역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-소사",
+  "name": "소사역 일대",
+  "label": "소사",
+  "stations": [
+   "소사"
+  ],
+  "lat": 37.48280123201647,
+  "lng": 126.79564653125107,
+  "region": "gyeonggi",
+  "district": "부천시",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "부천",
+   "st-역곡",
+   "st-소새울"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-풍산",
+  "name": "풍산역 일대",
+  "label": "풍산",
+  "stations": [
+   "풍산"
+  ],
+  "lat": 37.672668497783,
+  "lng": 126.78608384011483,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "cafe",
+   "walk",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-일산",
+   "일산-라페스타",
+   "주엽"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-용두",
+  "name": "용두역 일대",
+  "label": "용두",
+  "stations": [
+   "용두"
+  ],
+  "lat": 37.5740621283646,
+  "lng": 127.038275698211,
+  "region": "seoul",
+  "district": "동대문구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-제기동",
+   "청량리-제기동-일대-전통시장",
+   "st-신답"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-운양",
+  "name": "운양역 일대",
+  "label": "운양",
+  "stations": [
+   "운양"
+  ],
+  "lat": 37.6537750040601,
+  "lng": 126.683844450975,
+  "region": "gyeonggi",
+  "district": "김포시",
+  "vibes": [
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-장기"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-가좌",
+  "name": "가좌역 일대",
+  "label": "가좌",
+  "stations": [
+   "가좌"
+  ],
+  "lat": 37.5687433529646,
+  "lng": 126.914815128053,
+  "region": "seoul",
+  "district": "서대문구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-마포구청",
+   "난지한강공원",
+   "월드컵공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-매봉",
+  "name": "매봉역 일대",
+  "label": "매봉",
+  "stations": [
+   "매봉"
+  ],
+  "lat": 37.4869394661317,
+  "lng": 127.046711448388,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-도곡",
+   "양재역",
+   "st-한티"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-마천",
+  "name": "마천역 일대",
+  "label": "마천",
+  "stations": [
+   "마천"
+  ],
+  "lat": 37.4950381629493,
+  "lng": 127.152859864985,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-거여",
+   "st-개롱",
+   "st-오금"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-가양",
+  "name": "가양역 일대",
+  "label": "가양",
+  "stations": [
+   "가양"
+  ],
+  "lat": 37.56143311719883,
+  "lng": 126.85442142615852,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-증미",
+   "st-양천향교",
+   "발산역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-수서",
+  "name": "수서역 일대",
+  "label": "수서",
+  "stations": [
+   "수서"
+  ],
+  "lat": 37.4866365875118,
+  "lng": 127.102558521485,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "가락시장",
+   "st-송파",
+   "st-문정"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-부개",
+  "name": "부개역 일대",
+  "label": "부개",
+  "stations": [
+   "부개"
+  ],
+  "lat": 37.488477043182,
+  "lng": 126.740730089704,
+  "region": "incheon",
+  "district": "부평구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-송내",
+   "부평",
+   "st-부평시장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-대화",
+  "name": "대화역 일대",
+  "label": "대화",
+  "stations": [
+   "대화"
+  ],
+  "lat": 37.676157377075,
+  "lng": 126.747500970967,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-킨텍스",
+   "주엽",
+   "st-일산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-의정부시청",
+  "name": "의정부시청역 일대",
+  "label": "의정부시청",
+  "stations": [
+   "의정부시청"
+  ],
+  "lat": 37.739234834508,
+  "lng": 127.034848091039,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-흥선",
+   "의정부",
+   "st-가능"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-일산",
+  "name": "일산역 일대",
+  "label": "일산",
+  "stations": [
+   "일산"
+  ],
+  "lat": 37.68222907297604,
+  "lng": 126.7695084298458,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-탄현",
+   "주엽",
+   "st-풍산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-송산",
+  "name": "송산역 일대",
+  "label": "송산",
+  "stations": [
+   "송산"
+  ],
+  "lat": 37.7372760423191,
+  "lng": 127.08721549161,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-탑석",
+   "st-경기도청북부청사"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-한강진",
+  "name": "한강진역 일대",
+  "label": "한강진",
+  "stations": [
+   "한강진"
+  ],
+  "lat": 37.5397907743775,
+  "lng": 127.001765135176,
+  "region": "seoul",
+  "district": "용산구",
+  "vibes": [
+   "cafe",
+   "culture",
+   "date"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "이태원-관광특구",
+   "이태원역",
+   "st-한남"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-북한산보국문",
+  "name": "북한산보국문역 일대",
+  "label": "북한산보국문",
+  "stations": [
+   "북한산보국문"
+  ],
+  "lat": 37.6121367531121,
+  "lng": 127.008263392003,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-솔샘",
+   "st-정릉",
+   "st-삼양사거리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-경기도청북부청사",
+  "name": "경기도청북부청사역 일대",
+  "label": "경기도청북부청사",
+  "stations": [
+   "경기도청북부청사"
+  ],
+  "lat": 37.7507650408734,
+  "lng": 127.071617829299,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-동오",
+   "st-송산",
+   "st-의정부중앙"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-갈산",
+  "name": "갈산역 일대",
+  "label": "갈산",
+  "stations": [
+   "갈산"
+  ],
+  "lat": 37.5171177260985,
+  "lng": 126.721550773775,
+  "region": "incheon",
+  "district": "부평구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-부평구청",
+   "st-굴포천",
+   "st-작전"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-명학",
+  "name": "명학역 일대",
+  "label": "명학",
+  "stations": [
+   "명학"
+  ],
+  "lat": 37.3844604191546,
+  "lng": 126.935592791667,
+  "region": "gyeonggi",
+  "district": "안양시",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "범계",
+   "금정",
+   "안양"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-화서",
+  "name": "화서역 일대",
+  "label": "화서",
+  "stations": [
+   "화서"
+  ],
+  "lat": 37.2840016829776,
+  "lng": 126.9896120326472,
+  "region": "gyeonggi",
+  "district": "수원시",
+  "vibes": [
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "수원역",
+   "성균관대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-가오리",
+  "name": "가오리역 일대",
+  "label": "가오리",
+  "stations": [
+   "가오리"
+  ],
+  "lat": 37.6415440572233,
+  "lng": 127.01676896839822,
+  "region": "seoul",
+  "district": "강북구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-화계",
+   "수유역",
+   "st-4·19민주묘지"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-장승배기",
+  "name": "장승배기역 일대",
+  "label": "장승배기",
+  "stations": [
+   "장승배기"
+  ],
+  "lat": 37.5048990621814,
+  "lng": 126.939072381356,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-상도",
+   "노량진",
+   "st-삼거리신대방"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-거여",
+  "name": "거여역 일대",
+  "label": "거여",
+  "stations": [
+   "거여"
+  ],
+  "lat": 37.4933304500736,
+  "lng": 127.143773841911,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-마천",
+   "st-개롱",
+   "st-오금"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-갈매",
+  "name": "갈매역 일대",
+  "label": "갈매",
+  "stations": [
+   "갈매"
+  ],
+  "lat": 37.6340689252244,
+  "lng": 127.114760741021,
+  "region": "gyeonggi",
+  "district": "구리시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "별내"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-4·19민주묘지",
+  "name": "4·19민주묘지역 일대",
+  "label": "4·19민주묘지",
+  "stations": [
+   "4·19민주묘지"
+  ],
+  "lat": 37.6495307746374,
+  "lng": 127.01369763482,
+  "region": "seoul",
+  "district": "강북구",
+  "vibes": [
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-솔밭공원",
+   "st-가오리",
+   "수유역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-남동구청",
+  "name": "남동구청역 일대",
+  "label": "남동구청",
+  "stations": [
+   "남동구청"
+  ],
+  "lat": 37.4481747324298,
+  "lng": 126.736565773149,
+  "region": "incheon",
+  "district": "남동구",
+  "vibes": [
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-만수",
+   "st-모래내시장",
+   "st-석천사거리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-간석",
+  "name": "간석역 일대",
+  "label": "간석",
+  "stations": [
+   "간석"
+  ],
+  "lat": 37.46470628162983,
+  "lng": 126.69351903231802,
+  "region": "incheon",
+  "district": "남동구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-석바위시장",
+   "st-동암",
+   "구월동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-오산대",
+  "name": "오산대역 일대",
+  "label": "오산대",
+  "stations": [
+   "오산대"
+  ],
+  "lat": 37.1693504386917,
+  "lng": 127.063075726398,
+  "region": "gyeonggi",
+  "district": "오산시",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-용답",
+  "name": "용답역 일대",
+  "label": "용답",
+  "stations": [
+   "용답"
+  ],
+  "lat": 37.562122776762756,
+  "lng": 127.05088954367504,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-답십리",
+   "st-마장",
+   "st-신답"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-잠실나루",
+  "name": "잠실나루역 일대",
+  "label": "잠실나루",
+  "stations": [
+   "잠실나루"
+  ],
+  "lat": 37.5207124124456,
+  "lng": 127.103808749487,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "food",
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-몽촌토성",
+   "잠실롯데타워-석촌호수",
+   "잠실-관광특구"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-원흥",
+  "name": "원흥역 일대",
+  "label": "원흥",
+  "stations": [
+   "원흥"
+  ],
+  "lat": 37.6506921774602,
+  "lng": 126.87302523491,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-삼송"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-애오개",
+  "name": "애오개역 일대",
+  "label": "애오개",
+  "stations": [
+   "애오개"
+  ],
+  "lat": 37.5534131497489,
+  "lng": 126.956669363197,
+  "region": "seoul",
+  "district": "마포구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-아현",
+   "st-이대",
+   "충정로역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-행당",
+  "name": "행당역 일대",
+  "label": "행당",
+  "stations": [
+   "행당"
+  ],
+  "lat": 37.5573637818732,
+  "lng": 127.029511840513,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-상왕십리",
+   "왕십리역",
+   "st-신금호"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-양재시민의숲",
+  "name": "양재시민의숲역 일대",
+  "label": "양재시민의숲",
+  "stations": [
+   "양재시민의숲"
+  ],
+  "lat": 37.4701332061395,
+  "lng": 127.038471341381,
+  "region": "seoul",
+  "district": "서초구",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "양재역",
+   "st-매봉"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-흥선",
+  "name": "흥선역 일대",
+  "label": "흥선",
+  "stations": [
+   "흥선"
+  ],
+  "lat": 37.74328307869396,
+  "lng": 127.03717589317614,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-의정부시청",
+   "st-가능",
+   "의정부"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-정왕",
+  "name": "정왕역 일대",
+  "label": "정왕",
+  "stations": [
+   "정왕"
+  ],
+  "lat": 37.351701334544885,
+  "lng": 126.74335018635819,
+  "region": "gyeonggi",
+  "district": "시흥시",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-고려대",
+  "name": "고려대역 일대",
+  "label": "고려대",
+  "stations": [
+   "고려대"
+  ],
+  "lat": 37.59044191064368,
+  "lng": 127.03630828564728,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-안암",
+   "st-월곡",
+   "st-제기동"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-춘의",
+  "name": "춘의역 일대",
+  "label": "춘의",
+  "stations": [
+   "춘의"
+  ],
+  "lat": 37.50369919594287,
+  "lng": 126.78699775795889,
+  "region": "gyeonggi",
+  "district": "부천시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-신중동",
+   "st-부천시청",
+   "부천"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-개롱",
+  "name": "개롱역 일대",
+  "label": "개롱",
+  "stations": [
+   "개롱"
+  ],
+  "lat": 37.497968278388235,
+  "lng": 127.13507959838425,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-오금",
+   "st-거여",
+   "st-경찰병원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동두천중앙",
+  "name": "동두천중앙역 일대",
+  "label": "동두천중앙",
+  "stations": [
+   "동두천중앙"
+  ],
+  "lat": 37.9017807357936,
+  "lng": 127.05642330094,
+  "region": "gyeonggi",
+  "district": "동두천시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-지행"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-화랑대",
+  "name": "화랑대역 일대",
+  "label": "화랑대",
+  "stations": [
+   "화랑대"
+  ],
+  "lat": 37.61984245540276,
+  "lng": 127.08354181123269,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-태릉입구",
+   "st-공릉",
+   "st-먹골"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동대입구",
+  "name": "동대입구역 일대",
+  "label": "동대입구",
+  "stations": [
+   "동대입구"
+  ],
+  "lat": 37.55905581925076,
+  "lng": 127.00531600900922,
+  "region": "seoul",
+  "district": "중구",
+  "vibes": [
+   "cafe",
+   "culture"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-약수",
+   "ddp-동대문디자인플라자",
+   "st-청구"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-고촌",
+  "name": "고촌역 일대",
+  "label": "고촌",
+  "stations": [
+   "고촌"
+  ],
+  "lat": 37.601213413053,
+  "lng": 126.770325947061,
+  "region": "gyeonggi",
+  "district": "김포시",
+  "vibes": [
+   "food",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-오리",
+  "name": "오리역 일대",
+  "label": "오리",
+  "stations": [
+   "오리"
+  ],
+  "lat": 37.3398305519823,
+  "lng": 127.108948940053,
+  "region": "gyeonggi",
+  "district": "성남시",
+  "vibes": [
+   "cafe",
+   "shop"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-동천",
+   "미금",
+   "죽전"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-서원",
+  "name": "서원역 일대",
+  "label": "서원",
+  "stations": [
+   "서원"
+  ],
+  "lat": 37.4782386357719,
+  "lng": 126.93310993651,
+  "region": "seoul",
+  "district": "관악구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-서울대벤처타운",
+   "신림역",
+   "st-봉천"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동백",
+  "name": "동백역 일대",
+  "label": "동백",
+  "stations": [
+   "동백"
+  ],
+  "lat": 37.269101384338924,
+  "lng": 127.15269056435368,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-강남대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-군포",
+  "name": "군포역 일대",
+  "label": "군포",
+  "stations": [
+   "군포"
+  ],
+  "lat": 37.35419227847359,
+  "lng": 126.948517502286,
+  "region": "gyeonggi",
+  "district": "군포시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-당정",
+   "산본",
+   "금정"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-탄현",
+  "name": "탄현역 일대",
+  "label": "탄현",
+  "stations": [
+   "탄현"
+  ],
+  "lat": 37.6939889446111,
+  "lng": 126.761078262576,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-일산",
+   "st-야당",
+   "st-대화"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-대치",
+  "name": "대치역 일대",
+  "label": "대치",
+  "stations": [
+   "대치"
+  ],
+  "lat": 37.4944966528582,
+  "lng": 127.063203409529,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-도곡",
+   "st-한티",
+   "st-대청"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-광흥창",
+  "name": "광흥창역 일대",
+  "label": "광흥창",
+  "stations": [
+   "광흥창"
+  ],
+  "lat": 37.54748648317645,
+  "lng": 126.93202965599583,
+  "region": "seoul",
+  "district": "마포구",
+  "vibes": [
+   "cafe",
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "상수동",
+   "st-대흥",
+   "신촌-이대역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-송탄",
+  "name": "송탄역 일대",
+  "label": "송탄",
+  "stations": [
+   "송탄"
+  ],
+  "lat": 37.0757126572027,
+  "lng": 127.05428046136659,
+  "region": "gyeonggi",
+  "district": "평택시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-서정리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-범골",
+  "name": "범골역 일대",
+  "label": "범골",
+  "stations": [
+   "범골"
+  ],
+  "lat": 37.7287878498671,
+  "lng": 127.043668564435,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "회룡",
+   "st-발곡",
+   "의정부"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-망월사",
+  "name": "망월사역 일대",
+  "label": "망월사",
+  "stations": [
+   "망월사"
+  ],
+  "lat": 37.7102191609902,
+  "lng": 127.047418285506,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "회룡",
+   "st-발곡",
+   "st-범골"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-서부여성회관",
+  "name": "서부여성회관역 일대",
+  "label": "서부여성회관",
+  "stations": [
+   "서부여성회관"
+  ],
+  "lat": 37.500345291124425,
+  "lng": 126.67586827204453,
+  "region": "incheon",
+  "district": "서해구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-석남",
+   "st-인천가좌",
+   "st-가정중앙시장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-하계",
+  "name": "하계역 일대",
+  "label": "하계",
+  "stations": [
+   "하계"
+  ],
+  "lat": 37.6364765391858,
+  "lng": 127.067991278758,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-공릉",
+   "st-광운대",
+   "st-태릉입구"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-길음",
+  "name": "길음역 일대",
+  "label": "길음",
+  "stations": [
+   "길음"
+  ],
+  "lat": 37.603394782316634,
+  "lng": 127.02506019737066,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-정릉",
+   "미아사거리역",
+   "북서울꿈의숲"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-오금",
+  "name": "오금역 일대",
+  "label": "오금",
+  "stations": [
+   "오금"
+  ],
+  "lat": 37.5021388575469,
+  "lng": 127.127953219596,
+  "region": "seoul",
+  "district": "송파구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-경찰병원",
+   "st-방이",
+   "st-개롱"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-광운대",
+  "name": "광운대역 일대",
+  "label": "광운대",
+  "stations": [
+   "광운대"
+  ],
+  "lat": 37.6238373628149,
+  "lng": 127.061695160651,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-공릉",
+   "st-석계",
+   "st-태릉입구"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-독산",
+  "name": "독산역 일대",
+  "label": "독산",
+  "stations": [
+   "독산"
+  ],
+  "lat": 37.46597376787178,
+  "lng": 126.88947790336374,
+  "region": "seoul",
+  "district": "금천구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-금천구청",
+   "가산디지털단지역",
+   "철산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-정릉",
+  "name": "정릉역 일대",
+  "label": "정릉",
+  "stations": [
+   "정릉"
+  ],
+  "lat": 37.602614606648,
+  "lng": 127.013539545056,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-길음",
+   "성신여대입구역",
+   "st-북한산보국문"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-제물포",
+  "name": "제물포역 일대",
+  "label": "제물포",
+  "stations": [
+   "제물포"
+  ],
+  "lat": 37.466819329634994,
+  "lng": 126.65749387411809,
+  "region": "incheon",
+  "district": "미추홀구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-도화",
+   "st-숭의",
+   "주안"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-고잔",
+  "name": "고잔역 일대",
+  "label": "고잔",
+  "stations": [
+   "고잔"
+  ],
+  "lat": 37.3167693077138,
+  "lng": 126.82359875532677,
+  "region": "gyeonggi",
+  "district": "안산시",
+  "vibes": [
+   "culture"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "안산-중앙",
+   "st-선부"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-강변",
+  "name": "강변역 일대",
+  "label": "강변",
+  "stations": [
+   "강변"
+  ],
+  "lat": 37.5351180385975,
+  "lng": 127.094741101863,
+  "region": "seoul",
+  "district": "광진구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-구의",
+   "광나루한강공원",
+   "st-잠실나루"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-남한산성입구",
+  "name": "남한산성입구역 일대",
+  "label": "남한산성입구",
+  "stations": [
+   "남한산성입구"
+  ],
+  "lat": 37.4516686968693,
+  "lng": 127.159882577768,
+  "region": "gyeonggi",
+  "district": "성남시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-단대오거리",
+   "st-신흥",
+   "st-수진"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-덕소",
+  "name": "덕소역 일대",
+  "label": "덕소",
+  "stations": [
+   "덕소"
+  ],
+  "lat": 37.5868903292078,
+  "lng": 127.208842710609,
+  "region": "gyeonggi",
+  "district": "남양주시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-용마산",
+  "name": "용마산역 일대",
+  "label": "용마산",
+  "stations": [
+   "용마산"
+  ],
+  "lat": 37.57366797492471,
+  "lng": 127.08671982507775,
+  "region": "seoul",
+  "district": "중랑구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-사가정",
+   "st-중곡",
+   "st-면목"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신풍",
+  "name": "신풍역 일대",
+  "label": "신풍",
+  "stations": [
+   "신풍"
+  ],
+  "lat": 37.5001229935524,
+  "lng": 126.90975434386,
+  "region": "seoul",
+  "district": "영등포구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "보라매공원",
+   "st-보라매",
+   "st-서울지방병무청"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-지축",
+  "name": "지축역 일대",
+  "label": "지축",
+  "stations": [
+   "지축"
+  ],
+  "lat": 37.6481486423031,
+  "lng": 126.913854269202,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-구파발",
+   "st-삼송"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동구릉",
+  "name": "동구릉역 일대",
+  "label": "동구릉",
+  "stations": [
+   "동구릉"
+  ],
+  "lat": 37.6110490478693,
+  "lng": 127.13800203872,
+  "region": "gyeonggi",
+  "district": "구리시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "구리",
+   "st-다산",
+   "다산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-명지대",
+  "name": "명지대역 일대",
+  "label": "명지대",
+  "stations": [
+   "명지대"
+  ],
+  "lat": 37.23807628801618,
+  "lng": 127.19029130857074,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-김량장",
+   "st-운동장·송담대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-금천구청",
+  "name": "금천구청역 일대",
+  "label": "금천구청",
+  "stations": [
+   "금천구청"
+  ],
+  "lat": 37.4561943743749,
+  "lng": 126.893608614581,
+  "region": "seoul",
+  "district": "금천구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-독산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-금호",
+  "name": "금호역 일대",
+  "label": "금호",
+  "stations": [
+   "금호"
+  ],
+  "lat": 37.548260922874086,
+  "lng": 127.01582916945283,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-옥수",
+   "st-신금호",
+   "st-약수"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-선학",
+  "name": "선학역 일대",
+  "label": "선학",
+  "stations": [
+   "선학"
+  ],
+  "lat": 37.4269470843403,
+  "lng": 126.69892316532737,
+  "region": "incheon",
+  "district": "연수구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "st-인천터미널",
+   "st-연수",
+   "st-예술회관"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-광교",
+  "name": "광교역 일대",
+  "label": "광교",
+  "stations": [
+   "광교"
+  ],
+  "lat": 37.3021119263654,
+  "lng": 127.044268853097,
+  "region": "gyeonggi",
+  "district": "수원시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 2,
+  "alternatives": [
+   "광교",
+   "st-상현"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-의왕",
+  "name": "의왕역 일대",
+  "label": "의왕",
+  "stations": [
+   "의왕"
+  ],
+  "lat": 37.3203421132836,
+  "lng": 126.9479765012,
+  "region": "gyeonggi",
+  "district": "의왕시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-개화산",
+  "name": "개화산역 일대",
+  "label": "개화산",
+  "stations": [
+   "개화산"
+  ],
+  "lat": 37.5725371505293,
+  "lng": 126.806814314979,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-방화",
+   "st-공항시장",
+   "st-신방화"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-인하대",
+  "name": "인하대역 일대",
+  "label": "인하대",
+  "stations": [
+   "인하대"
+  ],
+  "lat": 37.4483386165197,
+  "lng": 126.649763418519,
+  "region": "incheon",
+  "district": "미추홀구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-숭의",
+   "st-송도",
+   "st-제물포"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동오",
+  "name": "동오역 일대",
+  "label": "동오",
+  "stations": [
+   "동오"
+  ],
+  "lat": 37.745269911047,
+  "lng": 127.056985043204,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-의정부중앙",
+   "st-가능",
+   "의정부"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-퇴계원",
+  "name": "퇴계원역 일대",
+  "label": "퇴계원",
+  "stations": [
+   "퇴계원"
+  ],
+  "lat": 37.6482657629059,
+  "lng": 127.14353713662,
+  "region": "gyeonggi",
+  "district": "남양주시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "별내"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-숭의",
+  "name": "숭의역 일대",
+  "label": "숭의",
+  "stations": [
+   "숭의"
+  ],
+  "lat": 37.460799611154286,
+  "lng": 126.63841022084426,
+  "region": "incheon",
+  "district": "미추홀구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-신포",
+   "동인천",
+   "st-인하대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-삼양",
+  "name": "삼양역 일대",
+  "label": "삼양",
+  "stations": [
+   "삼양"
+  ],
+  "lat": 37.6269190539283,
+  "lng": 127.018156780705,
+  "region": "seoul",
+  "district": "강북구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-삼양사거리",
+   "st-미아",
+   "st-화계"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-상일동",
+  "name": "상일동역 일대",
+  "label": "상일동",
+  "stations": [
+   "상일동"
+  ],
+  "lat": 37.5566778757215,
+  "lng": 127.165905758209,
+  "region": "seoul",
+  "district": "강동구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "고덕역",
+   "st-명일",
+   "st-굽은다리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신방화",
+  "name": "신방화역 일대",
+  "label": "신방화",
+  "stations": [
+   "신방화"
+  ],
+  "lat": 37.56748745669626,
+  "lng": 126.81723757150974,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-공항시장",
+   "서울식물원-마곡나루역",
+   "st-마곡"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-산곡",
+  "name": "산곡역 일대",
+  "label": "산곡",
+  "stations": [
+   "산곡"
+  ],
+  "lat": 37.5086071956774,
+  "lng": 126.703543714352,
+  "region": "incheon",
+  "district": "부평구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-부평구청",
+   "st-갈산",
+   "st-부평시장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-강남대",
+  "name": "강남대역 일대",
+  "label": "강남대",
+  "stations": [
+   "강남대"
+  ],
+  "lat": 37.27017072715994,
+  "lng": 127.12606689205987,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "기흥",
+   "st-동백"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-쌍용",
+  "name": "쌍용역 일대",
+  "label": "쌍용",
+  "stations": [
+   "쌍용"
+  ],
+  "lat": 36.7937257780754,
+  "lng": 127.121378271233,
+  "region": "other",
+  "district": "천안시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "아산",
+   "st-봉명"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-방화",
+  "name": "방화역 일대",
+  "label": "방화",
+  "stations": [
+   "방화"
+  ],
+  "lat": 37.5776031994404,
+  "lng": 126.812819296675,
+  "region": "seoul",
+  "district": "강서구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-개화산",
+   "st-신방화",
+   "강서한강공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-국제업무지구",
+  "name": "국제업무지구역 일대",
+  "label": "국제업무지구",
+  "stations": [
+   "국제업무지구"
+  ],
+  "lat": 37.3996578386606,
+  "lng": 126.630542158102,
+  "region": "incheon",
+  "district": "연수구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "송도",
+   "인천대입구"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-탑석",
+  "name": "탑석역 일대",
+  "label": "탑석",
+  "stations": [
+   "탑석"
+  ],
+  "lat": 37.7334871006703,
+  "lng": 127.088908165858,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-송산",
+   "st-경기도청북부청사"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-봉명",
+  "name": "봉명역 일대",
+  "label": "봉명",
+  "stations": [
+   "봉명"
+  ],
+  "lat": 36.8014198330363,
+  "lng": 127.1360381121,
+  "region": "other",
+  "district": "천안시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "천안",
+   "st-쌍용"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-안산",
+  "name": "안산역 일대",
+  "label": "안산",
+  "stations": [
+   "안산"
+  ],
+  "lat": 37.32685867641246,
+  "lng": 126.7892163493839,
+  "region": "gyeonggi",
+  "district": "안산시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-선부"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-한양대",
+  "name": "한양대역 일대",
+  "label": "한양대",
+  "stations": [
+   "한양대"
+  ],
+  "lat": 37.5557159860408,
+  "lng": 127.043639802768,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "왕십리역",
+   "st-용답",
+   "뚝섬역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-한남",
+  "name": "한남역 일대",
+  "label": "한남",
+  "stations": [
+   "한남"
+  ],
+  "lat": 37.5294289189437,
+  "lng": 127.009209110584,
+  "region": "seoul",
+  "district": "용산구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-한강진",
+   "이태원-관광특구",
+   "이태원역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-성환",
+  "name": "성환역 일대",
+  "label": "성환",
+  "stations": [
+   "성환"
+  ],
+  "lat": 36.9159530167598,
+  "lng": 127.126837110236,
+  "region": "other",
+  "district": "천안시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-당정",
+  "name": "당정역 일대",
+  "label": "당정",
+  "stations": [
+   "당정"
+  ],
+  "lat": 37.343689819399884,
+  "lng": 126.94837119045768,
+  "region": "gyeonggi",
+  "district": "군포시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-군포",
+   "산본"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-당고개",
+  "name": "당고개역 일대",
+  "label": "당고개",
+  "stations": [
+   "당고개"
+  ],
+  "lat": 37.67021773630595,
+  "lng": 127.07906662027122,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-상계",
+   "st-마들",
+   "노원역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-용문",
+  "name": "용문역 일대",
+  "label": "용문",
+  "stations": [
+   "용문"
+  ],
+  "lat": 37.4818020661568,
+  "lng": 127.593795306663,
+  "region": "gyeonggi",
+  "district": "양평군",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-배방",
+  "name": "배방역 일대",
+  "label": "배방",
+  "stations": [
+   "배방"
+  ],
+  "lat": 36.7776965014173,
+  "lng": 127.052788090648,
+  "region": "other",
+  "district": "아산시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-상월곡",
+  "name": "상월곡역 일대",
+  "label": "상월곡",
+  "stations": [
+   "상월곡"
+  ],
+  "lat": 37.6065588265169,
+  "lng": 127.048829192974,
+  "region": "seoul",
+  "district": "성북구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-돌곶이",
+   "st-월곡",
+   "st-외대앞"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-발곡",
+  "name": "발곡역 일대",
+  "label": "발곡",
+  "stations": [
+   "발곡"
+  ],
+  "lat": 37.7271478742052,
+  "lng": 127.052969199269,
+  "region": "gyeonggi",
+  "district": "의정부시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "회룡",
+   "st-범골",
+   "의정부"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-금릉",
+  "name": "금릉역 일대",
+  "label": "금릉",
+  "stations": [
+   "금릉"
+  ],
+  "lat": 37.7513389843704,
+  "lng": 126.765410119425,
+  "region": "gyeonggi",
+  "district": "파주시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "금촌"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-걸포북변",
+  "name": "걸포북변역 일대",
+  "label": "걸포북변",
+  "stations": [
+   "걸포북변"
+  ],
+  "lat": 37.631638772756794,
+  "lng": 126.70577572197524,
+  "region": "gyeonggi",
+  "district": "김포시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-사우"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-둔전",
+  "name": "둔전역 일대",
+  "label": "둔전",
+  "stations": [
+   "둔전"
+  ],
+  "lat": 37.26721221736258,
+  "lng": 127.21363872279483,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-전대·에버랜드"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-옥수",
+  "name": "옥수역 일대",
+  "label": "옥수",
+  "stations": [
+   "옥수"
+  ],
+  "lat": 37.5415662783673,
+  "lng": 127.017393782846,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-금호",
+   "st-한강진",
+   "st-신금호"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신금호",
+  "name": "신금호역 일대",
+  "label": "신금호",
+  "stations": [
+   "신금호"
+  ],
+  "lat": 37.55447619249223,
+  "lng": 127.02049316578315,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-금호",
+   "st-약수",
+   "st-행당"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-고색",
+  "name": "고색역 일대",
+  "label": "고색",
+  "stations": [
+   "고색"
+  ],
+  "lat": 37.2497717717764,
+  "lng": 126.980572516343,
+  "region": "gyeonggi",
+  "district": "수원시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-오목천",
+   "수원역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-덕정",
+  "name": "덕정역 일대",
+  "label": "덕정",
+  "stations": [
+   "덕정"
+  ],
+  "lat": 37.8431876500694,
+  "lng": 127.06155932141,
+  "region": "gyeonggi",
+  "district": "양주시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-반포",
+  "name": "반포역 일대",
+  "label": "반포",
+  "stations": [
+   "반포"
+  ],
+  "lat": 37.5081614290284,
+  "lng": 127.011586161943,
+  "region": "seoul",
+  "district": "서초구",
+  "vibes": [
+   "shop"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "잠원한강공원",
+   "st-사평",
+   "고속터미널역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-호구포",
+  "name": "호구포역 일대",
+  "label": "호구포",
+  "stations": [
+   "호구포"
+  ],
+  "lat": 37.4016421735726,
+  "lng": 126.708683171095,
+  "region": "incheon",
+  "district": "남동구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-인천논현",
+   "소래포구",
+   "st-동춘"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-신답",
+  "name": "신답역 일대",
+  "label": "신답",
+  "stations": [
+   "신답"
+  ],
+  "lat": 37.5698386846442,
+  "lng": 127.047080117369,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-마장",
+   "st-답십리",
+   "st-용두"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-인천공항2터미널",
+  "name": "인천공항2터미널역 일대",
+  "label": "인천공항2터미널",
+  "stations": [
+   "인천공항2터미널"
+  ],
+  "lat": 37.46880112632082,
+  "lng": 126.43364314215901,
+  "region": "incheon",
+  "district": "영종구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-신길",
+  "name": "신길역 일대",
+  "label": "신길",
+  "stations": [
+   "신길"
+  ],
+  "lat": 37.51678703217714,
+  "lng": 126.91836721069228,
+  "region": "seoul",
+  "district": "영등포구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "여의도",
+   "st-대방",
+   "st-샛강"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-대청",
+  "name": "대청역 일대",
+  "label": "대청",
+  "stations": [
+   "대청"
+  ],
+  "lat": 37.49370832148055,
+  "lng": 127.07952812085006,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-삼전",
+   "st-대치",
+   "st-석촌고분"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동천",
+  "name": "동천역 일대",
+  "label": "동천",
+  "stations": [
+   "동천"
+  ],
+  "lat": 37.3378429142383,
+  "lng": 127.102870440698,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-오리",
+   "미금",
+   "죽전"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-서울지방병무청",
+  "name": "서울지방병무청역 일대",
+  "label": "서울지방병무청",
+  "stations": [
+   "서울지방병무청"
+  ],
+  "lat": 37.5060553927614,
+  "lng": 126.922713971785,
+  "region": "seoul",
+  "district": "동작구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-보라매",
+   "st-삼거리신대방",
+   "st-대방"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-덕계",
+  "name": "덕계역 일대",
+  "label": "덕계",
+  "stations": [
+   "덕계"
+  ],
+  "lat": 37.8187525814885,
+  "lng": 127.056691678415,
+  "region": "gyeonggi",
+  "district": "양주시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-도화",
+  "name": "도화역 일대",
+  "label": "도화",
+  "stations": [
+   "도화"
+  ],
+  "lat": 37.4661175111199,
+  "lng": 126.668575935273,
+  "region": "incheon",
+  "district": "미추홀구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-제물포",
+   "주안",
+   "st-시민공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-인천공항1터미널",
+  "name": "인천공항1터미널역 일대",
+  "label": "인천공항1터미널",
+  "stations": [
+   "인천공항1터미널"
+  ],
+  "lat": 37.44752854508576,
+  "lng": 126.45258454579164,
+  "region": "incheon",
+  "district": "영종구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-솔샘",
+  "name": "솔샘역 일대",
+  "label": "솔샘",
+  "stations": [
+   "솔샘"
+  ],
+  "lat": 37.620259575206596,
+  "lng": 127.01355180603669,
+  "region": "seoul",
+  "district": "강북구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-삼양사거리",
+   "st-삼양",
+   "st-북한산보국문"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-매교",
+  "name": "매교역 일대",
+  "label": "매교",
+  "stations": [
+   "매교"
+  ],
+  "lat": 37.26548288735742,
+  "lng": 127.01589041884137,
+  "region": "gyeonggi",
+  "district": "수원시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "인계동",
+   "수원역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-아시아드경기장",
+  "name": "아시아드경기장역 일대",
+  "label": "아시아드경기장",
+  "stations": [
+   "아시아드경기장"
+  ],
+  "lat": 37.55131365896758,
+  "lng": 126.67710639239792,
+  "region": "incheon",
+  "district": "서해구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-서구청"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-마산",
+  "name": "마산역 일대",
+  "label": "마산",
+  "stations": [
+   "마산"
+  ],
+  "lat": 37.6406117204577,
+  "lng": 126.644004368759,
+  "region": "gyeonggi",
+  "district": "김포시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "김포-구래",
+   "st-장기"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-도봉",
+  "name": "도봉역 일대",
+  "label": "도봉",
+  "stations": [
+   "도봉"
+  ],
+  "lat": 37.6792119046658,
+  "lng": 127.045534886672,
+  "region": "seoul",
+  "district": "도봉구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-수락산",
+   "st-도봉산",
+   "st-방학"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-백운",
+  "name": "백운역 일대",
+  "label": "백운",
+  "stations": [
+   "백운"
+  ],
+  "lat": 37.483342495597,
+  "lng": 126.707294407871,
+  "region": "incheon",
+  "district": "부평구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-동수",
+   "st-동암",
+   "부평"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-사리",
+  "name": "사리역 일대",
+  "label": "사리",
+  "stations": [
+   "사리"
+  ],
+  "lat": 37.290641235808586,
+  "lng": 126.85710444456184,
+  "region": "gyeonggi",
+  "district": "안산시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-상록수",
+   "한양대-에리카"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-마전",
+  "name": "마전역 일대",
+  "label": "마전",
+  "stations": [
+   "마전"
+  ],
+  "lat": 37.59763498155992,
+  "lng": 126.66722118840102,
+  "region": "incheon",
+  "district": "검단구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-완정",
+   "검단"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-대방",
+  "name": "대방역 일대",
+  "label": "대방",
+  "stations": [
+   "대방"
+  ],
+  "lat": 37.51335413975466,
+  "lng": 126.92649449142719,
+  "region": "seoul",
+  "district": "영등포구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-샛강",
+   "st-신길",
+   "st-서울지방병무청"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-송도",
+  "name": "송도역 일대",
+  "label": "송도",
+  "stations": [
+   "송도"
+  ],
+  "lat": 37.4299616326114,
+  "lng": 126.654675713707,
+  "region": "incheon",
+  "district": "연수구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-인하대"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-매탄권선",
+  "name": "매탄권선역 일대",
+  "label": "매탄권선",
+  "stations": [
+   "매탄권선"
+  ],
+  "lat": 37.2525055074191,
+  "lng": 127.040808657326,
+  "region": "gyeonggi",
+  "district": "수원시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "인계동",
+   "망포"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-능곡",
+  "name": "능곡역 일대",
+  "label": "능곡",
+  "stations": [
+   "능곡"
+  ],
+  "lat": 37.61898698884321,
+  "lng": 126.82063426387445,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "행신",
+   "대곡",
+   "화정"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-마들",
+  "name": "마들역 일대",
+  "label": "마들",
+  "stations": [
+   "마들"
+  ],
+  "lat": 37.6652017465321,
+  "lng": 127.057712619869,
+  "region": "seoul",
+  "district": "노원구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "노원역",
+   "st-방학",
+   "st-수락산"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-전대·에버랜드",
+  "name": "전대·에버랜드역 일대",
+  "label": "전대·에버랜드",
+  "stations": [
+   "전대·에버랜드"
+  ],
+  "lat": 37.28541326931372,
+  "lng": 127.21950896826833,
+  "region": "gyeonggi",
+  "district": "용인시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-둔전"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-장자호수공원",
+  "name": "장자호수공원역 일대",
+  "label": "장자호수공원",
+  "stations": [
+   "장자호수공원"
+  ],
+  "lat": 37.5875774304238,
+  "lng": 127.137933784452,
+  "region": "gyeonggi",
+  "district": "구리시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "구리"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-도봉산",
+  "name": "도봉산역 일대",
+  "label": "도봉산",
+  "stations": [
+   "도봉산"
+  ],
+  "lat": 37.68951167833238,
+  "lng": 127.04606271663916,
+  "region": "seoul",
+  "district": "도봉구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-도봉",
+   "st-수락산",
+   "st-망월사"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-인천가좌",
+  "name": "인천가좌역 일대",
+  "label": "인천가좌",
+  "stations": [
+   "인천가좌"
+  ],
+  "lat": 37.48983517524497,
+  "lng": 126.67524316411675,
+  "region": "incheon",
+  "district": "서해구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-가재울",
+   "st-서부여성회관",
+   "st-석남"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-사평",
+  "name": "사평역 일대",
+  "label": "사평",
+  "stations": [
+   "사평"
+  ],
+  "lat": 37.5042326273953,
+  "lng": 127.015272484531,
+  "region": "seoul",
+  "district": "서초구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-반포",
+   "고속터미널역",
+   "반포한강공원"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-소새울",
+  "name": "소새울역 일대",
+  "label": "소새울",
+  "stations": [
+   "소새울"
+  ],
+  "lat": 37.46851045193921,
+  "lng": 126.79728159163491,
+  "region": "gyeonggi",
+  "district": "부천시",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-소사",
+   "시흥대야",
+   "부천"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-풍무",
+  "name": "풍무역 일대",
+  "label": "풍무",
+  "stations": [
+   "풍무"
+  ],
+  "lat": 37.61242840262763,
+  "lng": 126.7324492375288,
+  "region": "gyeonggi",
+  "district": "김포시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-사우"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-솔밭공원",
+  "name": "솔밭공원역 일대",
+  "label": "솔밭공원",
+  "stations": [
+   "솔밭공원"
+  ],
+  "lat": 37.6559782562487,
+  "lng": 127.013268181236,
+  "region": "seoul",
+  "district": "강북구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-4·19민주묘지",
+   "st-가오리",
+   "쌍문역"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-마장",
+  "name": "마장역 일대",
+  "label": "마장",
+  "stations": [
+   "마장"
+  ],
+  "lat": 37.5661389565959,
+  "lng": 127.042984855663,
+  "region": "seoul",
+  "district": "성동구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-신답",
+   "왕십리역",
+   "st-용답"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-오목천",
+  "name": "오목천역 일대",
+  "label": "오목천",
+  "stations": [
+   "오목천"
+  ],
+  "lat": 37.2433596329495,
+  "lng": 126.963902835862,
+  "region": "gyeonggi",
+  "district": "수원시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-고색"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-마석",
+  "name": "마석역 일대",
+  "label": "마석",
+  "stations": [
+   "마석"
+  ],
+  "lat": 37.652792215501,
+  "lng": 127.311686554885,
+  "region": "gyeonggi",
+  "district": "남양주시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-도곡",
+  "name": "도곡역 일대",
+  "label": "도곡",
+  "stations": [
+   "도곡"
+  ],
+  "lat": 37.49097398162934,
+  "lng": 127.05549883514037,
+  "region": "seoul",
+  "district": "강남구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-한티",
+   "st-대치",
+   "st-매봉"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-원당",
+  "name": "원당역 일대",
+  "label": "원당",
+  "stations": [
+   "원당"
+  ],
+  "lat": 37.6531102058516,
+  "lng": 126.842918441607,
+  "region": "gyeonggi",
+  "district": "고양시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "화정"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동수",
+  "name": "동수역 일대",
+  "label": "동수",
+  "stations": [
+   "동수"
+  ],
+  "lat": 37.4855071635951,
+  "lng": 126.718606270842,
+  "region": "incheon",
+  "district": "부평구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "부평",
+   "st-백운",
+   "st-부평시장"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-가재울",
+  "name": "가재울역 일대",
+  "label": "가재울",
+  "stations": [
+   "가재울"
+  ],
+  "lat": 37.48414953663599,
+  "lng": 126.68376802219268,
+  "region": "incheon",
+  "district": "서해구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-인천가좌",
+   "st-서부여성회관",
+   "st-백운"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-녹번",
+  "name": "녹번역 일대",
+  "label": "녹번",
+  "stations": [
+   "녹번"
+  ],
+  "lat": 37.6008067681825,
+  "lng": 126.935828008217,
+  "region": "seoul",
+  "district": "은평구",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-불광",
+   "st-역촌",
+   "홍제폭포"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-동춘",
+  "name": "동춘역 일대",
+  "label": "동춘",
+  "stations": [
+   "동춘"
+  ],
+  "lat": 37.404576119239,
+  "lng": 126.680851046438,
+  "region": "incheon",
+  "district": "연수구",
+  "vibes": [
+   "walk"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-연수",
+   "st-호구포"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-세마",
+  "name": "세마역 일대",
+  "label": "세마",
+  "stations": [
+   "세마"
+  ],
+  "lat": 37.1871352848477,
+  "lng": 127.043426817312,
+  "region": "gyeonggi",
+  "district": "오산시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "병점"
+  ],
+  "auto": true
+ },
+ {
+  "id": "st-금곡",
+  "name": "금곡역 일대",
+  "label": "금곡",
+  "stations": [
+   "금곡"
+  ],
+  "lat": 37.6373551430559,
+  "lng": 127.207533674718,
+  "region": "gyeonggi",
+  "district": "남양주시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [],
+  "auto": true
+ },
+ {
+  "id": "st-시흥시청",
+  "name": "시흥시청역 일대",
+  "label": "시흥시청",
+  "stations": [
+   "시흥시청"
+  ],
+  "lat": 37.38156161940996,
+  "lng": 126.80594809695735,
+  "region": "gyeonggi",
+  "district": "시흥시",
+  "vibes": [
+   "food"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 1,
+  "alternatives": [
+   "st-시흥능곡"
+  ],
+  "auto": true
+ }
+]

@@ -23,6 +23,8 @@ export type Hotspot = {
   baseCrowd: CrowdLevel;
   alternatives: string[];
   curated?: boolean;
+  /** Generated from station-area counts (scripts/build-auto-hotspots.ts). */
+  auto?: boolean;
 };
 
 export type Station = { name: string; lines: string[]; lat: number; lng: number; district: string };

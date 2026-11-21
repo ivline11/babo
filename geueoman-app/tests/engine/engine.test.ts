@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import edges from "../../data/subway/edges.json";
-import hotspotsJson from "../../data/hotspots.json";
+import { curatedHotspots, hotspots as allHotspots } from "@/lib/data";
 import {
   aggregateMeet,
   buildGraph,
@@ -13,7 +13,6 @@ import {
   scoreAll,
   type CrowdInfo,
   type EngineContext,
-  type Hotspot,
   type PlacePoint,
   type Query,
   type Station,
@@ -24,7 +23,7 @@ import { normalizeWhen, resolveTarget } from "@/engine/time";
 import { lineFromTransitName, resolveStation, searchStations, stationColor } from "@/lib/lines";
 
 const graph = buildGraph(edges as Record<string, string>);
-const hotspots = hotspotsJson as unknown as Hotspot[];
+const hotspots = allHotspots;
 const ctx = (over: Partial<EngineContext> = {}): EngineContext => ({
   graph,
   hotspots,
@@ -54,9 +53,15 @@ describe("data", () => {
     expect(ids.size).toBe(hotspots.length);
     for (const h of hotspots) for (const a of h.alternatives) expect(ids.has(a), `${h.id}→${a}`).toBe(true);
   });
-  it("has 150–200 candidate places", () => {
-    expect(hotspots.length).toBeGreaterThanOrEqual(150);
-    expect(hotspots.length).toBeLessThanOrEqual(200);
+  it("curated list stays 150–200, generated candidates cover the network", () => {
+    expect(curatedHotspots.length).toBeGreaterThanOrEqual(150);
+    expect(curatedHotspots.length).toBeLessThanOrEqual(200);
+    const destStations = new Set(hotspots.flatMap((h) => h.stations));
+    expect(destStations.size).toBeGreaterThanOrEqual(450);
+  });
+  it("every candidate has vibes, coordinates and a district", () => {
+    const bad = hotspots.filter((h) => !h.vibes.length || h.lat == null || h.lng == null || !h.district).map((h) => h.id);
+    expect(bad).toEqual([]);
   });
 });
 
@@ -373,5 +378,17 @@ describe("meeting time", () => {
     const lvl = (rows: typeof weekdayDay, id: string) => rows.find((r) => r.hotspot.id === id)?.crowd.level ?? 0;
     const id = weekendEve.find((r) => r.hotspot.region === "seoul")!.hotspot.id;
     expect(lvl(weekdayDay, id)).toBeLessThanOrEqual(lvl(weekendEve, id));
+  });
+});
+
+describe("site url", () => {
+  it("adds a scheme and strips slashes", async () => {
+    const { siteUrl } = await import("@/lib/site");
+    const prev = process.env.NEXT_PUBLIC_SITE_URL;
+    process.env.NEXT_PUBLIC_SITE_URL = "babo-six.vercel.app/";
+    expect(siteUrl()).toBe("https://babo-six.vercel.app");
+    process.env.NEXT_PUBLIC_SITE_URL = "";
+    expect(siteUrl()).toBe("http://localhost:3000");
+    process.env.NEXT_PUBLIC_SITE_URL = prev;
   });
 });

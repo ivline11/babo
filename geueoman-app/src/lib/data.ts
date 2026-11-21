@@ -1,11 +1,14 @@
 import edges from "../../data/subway/edges.json";
 import hotspotsJson from "../../data/hotspots.json";
+import autoHotspotsJson from "../../data/hotspots.auto.json";
 import stationsJson from "../../data/subway/stations.json";
 import { buildGraph, type Graph, type Hotspot, type Station } from "@/engine";
 
 let graph: Graph | null = null;
 
-export const hotspots = hotspotsJson as unknown as Hotspot[];
+/** Curated places first; generated station-area candidates (roadmap §16) fill the rest of the network. */
+export const curatedHotspots = hotspotsJson as unknown as Hotspot[];
+export const hotspots: Hotspot[] = [...curatedHotspots, ...(autoHotspotsJson as unknown as Hotspot[])];
 export const stations = stationsJson as unknown as Station[];
 export const hotspotById = new Map(hotspots.map((h) => [h.id, h]));
 export const stationByName = new Map(stations.map((s) => [s.name, s]));

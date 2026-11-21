@@ -13,7 +13,9 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "data:stations": "tsx scripts/build-stations.ts",
-    "check:apis": "tsx scripts/check-apis.ts"
+    "check:apis": "tsx scripts/check-apis.ts",
+    "data:profiles": "tsx scripts/build-station-profiles.ts",
+    "data:auto-hotspots": "tsx scripts/build-auto-hotspots.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

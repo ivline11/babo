@@ -992,7 +992,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -1002,9 +1001,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "인계동",
@@ -1021,7 +1021,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -1031,9 +1031,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "영통",
@@ -1050,7 +1051,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -1060,9 +1061,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "망포",
@@ -1079,7 +1081,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -1091,7 +1093,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "성균관대",
@@ -1108,7 +1111,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -1118,9 +1120,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "광교",
@@ -1135,10 +1138,7 @@
   "district": "수원시",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "cafe"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1149,7 +1149,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "동탄",
@@ -1166,7 +1167,8 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
+   "culture",
    "date"
   ],
   "priceLevel": 2,
@@ -1176,9 +1178,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "병점",
@@ -1193,10 +1196,7 @@
   "district": "화성시",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "cafe"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1207,7 +1207,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "오산",
@@ -1222,10 +1223,7 @@
   "district": "오산시",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "cafe"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1236,7 +1234,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "평택",
@@ -1253,7 +1252,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -1263,9 +1262,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "평택지제",
@@ -1279,11 +1279,7 @@
   "region": "gyeonggi",
   "district": "평택시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1292,9 +1288,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "천안",
@@ -1308,11 +1305,7 @@
   "region": "other",
   "district": "천안시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1323,7 +1316,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "두정",
@@ -1337,11 +1331,7 @@
   "region": "other",
   "district": "천안시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1352,7 +1342,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "아산",
@@ -1366,11 +1357,7 @@
   "region": "other",
   "district": "아산시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1379,9 +1366,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "온양온천",
@@ -1397,9 +1385,7 @@
   "vibes": [
    "food",
    "cafe",
-   "drink",
-   "shop",
-   "date"
+   "walk"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1410,7 +1396,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "판교",
@@ -1427,7 +1414,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -1437,9 +1423,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "정자",
@@ -1456,7 +1443,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -1466,9 +1452,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "서현",
@@ -1485,7 +1472,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -1495,9 +1482,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "수내",
@@ -1513,9 +1501,7 @@
   "vibes": [
    "food",
    "cafe",
-   "drink",
-   "shop",
-   "date"
+   "walk"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1526,7 +1512,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "미금",
@@ -1543,7 +1530,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -1553,9 +1539,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "죽전",
@@ -1571,9 +1558,7 @@
   "vibes": [
    "food",
    "cafe",
-   "drink",
-   "shop",
-   "date"
+   "walk"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1584,7 +1569,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "기흥",
@@ -1598,11 +1584,7 @@
   "region": "gyeonggi",
   "district": "용인시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1611,9 +1593,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "야탑",
@@ -1630,7 +1613,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -1640,9 +1623,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "모란",
@@ -1659,7 +1643,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -1669,9 +1652,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "안양",
@@ -1688,7 +1672,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -1698,9 +1681,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "범계",
@@ -1717,7 +1701,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -1727,9 +1710,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "평촌",
@@ -1746,7 +1730,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -1756,9 +1740,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "인덕원",
@@ -1773,10 +1758,7 @@
   "district": "안양시",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "drink"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1787,7 +1769,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "금정",
@@ -1803,9 +1786,7 @@
   "vibes": [
    "food",
    "cafe",
-   "drink",
-   "shop",
-   "date"
+   "drink"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1814,9 +1795,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "산본",
@@ -1833,7 +1815,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -1843,9 +1825,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "광명사거리",
@@ -1861,9 +1844,7 @@
   "vibes": [
    "food",
    "cafe",
-   "drink",
-   "shop",
-   "date"
+   "drink"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1872,9 +1853,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "철산",
@@ -1889,10 +1871,7 @@
   "district": "광명시",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "cafe"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1903,7 +1882,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "안산-중앙",
@@ -1920,7 +1900,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -1930,9 +1909,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "한양대-에리카",
@@ -1947,10 +1927,7 @@
   "district": "안산시",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "walk"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1961,7 +1938,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "시흥대야",
@@ -1975,11 +1953,7 @@
   "region": "gyeonggi",
   "district": "시흥시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -1988,9 +1962,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "월곶",
@@ -2004,11 +1979,7 @@
   "region": "gyeonggi",
   "district": "시흥시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2017,9 +1988,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "소래포구",
@@ -2033,11 +2005,7 @@
   "region": "incheon",
   "district": "남동구",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2048,7 +2016,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "부천",
@@ -2075,9 +2044,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 4,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "상동",
@@ -2094,7 +2064,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -2104,9 +2073,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "부평",
@@ -2123,7 +2093,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -2133,9 +2102,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 4,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "구월동",
@@ -2149,11 +2119,7 @@
   "region": "incheon",
   "district": "남동구",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "walk"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2164,7 +2130,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "주안",
@@ -2181,7 +2148,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -2191,9 +2157,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "인천",
@@ -2207,11 +2174,9 @@
   "region": "incheon",
   "district": "중구(인천)",
   "vibes": [
-   "food",
    "cafe",
-   "drink",
-   "shop",
-   "date"
+   "walk",
+   "culture"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2220,9 +2185,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "동인천",
@@ -2239,7 +2205,8 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
+   "culture",
    "date"
   ],
   "priceLevel": 2,
@@ -2249,9 +2216,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "계양",
@@ -2265,11 +2233,7 @@
   "region": "incheon",
   "district": "계양구",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2278,9 +2242,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "송도",
@@ -2294,11 +2259,9 @@
   "region": "incheon",
   "district": "연수구",
   "vibes": [
-   "food",
    "cafe",
-   "drink",
-   "shop",
-   "date"
+   "walk",
+   "culture"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2309,7 +2272,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "인천대입구",
@@ -2325,9 +2289,7 @@
   "vibes": [
    "food",
    "cafe",
-   "drink",
-   "shop",
-   "date"
+   "drink"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2336,9 +2298,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "청라",
@@ -2352,11 +2315,7 @@
   "region": "incheon",
   "district": "서구(인천)",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "cafe"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2365,9 +2324,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "검단",
@@ -2382,10 +2342,7 @@
   "district": "서구(인천)",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "drink"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2396,7 +2353,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "김포-구래",
@@ -2413,7 +2371,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -2423,9 +2380,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "의정부",
@@ -2442,7 +2400,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -2452,9 +2410,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 4,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "회룡",
@@ -2468,11 +2427,7 @@
   "region": "gyeonggi",
   "district": "의정부시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2483,7 +2438,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "일산-라페스타",
@@ -2499,8 +2455,8 @@
   "vibes": [
    "food",
    "cafe",
-   "drink",
-   "shop",
+   "walk",
+   "culture",
    "date"
   ],
   "priceLevel": 2,
@@ -2510,9 +2466,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "주엽",
@@ -2528,9 +2485,7 @@
   "vibes": [
    "food",
    "cafe",
-   "drink",
-   "shop",
-   "date"
+   "walk"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2541,7 +2496,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "마두",
@@ -2556,10 +2512,7 @@
   "district": "고양시",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "cafe"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2570,7 +2523,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "백석",
@@ -2587,7 +2541,6 @@
    "food",
    "cafe",
    "drink",
-   "shop",
    "date"
   ],
   "priceLevel": 2,
@@ -2597,9 +2550,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "화정",
@@ -2616,7 +2570,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -2626,9 +2580,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "행신",
@@ -2642,11 +2597,7 @@
   "region": "gyeonggi",
   "district": "고양시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2657,7 +2608,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "대곡",
@@ -2671,11 +2623,7 @@
   "region": "gyeonggi",
   "district": "고양시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2684,9 +2632,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "운정",
@@ -2701,10 +2650,7 @@
   "district": "파주시",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "cafe"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2715,7 +2661,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "금촌",
@@ -2729,11 +2676,7 @@
   "region": "gyeonggi",
   "district": "파주시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2744,7 +2687,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "구리",
@@ -2761,7 +2705,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -2771,9 +2715,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "다산",
@@ -2787,11 +2732,7 @@
   "region": "gyeonggi",
   "district": "남양주시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2800,9 +2741,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "별내",
@@ -2816,11 +2758,7 @@
   "region": "gyeonggi",
   "district": "남양주시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2829,9 +2767,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "미사",
@@ -2848,7 +2787,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
+   "walk",
    "date"
   ],
   "priceLevel": 2,
@@ -2858,9 +2797,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 4,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "하남풍산",
@@ -2874,11 +2814,7 @@
   "region": "gyeonggi",
   "district": "하남시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "walk"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2887,9 +2823,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "경기광주",
@@ -2903,11 +2840,7 @@
   "region": "gyeonggi",
   "district": "광주시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2916,9 +2849,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "이천",
@@ -2932,11 +2866,7 @@
   "region": "gyeonggi",
   "district": "이천시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2945,9 +2875,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "춘천",
@@ -2961,11 +2892,7 @@
   "region": "other",
   "district": "춘천시",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -2974,9 +2901,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "남춘천",
@@ -2993,8 +2921,7 @@
    "food",
    "cafe",
    "drink",
-   "shop",
-   "date"
+   "walk"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -3003,9 +2930,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 3,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "가평",
@@ -3019,11 +2947,7 @@
   "region": "gyeonggi",
   "district": "가평군",
   "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "food"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -3032,9 +2956,10 @@
    "30": 0.5,
    "40+": 0.5
   },
-  "baseCrowd": 2,
+  "baseCrowd": 1,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "양평",
@@ -3049,10 +2974,7 @@
   "district": "양평군",
   "vibes": [
    "food",
-   "cafe",
-   "drink",
-   "shop",
-   "date"
+   "cafe"
   ],
   "priceLevel": 2,
   "ageBias": {
@@ -3063,7 +2985,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": false
+  "curated": false,
+  "tagSource": "profile"
  },
  {
   "id": "강남-mice-관광특구",
