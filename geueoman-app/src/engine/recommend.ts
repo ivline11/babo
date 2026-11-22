@@ -5,6 +5,8 @@ import type { Query, Recommendation, Scored, Tag } from "./types";
 /** Rule-based one-liners built only from computed numbers. */
 export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
   const out: string[] = [];
+  if (r.closed) out.push("약속 시간엔 문을 닫아요");
+  else if (r.timePenalty && r.hotspot.closeHour) out.push(`${r.hotspot.closeHour}시에 닫아요`);
   const n = r.travel.length;
   if (n > 1) {
     const diff = Math.max(...r.travel.map((t) => t.minutes)) - Math.min(...r.travel.map((t) => t.minutes));

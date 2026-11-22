@@ -27,6 +27,11 @@ export type Hotspot = {
   auto?: boolean;
   /** Restaurants + cafes within 500 m of the main station (data/station-profile.json). */
   placeCount?: number;
+  /** "day" = mostly closes in the evening (palaces, museums, markets, mountains). Curated. */
+  hours?: "day";
+  /** From TourAPI detailIntro2 (data/hotspot-hours.json). */
+  closeHour?: number | null;
+  restDays?: number[];
 };
 
 export type Station = { name: string; lines: string[]; lat: number; lng: number; district: string };
@@ -46,7 +51,7 @@ export type Query = {
 };
 
 /** Injected clock (engine never reads Date). */
-export type Clock = { hour: number; weekday: number }; // weekday 0 = Sunday
+export type Clock = { hour: number; weekday: number; holiday?: boolean }; // weekday 0 = Sunday
 
 export type CrowdInfo = {
   level: CrowdLevel | null;
@@ -86,6 +91,9 @@ export type Scored = {
   crowdPenalty: number;
   score: number;
   vibeMatch: boolean;
+  timePenalty?: number;
+  /** Closed at the meeting time (rest day or after closing). */
+  closed?: boolean;
 };
 
 export type ResolvedOrigin = { label: string; sources: { station: string; cost: number }[]; source: "graph" | "estimate" };

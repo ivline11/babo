@@ -436,3 +436,38 @@ describe("size bonus (stage 17)", () => {
     expect(hotspots.filter((h) => h.placeCount == null).map((h) => h.id)).toEqual([]);
   });
 });
+
+describe("time fit, opening hours and holidays (stage 18)", () => {
+  it("parses TourAPI rest days and closing hour", async () => {
+    const { parseRestDays, parseCloseHour } = await import("@/lib/hoursParse");
+    expect(parseRestDays("매주 화요일 ※ 단, 정기휴일이 공휴일과 겹치면 개방")).toEqual([2]);
+    expect(parseRestDays("매주 월·화요일")).toEqual([1, 2]);
+    expect(parseRestDays("연중무휴")).toEqual([]);
+    expect(parseCloseHour("[1월~2월]09:00~17:00 [6월~8월] 09:00~18:30")).toBe(18);
+    expect(parseCloseHour("")).toBeNull();
+  });
+  it("day-only places: penalised after closing and on rest days, not on holidays", async () => {
+    const { timePenalty } = await import("@/engine/score");
+    const gb = hotspots.find((h) => h.id === "경복궁")!;
+    expect(gb.hours).toBe("day");
+    expect(gb.restDays).toContain(2);
+    expect(timePenalty(gb, { hour: 14, weekday: 3 }).penalty).toBe(0);
+    expect(timePenalty(gb, { hour: 20, weekday: 3 }).closed).toBe(true);
+    expect(timePenalty(gb, { hour: 14, weekday: 2 }).closed).toBe(true);
+    expect(timePenalty(gb, { hour: 14, weekday: 2, holiday: true }).closed).toBe(false);
+  });
+  it("evening culture picks avoid day-only places", () => {
+    const query = q(["종로3가", "안국"], { vibe: "culture" });
+    const day = recommend(ctx({ target: { hour: 14, weekday: 3 } }), query).recommendations.map((r) => r.hotspot.hours);
+    const eve = recommend(ctx({ target: { hour: 20, weekday: 3 } }), query).recommendations;
+    expect(eve.every((r) => r.hotspot.hours !== "day")).toBe(true);
+    expect(day).toBeDefined();
+  });
+  it("평일 presets skip public holidays; holidays count as weekend", () => {
+    const holidays = new Set(["2026-12-25"]);
+    const thuEve = { date: "2026-12-24", hour: 20, minute: 0, weekday: 4 };
+    expect(resolveTarget("weekday_eve", undefined, thuEve, holidays)).toMatchObject({ date: "2026-12-28", weekday: 1 });
+    const thuAm = { ...thuEve, hour: 9 };
+    expect(resolveTarget("weekend_day", undefined, thuAm, holidays)).toMatchObject({ date: "2026-12-25", holiday: true });
+  });
+});

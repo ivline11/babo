@@ -22,6 +22,8 @@ export const CONFIG = {
   /** Penalty used when crowd is unknown (non-Seoul): neutral, equal to 보통. */
   crowdUnknownPenalty: 3,
   crowdFetchTopN: 10,
+  /** timeFit penalties (minutes). Day-only places after closing, in their last hour, and on rest days. */
+  time: { defaultCloseHour: 18, afterClose: 20, lastHour: 6, restDay: 40 },
   diversify: { pool: 15, sameDistrict: 6, similarVibes: 4 },
   dartTopN: 10,
   /** Meet Map k-anonymity threshold. */

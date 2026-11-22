@@ -638,7 +638,8 @@
   "alternatives": [
    "용산역"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "혜화역",
@@ -3114,7 +3115,8 @@
    "익선동",
    "북촌한옥마을"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "광화문-덕수궁",
@@ -3208,7 +3210,8 @@
    "천호역",
    "광나루한강공원"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "창덕궁-종묘",
@@ -3240,7 +3243,8 @@
    "익선동",
    "북촌한옥마을"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "가산디지털단지역",
@@ -3609,7 +3613,8 @@
    "김포공항",
    "강서한강공원"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "서울역",
@@ -4157,7 +4162,8 @@
    "잠실새내역",
    "잠실-관광특구"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "광장-전통-시장",
@@ -4530,7 +4536,8 @@
    "장한평역",
    "회기역"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "해방촌-경리단길",
@@ -4988,7 +4995,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "아차산",
@@ -5018,7 +5026,8 @@
    "군자역",
    "뚝섬한강공원"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "양화한강공원",
@@ -5289,7 +5298,8 @@
    "고속터미널역",
    "양재역"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "청와대",
@@ -5319,7 +5329,8 @@
    "익선동",
    "북촌한옥마을"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "북창동-먹자골목",
@@ -5381,7 +5392,8 @@
    "ddp-동대문디자인플라자",
    "동대문-관광특구"
   ],
-  "curated": true
+  "curated": true,
+  "hours": "day"
  },
  {
   "id": "신정네거리역",

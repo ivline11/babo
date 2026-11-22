@@ -45,13 +45,27 @@ export function resolveOrigins(ctx: EngineContext, q: Query): ResolvedOrigin[] {
 /** Estimated crowd from curated baseCrowd and the meeting time. Never labelled live. */
 export function estimateCrowd(h: Hotspot, at: Clock): CrowdInfo {
   if (h.region !== "seoul") return { level: null, label: "혼잡 정보 없음", source: "none" };
-  const weekend = at.weekday === 0 || at.weekday === 6;
+  const weekend = at.weekday === 0 || at.weekday === 6 || !!at.holiday;
   let adj = 0;
   if (at.hour < 11) adj = -2;
   else if (at.hour >= 23) adj = -1;
   else if (!weekend && at.hour < 18) adj = -1;
   const level = Math.max(1, Math.min(4, h.baseCrowd + adj)) as CrowdLevel;
   return { level, label: CROWD_LABEL[level], source: "estimate" };
+}
+
+/**
+ * Time fit (§7.2): penalise day-only places in the evening and on their rest day.
+ * Holidays don't count as rest days (palaces open on public holidays and close the next weekday instead).
+ */
+export function timePenalty(h: Hotspot, at: Clock): { penalty: number; closed: boolean } {
+  if (h.hours !== "day") return { penalty: 0, closed: false };
+  const T = CONFIG.time;
+  if (!at.holiday && h.restDays?.includes(at.weekday)) return { penalty: T.restDay, closed: true };
+  const close = h.closeHour ?? T.defaultCloseHour;
+  if (at.hour >= close) return { penalty: T.afterClose, closed: true };
+  if (at.hour >= close - 1) return { penalty: T.lastHour, closed: false };
+  return { penalty: 0, closed: false };
 }
 
 /** Budget choice → the area price level it aims at (areas are tagged 1..3). */
@@ -115,8 +129,9 @@ export function scoreAll(ctx: EngineContext, q: Query): Scored[] {
     const novelty = top.size && !top.has(h.id) ? CONFIG.noveltyBonus : 0;
     const crowd = crowdFor(ctx, h, q);
     const crowdPenalty = crowd.level ? CONFIG.crowdPenalty[crowd.level] : CONFIG.crowdUnknownPenalty;
-    const score = W.worst * worst + W.spread * spread + W.mean * mean + crowdPenalty - fit - novelty;
-    rows.push({ hotspot: h, travel, worst, spread, mean, fit, novelty, crowd, crowdPenalty, score, vibeMatch });
+    const time = timePenalty(h, ctx.target ?? ctx.clock);
+    const score = W.worst * worst + W.spread * spread + W.mean * mean + crowdPenalty - fit - novelty + time.penalty;
+    rows.push({ hotspot: h, travel, worst, spread, mean, fit, novelty, crowd, crowdPenalty, score, vibeMatch, timePenalty: time.penalty, closed: time.closed });
   }
 
   const passes = (r: Scored, opts: { vibe: boolean; budget: boolean; cap: boolean }) =>

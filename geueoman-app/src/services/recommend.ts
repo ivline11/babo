@@ -11,6 +11,7 @@ import {
   type Recommendation,
 } from "@/engine";
 import { fetchCrowdMany } from "@/adapters/seoulCitydata";
+import { HOLIDAYS } from "@/lib/holidays";
 import { getGraph, hotspotById, hotspots, kstClock, stationByName, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { encodeQuery, type StoredQuery } from "@/lib/schemas";
@@ -68,7 +69,7 @@ export function fromStoredQuery(sq: StoredQuery): Query {
 
 export async function recommendService(q: Query): Promise<RecommendResult> {
   const clock = kstClock();
-  const target: Target = resolveTarget(q.when, q.at, clock);
+  const target: Target = resolveTarget(q.when, q.at, clock, HOLIDAYS);
   const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target, weeklyTop: await weeklyTop() };
 
   // Pass 1: graph scoring only. Pass 2: inject live crowd for the top candidates and rescore.
@@ -99,7 +100,7 @@ export async function recommendService(q: Query): Promise<RecommendResult> {
 /** Recompute the scored rows for specific hotspots (share pages, dart picks). Uses estimates only. */
 export function scoreForHotspots(q: Query, ids: string[]) {
   const clock = kstClock();
-  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target: resolveTarget(q.when, q.at, clock), weeklyTop: [] };
+  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target: resolveTarget(q.when, q.at, clock, HOLIDAYS), weeklyTop: [] };
   const all = scoreAll({ ...ctx }, { ...q, exclude: [] });
   const byId = new Map(all.map((r) => [r.hotspot.id, r]));
   // scoreAll may have filtered some out (vibe/budget); fall back to an unfiltered vibe=any pass.

@@ -18,7 +18,12 @@ const isWeekend = (wd: number) => wd === 0 || wd === 6;
  * Turn the 언제 choice into a concrete KST date/hour. Pure: `now` is injected.
  * "평일 낮/저녁" = today if it's a weekday and that time hasn't passed, else the next weekday; same for 주말.
  */
-export function resolveTarget(when: Query["when"], at: string | undefined, now: Target): Target {
+export function resolveTarget(when: Query["when"], at: string | undefined, now: Target, holidays: ReadonlySet<string> = new Set()): Target {
+  const t = resolveTargetRaw(when, at, now, holidays);
+  return holidays.has(t.date) ? { ...t, holiday: true } : t;
+}
+
+function resolveTargetRaw(when: Query["when"], at: string | undefined, now: Target, holidays: ReadonlySet<string>): Target {
   if (when === "custom" && at) {
     const m = at.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/);
     if (m) return { date: m[1], hour: Number(m[2]), minute: Number(m[3]), weekday: weekdayOf(m[1]) };
@@ -29,7 +34,8 @@ export function resolveTarget(when: Query["when"], at: string | undefined, now: 
   for (let i = 0; i < 8; i++) {
     const date = addDays(now.date, i);
     const wd = weekdayOf(date);
-    if (isWeekend(wd) !== wantWeekend) continue;
+    // Public holidays count as weekend days: never a "평일" slot, fine for a "주말" slot.
+    if ((isWeekend(wd) || holidays.has(date)) !== wantWeekend) continue;
     if (i === 0 && now.hour * 60 + now.minute > hour * 60 + 30) continue; // today's slot already passed
     return { date, hour, minute: 0, weekday: wd };
   }

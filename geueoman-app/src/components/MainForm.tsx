@@ -10,6 +10,7 @@ import { resolveStation } from "@/lib/lines";
 import { formToParams, paramsToForm, track, type FormState } from "@/lib/client";
 import type { AgeGroup } from "@/engine/types";
 import { resolveTarget } from "@/engine/time";
+import { HOLIDAYS, holidayName } from "@/lib/holidays";
 import { formatClock, formatTarget, kstNow, useKstNow } from "@/lib/when";
 import { cn } from "@/lib/utils";
 import { Chip } from "./Chip";
@@ -210,7 +211,7 @@ function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormState>) => 
   const now = useKstNow();
   const [open, setOpen] = useState(f.when === "custom");
   const preset = f.when !== "now" && f.when !== "custom" ? f.when : null;
-  const resolved = now && f.when !== "now" ? resolveTarget(f.when, f.at, now) : null;
+  const resolved = now && f.when !== "now" ? resolveTarget(f.when, f.at, now, HOLIDAYS) : null;
   const base = now ?? kstNow();
   const date = f.when === "custom" && f.at ? f.at.slice(0, 10) : base.date;
   const time = f.when === "custom" && f.at ? f.at.slice(11, 16) : `${String(Math.min(23, base.hour + 1)).padStart(2, "0")}:00`;
@@ -235,7 +236,11 @@ function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormState>) => 
             </Chip>
           ))}
         </div>
-        {resolved && <p className="pl-0.5 text-[13px] font-medium text-foreground/75">{formatTarget(resolved)} 기준</p>}
+        {resolved && (
+          <p className="pl-0.5 text-[13px] font-medium text-foreground/75">
+            {formatTarget(resolved)} 기준{resolved.holiday && ` · ${holidayName(resolved.date) ?? "공휴일"}`}
+          </p>
+        )}
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
