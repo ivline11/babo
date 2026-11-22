@@ -7,7 +7,7 @@ import { ChipRow } from "./Chip";
 import { StationInput } from "./StationInput";
 import { StationNode } from "./Line";
 import { resolveStation } from "@/lib/lines";
-import { formToParams, paramsToForm, track, type FormState } from "@/lib/client";
+import { formToParams, lastOrigins, paramsToForm, track, type FormState } from "@/lib/client";
 import type { AgeGroup } from "@/engine/types";
 import { resolveTarget } from "@/engine/time";
 import { HOLIDAYS, holidayName } from "@/lib/holidays";
@@ -60,6 +60,12 @@ export function MainForm({ search }: { search: string }) {
   const [invalid, setInvalid] = useState<number[]>([]);
 
   useEffect(() => track("view", { from: params.get("from") ?? "direct" }), [params]);
+  // Prefill last time's stations when the URL brings none (after mount: localStorage isn't available on the server).
+  useEffect(() => {
+    if (params.get("o")) return;
+    const saved = lastOrigins.get();
+    if (saved.length) setF((s) => (s.origins.some((o) => o.trim()) ? s : { ...s, origins: saved.length === 1 ? [...saved, ""] : saved }));
+  }, [params]);
 
   const set = (patch: Partial<FormState>) => setF((s) => ({ ...s, ...patch }));
   const setOrigin = (i: number, v: string) => set({ origins: f.origins.map((o, j) => (j === i ? v : o)) });
@@ -102,6 +108,7 @@ export function MainForm({ search }: { search: string }) {
     setInvalid(bad);
     if (bad.length) return;
     const origins = filled.map((o) => resolveStation(o)!);
+    lastOrigins.set(origins);
     router.push(`/r?${formToParams({ ...f, origins })}`);
   }
 

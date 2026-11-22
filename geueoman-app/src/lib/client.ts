@@ -67,3 +67,34 @@ export function formToQuery(f: FormState): Query {
     ...(f.age ? { age: f.age } : {}),
   };
 }
+
+/* ---------- per-device conveniences (localStorage; the app works without them) ---------- */
+
+const read = <T>(k: string, fallback: T): T => {
+  try {
+    const v = localStorage.getItem(k);
+    return v ? (JSON.parse(v) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+const write = (k: string, v: unknown) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* private mode etc. */
+  }
+};
+
+/** Places this device marked "가봤어요" — excluded from future picks (max 30, newest kept). */
+export const visited = {
+  list: (): string[] => read<string[]>("gm_visited", []),
+  add: (id: string) => write("gm_visited", [id, ...visited.list().filter((x) => x !== id)].slice(0, 30)),
+  clear: () => write("gm_visited", []),
+};
+
+/** Last origin stations, to prefill the main screen on the next visit. */
+export const lastOrigins = {
+  get: (): string[] => read<string[]>("gm_last_origins", []),
+  set: (o: string[]) => write("gm_last_origins", o.slice(0, 8)),
+};

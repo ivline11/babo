@@ -6,7 +6,7 @@ import type { Recommendation } from "@/engine/types";
 import { VIBE_LABEL } from "@/engine/config";
 import type { Target } from "@/engine/time";
 import { formatTarget } from "@/lib/when";
-import { formToParams, formToQuery, paramsToForm, track } from "@/lib/client";
+import { formToParams, formToQuery, paramsToForm, track, visited } from "@/lib/client";
 import { DartOverlay, type DartOption } from "./DartOverlay";
 import { PlaceCard } from "./PlaceCard";
 import { PlanSheet } from "./PlanSheet";
@@ -27,7 +27,11 @@ export function Results({ search }: { search: string }) {
   const [manualUrl, setManualUrl] = useState<string | null>(null);
   const [loadingMsg, setLoadingMsg] = useState(0);
 
+  const [excluded, setExcluded] = useState<string[] | null>(null);
+  useEffect(() => setExcluded(visited.list()), []);
+
   const load = useCallback(async () => {
+    if (excluded === null) return; // wait for the device's "가봤어요" list
     setError(null);
     setData(null);
     if (!form.origins.length) return setError("출발역을 입력해 주세요");
@@ -35,7 +39,7 @@ export function Results({ search }: { search: string }) {
       const r = await fetch("/api/recommend", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(formToQuery(form)),
+        body: JSON.stringify({ ...formToQuery(form), exclude: excluded }),
       });
       const d = await r.json();
       if (!r.ok) return setError(d.error ?? "추천하지 못했어요");
@@ -44,7 +48,7 @@ export function Results({ search }: { search: string }) {
     } catch {
       setError("인터넷 연결을 확인해 주세요");
     }
-  }, [form]);
+  }, [form, excluded]);
 
   useEffect(() => {
     load();
@@ -125,8 +129,29 @@ export function Results({ search }: { search: string }) {
               track("card_open", { hotspot: r.hotspot.id, rank: r.rank });
               setOpen(r);
             }}
+            onVisited={() => {
+              track("select", { hotspot: r.hotspot.id, visited: true });
+              visited.add(r.hotspot.id);
+              setSelected((s) => s.filter((x) => x !== r.hotspot.id));
+              setExcluded(visited.list());
+            }}
           />
         ))}
+        {excluded && excluded.length > 0 && data && (
+          <p className="text-center text-xs text-muted-foreground">
+            가본 곳 {excluded.length}곳은 빼고 추천했어요 ·{" "}
+            <button
+              type="button"
+              className="underline underline-offset-2"
+              onClick={() => {
+                visited.clear();
+                setExcluded([]);
+              }}
+            >
+              다시 포함
+            </button>
+          </p>
+        )}
         {data?.sponsored && (
           <div className="pt-2 opacity-90">
             <PlaceCard

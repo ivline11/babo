@@ -15,11 +15,14 @@ export function PlaceCard({
   selected,
   onSelect,
   onOpen,
+  onVisited,
 }: {
   rec: Recommendation;
   selected: boolean;
   onSelect: () => void;
   onOpen: () => void;
+  /** "가봤어요" — hide this place and re-recommend. */
+  onVisited?: () => void;
 }) {
   const station = rec.hotspot.stations[0];
   return (
@@ -83,6 +86,17 @@ export function PlaceCard({
           </span>
         </button>
       </div>
+      {onVisited && !rec.sponsored && (
+        <div className="-mt-1 px-4 pb-3">
+          <button
+            type="button"
+            onClick={onVisited}
+            className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground active:bg-muted"
+          >
+            가봤어요 ✕ 다른 곳 보기
+          </button>
+        </div>
+      )}
     </article>
   );
 }
