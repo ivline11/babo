@@ -25,9 +25,12 @@ test("main flow: two stations → 3 places → plan → share link → friend CT
   await cards.nth(0).getByRole("button", { name: "공유할 곳으로 선택" }).click();
   await cards.nth(1).getByRole("button", { name: "공유할 곳으로 선택" }).click();
   await page.getByRole("button", { name: /공유하기 \(2\)/ }).click();
-  await expect(page.getByRole("status")).toContainText(/복사|공유/);
-  const url = await page.evaluate(() => navigator.clipboard.readText());
+  const sheet = page.getByRole("dialog", { name: "공유하기" });
+  await expect(sheet).toBeVisible();
+  const url = await sheet.getByLabel("공유 링크").inputValue();
   expect(url).toMatch(/\/s\//);
+  await sheet.getByRole("button", { name: /링크 복사/ }).click();
+  await expect(page.getByRole("status")).toContainText("복사");
 
   // Friend opens the share link.
   await page.goto(new URL(url).pathname);
@@ -50,4 +53,12 @@ test("dart lands on a place", async ({ page }) => {
 test("unknown station shows a Korean error", async ({ page }) => {
   await page.goto("/r?o=없는역");
   await expect(page.getByText("'없는역' 역을 찾을 수 없어요")).toBeVisible();
+});
+
+test("change vibe in place on the results screen", async ({ page }) => {
+  await page.goto("/r?o=신촌,잠실");
+  await expect(page.locator("article")).toHaveCount(3);
+  await page.getByRole("group", { name: "뭐할까 바꾸기" }).getByRole("button", { name: "술" }).click();
+  await expect(page).toHaveURL(/v=drink/);
+  await expect(page.locator("article")).toHaveCount(3);
 });

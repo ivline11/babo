@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { Recommendation } from "@/engine/types";
 import { VIBE_LABEL } from "@/engine/config";
@@ -10,13 +11,16 @@ import { formToParams, formToQuery, paramsToForm, track, visited } from "@/lib/c
 import { DartOverlay, type DartOption } from "./DartOverlay";
 import { PlaceCard } from "./PlaceCard";
 import { PlanSheet } from "./PlanSheet";
-import { ManualCopy, ShareBar, shareResult } from "./ShareBar";
+import { createShareLink, ShareBar, ShareSheet, type ShareSheetData } from "./ShareBar";
 
 type Resp = { recommendations: Recommendation[]; sponsored: Recommendation | null; target: Target; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
 
 const LOADING = ["동선 그어보는 중…", "다들 몇 분 걸리는지 재는 중…", "붐비는 곳 피하는 중…"];
 
+const VIBES = ["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"] as const;
+
 export function Results({ search }: { search: string }) {
+  const router = useRouter();
   const form = useMemo(() => paramsToForm(new URLSearchParams(search)), [search]);
   const [data, setData] = useState<Resp | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +28,7 @@ export function Results({ search }: { search: string }) {
   const [open, setOpen] = useState<Recommendation | null>(null);
   const [dartSeed, setDartSeed] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [manualUrl, setManualUrl] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<ShareSheetData | null>(null);
   const [loadingMsg, setLoadingMsg] = useState(0);
 
   const [excluded, setExcluded] = useState<string[] | null>(null);
@@ -66,27 +70,46 @@ export function Results({ search }: { search: string }) {
 
   const doShare = async (ids: string[], viaDart: boolean) => {
     if (!data) return;
-    const labels = ids.map((id) => data.recommendations.find((r) => r.hotspot.id === id)?.hotspot.label ?? data.dartPool.find((d) => d.hotspotId === id)?.label);
-    const out = await shareResult({ queryId: data.queryId, ids, viaDart, title: `${data.origins.join(" · ")} → ${labels.filter(Boolean).join(", ")}` });
-    if (out.kind === "shared") setToast("공유했어요");
-    else if (out.kind === "copied") setToast("링크를 복사했어요");
-    else if (out.kind === "manual") setManualUrl(out.url);
-    else if (out.kind === "error") setToast(out.message);
+    const labels = ids
+      .map((id) => data.recommendations.find((r) => r.hotspot.id === id)?.hotspot.label ?? data.dartPool.find((d) => d.hotspotId === id)?.label)
+      .filter(Boolean);
+    const out = await createShareLink({ queryId: data.queryId, ids, viaDart });
+    if ("error" in out) return setToast(out.error);
+    setSheet({ url: out.url, title: "우리 여기서 만나요?", description: `${data.origins.join(" · ")} → ${labels.join(", ")}`, origins: data.origins, vibe: form.vibe });
   };
 
 
+
   const whenText = form.when === "now" ? "지금" : data?.target ? formatTarget(data.target) : "";
-  const summary = [whenText, VIBE_LABEL[form.vibe]].filter(Boolean).join(" · ");
+  const budgetText = form.budget === "any" ? "" : ["", "2만 이하", "2~5만", "5~10만", "10~20만", "20만 이상"][form.budget];
+  const ageText = form.age ? (form.age === "40+" ? "40대+" : `${form.age}대`) : "";
+  const summary = [whenText, VIBE_LABEL[form.vibe], budgetText, ageText].filter(Boolean).join(" · ");
 
   return (
     <div className="min-h-dvh pb-32">
-      <header className="sticky top-0 z-10 flex items-center gap-2 bg-background/95 px-3 py-3 backdrop-blur">
-        <Link href={`/?${formToParams(form)}`} aria-label="다시 입력" className="grid size-10 place-items-center rounded-full active:bg-muted">
-          <ArrowLeft className="size-5" />
-        </Link>
-        <div className="min-w-0">
-          <p className="truncate text-[15px] font-bold">{form.origins.join(" · ")}</p>
-          <p className="text-xs text-muted-foreground">{summary}</p>
+      <header className="sticky top-0 z-10 bg-background/95 backdrop-blur">
+        <div className="flex items-center gap-2 px-3 pt-3 pb-2">
+          <Link href={`/?${formToParams(form)}`} aria-label="다시 입력" className="grid size-10 place-items-center rounded-full active:bg-muted">
+            <ArrowLeft className="size-5" />
+          </Link>
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-bold">{form.origins.join(" · ")}</p>
+            <p className="text-xs text-muted-foreground">{summary}</p>
+          </div>
+        </div>
+        {/* Change the vibe in place — no trip back to the main screen. */}
+        <div className="-mb-px flex gap-1.5 overflow-x-auto px-5 pb-2.5" role="group" aria-label="뭐할까 바꾸기">
+          {VIBES.filter((v) => !(form.age === "10" && v === "drink")).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={form.vibe === v}
+              onClick={() => form.vibe !== v && router.replace(`/r?${formToParams({ ...form, vibe: v })}`, { scroll: false })}
+              className={`h-8 shrink-0 rounded-full border px-3 text-[13px] font-medium ${form.vibe === v ? "border-foreground bg-foreground text-background" : "border-border bg-card"}`}
+            >
+              {VIBE_LABEL[v]}
+            </button>
+          ))}
         </div>
       </header>
 
@@ -196,7 +219,7 @@ export function Results({ search }: { search: string }) {
           }}
         />
       )}
-      {manualUrl && <ManualCopy url={manualUrl} onClose={() => setManualUrl(null)} />}
+      {sheet && <ShareSheet data={sheet} onClose={() => setSheet(null)} onToast={setToast} />}
       {toast && (
         <div role="status" className="animate-pop-in fixed inset-x-0 bottom-28 z-50 mx-auto w-fit rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background">
           {toast}

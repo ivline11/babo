@@ -1,16 +1,10 @@
 "use client";
 import { useState } from "react";
 import { anonId, track } from "@/lib/client";
+import { kakaoShareAvailable, shareToKakao } from "@/lib/kakaoShare";
 
-export type ShareOutcome =
-  | { kind: "shared" | "copied"; url: string }
-  | { kind: "aborted" }
-  | { kind: "manual"; url: string } // couldn't share or copy → show the link to copy by hand
-  | { kind: "error"; message: string };
-
-/** Never throws and never surfaces raw/English browser errors (§4.4). */
-export async function shareResult(input: { queryId: string; ids: string[]; viaDart: boolean; title: string }): Promise<ShareOutcome> {
-  let url: string;
+/** Creates the share link. Never throws; errors are short Korean messages (§4.4). */
+export async function createShareLink(input: { queryId: string; ids: string[]; viaDart: boolean }): Promise<{ url: string } | { error: string }> {
   try {
     const r = await fetch("/api/share", {
       method: "POST",
@@ -18,63 +12,88 @@ export async function shareResult(input: { queryId: string; ids: string[]; viaDa
       body: JSON.stringify({ queryId: input.queryId, selectedHotspotIds: input.ids, viaDart: input.viaDart, anonId: anonId() }),
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.url) return { kind: "error", message: d.error ?? "공유 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요" };
-    url = d.url;
+    if (!r.ok || !d.url) return { error: d.error ?? "공유 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요" };
+    track("share_create", { n: input.ids.length, dart: input.viaDart });
+    return { url: d.url };
   } catch {
-    return { kind: "error", message: "인터넷 연결을 확인해 주세요" };
-  }
-  track("share_create", { n: input.ids.length, dart: input.viaDart });
-  if (typeof navigator !== "undefined" && navigator.share) {
-    try {
-      await navigator.share({ title: "우리 여기서 만나요?", text: input.title, url });
-      return { kind: "shared", url };
-    } catch (e) {
-      if ((e as Error)?.name === "AbortError") return { kind: "aborted" };
-      // other share failures fall through to copying
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    return { kind: "copied", url };
-  } catch {
-    return { kind: "manual", url };
+    return { error: "인터넷 연결을 확인해 주세요" };
   }
 }
 
-/** Fallback when the browser blocks sharing and copying: the link, pre-selected, with a copy button. */
-export function ManualCopy({ url, onClose }: { url: string; onClose: () => void }) {
+export type ShareSheetData = { url: string; title: string; description: string; origins: string[]; vibe: string };
+
+/** Share sheet: 카카오톡 · 다른 앱 · 링크 복사, with the link always visible for manual copy. */
+export function ShareSheet({ data, onClose, onToast }: { data: ShareSheetData; onClose: () => void; onToast: (m: string) => void }) {
   const [copied, setCopied] = useState(false);
+  const canNative = typeof navigator !== "undefined" && !!navigator.share;
+  const id = data.url.split("/s/")[1] ?? "";
+  const origin = data.url.split("/s/")[0];
+  const cta = `${origin}/?${new URLSearchParams({ o: data.origins.join(","), add: "1", from: "share", ...(data.vibe !== "any" ? { v: data.vibe } : {}) })}`;
+  const btn = "flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[13px] font-semibold";
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-black/40 sm:place-items-center" role="dialog" aria-modal="true" aria-label="링크 복사">
-      <button type="button" aria-label="닫기" className="absolute inset-0" onClick={onClose} />
-      <div className="animate-sheet-up relative w-full max-w-md rounded-t-3xl bg-background p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
-        <p className="text-[17px] font-bold">링크를 직접 복사해 주세요</p>
-        <p className="mt-1 text-sm text-muted-foreground">이 브라우저에서는 바로 공유할 수 없어요. 아래 링크를 길게 눌러 복사해서 보내 주세요.</p>
-        <input
-          readOnly
-          value={url}
-          aria-label="공유 링크"
-          onFocus={(e) => e.currentTarget.select()}
-          autoFocus
-          className="mt-3 h-12 w-full rounded-xl border border-border bg-card px-3 text-[15px] font-medium"
-        />
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={onClose} className="h-12 rounded-xl bg-muted font-semibold">닫기</button>
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="공유하기">
+      <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="animate-sheet-up absolute inset-x-0 bottom-0 mx-auto w-full max-w-md rounded-t-3xl bg-background p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <p className="text-[17px] font-bold">공유하기</p>
+        <p className="mt-0.5 truncate text-sm text-muted-foreground">{data.description}</p>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {kakaoShareAvailable() && (
+            <button
+              type="button"
+              className={`${btn} bg-[#FEE500] text-[#191919]`}
+              onClick={async () => {
+                try {
+                  await shareToKakao({ url: data.url, ctaUrl: cta, title: data.title, description: data.description, imageUrl: `${data.url}/opengraph-image` });
+                  track("share_create", { channel: "kakao", share: id.slice(0, 12) });
+                  onClose();
+                } catch {
+                  onToast("카카오톡을 열 수 없어요. 링크를 복사해 주세요");
+                }
+              }}
+            >
+              <span className="text-lg">💬</span>카카오톡
+            </button>
+          )}
+          {canNative && (
+            <button
+              type="button"
+              className={`${btn} bg-card`}
+              onClick={async () => {
+                try {
+                  await navigator.share({ title: data.title, text: data.description, url: data.url });
+                  onClose();
+                } catch (e) {
+                  if ((e as Error)?.name !== "AbortError") onToast("공유 창을 열 수 없어요. 링크를 복사해 주세요");
+                }
+              }}
+            >
+              <span className="text-lg">📤</span>다른 앱
+            </button>
+          )}
           <button
             type="button"
+            className={`${btn} bg-card`}
             onClick={async () => {
               try {
-                await navigator.clipboard.writeText(url);
+                await navigator.clipboard.writeText(data.url);
                 setCopied(true);
+                onToast("링크를 복사했어요");
               } catch {
-                setCopied(false);
+                onToast("아래 링크를 길게 눌러 복사해 주세요");
               }
             }}
-            className="h-12 rounded-xl bg-foreground font-bold text-background"
           >
-            {copied ? "복사했어요" : "복사하기"}
+            <span className="text-lg">🔗</span>
+            {copied ? "복사했어요" : "링크 복사"}
           </button>
         </div>
+        <input
+          readOnly
+          value={data.url}
+          aria-label="공유 링크"
+          onFocus={(e) => e.currentTarget.select()}
+          className="mt-3 h-11 w-full rounded-xl border border-border bg-card px-3 text-[13px] text-muted-foreground"
+        />
       </div>
     </div>
   );
