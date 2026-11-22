@@ -20,6 +20,7 @@ import {
 import { eventId, fixCoords, nextSaturday, validEvent, ymd } from "@/lib/eventsNormalize";
 import { computeMetrics } from "@/lib/metrics";
 import { normalizeWhen, resolveTarget } from "@/engine/time";
+import { sizeBonus } from "@/engine/score";
 import { lineFromTransitName, resolveStation, searchStations, stationColor } from "@/lib/lines";
 
 const graph = buildGraph(edges as Record<string, string>);
@@ -421,5 +422,17 @@ describe("tags and novelty mix (stage 16)", () => {
     expect(newOnes.length).toBeGreaterThanOrEqual(2);
     expect(recs[0].tags).not.toContain("새로운 곳"); // the safe pick is a usual spot
     expect(plain.length).toBe(3);
+  });
+});
+
+describe("size bonus (stage 17)", () => {
+  it("is 0 for small areas and capped at 3", () => {
+    const h = hotspots[0];
+    expect(sizeBonus({ ...h, placeCount: 50 })).toBe(0);
+    expect(sizeBonus({ ...h, placeCount: 160 })).toBeCloseTo(1);
+    expect(sizeBonus({ ...h, placeCount: 5000 })).toBe(3);
+  });
+  it("all candidates carry a place count", () => {
+    expect(hotspots.filter((h) => h.placeCount == null).map((h) => h.id)).toEqual([]);
   });
 });

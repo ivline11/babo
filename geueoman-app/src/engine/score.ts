@@ -70,6 +70,12 @@ function stddev(xs: number[]): number {
   return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
 }
 
+/** 0..sizeBonusMax minutes: 80 places → 0, 160 → 1, 320 → 2, 640+ → 3. */
+export function sizeBonus(h: Hotspot): number {
+  if (!h.placeCount || h.placeCount <= CONFIG.sizeBase) return 0;
+  return Math.min(CONFIG.sizeBonusMax, Math.log2(h.placeCount / CONFIG.sizeBase));
+}
+
 function fitScore(h: Hotspot, q: Query): { fit: number; vibeMatch: boolean } {
   const F = CONFIG.fit;
   const vibeMatch = q.vibe === "any" || h.vibes.includes(q.vibe);
@@ -77,7 +83,7 @@ function fitScore(h: Hotspot, q: Query): { fit: number; vibeMatch: boolean } {
   const age = q.age ? h.ageBias[q.age] * F.ageMax : F.ageUnknown;
   const lvl = budgetLevel(q.budget);
   const price = lvl === null ? F.priceMax : Math.max(0, F.priceMax - Math.abs(h.priceLevel - lvl));
-  return { fit: vibe + age + price, vibeMatch };
+  return { fit: vibe + age + price + sizeBonus(h), vibeMatch };
 }
 
 /** Score every hotspot (lower = better), applying hard filters with graceful relaxation. */

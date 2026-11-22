@@ -25,6 +25,8 @@ export type Hotspot = {
   curated?: boolean;
   /** Generated from station-area counts (scripts/build-auto-hotspots.ts). */
   auto?: boolean;
+  /** Restaurants + cafes within 500 m of the main station (data/station-profile.json). */
+  placeCount?: number;
 };
 
 export type Station = { name: string; lines: string[]; lat: number; lng: number; district: string };

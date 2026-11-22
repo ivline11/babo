@@ -12,6 +12,9 @@ export const CONFIG = {
   weights: { worst: 1.0, spread: 0.6, mean: 0.3 },
   fit: { vibeMatch: 6, vibeAny: 3, ageMax: 4, ageUnknown: 2, priceMax: 2 },
   noveltyBonus: 3,
+  /** Size bonus (minutes): log2(placeCount / sizeBase), capped. Prefers busier areas when travel is similar. */
+  sizeBase: 80,
+  sizeBonusMax: 3,
   noveltyTopN: 10,
   /** Novelty (and the 새로운 곳 tag) only when this week has at least this many shares to rank. */
   noveltyMinShares: 30,
