@@ -308,13 +308,15 @@ type Query = {
 
 1. **Resolve origins** — GPS → 3 nearest stations by haversine; cost = walk (distance / 80 m·min⁻¹ × 1.3) + graph time, take min.
 2. **Travel matrix** — one Dijkstra per origin → `t[o][h]` minutes to each hotspot's best station.
-3. **Hard filters** — vibe, budget, exclude, max travel cap (e.g. no one > 90 min unless nothing remains).
+3. **Hard filters** — vibe, budget (area price level within ±1 of the chosen band; both 1..5), exclude, max travel cap (no one > 90 min); relaxed in order cap → budget → vibe when fewer than 3 remain. Teens (10대): drinking areas are always filtered (never relaxed) and 술 becomes 아무거나.
 4. **Score (lower is better, unit = minutes)** — all weights in `config.ts`:
    ```
    worst   = max_o t[o][h]
    spread  = stddev_o t[o][h]
    mean    = avg_o t[o][h]
-   fit     = vibeMatch(h, vibe) + ageMatch(h, age) + priceMatch(h, budget)   // minutes of bonus, 0..12
+   fit     = vibeMatch(h, vibe) + ageMatch(h, age) + priceMatch(h, budget) + sizeBonus(h)
+             // vibe 0..6; age 0..9 (live Seoul age share when available, else area bias);
+             // price: no budget 2, budget chosen 6 − 2·|level − band|; size 0..3 (log2 of places within 500 m)
    novelty = small bonus for places outside this week's top-10 — ONLY when the week has enough shares to rank (threshold in config); otherwise 0
    timeFit = time-of-day and opening-hours fit (stage 18): markets/museums/parks penalised in the evening or when closed; holidays from 특일 data
    crowd   = crowdPenalty(level)   // 여유 0, 보통 3, 약간 붐빔 8, 붐빔 15
@@ -576,6 +578,8 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-21 | 상권정보 is collected once by script into `data/` (quarterly refresh), never called at runtime | Daily call quota |
 | 2026-11-21 | Extra datasets: 기상청 단기예보 (weather), 한국천문연구원 특일 (holidays), 지하철 열차 시간표 (last train) | Stages 26, 18, 19 |
 | 2026-11-21 | localhost test fixes: card and plan sheet both subway-only minutes; `덜 붐빔` only for live 여유; `새로운 곳` only with enough data, picks = 1 safe + 2 new; `timeFit` against evening markets/museums; 먹자골목 allowed in 구경; share errors in Korean + manual copy field | Card 25 min vs sheet 42 min (bus) confused users; tags appeared on almost every card |
+| 2026-11-22 | Area price level 1..5 from 상권정보 restaurant mix (relative bands 20/45/70/90 %), curated levels blended 50/50; budget filter ±1 band + up to 6 min fit | Budget bands 3–5 returned identical results with a 3-level price scale |
+| 2026-11-22 | Age matters: live Seoul age share (PPLTN_RATE_*) or 상권-based bias, weight up to 9 min, age-specific plan keywords; teens never get drinking areas or bar slots (filter, not score) | Owner test: age changed nothing (151/200 flat biases, 4-min weight) |
 
 ---
 
