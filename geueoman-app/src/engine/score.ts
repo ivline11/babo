@@ -68,9 +68,9 @@ export function timePenalty(h: Hotspot, at: Clock): { penalty: number; closed: b
   return { penalty: 0, closed: false };
 }
 
-/** Budget choice → the area price level it aims at (areas are tagged 1..3). */
-export function budgetLevel(b: Query["budget"]): 1 | 2 | 3 | null {
-  return b === "any" ? null : b === 1 ? 1 : b === 2 ? 2 : 3;
+/** Budget band → the area price level it aims at (both 1..5 since stage 20). */
+export function budgetLevel(b: Query["budget"]): 1 | 2 | 3 | 4 | 5 | null {
+  return b === "any" ? null : b;
 }
 
 function crowdFor(ctx: EngineContext, h: Hotspot, q: Query): CrowdInfo {
@@ -96,7 +96,8 @@ function fitScore(h: Hotspot, q: Query): { fit: number; vibeMatch: boolean } {
   const vibe = q.vibe === "any" ? F.vibeAny : vibeMatch ? F.vibeMatch : 0;
   const age = q.age ? h.ageBias[q.age] * F.ageMax : F.ageUnknown;
   const lvl = budgetLevel(q.budget);
-  const price = lvl === null ? F.priceMax : Math.max(0, F.priceMax - Math.abs(h.priceLevel - lvl));
+  // No budget → small neutral credit. Budget chosen → up to 6 min for the matching band, −2 per band off.
+  const price = lvl === null ? F.priceMax : Math.max(0, F.budgetMatch - F.budgetStep * Math.abs(h.priceLevel - lvl));
   return { fit: vibe + age + price + sizeBonus(h), vibeMatch };
 }
 
@@ -136,7 +137,8 @@ export function scoreAll(ctx: EngineContext, q: Query): Scored[] {
 
   const passes = (r: Scored, opts: { vibe: boolean; budget: boolean; cap: boolean }) =>
     (!opts.vibe || r.vibeMatch) &&
-    (!opts.budget || budgetLevel(q.budget) === null || r.hotspot.priceLevel <= budgetLevel(q.budget)! + 1) &&
+    // Budget chosen → keep places within one price band of it (relaxed below if fewer than 3 remain).
+    (!opts.budget || budgetLevel(q.budget) === null || Math.abs(r.hotspot.priceLevel - budgetLevel(q.budget)!) <= 1) &&
     (!opts.cap || r.worst <= CONFIG.maxTravelMin);
 
   // Relax filters in order (cap → budget → vibe) until at least 3 remain.

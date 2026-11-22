@@ -18,7 +18,8 @@ export type Hotspot = {
   district: string;
   seoulCitydataName?: string;
   vibes: Vibe[];
-  priceLevel: 1 | 2 | 3;
+  /** 1..5, same scale as the per-person budget bands (relative area price, stage 20). */
+  priceLevel: 1 | 2 | 3 | 4 | 5;
   ageBias: Record<AgeGroup, number>;
   baseCrowd: CrowdLevel;
   alternatives: string[];

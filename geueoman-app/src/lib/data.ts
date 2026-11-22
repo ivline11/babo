@@ -3,6 +3,8 @@ import hotspotsJson from "../../data/hotspots.json";
 import autoHotspotsJson from "../../data/hotspots.auto.json";
 import profileJson from "../../data/station-profile.json";
 import hoursJson from "../../data/hotspot-hours.json";
+import priceJson from "../../data/station-price.json";
+import { blendCurated } from "./commerceTags";
 import stationsJson from "../../data/subway/stations.json";
 import { HOLIDAYS } from "./holidays";
 import { buildGraph, type Graph, type Hotspot, type Station } from "@/engine";
@@ -13,12 +15,25 @@ let graph: Graph | null = null;
 export const curatedHotspots = hotspotsJson as unknown as Hotspot[];
 const profiles = profileJson as Record<string, { food: number; cafe: number }>;
 const hours = hoursJson as Record<string, { restDays: number[]; closeHour: number | null }>;
-const withSize = (h: Hotspot): Hotspot => {
+const prices = (priceJson as { stations: Record<string, { priceLevel: number | null; ageBias: Hotspot["ageBias"] }> }).stations;
+const enrich = (h: Hotspot, curated: boolean): Hotspot => {
   const p = profiles[h.stations[0]];
   const o = hours[h.id];
-  return { ...h, ...(p ? { placeCount: p.food + p.cafe } : {}), ...(o ? { restDays: o.restDays, closeHour: o.closeHour } : {}) };
+  const c = prices[h.stations[0]];
+  // Price: curated 1..3 blended with the computed 1..5; generated places use the computed value (default 3).
+  const priceLevel = curated ? blendCurated(h.priceLevel as 1 | 2 | 3, c?.priceLevel ?? null) : ((c?.priceLevel ?? 3) as Hotspot["priceLevel"]);
+  return {
+    ...h,
+    priceLevel,
+    ...(!curated && c ? { ageBias: c.ageBias } : {}), // curated age bias stays hand-made
+    ...(p ? { placeCount: p.food + p.cafe } : {}),
+    ...(o ? { restDays: o.restDays, closeHour: o.closeHour } : {}),
+  };
 };
-export const hotspots: Hotspot[] = [...curatedHotspots, ...(autoHotspotsJson as unknown as Hotspot[])].map(withSize);
+export const hotspots: Hotspot[] = [
+  ...curatedHotspots.map((h) => enrich(h, true)),
+  ...(autoHotspotsJson as unknown as Hotspot[]).map((h) => enrich(h, false)),
+];
 export const stations = stationsJson as unknown as Station[];
 export const hotspotById = new Map(hotspots.map((h) => [h.id, h]));
 export const stationByName = new Map(stations.map((s) => [s.name, s]));

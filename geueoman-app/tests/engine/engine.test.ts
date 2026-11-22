@@ -480,3 +480,25 @@ describe("KCISA culture info parsing (stage 22)", () => {
     expect(parseCultureList(xml)[0]).toMatchObject({ seq: "1", title: "전시 <A>", area: "경기", place: "수원시립미술관", gpsX: "127.01" });
   });
 });
+
+describe("price levels 1..5 and budget bands (stage 20)", () => {
+  it("every candidate has a 1..5 price level and all levels occur", () => {
+    const seen = new Set(hotspots.map((h) => h.priceLevel));
+    expect([...seen].sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+  it("blends curated 1..3 with computed levels", async () => {
+    const { blendCurated, priceLevelFromIndex } = await import("@/lib/commerceTags");
+    expect(blendCurated(3, 5)).toBe(5);
+    expect(blendCurated(1, 1)).toBe(1);
+    expect(blendCurated(2, null)).toBe(3);
+    expect(priceLevelFromIndex(10000, [14000, 15000, 16000, 17000])).toBe(1);
+    expect(priceLevelFromIndex(20000, [14000, 15000, 16000, 17000])).toBe(5);
+  });
+  it("budget bands change the picks (≤2만 vs 20만+)", () => {
+    const cheap = recommend(ctx(), q(["신촌", "잠실"], { budget: 1 })).recommendations;
+    const rich = recommend(ctx(), q(["신촌", "잠실"], { budget: 5 })).recommendations;
+    expect(cheap.every((r) => r.hotspot.priceLevel <= 2)).toBe(true);
+    const avg = (rs: typeof cheap) => rs.reduce((a, r) => a + r.hotspot.priceLevel, 0) / rs.length;
+    expect(avg(rich)).toBeGreaterThan(avg(cheap));
+  });
+});

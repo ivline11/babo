@@ -10,7 +10,7 @@ export const CONFIG = {
   /** Hard cap: nobody travels longer than this unless fewer than 3 places remain. */
   maxTravelMin: 90,
   weights: { worst: 1.0, spread: 0.6, mean: 0.3 },
-  fit: { vibeMatch: 6, vibeAny: 3, ageMax: 4, ageUnknown: 2, priceMax: 2 },
+  fit: { vibeMatch: 6, vibeAny: 3, ageMax: 4, ageUnknown: 2, priceMax: 2, budgetMatch: 6, budgetStep: 2 },
   noveltyBonus: 3,
   /** Size bonus (minutes): log2(placeCount / sizeBase), capped. Prefers busier areas when travel is similar. */
   sizeBase: 80,

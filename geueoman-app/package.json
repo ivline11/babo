@@ -17,7 +17,9 @@
     "data:profiles": "tsx scripts/build-station-profiles.ts",
     "data:auto-hotspots": "tsx scripts/build-auto-hotspots.ts",
     "data:holidays": "tsx scripts/build-holidays.ts",
-    "data:hours": "tsx scripts/build-hours.ts"
+    "data:hours": "tsx scripts/build-hours.ts",
+    "data:commerce": "tsx scripts/build-commerce.ts",
+    "data:price": "tsx scripts/build-price-age.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",
