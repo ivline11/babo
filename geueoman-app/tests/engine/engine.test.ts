@@ -392,3 +392,34 @@ describe("site url", () => {
     process.env.NEXT_PUBLIC_SITE_URL = prev;
   });
 });
+
+describe("tags and novelty mix (stage 16)", () => {
+  const query = q(["신촌", "잠실"]);
+  it("덜 붐빔 only for live 여유, not 보통", () => {
+    const base = recommend(ctx(), query).recommendations;
+    const ids = base.map((r) => r.hotspot.id);
+    const live: Record<string, CrowdInfo> = {
+      [ids[0]]: { level: 1, label: "여유", source: "live" },
+      [ids[1]]: { level: 2, label: "보통", source: "live" },
+    };
+    const recs = recommend(ctx({ liveCrowd: live }), query).recommendations;
+    for (const r of recs) {
+      if (r.hotspot.id === ids[1]) expect(r.tags).not.toContain("덜 붐빔");
+      if (r.crowd.source === "live" && r.crowd.level === 1) expect(r.tags).toContain("덜 붐빔");
+    }
+  });
+  it("no novelty data → no 새로운 곳 tag", () => {
+    for (const r of recommend(ctx(), query).recommendations) expect(r.tags).not.toContain("새로운 곳");
+  });
+  it("with novelty data → 1 safe pick + 2 new places", () => {
+    const plain = recommend(ctx(), query).recommendations;
+    // Pretend the current top picks are this week's usual spots.
+    const weeklyTop = scoreAll(ctx(), query).slice(0, 10).map((r) => r.hotspot.id);
+    const recs = recommend(ctx({ weeklyTop }), query).recommendations;
+    expect(recs).toHaveLength(3);
+    const newOnes = recs.filter((r) => r.tags.includes("새로운 곳"));
+    expect(newOnes.length).toBeGreaterThanOrEqual(2);
+    expect(recs[0].tags).not.toContain("새로운 곳"); // the safe pick is a usual spot
+    expect(plain.length).toBe(3);
+  });
+});

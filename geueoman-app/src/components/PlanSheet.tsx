@@ -10,7 +10,7 @@ type PlanResult = Plan & { center: { lat: number; lng: number } | null };
 type RouteDetail = {
   origin: string;
   minutes: number;
-  source: "odsay" | "estimate";
+  source: "graph";
   route: { totalMin: number; fare?: number; transfers: number; legs: { mode: string; minutes: number; line?: string; from?: string; to?: string }[] } | null;
 };
 
@@ -186,9 +186,12 @@ export function PlanSheet({
                       <span className="flex items-center gap-1.5 font-semibold"><TrainFront className="size-4" />{r.origin} → {rec.hotspot.stations[0]}</span>
                       <span className="font-bold tabular-nums">
                         {Number.isFinite(r.minutes) ? `${r.minutes}분` : "-"}
-                        <span className="ml-1 text-[10px] font-normal text-muted-foreground">{r.source === "odsay" ? "ODsay" : "추정"}</span>
+                        <span className="ml-1 text-[10px] font-normal text-muted-foreground">지하철</span>
                       </span>
                     </div>
+                    {r.route && Number.isFinite(r.minutes) && Math.abs(r.route.totalMin - r.minutes) > 5 && (
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">역까지 걷기·환승 포함 실제 경로 {r.route.totalMin}분 (ODsay)</p>
+                    )}
                     {r.route && (
                       <p className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                         {r.route.legs

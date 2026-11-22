@@ -10,7 +10,7 @@ import { formToParams, formToQuery, paramsToForm, track } from "@/lib/client";
 import { DartOverlay, type DartOption } from "./DartOverlay";
 import { PlaceCard } from "./PlaceCard";
 import { PlanSheet } from "./PlanSheet";
-import { ShareBar, shareResult } from "./ShareBar";
+import { ManualCopy, ShareBar, shareResult } from "./ShareBar";
 
 type Resp = { recommendations: Recommendation[]; sponsored: Recommendation | null; target: Target; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
 
@@ -24,6 +24,7 @@ export function Results({ search }: { search: string }) {
   const [open, setOpen] = useState<Recommendation | null>(null);
   const [dartSeed, setDartSeed] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [manualUrl, setManualUrl] = useState<string | null>(null);
   const [loadingMsg, setLoadingMsg] = useState(0);
 
   const load = useCallback(async () => {
@@ -62,13 +63,13 @@ export function Results({ search }: { search: string }) {
   const doShare = async (ids: string[], viaDart: boolean) => {
     if (!data) return;
     const labels = ids.map((id) => data.recommendations.find((r) => r.hotspot.id === id)?.hotspot.label ?? data.dartPool.find((d) => d.hotspotId === id)?.label);
-    try {
-      const msg = await shareResult({ queryId: data.queryId, ids, viaDart, title: `${data.origins.join(" · ")} → ${labels.filter(Boolean).join(", ")}` });
-      if (msg) setToast(msg);
-    } catch (e) {
-      setToast((e as Error).message);
-    }
+    const out = await shareResult({ queryId: data.queryId, ids, viaDart, title: `${data.origins.join(" · ")} → ${labels.filter(Boolean).join(", ")}` });
+    if (out.kind === "shared") setToast("공유했어요");
+    else if (out.kind === "copied") setToast("링크를 복사했어요");
+    else if (out.kind === "manual") setManualUrl(out.url);
+    else if (out.kind === "error") setToast(out.message);
   };
+
 
   const whenText = form.when === "now" ? "지금" : data?.target ? formatTarget(data.target) : "";
   const summary = [whenText, VIBE_LABEL[form.vibe]].filter(Boolean).join(" · ");
@@ -170,6 +171,7 @@ export function Results({ search }: { search: string }) {
           }}
         />
       )}
+      {manualUrl && <ManualCopy url={manualUrl} onClose={() => setManualUrl(null)} />}
       {toast && (
         <div role="status" className="animate-pop-in fixed inset-x-0 bottom-28 z-50 mx-auto w-fit rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background">
           {toast}

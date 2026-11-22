@@ -42,7 +42,13 @@ async function weeklyTop(): Promise<string[]> {
   ]);
   if (!res || res.error || !res.data) return [];
   const sum = new Map<string, number>();
-  for (const r of res.data as { hotspot_id: string; count: number }[]) sum.set(r.hotspot_id, (sum.get(r.hotspot_id) ?? 0) + r.count);
+  let total = 0;
+  for (const r of res.data as { hotspot_id: string; count: number }[]) {
+    sum.set(r.hotspot_id, (sum.get(r.hotspot_id) ?? 0) + r.count);
+    total += r.count;
+  }
+  // Too few shares to say what is "usual" → no novelty at all (otherwise almost everything looks new).
+  if (total < CONFIG.noveltyMinShares) return [];
   return [...sum.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
 }
 

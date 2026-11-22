@@ -13,6 +13,8 @@ export const CONFIG = {
   fit: { vibeMatch: 6, vibeAny: 3, ageMax: 4, ageUnknown: 2, priceMax: 2 },
   noveltyBonus: 3,
   noveltyTopN: 10,
+  /** Novelty (and the 새로운 곳 tag) only when this week has at least this many shares to rank. */
+  noveltyMinShares: 30,
   crowdPenalty: { 1: 0, 2: 3, 3: 8, 4: 15 } as Record<CrowdLevel, number>,
   /** Penalty used when crowd is unknown (non-Seoul): neutral, equal to 보통. */
   crowdUnknownPenalty: 3,

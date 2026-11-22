@@ -21,16 +21,33 @@ export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
 function tags(r: Scored, eventCount: number): Tag[] {
   const t: Tag[] = [];
   if (eventCount > 0) t.push("오늘 행사");
-  if (r.crowd.source === "live" && r.crowd.level !== null && r.crowd.level <= 2) t.push("덜 붐빔");
+  if (r.crowd.source === "live" && r.crowd.level === 1) t.push("덜 붐빔"); // only live 여유, not 보통
   if (r.novelty > 0) t.push("새로운 곳");
   return t.slice(0, 2);
+}
+
+/**
+ * Final 3. With novelty data: 1 safe pick (best score) + 2 new places (outside this week's top), diversified.
+ * Without novelty data: plain diversified top 3.
+ */
+function pickMix(ranked: Scored[]): Scored[] {
+  if (!ranked.some((r) => r.novelty > 0)) return diversify(ranked, 3);
+  const [safe] = diversify(ranked, 1);
+  if (!safe) return [];
+  const others = ranked.filter((r) => r !== safe && r.hotspot.stations[0] !== safe.hotspot.stations[0]);
+  const fresh = diversify([safe, ...others.filter((r) => r.novelty > 0)], 3).slice(1);
+  const picks = [safe, ...fresh];
+  if (picks.length < 3) {
+    for (const r of diversify([...picks, ...others.filter((o) => !picks.includes(o))], 3)) if (!picks.includes(r)) picks.push(r);
+  }
+  return picks.slice(0, 3);
 }
 
 export type Finalized = { recommendations: Recommendation[]; ranked: Scored[] };
 
 /** Full pipeline on an already-scored list (so services can rescore after crowd injection). */
 export function finalize(ranked: Scored[], q: Query, eventCounts: Record<string, number> = {}): Recommendation[] {
-  const picks = diversify(ranked, 3);
+  const picks = pickMix(ranked);
   const byId = new Map(ranked.map((r) => [r.hotspot.id, r]));
   return picks.map((r, i) => {
     const ec = eventCounts[r.hotspot.id] ?? 0;

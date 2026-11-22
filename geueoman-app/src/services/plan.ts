@@ -39,7 +39,11 @@ export async function planService(h: Hotspot, vibe: Query["vibe"], budget: Query
   return { ...buildPlan({ vibe, budget, start: center, candidates, events }), center };
 }
 
-export type RouteDetail = { origin: string; minutes: number; source: "odsay" | "estimate"; route: Route | null };
+/**
+ * `minutes` is always the subway-graph time, so the plan sheet matches the card (§4.3).
+ * `route` is ODsay's subway-only path (lines, fare) with its own door-to-door `route.totalMin`.
+ */
+export type RouteDetail = { origin: string; minutes: number; source: "graph"; route: Route | null };
 
 /** Per-origin transit (ODsay, lazy) with graph fallback. */
 export async function routeDetailService(h: Hotspot, origins: string[]): Promise<RouteDetail[]> {
@@ -50,9 +54,7 @@ export async function routeDetailService(h: Hotspot, origins: string[]): Promise
       const graphMin = Math.round(dijkstra(graph, [{ station: o, cost: 0 }]).get(h.stations[0]) ?? NaN);
       const from = await stationCoords(o);
       const route = from && dest ? await transitRoute(from, dest) : null;
-      return route
-        ? { origin: o, minutes: route.totalMin, source: "odsay" as const, route }
-        : { origin: o, minutes: graphMin, source: "estimate" as const, route: null };
+      return { origin: o, minutes: graphMin, source: "graph" as const, route };
     }),
   );
 }
