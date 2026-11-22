@@ -537,3 +537,23 @@ describe("age matters (stage 20)", () => {
     expect(recs.some((r) => r.reasons.some((x) => x.includes("20대 비율 높은 곳 (38%)")))).toBe(true);
   });
 });
+
+describe("KMA grid (stage 26)", () => {
+  it("converts Seoul City Hall to grid 60,127 and picks the latest base time", async () => {
+    const { toKmaGrid, kmaBase } = await import("@/lib/kmaGrid");
+    expect(toKmaGrid(37.5665, 126.978)).toEqual({ nx: 60, ny: 127 });
+    expect(kmaBase({ date: "2026-11-22", hour: 17, minute: 5 })).toEqual({ base_date: "20261122", base_time: "1400" });
+    expect(kmaBase({ date: "2026-11-22", hour: 1, minute: 0 })).toEqual({ base_date: "20261121", base_time: "2300" });
+  });
+});
+
+describe("rain (stage 26)", () => {
+  it("rain forecast pushes outdoor-only places down", async () => {
+    const { isOutdoorOnly } = await import("@/engine/score");
+    const query = q(["망원", "여의나루"], { vibe: "walk" });
+    const dry = recommend(ctx(), query).recommendations.filter((r) => isOutdoorOnly(r.hotspot)).length;
+    const wet = recommend(ctx({ rainy: true }), query).recommendations.filter((r) => isOutdoorOnly(r.hotspot)).length;
+    expect(wet).toBeLessThanOrEqual(dry);
+    expect(isOutdoorOnly(hotspots.find((h) => h.id === "여의도한강공원")!)).toBe(true);
+  });
+});

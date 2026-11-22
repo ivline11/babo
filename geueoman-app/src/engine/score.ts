@@ -11,6 +11,8 @@ export type EngineContext = {
   target?: Clock;
   /** Hotspot ids most recommended this week (for novelty). Empty = no data → no novelty bonus/tag. */
   weeklyTop: string[];
+  /** Rain/snow forecast at the meeting time (기상청). */
+  rainy?: boolean;
   /** Live crowd by hotspot id (only what was actually fetched). */
   liveCrowd?: Record<string, CrowdInfo>;
 };
@@ -100,6 +102,12 @@ export function ageFit(h: Hotspot, age: NonNullable<Query["age"]>, crowd?: Crowd
   return { value: h.ageBias[age] };
 }
 
+/** Places that are mostly outdoors (no cafes/restaurants to duck into). */
+export function isOutdoorOnly(h: Hotspot): boolean {
+  if (/한강공원|공원$|산$|숲$|유적/.test(h.name)) return true;
+  return h.vibes.every((v) => v === "walk" || v === "date");
+}
+
 /** Drinking is the area's main character (for the teen filter). */
 export function isDrinkingArea(h: Hotspot): boolean {
   return h.vibes[0] === "drink" || (h.vibes.includes("drink") && !h.vibes.some((v) => v === "cafe" || v === "culture" || v === "walk" || v === "shop"));
@@ -150,9 +158,10 @@ export function scoreAll(ctx: EngineContext, query: Query): Scored[] {
     const novelty = top.size && !top.has(h.id) ? CONFIG.noveltyBonus : 0;
     const crowdPenalty = crowd.level ? CONFIG.crowdPenalty[crowd.level] : CONFIG.crowdUnknownPenalty;
     const time = timePenalty(h, at);
+    const rain = ctx.rainy && isOutdoorOnly(h) ? CONFIG.rainOutdoor : 0;
     const teenLate = q.age === "10" && at.hour >= CONFIG.teenLateHour && h.vibes.includes("drink") ? 5 : 0;
     const liveAgeShare = q.age ? ageFit(h, q.age, crowd).liveShare : undefined;
-    const score = W.worst * worst + W.spread * spread + W.mean * mean + crowdPenalty - fit - novelty + time.penalty + teenLate;
+    const score = W.worst * worst + W.spread * spread + W.mean * mean + crowdPenalty - fit - novelty + time.penalty + teenLate + rain;
     rows.push({ hotspot: h, travel, worst, spread, mean, fit, novelty, crowd, crowdPenalty, score, vibeMatch, timePenalty: time.penalty, closed: time.closed, liveAgeShare });
   }
 

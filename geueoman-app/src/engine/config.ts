@@ -15,6 +15,8 @@ export const CONFIG = {
   ageBaseline: { "10": { mean: 7, spread: 4 }, "20": { mean: 22, spread: 8 }, "30": { mean: 18, spread: 5 }, "40+": { mean: 48, spread: 12 } },
   /** Teens: places whose character is drinking are filtered out; late evening counts from this hour. */
   teenLateHour: 22,
+  /** Rain or snow forecast (stage 26): outdoor-only places (parks, riversides, mountains) lose this many minutes. */
+  rainOutdoor: 8,
   noveltyBonus: 3,
   /** Size bonus (minutes): log2(placeCount / sizeBase), capped. Prefers busier areas when travel is similar. */
   sizeBase: 80,

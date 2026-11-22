@@ -11,6 +11,7 @@ import {
   type Recommendation,
 } from "@/engine";
 import { fetchCrowdMany } from "@/adapters/seoulCitydata";
+import { forecastAt, type Weather } from "@/adapters/weather";
 import { HOLIDAYS } from "@/lib/holidays";
 import { getGraph, hotspotById, hotspots, kstClock, stationByName, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
@@ -30,6 +31,8 @@ export type RecommendResult = {
   crowdSource: "live" | "estimate";
   /** Resolved meeting time (KST) for the header and plan/events date. */
   target: Target;
+  /** Forecast at the meeting time near the top pick; null beyond the ~3-day range or on failure. */
+  weather: Weather | null;
 };
 
 /** This week's most recommended (shared) places, for the novelty bonus. Empty when unknown. */
@@ -72,17 +75,19 @@ export async function recommendService(q: Query): Promise<RecommendResult> {
   const target: Target = resolveTarget(q.when, q.at, clock, HOLIDAYS);
   const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target, weeklyTop: await weeklyTop() };
 
-  // Pass 1: graph scoring only. Pass 2: inject live crowd for the top candidates and rescore.
+  // Pass 1: graph scoring only. Pass 2: inject live crowd (top candidates) and the forecast, then rescore.
   const first = scoreAll(ctx, q);
   let ranked = first;
   let crowdSource: "live" | "estimate" = "estimate";
-  if (q.when === "now") {
-    const ids = crowdCandidates(first);
-    const live = await fetchCrowdMany(ids.map((id) => ({ id, name: hotspotById.get(id)!.seoulCitydataName! })));
-    if (Object.keys(live).length) {
-      ranked = scoreAll({ ...ctx, liveCrowd: live }, q);
-      crowdSource = "live";
-    }
+  const ids = q.when === "now" ? crowdCandidates(first) : [];
+  const top = first[0]?.hotspot;
+  const [live, weather] = await Promise.all([
+    fetchCrowdMany(ids.map((id) => ({ id, name: hotspotById.get(id)!.seoulCitydataName! }))),
+    top?.lat != null && top.lng != null ? forecastAt({ lat: top.lat, lng: top.lng }, target, clock) : Promise.resolve(null),
+  ]);
+  if (Object.keys(live).length || weather?.rainy) {
+    ranked = scoreAll({ ...ctx, liveCrowd: live, rainy: !!weather?.rainy }, q);
+    if (Object.keys(live).length) crowdSource = "live";
   }
   const recommendations = finalize(ranked, q, await eventCounts(ranked.slice(0, 15).map((r) => r.hotspot.id), target.date));
   const stored = toStoredQuery(q);
@@ -94,6 +99,7 @@ export async function recommendService(q: Query): Promise<RecommendResult> {
     origins: recommendations[0]?.travel.map((t) => t.originLabel) ?? [],
     crowdSource,
     target,
+    weather,
   };
 }
 

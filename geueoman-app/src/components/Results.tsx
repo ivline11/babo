@@ -13,7 +13,8 @@ import { PlaceCard } from "./PlaceCard";
 import { PlanSheet } from "./PlanSheet";
 import { createShareLink, ShareBar, ShareSheet, type ShareSheetData } from "./ShareBar";
 
-type Resp = { recommendations: Recommendation[]; sponsored: Recommendation | null; target: Target; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
+type Weather = { tempC: number | null; pop: number | null; sky: string | null; precip: string | null; rainy: boolean; source: string };
+type Resp = { recommendations: Recommendation[]; sponsored: Recommendation | null; target: Target; weather: Weather | null; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
 
 const LOADING = ["동선 그어보는 중…", "다들 몇 분 걸리는지 재는 중…", "붐비는 곳 피하는 중…"];
 
@@ -94,7 +95,10 @@ export function Results({ search }: { search: string }) {
           </Link>
           <div className="min-w-0">
             <p className="truncate text-[15px] font-bold">{form.origins.join(" · ")}</p>
-            <p className="text-xs text-muted-foreground">{summary}</p>
+            <p className="text-xs text-muted-foreground">
+              {summary}
+              {data?.weather && <WeatherText w={data.weather} />}
+            </p>
           </div>
         </div>
         {/* Change the vibe in place — no trip back to the main screen. */}
@@ -226,5 +230,19 @@ export function Results({ search }: { search: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+function WeatherText({ w }: { w: Weather }) {
+  const icon = w.precip === "눈" ? "❄️" : w.precip ? "☔" : w.sky === "맑음" ? "☀️" : w.sky === "흐림" ? "☁️" : "⛅";
+  const what = w.precip ?? w.sky ?? "";
+  return (
+    <span className="ml-1.5 whitespace-nowrap">
+      · {icon} {what}
+      {w.pop != null && w.pop > 0 ? ` ${w.pop}%` : ""}
+      {w.tempC != null ? ` · ${w.tempC}°` : ""}
+      <span className="ml-1 text-[10px]">{w.source}</span>
+      {w.rainy && <span className="ml-1 font-semibold text-foreground/80">실내 위주로 골랐어요</span>}
+    </span>
   );
 }
