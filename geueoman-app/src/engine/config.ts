@@ -1,4 +1,4 @@
-import type { CrowdLevel, SlotKind, VibeQuery } from "./types";
+import type { AgeGroup, CrowdLevel, SlotKind, VibeQuery } from "./types";
 
 export const CONFIG = {
   /** Transfer at the same station name between lines: 4 min walk + 3 min wait. */
@@ -10,7 +10,11 @@ export const CONFIG = {
   /** Hard cap: nobody travels longer than this unless fewer than 3 places remain. */
   maxTravelMin: 90,
   weights: { worst: 1.0, spread: 0.6, mean: 0.3 },
-  fit: { vibeMatch: 6, vibeAny: 3, ageMax: 4, ageUnknown: 2, priceMax: 2, budgetMatch: 6, budgetStep: 2 },
+  fit: { vibeMatch: 6, vibeAny: 3, ageMax: 9, ageUnknown: 2, priceMax: 2, budgetMatch: 6, budgetStep: 2 },
+  /** Typical Seoul hotspot population share by age (%) and spread, to read live ratios as "high/low". */
+  ageBaseline: { "10": { mean: 7, spread: 4 }, "20": { mean: 22, spread: 8 }, "30": { mean: 18, spread: 5 }, "40+": { mean: 48, spread: 12 } },
+  /** Teens: places whose character is drinking are filtered out; late evening counts from this hour. */
+  teenLateHour: 22,
   noveltyBonus: 3,
   /** Size bonus (minutes): log2(placeCount / sizeBase), capped. Prefers busier areas when travel is similar. */
   sizeBase: 80,
@@ -85,6 +89,32 @@ export const PLAN_SLOTS: Record<VibeQuery, SlotKind[]> = {
   shop: [K("편집숍", "쇼핑"), C("CE7", "카페"), C("FD6", "식사")],
 };
 export const EVENT_CAN_REPLACE: VibeQuery[] = ["any", "date", "culture", "shop"];
+
+/**
+ * Age-specific plan slots (checklist stage 20). Overrides PLAN_SLOTS for that vibe; missing entries fall back.
+ * Teens never get bar slots ("drink" maps to the teen "any" plan).
+ */
+export const PLAN_SLOTS_BY_AGE: Partial<Record<AgeGroup, Partial<Record<VibeQuery, SlotKind[]>>>> = {
+  "10": {
+    any: [C("FD6", "식사"), C("CE7", "카페"), K("보드게임카페", "놀거리")],
+    date: [C("FD6", "식사"), C("CE7", "디저트", "디저트"), K("포토부스", "사진")],
+    drink: [C("FD6", "식사"), K("코인노래방", "노래방"), C("CE7", "카페")],
+  },
+  "20": {
+    any: [C("FD6", "식사"), K("감성카페", "카페"), C("AT4", "구경")],
+    date: [C("FD6", "식사"), K("감성카페", "카페"), C("CT1", "전시")],
+    drink: [C("FD6", "식사"), K("이자카야", "1차"), K("포차", "2차")],
+  },
+  "30": {
+    any: [C("FD6", "식사"), C("CE7", "카페"), C("CT1", "전시")],
+    drink: [C("FD6", "식사"), K("와인바", "1차"), K("칵테일바", "2차")],
+  },
+  "40+": {
+    any: [K("한정식", "식사"), K("전통찻집", "찻집"), C("AT4", "구경")],
+    food: [K("한정식", "식사"), K("전통찻집", "찻집")],
+    drink: [K("한정식", "식사"), K("전통주점", "1차"), K("와인바", "2차")],
+  },
+};
 
 /** Chains get a small penalty in plan slots (prefer local places). */
 export const CHAIN_WORDS = ["스타벅스", "투썸", "이디야", "메가MGC", "메가커피", "빽다방", "컴포즈", "맥도날드", "버거킹", "롯데리아", "파리바게뜨", "할리스", "엔제리너스", "커피빈", "폴바셋", "KFC", "맘스터치", "서브웨이"];

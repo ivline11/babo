@@ -41,7 +41,7 @@ async function buildItems(q: Query, ids: string[], withPlan: boolean): Promise<S
   const date = kstClock().date;
   return Promise.all(
     rows.map(async (r) => {
-      const plan = withPlan ? await planService(r.hotspot, q.vibe, q.budget, date) : null;
+      const plan = withPlan ? await planService(r.hotspot, q.vibe, q.budget, date, q.age) : null;
       return {
         hotspotId: r.hotspot.id,
         label: r.hotspot.label,

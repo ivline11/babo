@@ -16,6 +16,13 @@ const Row = z.object({
   AREA_PPLTN_MIN: z.union([z.string(), z.number()]).optional(),
   AREA_PPLTN_MAX: z.union([z.string(), z.number()]).optional(),
   PPLTN_TIME: z.string().optional(),
+  PPLTN_RATE_10: z.coerce.number().optional(),
+  PPLTN_RATE_20: z.coerce.number().optional(),
+  PPLTN_RATE_30: z.coerce.number().optional(),
+  PPLTN_RATE_40: z.coerce.number().optional(),
+  PPLTN_RATE_50: z.coerce.number().optional(),
+  PPLTN_RATE_60: z.coerce.number().optional(),
+  PPLTN_RATE_70: z.coerce.number().optional(),
 });
 const Resp = z.object({ "SeoulRtd.citydata_ppltn": z.array(Row).min(1) });
 
@@ -31,7 +38,16 @@ export async function fetchCrowd(placeName: string, timeoutMs = 2500): Promise<C
     const r = body["SeoulRtd.citydata_ppltn"][0];
     const level = CROWD_FROM_LABEL[r.AREA_CONGEST_LVL.trim()];
     if (!level) return null;
-    return { level, label: r.AREA_CONGEST_LVL.trim(), source: "live" as const, updatedAt: r.PPLTN_TIME };
+    const ageRates =
+      r.PPLTN_RATE_20 != null
+        ? {
+            "10": r.PPLTN_RATE_10 ?? 0,
+            "20": r.PPLTN_RATE_20 ?? 0,
+            "30": r.PPLTN_RATE_30 ?? 0,
+            "40+": (r.PPLTN_RATE_40 ?? 0) + (r.PPLTN_RATE_50 ?? 0) + (r.PPLTN_RATE_60 ?? 0) + (r.PPLTN_RATE_70 ?? 0),
+          }
+        : undefined;
+    return { level, label: r.AREA_CONGEST_LVL.trim(), source: "live" as const, updatedAt: r.PPLTN_TIME, ageRates };
   }).catch(() => null);
 }
 

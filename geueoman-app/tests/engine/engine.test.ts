@@ -502,3 +502,38 @@ describe("price levels 1..5 and budget bands (stage 20)", () => {
     expect(avg(rich)).toBeGreaterThan(avg(cheap));
   });
 });
+
+describe("age matters (stage 20)", () => {
+  it("20대 ↔ 40대+ changes at least one of the 3 places", () => {
+    const pairs = [["신촌", "잠실"], ["홍대입구", "강남"], ["수원", "사당"], ["부평", "신도림"]];
+    let changed = 0;
+    for (const p of pairs) {
+      const a = recommend(ctx(), q(p, { age: "20" })).recommendations.map((r) => r.hotspot.id);
+      const b = recommend(ctx(), q(p, { age: "40+" })).recommendations.map((r) => r.hotspot.id);
+      if (a.some((id) => !b.includes(id))) changed++;
+    }
+    expect(changed).toBeGreaterThanOrEqual(3);
+  });
+  it("teens: drinking areas filtered, 술 becomes 아무거나, no bar slots", async () => {
+    const { isDrinkingArea } = await import("@/engine/score");
+    const { planSlots } = await import("@/engine/plan");
+    const recs = recommend(ctx(), q(["신촌", "잠실"], { age: "10", vibe: "drink" })).recommendations;
+    expect(recs.every((r) => !isDrinkingArea(r.hotspot))).toBe(true);
+    const slots = planSlots("drink", "10").map((s) => ("keyword" in s ? s.keyword : s.code) ?? "");
+    expect(slots.join(" ")).not.toMatch(/술집|바|포차|주점/);
+  });
+  it("plans differ by age (20대 vs 40대+)", async () => {
+    const { planSlots } = await import("@/engine/plan");
+    const key = (age: "20" | "40+") => JSON.stringify(planSlots("any", age));
+    expect(key("20")).not.toBe(key("40+"));
+  });
+  it("live age share drives the reason with a real number", () => {
+    const query = q(["신촌", "잠실"], { age: "20" });
+    const ids = recommend(ctx(), query).recommendations.map((r) => r.hotspot.id);
+    const live: Record<string, CrowdInfo> = Object.fromEntries(
+      ids.map((id) => [id, { level: 2, label: "보통", source: "live", ageRates: { "10": 5, "20": 38, "30": 20, "40+": 37 } } as CrowdInfo]),
+    );
+    const recs = recommend(ctx({ liveCrowd: live }), query).recommendations;
+    expect(recs.some((r) => r.reasons.some((x) => x.includes("20대 비율 높은 곳 (38%)")))).toBe(true);
+  });
+});

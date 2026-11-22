@@ -16,6 +16,7 @@ export const curatedHotspots = hotspotsJson as unknown as Hotspot[];
 const profiles = profileJson as Record<string, { food: number; cafe: number }>;
 const hours = hoursJson as Record<string, { restDays: number[]; closeHour: number | null }>;
 const prices = (priceJson as { stations: Record<string, { priceLevel: number | null; ageBias: Hotspot["ageBias"] }> }).stations;
+const isFlat = (b: Hotspot["ageBias"]) => new Set(Object.values(b)).size === 1;
 const enrich = (h: Hotspot, curated: boolean): Hotspot => {
   const p = profiles[h.stations[0]];
   const o = hours[h.id];
@@ -25,7 +26,8 @@ const enrich = (h: Hotspot, curated: boolean): Hotspot => {
   return {
     ...h,
     priceLevel,
-    ...(!curated && c ? { ageBias: c.ageBias } : {}), // curated age bias stays hand-made
+    // Age: generated places use the estimate; curated places keep a hand-made bias unless it is flat (all groups equal).
+    ...(c && (!curated || isFlat(h.ageBias)) ? { ageBias: c.ageBias } : {}),
     ...(p ? { placeCount: p.food + p.cafe } : {}),
     ...(o ? { restDays: o.restDays, closeHour: o.closeHour } : {}),
   };

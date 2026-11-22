@@ -21,10 +21,10 @@ export async function stationCoords(name: string): Promise<{ lat: number; lng: n
 
 export type PlanResult = Plan & { center: { lat: number; lng: number } | null };
 
-export async function planService(h: Hotspot, vibe: Query["vibe"], budget: Query["budget"], date: string): Promise<PlanResult> {
+export async function planService(h: Hotspot, vibe: Query["vibe"], budget: Query["budget"], date: string, age?: Query["age"]): Promise<PlanResult> {
   const center = await hotspotPoint(h);
   if (!center) return { stops: [], totalWalkMin: 0, events: [], source: "none", center: null };
-  const slots = planSlots(vibe);
+  const slots = planSlots(vibe, age);
   const R = CONFIG.planRadiusM;
   const candidates: PlacePoint[][] = await Promise.all(
     slots.map((s) =>
@@ -36,7 +36,7 @@ export async function planService(h: Hotspot, vibe: Query["vibe"], budget: Query
     ),
   );
   const events: EventItem[] = eventsNear(await listEvents(date), center.lat, center.lng, date);
-  return { ...buildPlan({ vibe, budget, start: center, candidates, events }), center };
+  return { ...buildPlan({ vibe, budget, age, start: center, candidates, events }), center };
 }
 
 /**

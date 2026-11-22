@@ -164,9 +164,14 @@ export function MainForm({ search }: { search: string }) {
 
         <section className="space-y-3.5">
           <WhenPicker f={f} set={set} />
-          <ChipRow label="뭐할까" options={[...VIBE]} value={f.vibe} onChange={(vibe) => set({ vibe })} />
+          <ChipRow
+            label="뭐할까"
+            options={f.age === "10" ? VIBE.filter((v) => v.value !== "drink") : [...VIBE]}
+            value={f.vibe}
+            onChange={(vibe) => set({ vibe })}
+          />
           <ChipRow label="예산" sub="인당" options={[...BUDGET]} value={f.budget} onChange={(budget) => set({ budget })} />
-          <ChipRow label="나잇대" options={[...AGE]} value={f.age ?? ""} onChange={(a) => set({ age: (a || undefined) as AgeGroup | undefined })} />
+          <ChipRow label="나잇대" options={[...AGE]} value={f.age ?? ""} onChange={(a) => set({ age: (a || undefined) as AgeGroup | undefined, ...(a === "10" && f.vibe === "drink" ? { vibe: "any" } : {}) })} />
         </section>
 
         {msg && (

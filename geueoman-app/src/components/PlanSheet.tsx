@@ -19,6 +19,7 @@ export function PlanSheet({
   vibe,
   budget,
   date,
+  age,
   withRoutes,
   onClose,
 }: {
@@ -26,6 +27,7 @@ export function PlanSheet({
   vibe: Query["vibe"];
   budget: Query["budget"];
   date?: string;
+  age?: Query["age"];
   withRoutes: boolean;
   onClose: () => void;
 }) {
@@ -36,7 +38,7 @@ export function PlanSheet({
 
   useEffect(() => {
     track("plan_open", { hotspot: rec.hotspot.id, rank: rec.rank });
-    const p = new URLSearchParams({ hotspotId: rec.hotspot.id, vibe, budget: String(budget), ...(date ? { date } : {}) });
+    const p = new URLSearchParams({ hotspotId: rec.hotspot.id, vibe, budget: String(budget), ...(date ? { date } : {}), ...(age ? { age } : {}) });
     fetch(`/api/plan?${p}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: PlanResult) => {
@@ -51,7 +53,7 @@ export function PlanSheet({
         .then((d) => setRoutes(d.routes))
         .catch(() => setRoutes(null));
     }
-  }, [rec, vibe, budget, date, withRoutes]);
+  }, [rec, vibe, budget, date, age, withRoutes]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();

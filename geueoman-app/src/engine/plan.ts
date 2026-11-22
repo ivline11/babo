@@ -1,9 +1,10 @@
-import { CHAIN_WORDS, CONFIG, EVENT_CAN_REPLACE, PLAN_SLOTS } from "./config";
+import { CHAIN_WORDS, CONFIG, EVENT_CAN_REPLACE, PLAN_SLOTS, PLAN_SLOTS_BY_AGE } from "./config";
 import { haversineM, walkMinutes } from "./graph";
 import type { EventItem, PlacePoint, Plan, PlanStop, Query, SlotKind } from "./types";
 
-export function planSlots(vibe: Query["vibe"]): SlotKind[] {
-  return PLAN_SLOTS[vibe];
+export function planSlots(vibe: Query["vibe"], age?: Query["age"]): SlotKind[] {
+  // The teen "drink" entry in PLAN_SLOTS_BY_AGE has no bar slots; a teen never falls back to bar slots.
+  return (age && PLAN_SLOTS_BY_AGE[age]?.[vibe]) || PLAN_SLOTS[age === "10" && vibe === "drink" ? "any" : vibe];
 }
 
 const PRICEY = ["오마카세", "파인다이닝", "호텔", "스테이크하우스", "코스요리"];
@@ -22,11 +23,14 @@ export function eventsNear(events: EventItem[], lat: number, lng: number, date: 
 export function buildPlan(input: {
   vibe: Query["vibe"];
   budget: Query["budget"];
+  age?: Query["age"];
   start: { lat: number; lng: number };
   candidates: PlacePoint[][];
   events: EventItem[]; // already filtered to date + distance
 }): Plan {
-  const slots = planSlots(input.vibe);
+  const slots = planSlots(input.vibe, input.age);
+  const cheapOnly = input.budget === 1 || input.age === "10";
+  const walkWeight = input.age === "40+" ? 1.6 : 1; // 40+: shorter walks between stops
   const used = new Set<string>();
   const stops: PlanStop[] = [];
   let prev = input.start;
@@ -44,13 +48,13 @@ export function buildPlan(input: {
       return;
     }
     const pool = (input.candidates[i] ?? []).filter(
-      (p) => !used.has(p.id) && !(input.budget === 1 && PRICEY.some((w) => p.name.includes(w) || p.category.includes(w))),
+      (p) => !used.has(p.id) && !(cheapOnly && PRICEY.some((w) => p.name.includes(w) || p.category.includes(w))),
     );
     const scored = pool
       .map((p) => {
         const fromPrev = haversineM(prev.lat, prev.lng, p.lat, p.lng);
         const chain = CHAIN_WORDS.some((w) => p.name.includes(w)) ? 400 : 0;
-        return { p, s: fromPrev + p.accuracyRank * 60 + chain };
+        return { p, s: fromPrev * walkWeight + p.accuracyRank * 60 + chain };
       })
       .sort((a, b) => a.s - b.s || a.p.id.localeCompare(b.p.id));
     const pick = scored[0]?.p ?? null;

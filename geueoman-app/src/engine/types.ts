@@ -59,6 +59,8 @@ export type CrowdInfo = {
   label: string;
   source: "live" | "estimate" | "none";
   updatedAt?: string;
+  /** Live share of people by age group, percent (Seoul city data only). */
+  ageRates?: Record<AgeGroup, number>;
 };
 
 export type TravelLeg = { originLabel: string; station: string; minutes: number; source: "graph" | "odsay" | "estimate" };
@@ -95,6 +97,8 @@ export type Scored = {
   timePenalty?: number;
   /** Closed at the meeting time (rest day or after closing). */
   closed?: boolean;
+  /** Live share (%) of the chosen age group, when Seoul live data exists. */
+  liveAgeShare?: number;
 };
 
 export type ResolvedOrigin = { label: string; sources: { station: string; cost: number }[]; source: "graph" | "estimate" };

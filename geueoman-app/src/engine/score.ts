@@ -90,11 +90,26 @@ export function sizeBonus(h: Hotspot): number {
   return Math.min(CONFIG.sizeBonusMax, Math.log2(h.placeCount / CONFIG.sizeBase));
 }
 
-function fitScore(h: Hotspot, q: Query): { fit: number; vibeMatch: boolean } {
+/** 0..1: how strongly a place suits the chosen age group. Live ratios (Seoul, now) beat curated/estimated bias. */
+export function ageFit(h: Hotspot, age: NonNullable<Query["age"]>, crowd?: CrowdInfo): { value: number; liveShare?: number } {
+  const share = crowd?.source === "live" ? crowd.ageRates?.[age] : undefined;
+  if (share != null) {
+    const b = CONFIG.ageBaseline[age];
+    return { value: Math.max(0, Math.min(1, 0.5 + (share - b.mean) / (2 * b.spread))), liveShare: share };
+  }
+  return { value: h.ageBias[age] };
+}
+
+/** Drinking is the area's main character (for the teen filter). */
+export function isDrinkingArea(h: Hotspot): boolean {
+  return h.vibes[0] === "drink" || (h.vibes.includes("drink") && !h.vibes.some((v) => v === "cafe" || v === "culture" || v === "walk" || v === "shop"));
+}
+
+function fitScore(h: Hotspot, q: Query, crowd?: CrowdInfo): { fit: number; vibeMatch: boolean } {
   const F = CONFIG.fit;
   const vibeMatch = q.vibe === "any" || h.vibes.includes(q.vibe);
   const vibe = q.vibe === "any" ? F.vibeAny : vibeMatch ? F.vibeMatch : 0;
-  const age = q.age ? h.ageBias[q.age] * F.ageMax : F.ageUnknown;
+  const age = q.age ? ageFit(h, q.age, crowd).value * F.ageMax : F.ageUnknown;
   const lvl = budgetLevel(q.budget);
   // No budget → small neutral credit. Budget chosen → up to 6 min for the matching band, −2 per band off.
   const price = lvl === null ? F.priceMax : Math.max(0, F.budgetMatch - F.budgetStep * Math.abs(h.priceLevel - lvl));
@@ -102,7 +117,9 @@ function fitScore(h: Hotspot, q: Query): { fit: number; vibeMatch: boolean } {
 }
 
 /** Score every hotspot (lower = better), applying hard filters with graceful relaxation. */
-export function scoreAll(ctx: EngineContext, q: Query): Scored[] {
+export function scoreAll(ctx: EngineContext, query: Query): Scored[] {
+  // Teens: "술" is never a valid vibe (UI disables it too).
+  const q: Query = query.age === "10" && query.vibe === "drink" ? { ...query, vibe: "any" } : query;
   const origins = resolveOrigins(ctx, q);
   const tables = origins.map((o) => dijkstra(ctx.graph, o.sources));
   const W = CONFIG.weights;
@@ -110,8 +127,10 @@ export function scoreAll(ctx: EngineContext, q: Query): Scored[] {
   const exclude = new Set(q.exclude ?? []);
 
   const rows: Scored[] = [];
+  const at = ctx.target ?? ctx.clock;
   for (const h of ctx.hotspots) {
     if (exclude.has(h.id)) continue;
+    if (q.age === "10" && isDrinkingArea(h)) continue; // filter, not a score: never relaxed
     const travel = origins.map((o, i) => {
       let best = Infinity;
       let station = h.stations[0];
@@ -126,13 +145,15 @@ export function scoreAll(ctx: EngineContext, q: Query): Scored[] {
     const worst = Math.max(...mins);
     const mean = mins.reduce((a, b) => a + b, 0) / mins.length;
     const spread = stddev(mins);
-    const { fit, vibeMatch } = fitScore(h, q);
-    const novelty = top.size && !top.has(h.id) ? CONFIG.noveltyBonus : 0;
     const crowd = crowdFor(ctx, h, q);
+    const { fit, vibeMatch } = fitScore(h, q, crowd);
+    const novelty = top.size && !top.has(h.id) ? CONFIG.noveltyBonus : 0;
     const crowdPenalty = crowd.level ? CONFIG.crowdPenalty[crowd.level] : CONFIG.crowdUnknownPenalty;
-    const time = timePenalty(h, ctx.target ?? ctx.clock);
-    const score = W.worst * worst + W.spread * spread + W.mean * mean + crowdPenalty - fit - novelty + time.penalty;
-    rows.push({ hotspot: h, travel, worst, spread, mean, fit, novelty, crowd, crowdPenalty, score, vibeMatch, timePenalty: time.penalty, closed: time.closed });
+    const time = timePenalty(h, at);
+    const teenLate = q.age === "10" && at.hour >= CONFIG.teenLateHour && h.vibes.includes("drink") ? 5 : 0;
+    const liveAgeShare = q.age ? ageFit(h, q.age, crowd).liveShare : undefined;
+    const score = W.worst * worst + W.spread * spread + W.mean * mean + crowdPenalty - fit - novelty + time.penalty + teenLate;
+    rows.push({ hotspot: h, travel, worst, spread, mean, fit, novelty, crowd, crowdPenalty, score, vibeMatch, timePenalty: time.penalty, closed: time.closed, liveAgeShare });
   }
 
   const passes = (r: Scored, opts: { vibe: boolean; budget: boolean; cap: boolean }) =>

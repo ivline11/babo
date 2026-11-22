@@ -1,4 +1,6 @@
 import { CONFIG, VIBE_REASON } from "./config";
+
+const AGE_LABEL = { "10": "10대", "20": "20대", "30": "30대", "40+": "40대 이상" } as const;
 import { diversify, scoreAll, type EngineContext } from "./score";
 import type { Query, Recommendation, Scored, Tag } from "./types";
 
@@ -13,6 +15,10 @@ export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
     out.push(diff <= 10 ? `이동 시간 차이 ${diff}분` : `가장 먼 사람도 ${r.worst}분`);
   } else {
     out.push(`${r.worst}분 거리`);
+  }
+  if (q.age && r.liveAgeShare != null) {
+    const b = CONFIG.ageBaseline[q.age];
+    if (r.liveAgeShare >= b.mean + b.spread / 2) out.push(`지금 ${AGE_LABEL[q.age]} 비율 높은 곳 (${Math.round(r.liveAgeShare)}%)`);
   }
   if (r.crowd.source === "live" && r.crowd.level && r.crowd.level <= 2) out.push(`지금 ${r.crowd.label}`);
   if (eventCount > 0) out.push(`오늘 행사 ${eventCount}개`);
