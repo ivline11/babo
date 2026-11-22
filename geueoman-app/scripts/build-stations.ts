@@ -53,8 +53,9 @@ async function find(name: string): Promise<Doc | null> {
 }
 
 function district(address: string): string {
-  // "서울 마포구 ..." → 마포구, "경기 수원시 팔달구 ..." → 수원시, "인천 연수구" → 연수구
+  // "서울 마포구 ..." → 마포구, "경기 수원시 팔달구 ..." → 수원시 팔달구 (big cities split by 구), "인천 연수구" → 연수구
   const parts = address.split(" ");
+  if (parts[1]?.endsWith("시") && parts[2]?.endsWith("구")) return `${parts[1]} ${parts[2]}`;
   return parts[1] ?? parts[0];
 }
 
