@@ -471,3 +471,12 @@ describe("time fit, opening hours and holidays (stage 18)", () => {
     expect(resolveTarget("weekend_day", undefined, thuAm, holidays)).toMatchObject({ date: "2026-12-25", holiday: true });
   });
 });
+
+describe("KCISA culture info parsing (stage 22)", () => {
+  it("decodes entities and parses list items", async () => {
+    const { parseCultureList, unescapeXml } = await import("@/adapters/cultureInfo");
+    expect(unescapeXml("산수&middot;격물 &amp;middot; A&#39;s")).toBe("산수·격물 · A's");
+    const xml = "<items><item><seq>1</seq><title>전시 &lt;A&gt;</title><startDate>20261101</startDate><endDate>20261130</endDate><area>경기</area><sigungu>수원시</sigungu><place>수원시립미술관</place><realmName>전시</realmName><gpsX>127.01</gpsX><gpsY>37.27</gpsY></item></items>";
+    expect(parseCultureList(xml)[0]).toMatchObject({ seq: "1", title: "전시 <A>", area: "경기", place: "수원시립미술관", gpsX: "127.01" });
+  });
+});
