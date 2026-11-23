@@ -600,3 +600,13 @@ describe("share ids", () => {
     await expect(mod.getShare("x4ua8rse")).resolves.toBeNull();
   });
 });
+
+describe("client hash (anti-abuse)", () => {
+  it("ignores forged left-most X-Forwarded-For hops and the user agent", async () => {
+    const { clientHash, clientIp } = await import("@/lib/clientHash");
+    const req = (h: Record<string, string>) => new Request("https://x.test", { headers: h });
+    expect(clientIp(req({ "x-forwarded-for": "6.6.6.6, 1.2.3.4" }))).toBe("1.2.3.4");
+    expect(clientIp(req({ "x-vercel-forwarded-for": "9.9.9.9", "x-forwarded-for": "6.6.6.6" }))).toBe("9.9.9.9");
+    expect(clientHash(req({ "x-real-ip": "1.2.3.4", "user-agent": "a" }))).toBe(clientHash(req({ "x-real-ip": "1.2.3.4", "user-agent": "b" })));
+  });
+});
