@@ -144,7 +144,7 @@ export function nearestStations(stations: Station[], lat: number, lng: number, k
  * First leg of the fastest path from `from` to `to`: the line you board, the next station on it,
  * and whether the trip needs a transfer. Null when unreachable or the same station.
  */
-export function firstLeg(graph: Graph, from: string, to: string): { line: string; next: string; transfers: number } | null {
+export function firstLeg(graph: Graph, from: string, to: string): { line: string; next: string; alight: string; transfers: number } | null {
   if (from === to) return null;
   const dist = new Map<string, number>();
   const prev = new Map<string, string>();
@@ -180,6 +180,12 @@ export function firstLeg(graph: Graph, from: string, to: string): { line: string
   const [, line] = path[i].split("|");
   const [next] = path[i + 1].split("|");
   let transfers = 0;
-  for (let j = i + 1; j < path.length; j++) if (path[j].split("|")[0] === path[j - 1].split("|")[0]) transfers++;
-  return { line, next, transfers };
+  let alight = to;
+  for (let j = i + 1; j < path.length; j++) {
+    if (path[j].split("|")[0] === path[j - 1].split("|")[0]) {
+      if (transfers === 0) alight = path[j].split("|")[0]; // where the first line is left
+      transfers++;
+    }
+  }
+  return { line, next, alight, transfers };
 }

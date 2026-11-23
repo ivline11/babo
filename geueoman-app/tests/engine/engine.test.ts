@@ -577,15 +577,13 @@ describe("last train home (stage 19)", () => {
     expect(leg.line).toBe("2호선");
     expect(leg.transfers).toBeGreaterThan(0);
   });
-  it("picks the direction whose terminal lies beyond the next station; weekday vs holiday tables", async () => {
+  it("picks the latest train that reaches the person's stop, not a short-turning one", async () => {
     const { lastTrainHome, weekTag } = await import("@/lib/lastTrain");
     const { LINE_STATIONS } = await import("@/lib/lines");
-    const data = {
-      잠실: { "2호선": { "1": { "1": { time: "24:10", dest: "성수" }, "2": { time: "23:50", dest: "사당" } }, "3": { "1": { time: "23:40", dest: "성수" }, "2": { time: "23:20", dest: "사당" } } } },
-    };
-    // 잠실 → 강변 is toward 성수 in route order.
+    // From 잠실 toward 강변: 성수행 passes 강변; 종합운동장행 goes the other way; 잠실나루행 turns back before 강변.
+    const data = { 잠실: { "2호선": { "1": { 성수: "24:10", 종합운동장: "24:40", 잠실나루: "24:30" }, "3": { 성수: "23:40" } } } };
     const wk = lastTrainHome(graph, LINE_STATIONS, data, "잠실", "강변", { hour: 21, weekday: 3 });
-    expect(wk).toMatchObject({ line: "2호선", time: "24:10", dest: "성수", approx: false });
+    expect(wk).toMatchObject({ line: "2호선", time: "24:10", dest: "성수" });
     const hol = lastTrainHome(graph, LINE_STATIONS, data, "잠실", "강변", { hour: 21, weekday: 3, holiday: true });
     expect(hol?.time).toBe("23:40");
     expect(weekTag({ hour: 21, weekday: 6 })).toBe("2");
@@ -608,5 +606,15 @@ describe("client hash (anti-abuse)", () => {
     expect(clientIp(req({ "x-forwarded-for": "6.6.6.6, 1.2.3.4" }))).toBe("1.2.3.4");
     expect(clientIp(req({ "x-vercel-forwarded-for": "9.9.9.9", "x-forwarded-for": "6.6.6.6" }))).toBe("9.9.9.9");
     expect(clientHash(req({ "x-real-ip": "1.2.3.4", "user-agent": "a" }))).toBe(clientHash(req({ "x-real-ip": "1.2.3.4", "user-agent": "b" })));
+  });
+});
+
+describe("last train direction on branches", () => {
+  it("이촌 → 강남 boards 4호선 toward 사당, not 한성대입구", async () => {
+    const { lastTrainHome } = await import("@/lib/lastTrain");
+    const { LINE_STATIONS } = await import("@/lib/lines");
+    const data = { 이촌: { "4호선": { "2": { 한성대입구: "24:05", 사당: "23:36", 서울역: "24:20" } } } };
+    const r = lastTrainHome(graph, LINE_STATIONS, data, "이촌", "강남", { hour: 19, weekday: 6 });
+    expect(r).toMatchObject({ line: "4호선", dest: "사당", time: "23:36" });
   });
 });

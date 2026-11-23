@@ -221,7 +221,7 @@ export function PlanSheet({
                       const hhmm = lt.time.replace(/^(2[4-9])/, (h) => String(Number(h) - 24).padStart(2, "0"));
                       return (
                         <p className="mt-1 text-[12px] font-medium">
-                          🌙 막차 {hhmm} · {lt.line} {lt.dest}행{lt.approx ? " (방향 추정)" : ""}
+                          🌙 막차 {lt.approx ? "약 " : ""}{hhmm} · {lt.line}{lt.approx ? "" : ` ${lt.dest}행`}
                           {lt.transfers > 0 && <span className="ml-1 text-[11px] font-normal text-muted-foreground">환승이 있어 더 일찍 나서야 할 수 있어요</span>}
                         </p>
                       );
