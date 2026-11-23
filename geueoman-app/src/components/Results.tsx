@@ -210,7 +210,7 @@ export function Results({ search }: { search: string }) {
         />
       )}
 
-      {open && <PlanSheet rec={open} vibe={form.vibe} budget={form.budget} date={data?.target.date} age={form.age} withRoutes={open.rank === 1 && !open.sponsored} onClose={() => setOpen(null)} />}
+      {open && <PlanSheet rec={open} vibe={form.vibe} budget={form.budget} date={data?.target.date} age={form.age} rainy={!!data?.weather?.rainy} withRoutes={open.rank === 1 && !open.sponsored} onClose={() => setOpen(null)} />}
       {data && dartSeed !== null && (
         <DartOverlay
           pool={data.dartPool}

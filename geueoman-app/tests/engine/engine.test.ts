@@ -557,3 +557,14 @@ describe("rain (stage 26)", () => {
     expect(isOutdoorOnly(hotspots.find((h) => h.id === "여의도한강공원")!)).toBe(true);
   });
 });
+
+describe("rainy plan (stage 26)", () => {
+  it("walk plan swaps parks and sights for indoor culture when it rains", async () => {
+    const { planSlots } = await import("@/engine/plan");
+    const dry = planSlots("walk");
+    const wet = planSlots("walk", undefined, true);
+    expect(JSON.stringify(dry)).toMatch(/공원/);
+    expect(JSON.stringify(wet)).not.toMatch(/공원/);
+    expect(wet.some((s) => s.type === "category" && s.code === "CT1")).toBe(true);
+  });
+});

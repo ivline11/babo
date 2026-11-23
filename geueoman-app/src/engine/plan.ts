@@ -2,9 +2,16 @@ import { CHAIN_WORDS, CONFIG, EVENT_CAN_REPLACE, PLAN_SLOTS, PLAN_SLOTS_BY_AGE }
 import { haversineM, walkMinutes } from "./graph";
 import type { EventItem, PlacePoint, Plan, PlanStop, Query, SlotKind } from "./types";
 
-export function planSlots(vibe: Query["vibe"], age?: Query["age"]): SlotKind[] {
+export function planSlots(vibe: Query["vibe"], age?: Query["age"], rainy = false): SlotKind[] {
   // The teen "drink" entry in PLAN_SLOTS_BY_AGE has no bar slots; a teen never falls back to bar slots.
-  return (age && PLAN_SLOTS_BY_AGE[age]?.[vibe]) || PLAN_SLOTS[age === "10" && vibe === "drink" ? "any" : vibe];
+  const slots = (age && PLAN_SLOTS_BY_AGE[age]?.[vibe]) || PLAN_SLOTS[age === "10" && vibe === "drink" ? "any" : vibe];
+  if (!rainy) return slots;
+  // Rain/snow: outdoor slots (parks, sights) become indoor culture venues.
+  return slots.map((s) =>
+    (s.type === "keyword" && /공원|산책/.test(s.keyword)) || (s.type === "category" && s.code === "AT4")
+      ? { type: "category" as const, code: "CT1" as const, label: "실내 구경" }
+      : s,
+  );
 }
 
 const PRICEY = ["오마카세", "파인다이닝", "호텔", "스테이크하우스", "코스요리"];
@@ -24,11 +31,12 @@ export function buildPlan(input: {
   vibe: Query["vibe"];
   budget: Query["budget"];
   age?: Query["age"];
+  rainy?: boolean;
   start: { lat: number; lng: number };
   candidates: PlacePoint[][];
   events: EventItem[]; // already filtered to date + distance
 }): Plan {
-  const slots = planSlots(input.vibe, input.age);
+  const slots = planSlots(input.vibe, input.age, input.rainy);
   const cheapOnly = input.budget === 1 || input.age === "10";
   const walkWeight = input.age === "40+" ? 1.6 : 1; // 40+: shorter walks between stops
   const used = new Set<string>();

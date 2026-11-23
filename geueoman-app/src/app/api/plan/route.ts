@@ -10,6 +10,7 @@ const Q = z.object({
   budget: z.enum(["any", "1", "2", "3", "4", "5"]).default("any"),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   age: z.enum(["10", "20", "30", "40+"]).optional(),
+  rainy: z.enum(["1"]).optional(),
 });
 
 export async function GET(req: Request) {
@@ -19,7 +20,7 @@ export async function GET(req: Request) {
   if (!h) return bad("장소를 찾을 수 없어요", 404);
   const budget = p.data.budget === "any" ? "any" : (Number(p.data.budget) as 1 | 2 | 3 | 4 | 5);
   try {
-    return NextResponse.json(await planService(h, p.data.vibe, budget, p.data.date ?? kstClock().date, p.data.age));
+    return NextResponse.json(await planService(h, p.data.vibe, budget, p.data.date ?? kstClock().date, p.data.age, p.data.rainy === "1"));
   } catch (e) {
     return handleError(e);
   }
