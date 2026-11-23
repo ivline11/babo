@@ -8,10 +8,10 @@ test("main flow: two stations → 3 places → plan → share link → friend CT
   await page.goto("/");
   await page.getByLabel("출발역 1").fill("신촌");
   await page.getByLabel("출발역 2").fill("잠실");
-  await page.getByRole("button", { name: "장소 추천" }).click();
+  await page.getByRole("button", { name: "만날 곳 찾기" }).click();
 
   await expect(page).toHaveURL(/\/r\?o=/);
-  const cards = page.locator("article");
+  const cards = page.locator("main > article");
   await expect(cards).toHaveCount(3);
   await expect(cards.first()).toContainText("분");
 
@@ -34,9 +34,9 @@ test("main flow: two stations → 3 places → plan → share link → friend CT
 
   // Friend opens the share link.
   await page.goto(new URL(url).pathname);
-  await expect(page.getByRole("heading", { name: "우리 여기서 만나요?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "우리 여기서 볼까?" })).toBeVisible();
   await expect(page.locator("li h2")).toHaveCount(2);
-  await page.getByRole("link", { name: "나도 장소 추천받기" }).click();
+  await page.getByRole("link", { name: "우리도 만날 곳 찾기" }).click();
   await expect(page).toHaveURL(/from=share/);
   await expect(page.getByLabel("출발역 3")).toBeFocused();
 
@@ -45,9 +45,9 @@ test("main flow: two stations → 3 places → plan → share link → friend CT
 
 test("dart lands on a place", async ({ page }) => {
   await page.goto("/r?o=홍대입구,강남");
-  await expect(page.locator("article")).toHaveCount(3);
+  await expect(page.locator("main > article")).toHaveCount(3);
   await page.getByRole("button", { name: /다트/ }).click();
-  await expect(page.getByText("여기로 정했어요")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText("여기 당첨!")).toBeVisible({ timeout: 8000 });
 });
 
 test("unknown station shows a Korean error", async ({ page }) => {
@@ -57,8 +57,8 @@ test("unknown station shows a Korean error", async ({ page }) => {
 
 test("change vibe in place on the results screen", async ({ page }) => {
   await page.goto("/r?o=신촌,잠실");
-  await expect(page.locator("article")).toHaveCount(3);
+  await expect(page.locator("main > article")).toHaveCount(3);
   await page.getByRole("group", { name: "뭐할까 바꾸기" }).getByRole("button", { name: "술" }).click();
   await expect(page).toHaveURL(/v=drink/);
-  await expect(page.locator("article")).toHaveCount(3);
+  await expect(page.locator("main > article")).toHaveCount(3);
 });

@@ -13,7 +13,7 @@ const Q = z.object({
 
 export async function GET(req: Request) {
   const p = Q.safeParse(Object.fromEntries(new URL(req.url).searchParams));
-  if (!p.success) return bad("입력값을 확인해 주세요");
+  if (!p.success) return bad("입력한 내용을 다시 확인해 주세요");
   const date = p.data.date ?? kstClock().date;
   return NextResponse.json(eventsNear(await listEvents(date), p.data.lat, p.data.lng, date).slice(0, 20));
 }

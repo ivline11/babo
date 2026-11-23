@@ -93,7 +93,7 @@ export function PlaceCard({
             onClick={onVisited}
             className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground active:bg-muted"
           >
-            가봤어요 ✕ 다른 곳 보기
+            가봤어요, 다른 데 보기
           </button>
         </div>
       )}

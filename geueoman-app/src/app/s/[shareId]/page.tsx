@@ -13,7 +13,7 @@ type Props = { params: Promise<{ shareId: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = await getShare((await params).shareId);
   if (!s) return { title: "공유 결과" };
-  const title = "우리 여기서 만나요?";
+  const title = "우리 여기서 볼까?";
   const description = `${s.query.s.join(" · ")} → ${s.items.map((i) => i.label).join(", ")}`;
   return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description }, robots: { index: false } };
 }
@@ -27,8 +27,8 @@ export default async function SharePage({ params }: Props) {
   return (
     <div className="min-h-dvh px-5 pt-8 pb-32">
       <ShareOpenTracker id={shareId} />
-      <p className="text-sm font-semibold text-primary">{s.viaDart ? "🎯 다트로 정했어요" : "그어만이 골라봤어요"}</p>
-      <h1 className="mt-1 text-[26px] font-extrabold leading-tight">우리 여기서 만나요?</h1>
+      <p className="text-sm font-semibold text-primary">{s.viaDart ? "🎯 다트로 뽑았어요" : "그어만 추천"}</p>
+      <h1 className="mt-1 text-[26px] font-extrabold leading-tight">우리 여기서 볼까?</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {s.query.s.join(" · ")} 출발 · {VIBE_LABEL[s.query.v]}
       </p>
@@ -69,14 +69,14 @@ export default async function SharePage({ params }: Props) {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-center text-[11px] text-muted-foreground">이동 시간은 지하철 기준 추정 · 장소 정보 카카오</p>
+      <p className="mt-4 text-center text-[11px] text-muted-foreground">지하철 기준 예상 시간 · 장소 정보 카카오맵</p>
       <p className="mt-4 text-center">
         <a href={`/s/${shareId}/story?dl=1`} download className="inline-block rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold">
-          스토리 이미지 저장
+          인스타 스토리용 이미지 저장
         </a>
       </p>
       <p className="mt-6 text-center text-sm">
-        <Link href="/map" className="underline underline-offset-2">다른 사람들은 어디서 만날까?</Link>
+        <Link href="/map" className="underline underline-offset-2">요즘 다들 어디서 만나는지 보기</Link>
       </p>
       <ShareCta href={cta} />
     </div>

@@ -83,10 +83,10 @@ export const VIBE_REASON: Record<VibeQuery, string> = {
   any: "",
   date: "데이트하기 좋아요",
   drink: "한잔하기 좋아요",
-  cafe: "카페 많은 곳",
-  food: "맛집 많은 곳",
+  cafe: "카페가 많아요",
+  food: "맛집이 많아요",
   walk: "걷기 좋아요",
-  culture: "볼거리 있는 곳",
+  culture: "볼거리가 있어요",
   shop: "쇼핑하기 좋아요",
 };
 

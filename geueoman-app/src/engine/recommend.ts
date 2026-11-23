@@ -1,6 +1,6 @@
 import { CONFIG, VIBE_REASON } from "./config";
 
-const AGE_LABEL = { "10": "10대", "20": "20대", "30": "30대", "40+": "40대 이상" } as const;
+const AGE_SUBJECT = { "10": "10대가", "20": "20대가", "30": "30대가", "40+": "40대 이상이" } as const;
 import { budgetLevel, diversify, scoreAll, scoreRows, type EngineContext } from "./score";
 import { shownMinutes } from "./minutes";
 import type { Hotspot, Query, Recommendation, Scored, Tag } from "./types";
@@ -36,21 +36,21 @@ export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
   else if (r.timePenalty && r.hotspot.closeHour) out.push(`${r.hotspot.closeHour}시에 닫아요`);
   const n = r.travel.length;
   if (n > 1) {
-    out.push(r.range <= 10 ? `이동 시간 차이 ${r.range}분` : `가장 먼 사람도 약 ${shownMinutes(r.worst)}분`);
+    out.push(r.range <= 10 ? `서로 ${r.range}분 차이` : `가장 먼 사람도 약 ${shownMinutes(r.worst)}분`);
   } else {
     out.push(r.worst === 0 ? "출발역 바로 앞" : `약 ${shownMinutes(r.worst)}분 거리`);
   }
   if (eventCount > 0) out.push(`오늘 행사 ${eventCount}개`);
   if (q.age && r.liveAgeShare != null) {
     const b = CONFIG.ageBaseline[q.age];
-    if (r.liveAgeShare >= b.mean + b.spread / 2) out.push(`지금 ${AGE_LABEL[q.age]} 비율 높은 곳 (${Math.round(r.liveAgeShare)}%)`);
+    if (r.liveAgeShare >= b.mean + b.spread / 2) out.push(`지금 ${AGE_SUBJECT[q.age]} 많아요 (${Math.round(r.liveAgeShare)}%)`);
   }
   // Generated places state facts, never a judgement ("데이트하기 좋아요" on a station nobody would pick for a date).
   if (r.hotspot.auto) {
     const fact = areaFact(r.hotspot, q.vibe);
     if (fact) out.push(fact);
   } else if (q.vibe !== "any" && r.vibeMatch) out.push(VIBE_REASON[q.vibe]);
-  if (r.crowd.source === "live" && r.crowd.level && r.crowd.level <= 2) out.push(`지금 ${r.crowd.label}`);
+  if (r.crowd.source === "live" && r.crowd.level && r.crowd.level <= 2) out.push(r.crowd.level === 1 ? "지금 한산해요" : "지금 적당해요");
   return out.slice(0, 2);
 }
 
@@ -146,7 +146,7 @@ export function originPicks(ctx: EngineContext, q: Query, shown: Recommendation[
     const best = rows
       .filter(
         (r) =>
-          !r.hotspot.auto &&
+          r.hotspot.destTier === 1 &&
           r.hotspot.stations.includes(home) &&
           !taken.has(r.hotspot.id) &&
           !takenStations.has(r.hotspot.stations[0]) &&
@@ -173,7 +173,7 @@ export function originPicks(ctx: EngineContext, q: Query, shown: Recommendation[
         score: Math.round(row.score * 10) / 10,
         travel: row.travel,
         crowd: row.crowd,
-        reasons: [row.travel[origin].minutes === 0 ? `${label} 쪽은 이동 없음` : `${label}에서 약 ${shownMinutes(row.travel[origin].minutes)}분`, others.length === 1 ? `${far.originLabel}에서 약 ${shownMinutes(far.minutes)}분` : `가장 먼 사람도 약 ${shownMinutes(far.minutes)}분`],
+        reasons: [row.travel[origin].minutes === 0 ? `${label}에서 바로` : `${label}에서 약 ${shownMinutes(row.travel[origin].minutes)}분`, others.length === 1 ? `${far.originLabel}에서 약 ${shownMinutes(far.minutes)}분` : `가장 먼 사람도 약 ${shownMinutes(far.minutes)}분`],
         tags: tags(row, ec),
         originSpot: { originLabel: label },
       };

@@ -15,8 +15,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ shareId:
   const img = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f1f2f4", padding: "140px 90px", fontFamily: "Pretendard", color: "#17191d" }}>
-        <div style={{ fontSize: 40, color: "#17191d", display: "flex" }}>{s.viaDart ? "🎯 다트로 정했어요" : "그어만이 골라봤어요"}</div>
-        <div style={{ fontSize: 96, marginTop: 16, lineHeight: 1.1, display: "flex" }}>우리 여기서 만나요?</div>
+        <div style={{ fontSize: 40, color: "#17191d", display: "flex" }}>{s.viaDart ? "🎯 다트로 뽑았어요" : "그어만 추천"}</div>
+        <div style={{ fontSize: 96, marginTop: 16, lineHeight: 1.1, display: "flex" }}>우리 여기서 볼까?</div>
         <div style={{ fontSize: 40, marginTop: 24, color: "#5f656e", display: "flex" }}>{s.query.s.join(" · ")} 출발</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 36, marginTop: 80 }}>
           {items.map((it, i) => (

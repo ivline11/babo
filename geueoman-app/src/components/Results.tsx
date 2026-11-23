@@ -72,7 +72,7 @@ export function Results({ search }: { search: string }) {
     try {
       const r = await post("fast");
       const d = await r.json();
-      if (!r.ok) return setError(d.error ?? "추천하지 못했어요");
+      if (!r.ok) return setError(d.error ?? "추천을 못 불러왔어요");
       setData(d);
       track("recommend", { n: form.origins.length, vibe: form.vibe, when: form.when });
     } catch {
@@ -110,7 +110,7 @@ export function Results({ search }: { search: string }) {
       .filter(Boolean);
     const out = await createShareLink({ queryId: data.queryId, ids, viaDart });
     if ("error" in out) return setToast(out.error);
-    setSheet({ url: out.url, title: "우리 여기서 만나요?", description: `${data.origins.join(" · ")} → ${labels.join(", ")}`, origins: data.origins, vibe: form.vibe });
+    setSheet({ url: out.url, title: "우리 여기서 볼까?", description: `${data.origins.join(" · ")} → ${labels.join(", ")}`, origins: data.origins, vibe: form.vibe });
   };
 
 
@@ -204,14 +204,13 @@ export function Results({ search }: { search: string }) {
           <section aria-labelledby="origin-picks" className="space-y-3 pt-3">
             <div className="px-1">
               <h2 id="origin-picks" className="text-[15px] font-extrabold">각자 출발점</h2>
-              <p className="text-xs text-muted-foreground">중간 말고, 한 명이 상대 쪽으로 가는 경우</p>
             </div>
             {data.originPicks.map((r) => card(r))}
           </section>
         )}
         {excluded && excluded.length > 0 && data && (
           <p className="text-center text-xs text-muted-foreground">
-            가본 곳 {excluded.length}곳은 빼고 추천했어요 ·{" "}
+            가본 곳 {excluded.length}곳은 뺐어요 ·{" "}
             <button
               type="button"
               className="underline underline-offset-2"
@@ -220,7 +219,7 @@ export function Results({ search }: { search: string }) {
                 setExcluded([]);
               }}
             >
-              다시 포함
+              다시 넣기
             </button>
           </p>
         )}
@@ -239,7 +238,7 @@ export function Results({ search }: { search: string }) {
         )}
         {data && data.recommendations.length > 0 && (
           <p className="pt-1 text-center text-[11px] text-muted-foreground">
-            이동 시간은 지하철 기준 추정 · 혼잡도 {data.crowdSource === "live" ? "서울시 실시간 도시데이터" : "추정"}
+            지하철 기준 예상 시간 · 혼잡도 {data.crowdSource === "live" ? "서울시 실시간 데이터" : "추정"}
           </p>
         )}
       </main>

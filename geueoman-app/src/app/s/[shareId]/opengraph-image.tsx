@@ -7,7 +7,7 @@ import { shownMinutes } from "@/engine/minutes";
 export const runtime = "nodejs";
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "우리 여기서 만나요?";
+export const alt = "우리 여기서 볼까?";
 
 export default async function Image({ params }: { params: Promise<{ shareId: string }> }) {
   const s = await getShare((await params).shareId);
@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: Promise<{ shareId: str
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f1f2f4", padding: "56px 64px", fontFamily: "Pretendard", color: "#17191d" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 56, fontWeight: 800 }}>우리 여기서 만나요?</div>
+          <div style={{ fontSize: 56, fontWeight: 800 }}>우리 여기서 볼까?</div>
           <div style={{ fontSize: 34, fontWeight: 800, display: "flex" }}>
   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 18, height: 18, borderRadius: 9, border: "4px solid #17191d", background: "#fff", display: "flex" }} />

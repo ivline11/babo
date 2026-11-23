@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { MapItemLink, MeetMapView } from "@/components/MeetMapView";
 import { meetMapService, type MeetRange } from "@/services/meetmap";
 
-export const metadata: Metadata = { title: "만남 지도", description: "어느 동네 사람들이 어디서 만나는지 모아봤어요." };
+export const metadata: Metadata = { title: "만남 지도", description: "동네별로 어디서 많이 만나는지 모았어요" };
 export const revalidate = 300;
 
 const RANGES: { v: MeetRange; t: string }[] = [
@@ -56,9 +56,9 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         {!data.topPlaces.length ? (
           <div className="rounded-2xl bg-muted p-6 text-center">
             <p className="text-3xl">🗺️</p>
-            <p className="mt-2 font-semibold">{data.available ? `${rangeLabel}엔 아직 모인 만남이 적어요` : "만남 지도를 준비하고 있어요"}</p>
-            <p className="mt-1 text-sm text-muted-foreground">공유된 약속이 같은 동네에서 3번 이상 모이면 보여요</p>
-            <Link href="/" className="mt-4 inline-block rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">장소 추천받기</Link>
+            <p className="mt-2 font-semibold">{data.available ? `${rangeLabel}엔 아직 기록이 적어요` : "아직 준비 중이에요"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">같은 동네에서 3번 넘게 공유되면 여기 떠요</p>
+            <Link href="/" className="mt-4 inline-block rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">만날 곳 찾기</Link>
           </div>
         ) : (
           <>
@@ -72,7 +72,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
                       <p className="truncate font-bold">{p.label}</p>
                       <p className="text-xs text-muted-foreground">{p.district} · {p.count}번</p>
                     </div>
-                    <MapItemLink href={`/place/${p.hotspotId}`} id={p.hotspotId}>여기로 추천받기</MapItemLink>
+                    <MapItemLink href={`/place/${p.hotspotId}`} id={p.hotspotId}>자세히</MapItemLink>
                   </li>
                 ))}
               </ol>
@@ -92,7 +92,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
             )}
           </>
         )}
-        <p className="text-center text-[11px] text-muted-foreground">공유된 결과를 구·시 단위로만 모아요. 개인 위치는 저장하지 않아요.</p>
+        <p className="text-center text-[11px] text-muted-foreground">공유된 결과를 구·시 단위로만 모아요. 개인 위치는 저장 안 해요.</p>
       </main>
     </div>
   );

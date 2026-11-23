@@ -213,7 +213,7 @@ export function StationInput({
           </ul>
         </div>
       )}
-      {invalid && <p className="mt-1 pl-1 text-xs font-medium text-destructive">이 역을 찾을 수 없어요. 목록에서 골라 주세요</p>}
+      {invalid && <p className="mt-1 pl-1 text-xs font-medium text-destructive">없는 역이에요. 목록에서 골라 주세요</p>}
     </div>
   );
 }

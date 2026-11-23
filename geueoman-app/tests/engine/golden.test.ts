@@ -49,6 +49,6 @@ describe("golden set (checklist R)", () => {
     for (const bad of ["의왕", "당정"]) expect(labels("g06")).not.toContain(bad);
   });
   it("generated places never claim a judgement like 데이트하기 좋아요", () => {
-    for (const { recs } of results) for (const r of recs.filter((x) => x.hotspot.auto)) expect(r.reasons.join(" ")).not.toMatch(/좋아요|많은 곳/);
+    for (const { recs } of results) for (const r of recs.filter((x) => x.hotspot.auto)) expect(r.reasons.join(" ")).not.toMatch(/좋아요|많아요|있어요/);
   });
 });

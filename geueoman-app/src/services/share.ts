@@ -65,7 +65,7 @@ function statelessId(queryId: string, ids: string[], viaDart: boolean) {
 
 export async function createShare(input: { queryId: string; hotspotIds: string[]; viaDart: boolean; anonId?: string; clientHash?: string }) {
   const sq = decodeQuery(input.queryId);
-  if (!sq) return { error: "추천 결과가 만료됐어요. 다시 추천받아 주세요" } as const;
+  if (!sq) return { error: "결과가 오래됐어요. 다시 찾아 주세요" } as const;
   const ids = [...new Set(input.hotspotIds)].filter((id) => hotspotById.has(id)).slice(0, 3);
   if (!ids.length) return { error: "공유할 장소를 골라 주세요" } as const;
 

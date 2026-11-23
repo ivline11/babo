@@ -12,7 +12,7 @@ export async function createShareLink(input: { queryId: string; ids: string[]; v
       body: JSON.stringify({ queryId: input.queryId, selectedHotspotIds: input.ids, viaDart: input.viaDart, anonId: anonId() }),
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.url) return { error: d.error ?? "공유 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요" };
+    if (!r.ok || !d.url) return { error: d.error ?? "링크를 못 만들었어요. 조금 있다 다시 해 주세요" };
     track("share_create", { n: input.ids.length, dart: input.viaDart });
     return { url: d.url };
   } catch {

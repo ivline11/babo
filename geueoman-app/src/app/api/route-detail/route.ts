@@ -9,7 +9,7 @@ const Q = z.object({ hotspotId: z.string().max(60), origins: z.string().max(300)
 
 export async function GET(req: Request) {
   const p = Q.safeParse(Object.fromEntries(new URL(req.url).searchParams));
-  if (!p.success) return bad("입력값을 확인해 주세요");
+  if (!p.success) return bad("입력한 내용을 다시 확인해 주세요");
   const h = hotspotById.get(p.data.hotspotId);
   if (!h) return bad("장소를 찾을 수 없어요", 404);
   const origins = p.data.origins.split(",").slice(0, 8).map((o) => resolveStationName(getGraph(), o.replace(/ 근처$/, "")));

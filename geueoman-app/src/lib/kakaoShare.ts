@@ -31,7 +31,7 @@ function load(): Promise<any> {
   });
 }
 
-/** KakaoTalk share card: result link + "나도 추천받기" back to the main screen (§4.4, viral loop). */
+/** KakaoTalk share card: result link + "우리도 찾아보기" back to the main screen (§4.4, viral loop). */
 export async function shareToKakao(input: { url: string; ctaUrl: string; title: string; description: string; imageUrl: string }) {
   const Kakao = await load();
   Kakao.Share.sendDefault({
@@ -46,7 +46,7 @@ export async function shareToKakao(input: { url: string; ctaUrl: string; title: 
     },
     buttons: [
       { title: "결과 보기", link: { mobileWebUrl: input.url, webUrl: input.url } },
-      { title: "나도 추천받기", link: { mobileWebUrl: input.ctaUrl, webUrl: input.ctaUrl } },
+      { title: "우리도 찾아보기", link: { mobileWebUrl: input.ctaUrl, webUrl: input.ctaUrl } },
     ],
   });
 }

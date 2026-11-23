@@ -17,7 +17,7 @@ describe("각자 출발점 (origin picks)", () => {
     for (const r of originPicks) {
       const own = r.travel.find((t) => t.originLabel === r.originSpot!.originLabel)!;
       expect(own.minutes).toBe(0);
-      expect(r.reasons[0]).toBe(`${r.originSpot!.originLabel} 쪽은 이동 없음`);
+      expect(r.reasons[0]).toBe(`${r.originSpot!.originLabel}에서 바로`);
     }
   });
 

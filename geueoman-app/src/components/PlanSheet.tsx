@@ -111,7 +111,7 @@ export function PlanSheet({
           {!plan && !err && <PlanSkeleton />}
           {(err || (plan && plan.source === "none" && !plan.events.length)) && (
             <div className="rounded-2xl bg-muted p-4 text-sm">
-              <p>주변 장소 정보를 지금 불러올 수 없어요.</p>
+              <p>주변 가게를 못 불러왔어요</p>
               <a
                 href={`https://map.kakao.com/?q=${encodeURIComponent(rec.hotspot.stations[0] + "역 맛집")}`}
                 target="_blank"
@@ -165,7 +165,7 @@ export function PlanSheet({
               ))}
             </ol>
           )}
-          {plan && plan.source !== "none" && <p className="mt-2 text-right text-[11px] text-muted-foreground">장소 정보 카카오 · 총 걷기 {plan.totalWalkMin}분</p>}
+          {plan && plan.source !== "none" && <p className="mt-2 text-right text-[11px] text-muted-foreground">장소 정보 카카오맵 · 다 합쳐 {plan.totalWalkMin}분 걸어요</p>}
 
           {plan && plan.events.length > 0 && (
             <section className="mt-6">
@@ -214,7 +214,7 @@ export function PlanSheet({
                       </span>
                     </div>
                     {routeMode === "subway" && r.route && Number.isFinite(r.minutes) && Math.abs(r.route.totalMin - shownMinutes(r.minutes)) > 5 && (
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">역까지 걷기·환승 포함 실제 경로 {r.route.totalMin}분 (ODsay)</p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">역까지 걷는 시간·환승 포함 {r.route.totalMin}분 (ODsay)</p>
                     )}
                     {(() => {
                       const lt = rec.lastTrains?.find((x) => x.originLabel.replace(/ 근처$/, "") === r.origin);
@@ -223,12 +223,12 @@ export function PlanSheet({
                       return (
                         <p className="mt-1 text-[12px] font-medium">
                           🌙 막차 {lt.approx ? "약 " : ""}{hhmm} · {lt.line}{lt.approx ? "" : ` ${lt.dest}행`}
-                          {lt.transfers > 0 && <span className="ml-1 text-[11px] font-normal text-muted-foreground">환승이 있어 더 일찍 나서야 할 수 있어요</span>}
+                          {lt.transfers > 0 && <span className="ml-1 text-[11px] font-normal text-muted-foreground">환승이 있어서 좀 더 일찍 나와야 해요</span>}
                         </p>
                       );
                     })()}
                     {routeMode === "all" && r.route && Number.isFinite(r.minutes) && (
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">카드의 지하철 기준 약 {shownMinutes(r.minutes)}분 · 걷기 포함 실제 경로 (ODsay)</p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">카드엔 지하철만 약 {shownMinutes(r.minutes)}분, 여긴 걷는 시간까지 넣은 경로 (ODsay)</p>
                     )}
                     {r.route && (
                       <p className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">

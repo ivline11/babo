@@ -194,7 +194,7 @@ export function MainForm({ search }: { search: string }) {
           className="h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground active:scale-[.99] disabled:opacity-30"
           disabled={!filled.length}
         >
-          장소 추천
+          만날 곳 찾기
         </button>
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
           <Link href="/privacy" className="underline-offset-2 hover:underline">개인정보 안내</Link>
@@ -259,7 +259,7 @@ function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormState>) => 
           aria-expanded={open}
           className="flex items-center gap-1 pl-0.5 text-[13px] font-medium text-muted-foreground"
         >
-          <CalendarClock className="size-3.5" /> 시간 세부 설정
+          <CalendarClock className="size-3.5" /> 날짜·시간 직접 고르기
           <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
         </button>
         {open && (

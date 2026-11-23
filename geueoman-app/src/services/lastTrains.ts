@@ -34,7 +34,7 @@ export function withLastTrains(recs: Recommendation[], q: Query, target: Target)
       .filter((x): x is NonNullable<typeof x> => !!x);
     if (!lastTrains.length) return r;
     const earliest = lastTrains.reduce((a, b) => (b.time < a.time ? b : a));
-    const reason = `막차 빠른 사람: ${earliest.originLabel} ${earliest.time.replace(/^(2[4-9])/, (h) => String(Number(h) - 24).padStart(2, "0"))}`;
+    const reason = `${earliest.originLabel} 막차 ${earliest.time.replace(/^(2[4-9])/, (h) => String(Number(h) - 24).padStart(2, "0"))}`;
     return { ...r, lastTrains, reasons: [reason, ...r.reasons].slice(0, 2) };
   });
 }

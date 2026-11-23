@@ -8,7 +8,7 @@ export const OriginSchema = z.union([
 ]);
 
 export const QuerySchema = z.object({
-  origins: z.array(OriginSchema).min(1, "출발역을 입력해 주세요").max(8, "출발은 8곳까지 돼요"),
+  origins: z.array(OriginSchema).min(1, "출발역을 입력해 주세요").max(8, "출발역은 8개까지 넣을 수 있어요"),
   when: z.string().max(20).optional().transform((w) => normalizeWhen(w)),
   at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
   vibe: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]).default("any"),
@@ -65,5 +65,5 @@ export function decodeQuery(id: string): StoredQuery | null {
 }
 
 export function zodMessage(err: z.ZodError): string {
-  return err.issues[0]?.message && !err.issues[0].message.startsWith("Invalid") ? err.issues[0].message : "입력값을 확인해 주세요";
+  return err.issues[0]?.message && !err.issues[0].message.startsWith("Invalid") ? err.issues[0].message : "입력한 내용을 다시 확인해 주세요";
 }

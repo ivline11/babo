@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const h = hotspotById.get(decodeURIComponent((await params).id));
   if (!h) return {};
   const title = `${h.label}에서 만나기`;
-  const description = `${h.district} ${h.stations[0]}역 · ${h.vibes.map((v) => VIBE_LABEL[v]).join(", ")}. 친구들 출발역을 넣으면 ${h.label}까지 각자 몇 분인지 바로 보여줘요.`;
+  const description = `${h.district} ${h.stations[0]}역 · ${h.vibes.map((v) => VIBE_LABEL[v]).join(", ")}. 친구들 출발역만 넣으면 ${h.label}까지 각자 몇 분인지 바로 나와요`;
   return { title, description, openGraph: { title, description }, alternates: { canonical: `/place/${h.id}` } };
 }
 
@@ -48,7 +48,7 @@ export default async function PlacePage({ params }: Props) {
         ))}
       </div>
       <p className="mt-6 text-[15px] leading-relaxed text-foreground/80">
-        친구들 출발역을 넣으면 {h.label}까지 각자 몇 분 걸리는지, 지금 붐비는지, 근처에서 뭘 하면 좋을지 한 번에 보여줘요.
+        친구들 출발역만 넣으면 {h.label}까지 각자 몇 분인지, 지금 붐비는지, 가서 뭐 할지 바로 나와요.
       </p>
       {alts.length > 0 && (
         <section className="mt-8">
@@ -64,7 +64,7 @@ export default async function PlacePage({ params }: Props) {
       )}
       <div className="fixed inset-x-0 bottom-0 mx-auto w-full max-w-md bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Link href={`/?o=${encodeURIComponent(h.stations[0])}&add=1&from=place`} className="grid h-14 place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground">
-          여기 기준으로 추천받기
+          이 역에서 출발하기
         </Link>
       </div>
     </div>

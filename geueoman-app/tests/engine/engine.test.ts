@@ -535,7 +535,7 @@ describe("age matters (stage 20)", () => {
       ids.map((id) => [id, { level: 2, label: "보통", source: "live", ageRates: { "10": 5, "20": 38, "30": 20, "40+": 37 } } as CrowdInfo]),
     );
     const recs = recommend(ctx({ liveCrowd: live }), query).recommendations;
-    expect(recs.some((r) => r.reasons.some((x) => x.includes("20대 비율 높은 곳 (38%)")))).toBe(true);
+    expect(recs.some((r) => r.reasons.some((x) => x.includes("지금 20대가 많아요 (38%)")))).toBe(true);
   });
 });
 
