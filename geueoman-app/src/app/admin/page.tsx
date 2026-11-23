@@ -4,6 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
 import { computeMetrics, type Row } from "@/lib/metrics";
 import { db } from "@/lib/supabase";
+import { usageToday } from "@/adapters/budget";
 
 export const metadata: Metadata = { title: "지표", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const since = new Date(Date.now() - days * 864e5).toISOString();
   const { data } = await client.from("analytics").select("anon_id,event,created_at").gte("created_at", since).limit(200000);
   const m = computeMetrics((data ?? []) as Row[]);
+  const usage = await usageToday();
 
   const cards: [string, string, string][] = [
     ["방문자", String(m.users), "view 기준 기기 수"],
@@ -49,6 +51,23 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           </div>
         ))}
       </div>
+      <h2 className="mt-6 mb-2 text-sm font-bold">오늘 외부 API 호출 (상한 넘으면 추정값으로 전환)</h2>
+      <ul className="space-y-1.5 text-sm">
+        {usage.map((u) => {
+          const pct = Math.round((u.count / u.cap) * 100);
+          return (
+            <li key={u.api} className="flex items-center gap-2">
+              <span className="w-14 font-semibold">{u.api}</span>
+              <span className="relative h-2 flex-1 rounded-full bg-muted">
+                <span className={`absolute inset-y-0 left-0 rounded-full ${pct >= 80 ? "bg-destructive" : "bg-foreground"}`} style={{ width: `${Math.min(100, pct)}%` }} />
+              </span>
+              <span className={`w-28 text-right tabular-nums ${pct >= 80 ? "font-bold text-destructive" : ""}`}>
+                {u.count.toLocaleString()} / {u.cap.toLocaleString()}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
       <h2 className="mt-6 mb-2 text-sm font-bold">이벤트 수</h2>
       <table className="w-full text-sm">
         <tbody>

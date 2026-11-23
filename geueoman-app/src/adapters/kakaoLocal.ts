@@ -4,6 +4,7 @@ import type { PlacePoint } from "@/engine";
 import { env } from "@/lib/env";
 import { cached, HOUR } from "./cache";
 import { getJson } from "./http";
+import { allowCalls } from "./budget";
 
 const Doc = z.object({
   id: z.string(),
@@ -36,6 +37,7 @@ export async function categorySearch(code: string, lat: number, lng: number, rad
   return cached(key, 12 * HOUR, async () => {
     const u = new URL(`${BASE}/search/category.json`);
     Object.entries({ category_group_code: code, x: String(lng), y: String(lat), radius: String(radius), sort: "accuracy", size: "15" }).forEach(([k, v]) => u.searchParams.set(k, v));
+    if (!(await allowCalls("kakao"))) throw new Error("budget"); // not cached; caller falls back
     const r = await getJson("kakao-category", u.toString(), SearchResp, { headers: headers() });
     return r.documents.map(toPoint);
   }).catch(() => []);
@@ -54,6 +56,7 @@ export async function keywordSearch(query: string, opts: { lat?: number; lng?: n
       if (opts.radius) u.searchParams.set("radius", String(opts.radius));
     }
     if (opts.category) u.searchParams.set("category_group_code", opts.category);
+    if (!(await allowCalls("kakao"))) throw new Error("budget"); // not cached; caller falls back
     const r = await getJson("kakao-keyword", u.toString(), SearchResp, { headers: headers() });
     return r.documents.map(toPoint);
   }).catch(() => []);
@@ -72,6 +75,7 @@ export async function coordToDistrict(lat: number, lng: number): Promise<string 
   if (!kakaoEnabled()) return null;
   const u = `${BASE}/geo/coord2address.json?x=${lng}&y=${lat}`;
   try {
+    if (!(await allowCalls("kakao"))) throw new Error("budget"); // not cached; caller falls back
     const r = await getJson("kakao-coord2address", u, AddrResp, { headers: headers() });
     return r.documents[0]?.address?.region_2depth_name.split(" ")[0] ?? null;
   } catch {

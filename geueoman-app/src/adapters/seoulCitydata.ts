@@ -4,6 +4,7 @@ import { CROWD_FROM_LABEL, type CrowdInfo } from "@/engine";
 import { env } from "@/lib/env";
 import { cached, MIN } from "./cache";
 import { getJson } from "./http";
+import { allowCalls } from "./budget";
 
 /**
  * Seoul real-time city data, population service (§6.3). One place per call.
@@ -55,6 +56,7 @@ export async function fetchCrowd(placeName: string, timeoutMs = 2500): Promise<C
 export async function fetchCrowdMany(places: { id: string; name: string }[], capMs = 2500): Promise<Record<string, CrowdInfo>> {
   const out: Record<string, CrowdInfo> = {};
   if (!seoulEnabled() || !places.length) return out;
+  if (!(await allowCalls("seoul", places.length))) return out; // over budget → estimates
   const all = Promise.all(
     places.map(async (p) => {
       const c = await fetchCrowd(p.name, capMs);

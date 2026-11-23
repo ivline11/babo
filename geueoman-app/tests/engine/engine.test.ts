@@ -568,3 +568,35 @@ describe("rainy plan (stage 26)", () => {
     expect(wet.some((s) => s.type === "category" && s.code === "CT1")).toBe(true);
   });
 });
+
+describe("last train home (stage 19)", () => {
+  it("first leg: line and next station toward home, with transfers", async () => {
+    const { firstLeg } = await import("@/engine/graph");
+    expect(firstLeg(graph, "신촌", "홍대입구")).toMatchObject({ line: "2호선", next: "홍대입구", transfers: 0 });
+    const leg = firstLeg(graph, "신촌", "노원")!;
+    expect(leg.line).toBe("2호선");
+    expect(leg.transfers).toBeGreaterThan(0);
+  });
+  it("picks the direction whose terminal lies beyond the next station; weekday vs holiday tables", async () => {
+    const { lastTrainHome, weekTag } = await import("@/lib/lastTrain");
+    const { LINE_STATIONS } = await import("@/lib/lines");
+    const data = {
+      잠실: { "2호선": { "1": { "1": { time: "24:10", dest: "성수" }, "2": { time: "23:50", dest: "사당" } }, "3": { "1": { time: "23:40", dest: "성수" }, "2": { time: "23:20", dest: "사당" } } } },
+    };
+    // 잠실 → 강변 is toward 성수 in route order.
+    const wk = lastTrainHome(graph, LINE_STATIONS, data, "잠실", "강변", { hour: 21, weekday: 3 });
+    expect(wk).toMatchObject({ line: "2호선", time: "24:10", dest: "성수", approx: false });
+    const hol = lastTrainHome(graph, LINE_STATIONS, data, "잠실", "강변", { hour: 21, weekday: 3, holiday: true });
+    expect(hol?.time).toBe("23:40");
+    expect(weekTag({ hour: 21, weekday: 6 })).toBe("2");
+    expect(lastTrainHome(graph, LINE_STATIONS, {}, "잠실", "강변", { hour: 21, weekday: 3 })).toBeNull();
+  });
+});
+
+describe("share ids", () => {
+  it("an 8-char id starting with x is a stored share, not a stateless link", async () => {
+    const mod = await import("@/services/share");
+    // getShare on a stored-looking id must not try to base64-decode it (returns null only because there is no DB in tests)
+    await expect(mod.getShare("x4ua8rse")).resolves.toBeNull();
+  });
+});

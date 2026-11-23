@@ -12,6 +12,7 @@ import {
 } from "@/engine";
 import { fetchCrowdMany } from "@/adapters/seoulCitydata";
 import { forecastAt, type Weather } from "@/adapters/weather";
+import { withLastTrains } from "./lastTrains";
 import { HOLIDAYS } from "@/lib/holidays";
 import { getGraph, hotspotById, hotspots, kstClock, stationByName, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
@@ -89,7 +90,7 @@ export async function recommendService(q: Query): Promise<RecommendResult> {
     ranked = scoreAll({ ...ctx, liveCrowd: live, rainy: !!weather?.rainy }, q);
     if (Object.keys(live).length) crowdSource = "live";
   }
-  const recommendations = finalize(ranked, q, await eventCounts(ranked.slice(0, 15).map((r) => r.hotspot.id), target.date));
+  const recommendations = withLastTrains(finalize(ranked, q, await eventCounts(ranked.slice(0, 15).map((r) => r.hotspot.id), target.date)), q, target);
   const stored = toStoredQuery(q);
   return {
     recommendations,

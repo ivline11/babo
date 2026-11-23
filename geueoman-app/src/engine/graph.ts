@@ -139,3 +139,47 @@ export function nearestStations(stations: Station[], lat: number, lng: number, k
     .slice(0, k)
     .map((s) => ({ ...s, cost: walkMinutes(s.meters) }));
 }
+
+/**
+ * First leg of the fastest path from `from` to `to`: the line you board, the next station on it,
+ * and whether the trip needs a transfer. Null when unreachable or the same station.
+ */
+export function firstLeg(graph: Graph, from: string, to: string): { line: string; next: string; transfers: number } | null {
+  if (from === to) return null;
+  const dist = new Map<string, number>();
+  const prev = new Map<string, string>();
+  const heap = new Heap();
+  for (const l of graph.lines.get(from) ?? []) {
+    dist.set(`${from}|${l}`, 0);
+    heap.push(0, `${from}|${l}`);
+  }
+  while (heap.size) {
+    const [d, u] = heap.pop();
+    if (d > (dist.get(u) ?? Infinity)) continue;
+    for (const [v, w] of graph.adj.get(u) ?? []) {
+      const nd = d + w;
+      if (nd < (dist.get(v) ?? Infinity)) {
+        dist.set(v, nd);
+        prev.set(v, u);
+        heap.push(nd, v);
+      }
+    }
+  }
+  let end: string | null = null;
+  for (const l of graph.lines.get(to) ?? []) {
+    const k = `${to}|${l}`;
+    if (dist.has(k) && (end === null || dist.get(k)! < dist.get(end)!)) end = k;
+  }
+  if (!end) return null;
+  const path: string[] = [];
+  for (let cur: string | undefined = end; cur; cur = prev.get(cur)) path.unshift(cur);
+  // Skip leading same-station transfers (the start node may sit on the "wrong" line).
+  let i = 0;
+  while (i + 1 < path.length && path[i].split("|")[0] === path[i + 1].split("|")[0]) i++;
+  if (i + 1 >= path.length) return null;
+  const [, line] = path[i].split("|");
+  const [next] = path[i + 1].split("|");
+  let transfers = 0;
+  for (let j = i + 1; j < path.length; j++) if (path[j].split("|")[0] === path[j - 1].split("|")[0]) transfers++;
+  return { line, next, transfers };
+}

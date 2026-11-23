@@ -215,6 +215,17 @@ export function PlanSheet({
                     {routeMode === "subway" && r.route && Number.isFinite(r.minutes) && Math.abs(r.route.totalMin - r.minutes) > 5 && (
                       <p className="mt-0.5 text-[11px] text-muted-foreground">역까지 걷기·환승 포함 실제 경로 {r.route.totalMin}분 (ODsay)</p>
                     )}
+                    {(() => {
+                      const lt = rec.lastTrains?.find((x) => x.originLabel.replace(/ 근처$/, "") === r.origin);
+                      if (!lt) return null;
+                      const hhmm = lt.time.replace(/^(2[4-9])/, (h) => String(Number(h) - 24).padStart(2, "0"));
+                      return (
+                        <p className="mt-1 text-[12px] font-medium">
+                          🌙 막차 {hhmm} · {lt.line} {lt.dest}행{lt.approx ? " (방향 추정)" : ""}
+                          {lt.transfers > 0 && <span className="ml-1 text-[11px] font-normal text-muted-foreground">환승이 있어 더 일찍 나서야 할 수 있어요</span>}
+                        </p>
+                      );
+                    })()}
                     {routeMode === "all" && r.route && Number.isFinite(r.minutes) && (
                       <p className="mt-0.5 text-[11px] text-muted-foreground">카드의 지하철 기준 {r.minutes}분 · 걷기 포함 실제 경로 (ODsay)</p>
                     )}

@@ -7,7 +7,9 @@ import { decodeQuery, type StoredQuery } from "@/lib/schemas";
 import { fromStoredQuery, scoreForHotspots } from "./recommend";
 import { planService } from "./plan";
 
-const newId = customAlphabet("23456789abcdefghjkmnpqrstuvwxyz", 8);
+// No "x": stateless fallback ids start with "x" (and are much longer).
+const newId = customAlphabet("23456789abcdefghjkmnpqrstuvwyz", 8);
+const isStateless = (id: string) => id.startsWith("x") && id.length > 8;
 
 export type ShareStop = { label: string; name: string; lat: number; lng: number; url: string };
 export type ShareItem = {
@@ -61,7 +63,7 @@ function statelessId(queryId: string, ids: string[], viaDart: boolean) {
   return "x" + Buffer.from(JSON.stringify({ q: queryId, h: ids, d: viaDart ? 1 : 0 }), "utf8").toString("base64url");
 }
 
-export async function createShare(input: { queryId: string; hotspotIds: string[]; viaDart: boolean; anonId?: string }) {
+export async function createShare(input: { queryId: string; hotspotIds: string[]; viaDart: boolean; anonId?: string; clientHash?: string }) {
   const sq = decodeQuery(input.queryId);
   if (!sq) return { error: "추천 결과가 만료됐어요. 다시 추천받아 주세요" } as const;
   const ids = [...new Set(input.hotspotIds)].filter((id) => hotspotById.has(id)).slice(0, 3);
@@ -74,28 +76,22 @@ export async function createShare(input: { queryId: string; hotspotIds: string[]
   const items = await buildItems(q, ids, true);
   const districts = [...new Set(sq.s.map((s) => stationByName.get(s)?.district).filter((d): d is string => !!d))];
   const id = newId();
-  const { error } = await client.from("shares").insert({
-    id,
-    anon_id: input.anonId ?? null,
-    query: sq,
-    origin_districts: districts,
-    items,
-    decided_hotspot: ids[0],
-    via_dart: input.viaDart,
-  });
+  const row = { id, anon_id: input.anonId ?? null, query: sq, origin_districts: districts, items, decided_hotspot: ids[0], via_dart: input.viaDart };
+  let { error } = await client.from("shares").insert({ ...row, client_hash: input.clientHash ?? null });
+  if (error && /client_hash/.test(error.message)) ({ error } = await client.from("shares").insert(row)); // migration 0002 not applied yet
   if (error) {
     console.error("[share] insert failed");
     return { shareId: statelessId(input.queryId, ids, input.viaDart) } as const;
   }
   // Meet Map: count a device's meet-up at a place at most once per week (re-sharing the same result doesn't inflate it).
-  if (districts.length && (await firstShareThisWeek(input.anonId, ids[0]))) {
+  if (districts.length && (await countsForMeetMap(input.clientHash, input.anonId, ids[0]))) {
     await client.rpc("add_meet_edges", { p_week: weekStart(), p_districts: districts, p_hotspot: ids[0], p_vibe: sq.v });
   }
   return { shareId: id } as const;
 }
 
 export async function getShare(id: string): Promise<ShareView | null> {
-  if (id.startsWith("x")) {
+  if (isStateless(id)) {
     try {
       const raw = JSON.parse(Buffer.from(id.slice(1), "base64url").toString("utf8")) as { q: string; h: string[]; d: number };
       const sq = decodeQuery(raw.q);
@@ -132,23 +128,38 @@ export async function reactionCounts(shareId: string): Promise<Record<string, nu
   return out;
 }
 
-async function firstShareThisWeek(anonId: string | undefined, hotspotId: string): Promise<boolean> {
+/**
+ * Count a share in the Meet Map only once per client per place per week, and never from a burst
+ * (≥ 5 shares from one client in 10 minutes). Client = server-side IP+UA hash; falls back to the device id
+ * when migration 0002 isn't applied. Fails closed.
+ */
+async function countsForMeetMap(clientHash: string | undefined, anonId: string | undefined, hotspotId: string): Promise<boolean> {
   const client = db();
-  // Fail closed: without a device id or a successful check, don't count.
-  if (!client || !anonId || anonId === "no-storage") return false;
-  const { count, error } = await client
+  if (!client) return false;
+  const byHash = !!clientHash;
+  const col = byHash ? "client_hash" : "anon_id";
+  const val = byHash ? clientHash! : anonId;
+  if (!val || val === "no-storage") return false;
+  const week = await client
     .from("shares")
     .select("id", { count: "exact", head: true })
-    .eq("anon_id", anonId)
+    .eq(col, val)
     .eq("decided_hotspot", hotspotId)
     .gte("created_at", `${weekStart()}T00:00:00+09:00`);
-  if (error || count == null) return false;
-  return count <= 1; // the share just inserted counts as 1
+  if (week.error && byHash) return countsForMeetMap(undefined, anonId, hotspotId); // column missing → device id
+  if (week.error || week.count == null || week.count > 1) return false;
+  const burst = await client
+    .from("shares")
+    .select("id", { count: "exact", head: true })
+    .eq(col, val)
+    .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString());
+  if (burst.error || burst.count == null || burst.count >= 5) return false;
+  return true;
 }
 
 export async function react(shareId: string, hotspotId: string, anonId: string) {
   const client = db();
-  if (!client || shareId.startsWith("x")) return null;
+  if (!client || isStateless(shareId)) return null;
   // Only places that are actually on this share can receive a reaction.
   const { data: share } = await client.from("shares").select("items").eq("id", shareId).maybeSingle();
   const allowed = new Set(((share?.items ?? []) as { hotspotId: string }[]).map((i) => i.hotspotId));

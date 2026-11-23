@@ -3,6 +3,7 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { cached, HOUR } from "./cache";
 import { getJson } from "./http";
+import { allowCalls } from "./budget";
 
 const SubPath = z.object({
   trafficType: z.number(), // 1 subway, 2 bus, 3 walk
@@ -35,6 +36,7 @@ export async function transitRoute(from: { lat: number; lng: number }, to: { lat
   if (!odsayEnabled()) return null;
   const key = `odsay:${mode}:${from.lat.toFixed(4)},${from.lng.toFixed(4)}>${to.lat.toFixed(4)},${to.lng.toFixed(4)}`;
   return cached(key, 6 * HOUR, async () => {
+    if (!(await allowCalls("odsay"))) throw new Error("budget"); // not cached; caller shows the graph estimate
     const base = env.odsayProxyUrl ?? "https://api.odsay.com/v1/api";
     const u = `${base}/searchPubTransPathT?SX=${from.lng}&SY=${from.lat}&EX=${to.lng}&EY=${to.lat}&OPT=0&SearchPathType=${mode === "all" ? 0 : 1}&apiKey=${encodeURIComponent(env.odsayKey!)}`;
     const r = await getJson("odsay", u, Resp, { timeoutMs: 4000, headers: { Referer: env.siteUrl } });

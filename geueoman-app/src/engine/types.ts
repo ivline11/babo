@@ -79,6 +79,8 @@ export type Recommendation = {
   tags: Tag[];
   sponsored?: SponsoredSlot;
   alternative?: { hotspotId: string; label: string; crowdLevel: number };
+  /** Evening/drink meetups: last train home per person (stage 19). */
+  lastTrains?: { originLabel: string; time: string; line: string; dest: string; transfers: number; approx: boolean }[];
 };
 
 /** Internal scored row (all candidates). */
