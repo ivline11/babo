@@ -5,6 +5,7 @@ import {
   EngineError,
   finalize,
   nearestStations,
+  originPicks,
   scoreAll,
   shownMinutes,
   type EngineContext,
@@ -25,6 +26,8 @@ import { listEvents } from "./events";
 export type DartOption = { hotspotId: string; label: string; worst: number };
 export type RecommendResult = {
   recommendations: Recommendation[];
+  /** "각자 출발점" cards under the main 3: meet at someone's own station (one person travels). */
+  originPicks: Recommendation[];
   /** Separate, clearly labelled ad card. Never inserted into or reordering the organic 3. */
   sponsored: Recommendation | null;
   queryId: string;
@@ -87,7 +90,8 @@ export async function recommendService(q: Query, phase: "fast" | "full" = "full"
   // Pass 1 (pure) picks who is worth asking about; events near those places then count in the score.
   const first = scoreAll(ctx, q);
   const eventCounts = countEvents(events, first.slice(0, 40).map((r) => r.hotspot.id), target.date);
-  let ranked = scoreAll({ ...ctx, eventCounts }, q);
+  let scoreCtx: EngineContext = { ...ctx, eventCounts };
+  let ranked = scoreAll(scoreCtx, q);
   let crowdSource: "live" | "estimate" = "estimate";
   let weather: Weather | null = null;
   if (phase === "full") {
@@ -99,15 +103,18 @@ export async function recommendService(q: Query, phase: "fast" | "full" = "full"
     ]);
     weather = w;
     if (Object.keys(live).length || weather?.rainy) {
-      ranked = scoreAll({ ...ctx, eventCounts, liveCrowd: live, rainy: !!weather?.rainy }, q);
+      scoreCtx = { ...ctx, eventCounts, liveCrowd: live, rainy: !!weather?.rainy };
+      ranked = scoreAll(scoreCtx, q);
       if (Object.keys(live).length) crowdSource = "live";
     }
   }
   const recommendations = withLastTrains(finalize(ranked, q, eventCounts), q, target);
+  const homes = withLastTrains(originPicks(scoreCtx, q, recommendations, eventCounts), q, target);
   return {
     phase,
     recommendations,
-    sponsored: sponsoredCard(slots, ranked, recommendations),
+    originPicks: homes,
+    sponsored: sponsoredCard(slots, ranked, [...recommendations, ...homes]),
     queryId: encodeQuery(toStoredQuery(q)),
     dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, worst: r.worst })),
     origins: recommendations[0]?.travel.map((t) => t.originLabel) ?? [],

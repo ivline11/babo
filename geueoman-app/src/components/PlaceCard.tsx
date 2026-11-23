@@ -37,7 +37,7 @@ export function PlaceCard({
         <button type="button" onClick={onOpen} className="min-w-0 flex-1 p-4 text-left" aria-label={`${rec.hotspot.label} 코스 보기`}>
           <div className="flex items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-foreground text-[17px] font-extrabold text-background">
-              {rec.sponsored ? <span className="text-[11px]">광고</span> : rec.rank}
+              {rec.sponsored ? <span className="text-[11px]">광고</span> : rec.originSpot ? <span className="text-[11px]">출발</span> : rec.rank}
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="truncate text-[19px] leading-tight font-extrabold">{rec.hotspot.label}</h3>

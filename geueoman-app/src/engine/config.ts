@@ -9,6 +9,8 @@ export const CONFIG = {
   gpsCandidateStations: 3,
   /** Hard cap: nobody travels longer than this unless fewer than 3 places remain. */
   maxTravelMin: 90,
+  /** "각자 출발점" cards shown under the main 3 (people > 2 → the ones with the shortest worst trip). */
+  maxOriginPicks: 2,
   /**
    * Ranking (checklist R4). Fairness is a gate, the destination decides the order.
    * Gate: worst ≤ best worst + slack and (max − min) ≤ range; widened once, then dropped, when fewer than 3 pass.

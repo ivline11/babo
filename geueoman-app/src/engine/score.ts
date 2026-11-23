@@ -147,10 +147,17 @@ export function destScore(h: Hotspot, q: Query, crowd: CrowdInfo | undefined, ev
 
 type Opts = { vibe: boolean; budget: boolean; cap: boolean; gate: "strict" | "wide" | "off" };
 
-/** Score every hotspot (lower = better), applying hard filters and the fairness gate with graceful relaxation. */
-export function scoreAll(ctx: EngineContext, query: Query): Scored[] {
-  // Teens: "술" is never a valid vibe (UI disables it too).
-  const q: Query = query.age === "10" && query.vibe === "drink" ? { ...query, vibe: "any" } : query;
+/** Teens: "술" is never a valid vibe (UI disables it too). */
+export function effectiveQuery(query: Query): Query {
+  return query.age === "10" && query.vibe === "drink" ? { ...query, vibe: "any" } : query;
+}
+
+/**
+ * Every reachable hotspot with travel, destination score and penalties, before any filter or gate
+ * (score is still 0). Teen drinking areas and excluded ids are already dropped.
+ */
+export function scoreRows(ctx: EngineContext, query: Query): { origins: ResolvedOrigin[]; rows: Scored[] } {
+  const q = effectiveQuery(query);
   const origins = resolveOrigins(ctx, q);
   const tables = origins.map((o) => dijkstra(ctx.graph, o.sources));
   const top = new Set(ctx.weeklyTop.slice(0, CONFIG.noveltyTopN));
@@ -185,6 +192,13 @@ export function scoreAll(ctx: EngineContext, query: Query): Scored[] {
     const penalty = time.penalty + rain + teenLate;
     rows.push({ hotspot: h, travel, worst, range, spread: stddev(mins), mean, dest, fit: dest, novelty, crowd, penalty, score: 0, vibeMatch, timePenalty: time.penalty, closed: time.closed, liveAgeShare });
   }
+  return { origins, rows };
+}
+
+/** Score every hotspot (lower = better), applying hard filters and the fairness gate with graceful relaxation. */
+export function scoreAll(ctx: EngineContext, query: Query): Scored[] {
+  const q = effectiveQuery(query);
+  const { rows } = scoreRows(ctx, q);
 
   const lvl = budgetLevel(q.budget);
   const base = (r: Scored, o: Opts) =>

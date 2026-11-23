@@ -14,7 +14,7 @@ import { PlanSheet } from "./PlanSheet";
 import { createShareLink, ShareBar, ShareSheet, type ShareSheetData } from "./ShareBar";
 
 type Weather = { tempC: number | null; pop: number | null; sky: string | null; precip: string | null; rainy: boolean; source: string };
-type Resp = { recommendations: Recommendation[]; sponsored: Recommendation | null; target: Target; weather: Weather | null; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
+type Resp = { recommendations: Recommendation[]; originPicks?: Recommendation[]; sponsored: Recommendation | null; target: Target; weather: Weather | null; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
 
 /**
  * Full result over the fast one. Untouched → take it whole (live crowd may reorder). Touched → keep the cards
@@ -106,7 +106,7 @@ export function Results({ search }: { search: string }) {
   const doShare = async (ids: string[], viaDart: boolean) => {
     if (!data) return;
     const labels = ids
-      .map((id) => data.recommendations.find((r) => r.hotspot.id === id)?.hotspot.label ?? data.dartPool.find((d) => d.hotspotId === id)?.label)
+      .map((id) => [...data.recommendations, ...(data.originPicks ?? [])].find((r) => r.hotspot.id === id)?.hotspot.label ?? data.dartPool.find((d) => d.hotspotId === id)?.label)
       .filter(Boolean);
     const out = await createShareLink({ queryId: data.queryId, ids, viaDart });
     if ("error" in out) return setToast(out.error);
@@ -114,6 +114,28 @@ export function Results({ search }: { search: string }) {
   };
 
 
+
+  const card = (r: Recommendation) => (
+    <PlaceCard
+      key={r.hotspot.id}
+      rec={r}
+      selected={selected.includes(r.hotspot.id)}
+      onSelect={() => {
+        track("select", { hotspot: r.hotspot.id });
+        setSelected((s) => (s.includes(r.hotspot.id) ? s.filter((x) => x !== r.hotspot.id) : [...s, r.hotspot.id]));
+      }}
+      onOpen={() => {
+        track("card_open", { hotspot: r.hotspot.id, rank: r.rank });
+        setOpen(r);
+      }}
+      onVisited={() => {
+        track("select", { hotspot: r.hotspot.id, visited: true });
+        visited.add(r.hotspot.id);
+        setSelected((s) => s.filter((x) => x !== r.hotspot.id));
+        setExcluded(visited.list());
+      }}
+    />
+  );
 
   const whenText = form.when === "now" ? "지금" : data?.target ? formatTarget(data.target) : "";
   const budgetText = form.budget === "any" ? "" : ["", "2만 이하", "2~5만", "5~10만", "10~20만", "20만 이상"][form.budget];
@@ -177,27 +199,16 @@ export function Results({ search }: { search: string }) {
             <Link href={`/?${formToParams({ ...form, vibe: "any", budget: "any" })}`} className="mt-3 inline-block text-sm underline">조건 풀고 다시 보기</Link>
           </div>
         )}
-        {data?.recommendations.map((r) => (
-          <PlaceCard
-            key={r.hotspot.id}
-            rec={r}
-            selected={selected.includes(r.hotspot.id)}
-            onSelect={() => {
-              track("select", { hotspot: r.hotspot.id });
-              setSelected((s) => (s.includes(r.hotspot.id) ? s.filter((x) => x !== r.hotspot.id) : [...s, r.hotspot.id]));
-            }}
-            onOpen={() => {
-              track("card_open", { hotspot: r.hotspot.id, rank: r.rank });
-              setOpen(r);
-            }}
-            onVisited={() => {
-              track("select", { hotspot: r.hotspot.id, visited: true });
-              visited.add(r.hotspot.id);
-              setSelected((s) => s.filter((x) => x !== r.hotspot.id));
-              setExcluded(visited.list());
-            }}
-          />
-        ))}
+        {data?.recommendations.map((r) => card(r))}
+        {data?.originPicks && data.originPicks.length > 0 && (
+          <section aria-labelledby="origin-picks" className="space-y-3 pt-3">
+            <div className="px-1">
+              <h2 id="origin-picks" className="text-[15px] font-extrabold">각자 출발점</h2>
+              <p className="text-xs text-muted-foreground">중간 말고, 한 명이 상대 쪽으로 가는 경우</p>
+            </div>
+            {data.originPicks.map((r) => card(r))}
+          </section>
+        )}
         {excluded && excluded.length > 0 && data && (
           <p className="text-center text-xs text-muted-foreground">
             가본 곳 {excluded.length}곳은 빼고 추천했어요 ·{" "}

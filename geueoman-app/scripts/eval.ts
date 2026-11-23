@@ -47,7 +47,7 @@ function describe(g: Golden): string {
   return `${g.origins.join("+")} · ${VIBE[g.vibe]} · ${WHEN[g.when]}${extra.length ? " · " + extra.join(" · ") : ""}`;
 }
 
-const rows: { g: Golden; recs: Recommendation[] }[] = [];
+const rows: { g: Golden; recs: Recommendation[]; homes: Recommendation[] }[] = [];
 for (const g of goldens) {
   const clock = CLOCKS[g.when];
   const ctx: EngineContext = { graph, hotspots, stations, clock, target: clock, weeklyTop: [] };
@@ -59,7 +59,8 @@ for (const g of goldens) {
     ...(g.age ? { age: g.age } : {}),
   };
   try {
-    rows.push({ g, recs: recommend(ctx, q).recommendations });
+    const r = recommend(ctx, q);
+    rows.push({ g, recs: r.recommendations, homes: r.originPicks });
   } catch (e) {
     console.error(`${g.id}: ${(e as Error).message}`);
     process.exitCode = 1;
@@ -73,9 +74,9 @@ const lines = [
   "> `pnpm eval`이 만든다. 고정 시각·추정 혼잡(네트워크 없음). 괄호 = (장소 종류, 가장 먼 사람 분).",
   "> 👤 R2: 마지막 칸에 1~5점 (5 = 바로 가고 싶다, 1 = 어색하다). 점수는 이 파일이 아니라 `ratings.json`에 남겨 다음 실행 때 지워지지 않게 한다.",
   "",
-  "| id | 조건 | 1위 | 2위 | 3위 | 1위 이유 |",
-  "|---|---|---|---|---|---|",
-  ...rows.map(({ g, recs }) => `| ${g.id} | ${describe(g)} | ${cell(recs[0])} | ${cell(recs[1])} | ${cell(recs[2])} | ${recs[0]?.reasons.join(" · ") ?? ""} |`),
+  "| id | 조건 | 1위 | 2위 | 3위 | 1위 이유 | 각자 출발점 |",
+  "|---|---|---|---|---|---|---|",
+  ...rows.map(({ g, recs, homes }) => `| ${g.id} | ${describe(g)} | ${cell(recs[0])} | ${cell(recs[1])} | ${cell(recs[2])} | ${recs[0]?.reasons.join(" · ") ?? ""} | ${homes.map((h) => `${h.hotspot.label} (${h.originSpot!.originLabel})`).join(", ") || "—"} |`),
 ];
 
 // Summary numbers that the R stage tracks automatically (the human rating is R2).
@@ -91,6 +92,7 @@ const summary = [
   `- 1위가 자동 생성 장소: ${autoTop}개`,
   `- 자동 생성이 2곳 이상인 결과: ${multiAuto}개`,
   `- 1등급 장소가 1곳 이상 포함: ${tier1}/${rows.length}`,
+  `- 각자 출발점 카드가 있는 결과: ${rows.filter((r) => r.homes.length).length}/${rows.length}`,
 ];
 lines.push(...summary);
 

@@ -79,13 +79,16 @@ export type SponsoredSlot = { id: string; label: "광고"; hotspotId: string };
 
 export type Recommendation = {
   hotspot: Hotspot;
-  rank: 1 | 2 | 3;
+  /** 1..3 for the main picks; 4+ for "각자 출발점" cards (display order only). */
+  rank: number;
   score: number;
   travel: TravelLeg[];
   crowd: CrowdInfo;
   reasons: string[];
   tags: Tag[];
   sponsored?: SponsoredSlot;
+  /** "각자 출발점" card: a destination right at this person's station (one person travels to the other). */
+  originSpot?: { originLabel: string };
   alternative?: { hotspotId: string; label: string; crowdLevel: number };
   /** Evening/drink meetups: last train home per person (stage 19). */
   lastTrains?: { originLabel: string; time: string; line: string; dest: string; transfers: number; approx: boolean }[];

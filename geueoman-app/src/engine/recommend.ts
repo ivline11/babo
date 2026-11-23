@@ -1,7 +1,7 @@
 import { CONFIG, VIBE_REASON } from "./config";
 
 const AGE_LABEL = { "10": "10대", "20": "20대", "30": "30대", "40+": "40대 이상" } as const;
-import { diversify, scoreAll, type EngineContext } from "./score";
+import { budgetLevel, diversify, scoreAll, scoreRows, type EngineContext } from "./score";
 import { shownMinutes } from "./minutes";
 import type { Hotspot, Query, Recommendation, Scored, Tag } from "./types";
 
@@ -103,7 +103,7 @@ export function finalize(ranked: Scored[], q: Query, eventCounts: Record<string,
     const ec = eventCounts[r.hotspot.id] ?? 0;
     const rec: Recommendation = {
       hotspot: r.hotspot,
-      rank: (i + 1) as 1 | 2 | 3,
+      rank: i + 1,
       score: Math.round(r.score * 10) / 10,
       travel: r.travel,
       crowd: r.crowd,
@@ -123,9 +123,61 @@ export function finalize(ranked: Scored[], q: Query, eventCounts: Record<string,
   });
 }
 
-export function recommend(ctx: EngineContext, q: Query, eventCounts?: Record<string, number>): Finalized {
+export function recommend(ctx: EngineContext, q: Query, eventCounts?: Record<string, number>): Finalized & { originPicks: Recommendation[] } {
   const ranked = scoreAll(ctx, q);
-  return { ranked, recommendations: finalize(ranked, q, eventCounts) };
+  const recommendations = finalize(ranked, q, eventCounts);
+  return { ranked, recommendations, originPicks: originPicks(ctx, q, recommendations, eventCounts) };
+}
+
+/**
+ * "각자 출발점" cards: when someone's own station is already a destination (tier 1/2, open, fits the vibe and
+ * budget), offer meeting there — one person travels, the other doesn't. Outside the fairness gate on purpose;
+ * the travel bars show who pays. Never a generated place, never a duplicate of the main picks.
+ */
+export function originPicks(ctx: EngineContext, q: Query, shown: Recommendation[], eventCounts: Record<string, number> = {}): Recommendation[] {
+  if (q.origins.length < 2) return [];
+  const { origins, rows } = scoreRows(ctx, q);
+  const lvl = budgetLevel(q.budget);
+  const taken = new Set(shown.map((r) => r.hotspot.id));
+  const takenStations = new Set(shown.map((r) => r.hotspot.stations[0]));
+  const out: { row: Scored; origin: number }[] = [];
+  origins.forEach((o, i) => {
+    const home = o.sources[0]?.station;
+    const best = rows
+      .filter(
+        (r) =>
+          !r.hotspot.auto &&
+          r.hotspot.stations.includes(home) &&
+          !taken.has(r.hotspot.id) &&
+          !takenStations.has(r.hotspot.stations[0]) &&
+          !out.some((x) => x.row === r) &&
+          !r.closed &&
+          r.vibeMatch &&
+          (lvl === null || Math.abs(r.hotspot.priceLevel - lvl) <= 1) &&
+          r.worst <= CONFIG.maxTravelMin,
+      )
+      .sort((a, b) => b.dest - b.penalty - (a.dest - a.penalty) || a.hotspot.id.localeCompare(b.hotspot.id))[0];
+    if (best) out.push({ row: best, origin: i });
+  });
+  return out
+    .sort((a, b) => a.row.worst - b.row.worst || a.origin - b.origin)
+    .slice(0, CONFIG.maxOriginPicks)
+    .map(({ row, origin }, k) => {
+      const label = origins[origin].label;
+      const ec = eventCounts[row.hotspot.id] ?? 0;
+      const others = row.travel.filter((_, j) => j !== origin);
+      const far = others.reduce((a, b) => (b.minutes > a.minutes ? b : a));
+      return {
+        hotspot: row.hotspot,
+        rank: shown.length + k + 1,
+        score: Math.round(row.score * 10) / 10,
+        travel: row.travel,
+        crowd: row.crowd,
+        reasons: [row.travel[origin].minutes === 0 ? `${label} 쪽은 이동 없음` : `${label}에서 약 ${shownMinutes(row.travel[origin].minutes)}분`, others.length === 1 ? `${far.originLabel}에서 약 ${shownMinutes(far.minutes)}분` : `가장 먼 사람도 약 ${shownMinutes(far.minutes)}분`],
+        tags: tags(row, ec),
+        originSpot: { originLabel: label },
+      };
+    });
 }
 
 /** Hotspot ids whose live crowd is worth fetching (top N after the first pass). */
