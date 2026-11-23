@@ -35,6 +35,7 @@ export function PlanSheet({
 }) {
   const [plan, setPlan] = useState<PlanResult | null>(null);
   const [routes, setRoutes] = useState<RouteDetail[] | null>(null);
+  const [routeMode, setRouteMode] = useState<"subway" | "all">("subway");
   const [choice, setChoice] = useState<number[]>([]);
   const [err, setErr] = useState(false);
 
@@ -48,14 +49,17 @@ export function PlanSheet({
         setChoice(d.stops.map(() => 0));
       })
       .catch(() => setErr(true));
-    if (withRoutes) {
-      const o = rec.travel.map((t) => t.originLabel.replace(/ 근처$/, "")).join(",");
-      fetch(`/api/route-detail?${new URLSearchParams({ hotspotId: rec.hotspot.id, origins: o })}`)
-        .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((d) => setRoutes(d.routes))
-        .catch(() => setRoutes(null));
-    }
-  }, [rec, vibe, budget, date, age, rainy, withRoutes]);
+  }, [rec, vibe, budget, date, age, rainy]);
+
+  useEffect(() => {
+    if (!withRoutes) return;
+    setRoutes(null);
+    const o = rec.travel.map((t) => t.originLabel.replace(/ 근처$/, "")).join(",");
+    fetch(`/api/route-detail?${new URLSearchParams({ hotspotId: rec.hotspot.id, origins: o, mode: routeMode })}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => setRoutes(d.routes))
+      .catch(() => setRoutes([]));
+  }, [rec, withRoutes, routeMode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -181,7 +185,22 @@ export function PlanSheet({
 
           {withRoutes && (
             <section className="mt-6">
-              <h3 className="mb-2 text-sm font-bold">가는 길</h3>
+              <div className="mb-2 flex items-center justify-between">
+                <h3 className="text-sm font-bold">가는 길</h3>
+                <div className="flex rounded-full bg-muted p-0.5 text-xs font-semibold" role="group" aria-label="경로 기준">
+                  {(["subway", "all"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={routeMode === m}
+                      onClick={() => setRouteMode(m)}
+                      className={`rounded-full px-2.5 py-1 ${routeMode === m ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+                    >
+                      {m === "subway" ? "지하철만" : "버스 포함"}
+                    </button>
+                  ))}
+                </div>
+              </div>
               {!routes && <div className="h-16 animate-pulse rounded-2xl bg-muted" />}
               <ul className="space-y-1.5">
                 {routes?.map((r) => (
@@ -189,12 +208,15 @@ export function PlanSheet({
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1.5 font-semibold"><TrainFront className="size-4" />{r.origin} → {rec.hotspot.stations[0]}</span>
                       <span className="font-bold tabular-nums">
-                        {Number.isFinite(r.minutes) ? `${r.minutes}분` : "-"}
-                        <span className="ml-1 text-[10px] font-normal text-muted-foreground">지하철</span>
+                        {routeMode === "all" && r.route ? `${r.route.totalMin}분` : Number.isFinite(r.minutes) ? `${r.minutes}분` : "-"}
+                        <span className="ml-1 text-[10px] font-normal text-muted-foreground">{routeMode === "all" && r.route ? "버스 포함" : "지하철"}</span>
                       </span>
                     </div>
-                    {r.route && Number.isFinite(r.minutes) && Math.abs(r.route.totalMin - r.minutes) > 5 && (
+                    {routeMode === "subway" && r.route && Number.isFinite(r.minutes) && Math.abs(r.route.totalMin - r.minutes) > 5 && (
                       <p className="mt-0.5 text-[11px] text-muted-foreground">역까지 걷기·환승 포함 실제 경로 {r.route.totalMin}분 (ODsay)</p>
+                    )}
+                    {routeMode === "all" && r.route && Number.isFinite(r.minutes) && (
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">카드의 지하철 기준 {r.minutes}분 · 걷기 포함 실제 경로 (ODsay)</p>
                     )}
                     {r.route && (
                       <p className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">

@@ -46,14 +46,14 @@ export async function planService(h: Hotspot, vibe: Query["vibe"], budget: Query
 export type RouteDetail = { origin: string; minutes: number; source: "graph"; route: Route | null };
 
 /** Per-origin transit (ODsay, lazy) with graph fallback. */
-export async function routeDetailService(h: Hotspot, origins: string[]): Promise<RouteDetail[]> {
+export async function routeDetailService(h: Hotspot, origins: string[], mode: "subway" | "all" = "subway"): Promise<RouteDetail[]> {
   const dest = await hotspotPoint(h);
   const graph = getGraph();
   return Promise.all(
     origins.map(async (o) => {
       const graphMin = Math.round(dijkstra(graph, [{ station: o, cost: 0 }]).get(h.stations[0]) ?? NaN);
       const from = await stationCoords(o);
-      const route = from && dest ? await transitRoute(from, dest) : null;
+      const route = from && dest ? await transitRoute(from, dest, mode) : null;
       return { origin: o, minutes: graphMin, source: "graph" as const, route };
     }),
   );

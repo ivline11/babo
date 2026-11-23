@@ -5,7 +5,7 @@ import { getGraph, hotspotById } from "@/lib/data";
 import { bad, handleError } from "@/lib/http";
 import { routeDetailService } from "@/services/plan";
 
-const Q = z.object({ hotspotId: z.string().max(60), origins: z.string().max(300) });
+const Q = z.object({ hotspotId: z.string().max(60), origins: z.string().max(300), mode: z.enum(["subway", "all"]).default("subway") });
 
 export async function GET(req: Request) {
   const p = Q.safeParse(Object.fromEntries(new URL(req.url).searchParams));
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const origins = p.data.origins.split(",").slice(0, 8).map((o) => resolveStationName(getGraph(), o.replace(/ 근처$/, "")));
   if (origins.some((o) => !o)) return bad("출발역을 확인해 주세요");
   try {
-    return NextResponse.json({ routes: await routeDetailService(h, origins as string[]) });
+    return NextResponse.json({ routes: await routeDetailService(h, origins as string[], p.data.mode) });
   } catch (e) {
     return handleError(e);
   }

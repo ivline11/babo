@@ -30,12 +30,13 @@ export function odsayEnabled() {
 }
 
 /** Web key (domain allow-list) by default; ODSAY_PROXY_URL for a fixed-IP proxy (§6.5). */
-export async function transitRoute(from: { lat: number; lng: number }, to: { lat: number; lng: number }): Promise<Route | null> {
+/** mode "subway" = rail only (matches the card minutes); "all" = bus included (checklist stage 27). */
+export async function transitRoute(from: { lat: number; lng: number }, to: { lat: number; lng: number }, mode: "subway" | "all" = "subway"): Promise<Route | null> {
   if (!odsayEnabled()) return null;
-  const key = `odsay:${from.lat.toFixed(4)},${from.lng.toFixed(4)}>${to.lat.toFixed(4)},${to.lng.toFixed(4)}`;
+  const key = `odsay:${mode}:${from.lat.toFixed(4)},${from.lng.toFixed(4)}>${to.lat.toFixed(4)},${to.lng.toFixed(4)}`;
   return cached(key, 6 * HOUR, async () => {
     const base = env.odsayProxyUrl ?? "https://api.odsay.com/v1/api";
-    const u = `${base}/searchPubTransPathT?SX=${from.lng}&SY=${from.lat}&EX=${to.lng}&EY=${to.lat}&OPT=0&SearchPathType=1&apiKey=${encodeURIComponent(env.odsayKey!)}`;
+    const u = `${base}/searchPubTransPathT?SX=${from.lng}&SY=${from.lat}&EX=${to.lng}&EY=${to.lat}&OPT=0&SearchPathType=${mode === "all" ? 0 : 1}&apiKey=${encodeURIComponent(env.odsayKey!)}`;
     const r = await getJson("odsay", u, Resp, { timeoutMs: 4000, headers: { Referer: env.siteUrl } });
     const p = r.result.path[0];
     const legs: Leg[] = p.subPath
