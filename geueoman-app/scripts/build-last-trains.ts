@@ -28,6 +28,9 @@ const LINE_MAP: Record<string, string> = {
   우이신설경전철: "우이신설선", 우이신설선: "우이신설선", 신림선: "신림선", 서해선: "서해선", "GTX-A": "GTX-A",
 };
 
+/** Graph names that the timetable API knows under a newer name. */
+const RENAMED: Record<string, string> = { 당고개: "불암산", 뚝섬유원지: "자양" };
+
 const read = <T>(p: string) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8")) as T;
 const edges = read<Record<string, string>>("data/subway/edges.json");
 const stationLines = new Map<string, Set<string>>();
@@ -45,7 +48,14 @@ async function api(service: string, args: string): Promise<Record<string, string
       await sleep(1000 * (attempt + 1));
       continue;
     }
-    const d = await r.json();
+    const text = await r.text();
+    let d: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    try {
+      d = JSON.parse(text);
+    } catch {
+      await sleep(2000 * (attempt + 1)); // transient XML error page from the API → back off and retry
+      continue;
+    }
     const body = d[service];
     if (!body) {
       const code = d.RESULT?.CODE ?? "";
@@ -64,13 +74,23 @@ function serviceTime(t: string): string {
 }
 
 async function main() {
-  const names = [...stationLines.keys()].filter((n) => !out[n]);
+  // Re-try stations that came back empty (name mismatches are fixed below); keep the ones with data.
+  const names = [...stationLines.keys()].filter((n) => !out[n] || !Object.keys(out[n]).length);
   console.log(`stations=${stationLines.size} todo=${names.length}`);
   let done = 0;
   for (const name of names) {
-    const apiName = name.replace(/\(.*\)$/, "").replace(/역$/, "") || name;
+    // Try the graph name as is ("서울역"), then without "역"/branch suffix, then renamed stations.
+    const candidates = [...new Set([RENAMED[name], name.replace(/\(.*\)$/, ""), name.replace(/\(.*\)$/, "").replace(/역$/, "")].filter(Boolean))] as string[];
     try {
-      const codes = (await api("SearchInfoBySubwayNameService", encodeURIComponent(apiName))).filter((r) => r.STATION_NM === apiName);
+      let apiName = candidates[0];
+      let codes: Record<string, string>[] = [];
+      for (const c of candidates) {
+        codes = (await api("SearchInfoBySubwayNameService", encodeURIComponent(c))).filter((r) => r.STATION_NM === c);
+        if (codes.length) {
+          apiName = c;
+          break;
+        }
+      }
       const res: Record<string, Record<string, Record<string, string>>> = {};
       for (const c of codes) {
         const line = LINE_MAP[c.LINE_NUM];
