@@ -20,7 +20,8 @@
     "data:hours": "tsx scripts/build-hours.ts",
     "data:commerce": "tsx scripts/build-commerce.ts",
     "data:price": "tsx scripts/build-price-age.ts",
-    "data:last-trains": "tsx scripts/build-last-trains.ts"
+    "data:last-trains": "tsx scripts/build-last-trains.ts",
+    "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

@@ -24,6 +24,8 @@ export type Hotspot = {
   baseCrowd: CrowdLevel;
   alternatives: string[];
   curated?: boolean;
+  /** Destination tier (checklist R3): 1 = a well-known meetup destination, 2 = other curated, 3 = generated. */
+  destTier?: 1 | 2 | 3;
   /** Generated from station-area counts (scripts/build-auto-hotspots.ts). */
   auto?: boolean;
   /** Restaurants + cafes within 500 m of the main station (data/station-profile.json). */

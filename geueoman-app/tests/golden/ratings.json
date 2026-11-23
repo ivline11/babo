@@ -1,0 +1,125 @@
+{
+ "_how": "각 id에 {\"baseline\": 1~5, \"after\": 1~5}. baseline = tests/golden/baseline.md, after = results.md",
+ "ratings": {
+  "g01": {
+   "baseline": null,
+   "after": null
+  },
+  "g02": {
+   "baseline": null,
+   "after": null
+  },
+  "g03": {
+   "baseline": null,
+   "after": null
+  },
+  "g04": {
+   "baseline": null,
+   "after": null
+  },
+  "g05": {
+   "baseline": null,
+   "after": null
+  },
+  "g06": {
+   "baseline": null,
+   "after": null
+  },
+  "g07": {
+   "baseline": null,
+   "after": null
+  },
+  "g08": {
+   "baseline": null,
+   "after": null
+  },
+  "g09": {
+   "baseline": null,
+   "after": null
+  },
+  "g10": {
+   "baseline": null,
+   "after": null
+  },
+  "g11": {
+   "baseline": null,
+   "after": null
+  },
+  "g12": {
+   "baseline": null,
+   "after": null
+  },
+  "g13": {
+   "baseline": null,
+   "after": null
+  },
+  "g14": {
+   "baseline": null,
+   "after": null
+  },
+  "g15": {
+   "baseline": null,
+   "after": null
+  },
+  "g16": {
+   "baseline": null,
+   "after": null
+  },
+  "g17": {
+   "baseline": null,
+   "after": null
+  },
+  "g18": {
+   "baseline": null,
+   "after": null
+  },
+  "g19": {
+   "baseline": null,
+   "after": null
+  },
+  "g20": {
+   "baseline": null,
+   "after": null
+  },
+  "g21": {
+   "baseline": null,
+   "after": null
+  },
+  "g22": {
+   "baseline": null,
+   "after": null
+  },
+  "g23": {
+   "baseline": null,
+   "after": null
+  },
+  "g24": {
+   "baseline": null,
+   "after": null
+  },
+  "g25": {
+   "baseline": null,
+   "after": null
+  },
+  "g26": {
+   "baseline": null,
+   "after": null
+  },
+  "g27": {
+   "baseline": null,
+   "after": null
+  },
+  "g28": {
+   "baseline": null,
+   "after": null
+  },
+  "g29": {
+   "baseline": null,
+   "after": null
+  },
+  "g30": {
+   "baseline": null,
+   "after": null
+  }
+ }
+}

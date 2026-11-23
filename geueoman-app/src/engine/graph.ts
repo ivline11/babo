@@ -37,7 +37,9 @@ export function buildGraph(edges: Record<string, string>, transferMin: number = 
 }
 
 export function resolveStationName(graph: Graph, input: string): string | null {
-  const s = input.trim().replace(/역$/, "");
+  const raw = input.trim();
+  if (graph.lines.has(raw)) return raw; // "서울역" is the station's real name
+  const s = raw.replace(/역$/, "");
   if (graph.lines.has(s)) return s;
   const alias = STATION_ALIAS[s];
   if (alias && graph.lines.has(alias)) return alias;
