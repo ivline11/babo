@@ -306,31 +306,30 @@ type Query = {
 
 ### 7.2 Pipeline
 
-> **Being replaced (2026-11-23, `checklist.md` R4):** fairness becomes a **gate** (worst ≤ best + 15 min, spread ≤ 25 min) and the passing places are ranked by a **destination score** (curated `destTier` 1–3 + log area size + vibe strength + live activity/age + today's events + price); travel time is only a small bonus. Crowd penalises 붐빔 only. Picks: ≥ 1 tier-1 place, ≤ 1 auto-generated place. Rewrite this section when R is done.
-
+Since 2026-11-23 (checklist R): **fairness is a gate, the destination decides the order.** Weights live in `config.ts` (`gate`, `travel`, `dest`).
 
 1. **Resolve origins** — GPS → 3 nearest stations by haversine; cost = walk (distance / 80 m·min⁻¹ × 1.3) + graph time, take min.
 2. **Travel matrix** — one Dijkstra per origin → `t[o][h]` minutes to each hotspot's best station.
-3. **Hard filters** — vibe, budget (area price level within ±1 of the chosen band; both 1..5), exclude, max travel cap (no one > 90 min); relaxed in order cap → budget → vibe when fewer than 3 remain. Teens (10대): drinking areas are always filtered (never relaxed) and 술 becomes 아무거나.
-4. **Score (lower is better, unit = minutes)** — all weights in `config.ts`:
+3. **Hard filters** — vibe, budget (area price level within ±1 of the chosen band; both 1..5), exclude, max travel cap (90 min). Teens (10대): drinking areas are always filtered (never relaxed) and 술 becomes 아무거나.
+4. **Fairness gate** — `worst ≤ bestWorst + 15` and `max − min ≤ 25`, where bestWorst is the smallest worst among the filtered places. Fewer than 5 pass → widen to +20 / 35. Still fewer than 3 → drop the gate, then the cap, then budget, then vibe.
+5. **Destination score (points, higher = better)**:
    ```
-   worst   = max_o t[o][h]
-   spread  = stddev_o t[o][h]
-   mean    = avg_o t[o][h]
-   fit     = vibeMatch(h, vibe) + ageMatch(h, age) + priceMatch(h, budget) + sizeBonus(h)
-             // vibe 0..6; age 0..9 (live Seoul age share when available, else area bias);
-             // price: no budget 2, budget chosen 6 − 2·|level − band|; size 0..3 (log2 of places within 500 m)
-   novelty = small bonus for places outside this week's top-10 — ONLY when the week has enough shares to rank (threshold in config); otherwise 0
-   timeFit = time-of-day and opening-hours fit (stage 18): markets/museums/parks penalised in the evening or when closed; holidays from 특일 data
-   crowd   = crowdPenalty(level)   // 여유 0, 보통 3, 약간 붐빔 8, 붐빔 15
-   score   = 1.0*worst + 0.6*spread + 0.3*mean + crowd - fit - novelty - timeFit
+   dest = tier (destTier 1: 12, 2: 5, generated: 0)
+        + 2 × min(3, log2(placeCount / 80))            // area size
+        + 8 × vibeStrength[vibe]                        // percentile of the defining count; 아무거나: 6 × share of strong everyday vibes
+        + 9 × ageFit                                    // live Seoul age share, else area bias; 0 when no age chosen
+        + priceMatch                                    // budget chosen: 6 − 2·|level − band|
+        + min(4, 2 × eventsToday)
+        − 8 if crowd is 붐빔                             // 보통 / 약간 붐빔 are neutral
+   score (lower = better) = 0.2 × (worst − bestWorst) + 0.15 × (max − min) + timeFit + rain + teenLate − dest − novelty
    ```
-   Travel fairness constrains; **fit, novelty and crowd decide among the reachable places** — this is what makes it a place recommender, not a midpoint calculator.
-5. **Crowd injection** — live crowd for top 10 (§6.3), rescore.
-6. **Diversify** — pick 3 with MMR so they are not adjacent duplicates (different main stations, ideally different vibes). When novelty data exists: **1 safe pick (best score) + 2 new places**.
-7. **Alternative** — if #1 is 붐빔, attach the least crowded `alternatives` entry.
-8. **Reasons & tags** — rule-based one-liners from the numbers ("가장 먼 사람도 38분", "지금 여유", "오늘 행사 2개"). Tag `덜 붐빔` only for **live level 1 (여유)** (not 보통). Tag `새로운 곳` only when novelty is active.
-9. **Dart** — weighted random among top 10 (weight ∝ 1/rank²), seeded.
+6. **Two phases** — `phase=fast`: graph + events + novelty (no live data) for the first paint; `phase=full`: live crowd for the top 10 ("now" only) + forecast, rescored. The client swaps in the full result unless the user already acted (then only crowd/reasons/tags update).
+7. **Diversify** — MMR over the top 15 (different main stations, −6 same district, −4 near-identical vibes), **at most 1 generated place**, and **at least 1 open tier-1 place** when one passed the gate. With novelty data: the safe pick is the best *usual* spot + 2 new places.
+8. **Alternative** — if #1 is 붐빔, attach the least crowded `alternatives` entry.
+9. **Reasons & tags** — rule-based one-liners from the numbers. Generated places state counts ("카페 160곳 · 술집 50곳"), never a judgement. Card minutes = graph + 4 min ("약 N분"). Tag `덜 붐빔` only for live 여유; `새로운 곳` only when novelty is active.
+10. **Dart** — weighted random among top 10 (weight ∝ 1/rank²), seeded.
+
+Golden set: `tests/golden/queries.json` (30 queries), `pnpm eval` → `results.md`; `tests/engine/golden.test.ts` locks the rules above.
 
 ### 7.3 Content plan (`src/engine/plan.ts`)
 
@@ -540,6 +539,7 @@ Product hypotheses to validate after launch:
 | 2026-11-23 | Show graph results first, fill crowd/weather when they arrive (target first result 1.5 s) | 5.3 s first result; §4.1 rule 5 |
 | 2026-11-23 | Meet Map before k ≥ 3: show "이번 주 많이 추천된 동네" from real recommendation counts instead of an empty screen | An empty menu signals an unused app; the data is real |
 | 2026-11-23 | Growth order: launch before December → vote link + friends add origins → year-end group mode → saved groups; monetisation only after ~1k recs/week, never inside the decision screens | The receiver of a link must have something to do; December is the peak season for group meetups; trust in results drives sharing |
+| 2026-11-23 | R implemented: tier list of 60 (`data/dest-tiers.json`), percentile auto tags, gate +15/25 widened to +20/35 below 5 candidates, two-phase response | Golden set: generated #1 6 → 0, tier-1 in results 0 → 28/30; first result 0.2 s warm |
 | 2026-11-23 | Docs slimmed: `checklist.md` (plan with reasons), `FEATURES.md` (what users see), `HOW-IT-WORKS.md` (how it computes), `FEEDBACK.md` (findings + decisions) | Finished work was repeated across files |
 
 ---
