@@ -6,6 +6,7 @@ import {
   finalize,
   nearestStations,
   scoreAll,
+  shownMinutes,
   type EngineContext,
   type Query,
   type Recommendation,
@@ -145,7 +146,7 @@ async function sponsoredCard(ranked: ReturnType<typeof scoreAll>, organic: Recom
     const row = ranked.find((r) => r.hotspot.id === slot.hotspot_id);
     if (!row || shown.has(row.hotspot.id)) continue;
     const [rec] = finalize([row], { origins: [], when: "now", vibe: "any", budget: "any" });
-    return { ...rec, reasons: [`가장 먼 사람도 ${row.worst}분`], tags: [], sponsored: { id: slot.id, label: "광고", hotspotId: row.hotspot.id } };
+    return { ...rec, reasons: [`가장 먼 사람도 약 ${shownMinutes(row.worst)}분`], tags: [], sponsored: { id: slot.id, label: "광고", hotspotId: row.hotspot.id } };
   }
   return null;
 }

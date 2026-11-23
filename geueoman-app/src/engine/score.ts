@@ -15,6 +15,8 @@ export type EngineContext = {
   rainy?: boolean;
   /** Live crowd by hotspot id (only what was actually fetched). */
   liveCrowd?: Record<string, CrowdInfo>;
+  /** Events active on the meeting day near each hotspot (counts). */
+  eventCounts?: Record<string, number>;
 };
 
 export class EngineError extends Error {
@@ -86,10 +88,10 @@ function stddev(xs: number[]): number {
   return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
 }
 
-/** 0..sizeBonusMax minutes: 80 places → 0, 160 → 1, 320 → 2, 640+ → 3. */
+/** 0..sizeCap: log2(placeCount / 80) → 80 places 0, 160 → 1, 320 → 2, 640+ → 3. */
 export function sizeBonus(h: Hotspot): number {
   if (!h.placeCount || h.placeCount <= CONFIG.sizeBase) return 0;
-  return Math.min(CONFIG.sizeBonusMax, Math.log2(h.placeCount / CONFIG.sizeBase));
+  return Math.min(CONFIG.dest.sizeCap, Math.log2(h.placeCount / CONFIG.sizeBase));
 }
 
 /** 0..1: how strongly a place suits the chosen age group. Live ratios (Seoul, now) beat curated/estimated bias. */
@@ -113,24 +115,44 @@ export function isDrinkingArea(h: Hotspot): boolean {
   return h.vibes[0] === "drink" || (h.vibes.includes("drink") && !h.vibes.some((v) => v === "cafe" || v === "culture" || v === "walk" || v === "shop"));
 }
 
-function fitScore(h: Hotspot, q: Query, crowd?: CrowdInfo): { fit: number; vibeMatch: boolean } {
-  const F = CONFIG.fit;
-  const vibeMatch = q.vibe === "any" || h.vibes.includes(q.vibe);
-  const vibe = q.vibe === "any" ? F.vibeAny : vibeMatch ? F.vibeMatch : 0;
-  const age = q.age ? ageFit(h, q.age, crowd).value * F.ageMax : F.ageUnknown;
-  const lvl = budgetLevel(q.budget);
-  // No budget → small neutral credit. Budget chosen → up to 6 min for the matching band, −2 per band off.
-  const price = lvl === null ? F.priceMax : Math.max(0, F.budgetMatch - F.budgetStep * Math.abs(h.priceLevel - lvl));
-  return { fit: vibe + age + price + sizeBonus(h), vibeMatch };
+const EVERYDAY = ["food", "cafe", "drink", "walk", "culture", "shop"] as const;
+
+/** Strength 0..1 of a vibe for a place: area percentile, or a fixed value for hand-tagged places without counts. */
+export function strengthOf(h: Hotspot, vibe: Exclude<Query["vibe"], "any">): number {
+  return h.vibeStrength?.[vibe] ?? (h.vibes.includes(vibe) ? 0.6 : 0);
 }
 
-/** Score every hotspot (lower = better), applying hard filters with graceful relaxation. */
+/**
+ * Destination score (checklist R4, points, higher = better): is this a place worth going to for this query?
+ * Travel time is deliberately absent here; it only gates and nudges (see scoreAll).
+ */
+export function destScore(h: Hotspot, q: Query, crowd: CrowdInfo | undefined, events: number): { dest: number; vibeMatch: boolean } {
+  const D = CONFIG.dest;
+  const vibeMatch = q.vibe === "any" || h.vibes.includes(q.vibe);
+  const tier = D.tier[h.destTier ?? (h.auto ? 3 : 2)];
+  const size = D.size * sizeBonus(h);
+  const vibe =
+    q.vibe === "any"
+      ? D.variety * (EVERYDAY.filter((v) => strengthOf(h, v) >= 0.5).length / EVERYDAY.length)
+      : vibeMatch
+        ? D.vibe * strengthOf(h, q.vibe)
+        : 0;
+  const age = q.age ? ageFit(h, q.age, crowd).value * D.age : 0;
+  const lvl = budgetLevel(q.budget);
+  const price = lvl === null ? 0 : Math.max(0, D.budgetMatch - D.budgetStep * Math.abs(h.priceLevel - lvl));
+  const event = Math.min(D.eventMax, D.event * events);
+  const busy = crowd?.level === 4 ? D.busy : 0;
+  return { dest: tier + size + vibe + age + price + event - busy, vibeMatch };
+}
+
+type Opts = { vibe: boolean; budget: boolean; cap: boolean; gate: "strict" | "wide" | "off" };
+
+/** Score every hotspot (lower = better), applying hard filters and the fairness gate with graceful relaxation. */
 export function scoreAll(ctx: EngineContext, query: Query): Scored[] {
   // Teens: "술" is never a valid vibe (UI disables it too).
   const q: Query = query.age === "10" && query.vibe === "drink" ? { ...query, vibe: "any" } : query;
   const origins = resolveOrigins(ctx, q);
   const tables = origins.map((o) => dijkstra(ctx.graph, o.sources));
-  const W = CONFIG.weights;
   const top = new Set(ctx.weeklyTop.slice(0, CONFIG.noveltyTopN));
   const exclude = new Set(q.exclude ?? []);
 
@@ -151,37 +173,51 @@ export function scoreAll(ctx: EngineContext, query: Query): Scored[] {
     const mins = travel.map((t) => t.minutes);
     if (mins.some((m) => !Number.isFinite(m))) continue; // unreachable by rail
     const worst = Math.max(...mins);
+    const range = worst - Math.min(...mins);
     const mean = mins.reduce((a, b) => a + b, 0) / mins.length;
-    const spread = stddev(mins);
     const crowd = crowdFor(ctx, h, q);
-    const { fit, vibeMatch } = fitScore(h, q, crowd);
+    const { dest, vibeMatch } = destScore(h, q, crowd, ctx.eventCounts?.[h.id] ?? 0);
     const novelty = top.size && !top.has(h.id) ? CONFIG.noveltyBonus : 0;
-    const crowdPenalty = crowd.level ? CONFIG.crowdPenalty[crowd.level] : CONFIG.crowdUnknownPenalty;
     const time = timePenalty(h, at);
     const rain = ctx.rainy && isOutdoorOnly(h) ? CONFIG.rainOutdoor : 0;
     const teenLate = q.age === "10" && at.hour >= CONFIG.teenLateHour && h.vibes.includes("drink") ? 5 : 0;
     const liveAgeShare = q.age ? ageFit(h, q.age, crowd).liveShare : undefined;
-    const score = W.worst * worst + W.spread * spread + W.mean * mean + crowdPenalty - fit - novelty + time.penalty + teenLate + rain;
-    rows.push({ hotspot: h, travel, worst, spread, mean, fit, novelty, crowd, crowdPenalty, score, vibeMatch, timePenalty: time.penalty, closed: time.closed, liveAgeShare });
+    const penalty = time.penalty + rain + teenLate;
+    rows.push({ hotspot: h, travel, worst, range, spread: stddev(mins), mean, dest, fit: dest, novelty, crowd, penalty, score: 0, vibeMatch, timePenalty: time.penalty, closed: time.closed, liveAgeShare });
   }
 
-  const passes = (r: Scored, opts: { vibe: boolean; budget: boolean; cap: boolean }) =>
-    (!opts.vibe || r.vibeMatch) &&
-    // Budget chosen → keep places within one price band of it (relaxed below if fewer than 3 remain).
-    (!opts.budget || budgetLevel(q.budget) === null || Math.abs(r.hotspot.priceLevel - budgetLevel(q.budget)!) <= 1) &&
-    (!opts.cap || r.worst <= CONFIG.maxTravelMin);
+  const lvl = budgetLevel(q.budget);
+  const base = (r: Scored, o: Opts) =>
+    (!o.vibe || r.vibeMatch) &&
+    // Budget chosen → keep places within one price band of it.
+    (!o.budget || lvl === null || Math.abs(r.hotspot.priceLevel - lvl) <= 1) &&
+    (!o.cap || r.worst <= CONFIG.maxTravelMin);
 
-  // Relax filters in order (cap → budget → vibe) until at least 3 remain.
-  const tries = [
-    { vibe: true, budget: true, cap: true },
-    { vibe: true, budget: true, cap: false },
-    { vibe: true, budget: false, cap: false },
-    { vibe: false, budget: false, cap: false },
+  // Relax in order: gate strict → gate wide → no gate (cap kept) → no cap → budget → vibe, until 3 remain.
+  const tries: Opts[] = [
+    { vibe: true, budget: true, cap: true, gate: "strict" },
+    { vibe: true, budget: true, cap: true, gate: "wide" },
+    { vibe: true, budget: true, cap: true, gate: "off" },
+    { vibe: true, budget: true, cap: false, gate: "off" },
+    { vibe: true, budget: false, cap: false, gate: "off" },
+    { vibe: false, budget: false, cap: false, gate: "off" },
   ];
-  let eligible: Scored[] = rows;
+  const G = CONFIG.gate;
+  const T = CONFIG.travel;
+  let eligible: Scored[] = [];
+  let best = 0;
   for (const t of tries) {
-    eligible = rows.filter((r) => passes(r, t));
-    if (eligible.length >= 3) break;
+    const pool = rows.filter((r) => base(r, t));
+    if (!pool.length) continue;
+    best = Math.min(...pool.map((r) => r.worst));
+    const slack = t.gate === "strict" ? G.slack : G.wideSlack;
+    const range = t.gate === "strict" ? G.range : G.wideRange;
+    eligible = t.gate === "off" ? pool : pool.filter((r) => r.worst <= best + slack && r.range <= range);
+    // Gate stages want a few more than 3 so diversify and the tier-1 rule have something to choose from.
+    if (eligible.length >= (t.gate === "off" ? 3 : G.minPool)) break;
+  }
+  for (const r of eligible) {
+    r.score = T.worst * (r.worst - best) + T.range * r.range + r.penalty - r.dest - r.novelty;
   }
   return eligible.sort((a, b) => a.score - b.score || a.hotspot.id.localeCompare(b.hotspot.id));
 }
@@ -196,6 +232,7 @@ export function diversify(sorted: Scored[], n = 3): Scored[] {
     let bestS = Infinity;
     pool.forEach((r, i) => {
       if (picks.some((p) => p.hotspot.stations[0] === r.hotspot.stations[0])) return;
+      if (r.hotspot.auto && picks.filter((p) => p.hotspot.auto).length >= CONFIG.maxAutoPicks) return;
       let s = r.score;
       if (picks.some((p) => p.hotspot.district === r.hotspot.district)) s += D.sameDistrict;
       if (picks.some((p) => jaccard(p.hotspot.vibes, r.hotspot.vibes) >= 0.75)) s += D.similarVibes;

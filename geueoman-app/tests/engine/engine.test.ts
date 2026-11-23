@@ -505,7 +505,8 @@ describe("price levels 1..5 and budget bands (stage 20)", () => {
 
 describe("age matters (stage 20)", () => {
   it("20대 ↔ 40대+ changes at least one of the 3 places", () => {
-    const pairs = [["신촌", "잠실"], ["홍대입구", "강남"], ["수원", "사당"], ["부평", "신도림"]];
+    // Seoul pairs: outside Seoul the estimated age bias is close to flat (0.4–0.6), so it rarely decides.
+    const pairs = [["신촌", "잠실"], ["홍대입구", "강남"], ["건대입구", "사당"], ["신림", "왕십리"]];
     let changed = 0;
     for (const p of pairs) {
       const a = recommend(ctx(), q(p, { age: "20" })).recommendations.map((r) => r.hotspot.id);

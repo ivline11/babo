@@ -9,8 +9,34 @@ export const CONFIG = {
   gpsCandidateStations: 3,
   /** Hard cap: nobody travels longer than this unless fewer than 3 places remain. */
   maxTravelMin: 90,
-  weights: { worst: 1.0, spread: 0.6, mean: 0.3 },
-  fit: { vibeMatch: 6, vibeAny: 3, ageMax: 9, ageUnknown: 2, priceMax: 2, budgetMatch: 6, budgetStep: 2 },
+  /**
+   * Ranking (checklist R4). Fairness is a gate, the destination decides the order.
+   * Gate: worst ≤ best worst + slack and (max − min) ≤ range; widened once, then dropped, when fewer than 3 pass.
+   */
+  gate: { slack: 15, range: 25, wideSlack: 20, wideRange: 35, minPool: 5 },
+  /** Inside the gate travel only nudges: points per minute above the best worst, and per minute of max − min. */
+  travel: { worst: 0.2, range: 0.15 },
+  /** Destination score (points, higher = better). */
+  dest: {
+    tier: { 1: 12, 2: 5, 3: 0 } as Record<1 | 2 | 3, number>,
+    /** × log2(placeCount / sizeBase), capped at sizeCap. */
+    size: 2,
+    sizeCap: 3,
+    /** × vibe strength 0..1 for the chosen vibe. */
+    vibe: 8,
+    /** 아무거나: × share of the six everyday vibes the area is strong in (≥ 0.5). */
+    variety: 6,
+    age: 9,
+    budgetMatch: 6,
+    budgetStep: 2,
+    /** Per event active on the meeting day near the place, capped. */
+    event: 2,
+    eventMax: 4,
+    /** Only 붐빔 costs points; 보통/약간 붐빔 are neutral (a lively area is fine for a meetup). */
+    busy: 8,
+  },
+  /** Picks: at most this many generated places in the final 3; at least one tier-1 place when one passes the gate. */
+  maxAutoPicks: 1,
   /** Typical Seoul hotspot population share by age (%) and spread, to read live ratios as "high/low". */
   ageBaseline: { "10": { mean: 7, spread: 4 }, "20": { mean: 22, spread: 8 }, "30": { mean: 18, spread: 5 }, "40+": { mean: 48, spread: 12 } },
   /** Teens: places whose character is drinking are filtered out; late evening counts from this hour. */
@@ -18,15 +44,13 @@ export const CONFIG = {
   /** Rain or snow forecast (stage 26): outdoor-only places (parks, riversides, mountains) lose this many minutes. */
   rainOutdoor: 8,
   noveltyBonus: 3,
-  /** Size bonus (minutes): log2(placeCount / sizeBase), capped. Prefers busier areas when travel is similar. */
+  /** Area size reference: 80 restaurants + cafes within 500 m = 0 size points. */
   sizeBase: 80,
-  sizeBonusMax: 3,
+  /** Card minutes add station access + platform wait (checklist R8): shown as "약 N분". */
+  accessMin: 4,
   noveltyTopN: 10,
   /** Novelty (and the 새로운 곳 tag) only when this week has at least this many shares to rank. */
   noveltyMinShares: 30,
-  crowdPenalty: { 1: 0, 2: 3, 3: 8, 4: 15 } as Record<CrowdLevel, number>,
-  /** Penalty used when crowd is unknown (non-Seoul): neutral, equal to 보통. */
-  crowdUnknownPenalty: 3,
   crowdFetchTopN: 10,
   /** timeFit penalties (minutes). Day-only places after closing, in their last hour, and on rest days. */
   time: { defaultCloseHour: 18, afterClose: 20, lastHour: 6, restDay: 40 },

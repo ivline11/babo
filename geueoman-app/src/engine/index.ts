@@ -3,6 +3,7 @@ export * from "./config";
 export * from "./graph";
 export * from "./score";
 export * from "./recommend";
+export * from "./minutes";
 export * from "./plan";
 export * from "./meetmap";
 export * from "./time";

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { dartIndex } from "@/engine/recommend";
+import { shownMinutes } from "@/engine/minutes";
 
 export type DartOption = { hotspotId: string; label: string; worst: number };
 
@@ -45,7 +46,7 @@ export function DartOverlay({
         <div className={`mx-auto mb-4 text-5xl ${done ? "animate-pop-in" : "animate-[dart-spin_.6s_linear_infinite]"}`}>🎯</div>
         <p className="text-sm font-semibold text-muted-foreground">{done ? "여기로 정했어요" : "던지는 중…"}</p>
         <p key={cur?.hotspotId} className={`mt-1 text-3xl font-extrabold ${done ? "animate-pop-in text-primary" : ""}`}>{cur?.label}</p>
-        {done && <p className="mt-1 text-sm text-muted-foreground">가장 먼 사람도 {cur.worst}분</p>}
+        {done && <p className="mt-1 text-sm text-muted-foreground">가장 먼 사람도 약 {shownMinutes(cur.worst)}분</p>}
         <div className="mt-6 grid grid-cols-2 gap-2">
           <button type="button" onClick={done ? onRetry : onClose} className="h-12 rounded-xl bg-muted font-semibold">
             {done ? "다시 던지기" : "닫기"}

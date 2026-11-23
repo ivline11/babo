@@ -1,4 +1,5 @@
 import type { TravelLeg } from "@/engine/types";
+import { shownMinutes } from "@/engine/minutes";
 import { stationColor } from "@/lib/lines";
 import { StationNode } from "./Line";
 
@@ -17,8 +18,9 @@ export function TravelBars({ travel, compact }: { travel: Pick<TravelLeg, "origi
               style={{ width: `${Math.max(6, (t.minutes / scale) * 100)}%`, background: stationColor(t.originLabel) }}
             />
           </span>
-          <span className="w-12 shrink-0 text-right font-bold tabular-nums">
-            {t.minutes}분{!compact && t.source === "estimate" && <span className="ml-0.5 text-[10px] font-normal text-muted-foreground">추정</span>}
+          <span className="w-16 shrink-0 text-right font-bold tabular-nums">
+            {t.minutes > 0 && <span className="mr-0.5 text-[11px] font-normal text-muted-foreground">약</span>}
+            {shownMinutes(t.minutes)}분{!compact && t.source === "estimate" && <span className="ml-0.5 text-[10px] font-normal text-muted-foreground">추정</span>}
           </span>
         </li>
       ))}

@@ -30,12 +30,18 @@ export type Hotspot = {
   auto?: boolean;
   /** Restaurants + cafes within 500 m of the main station (data/station-profile.json). */
   placeCount?: number;
+  /** Raw counts within 500 m of the main station (counts only, no Kakao records). */
+  profile?: AreaProfile;
+  /** 0..1 per vibe: percentile of the count that defines it among destination stations (checklist R5). */
+  vibeStrength?: Partial<Record<Vibe, number>>;
   /** "day" = mostly closes in the evening (palaces, museums, markets, mountains). Curated. */
   hours?: "day";
   /** From TourAPI detailIntro2 (data/hotspot-hours.json). */
   closeHour?: number | null;
   restDays?: number[];
 };
+
+export type AreaProfile = { food: number; cafe: number; sight: number; culture: number; bar: number; park: number; shop: number };
 
 export type Station = { name: string; lines: string[]; lat: number; lng: number; district: string };
 
@@ -90,12 +96,18 @@ export type Scored = {
   hotspot: Hotspot;
   travel: TravelLeg[];
   worst: number;
+  /** max − min minutes between people. */
+  range: number;
   spread: number;
   mean: number;
+  /** Destination score (points, higher = better). */
+  dest: number;
+  /** @deprecated alias of `dest`, kept for older callers. */
   fit: number;
   novelty: number;
   crowd: CrowdInfo;
-  crowdPenalty: number;
+  /** Time-of-day, rain and teen penalties (points). */
+  penalty: number;
   score: number;
   vibeMatch: boolean;
   timePenalty?: number;

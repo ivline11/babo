@@ -8,7 +8,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { deriveTags, haversineKm, isDestination, regionOf, type Profile } from "../src/lib/stationTags";
+import { deriveTags, haversineKm, isDestination, makeRanker, regionOf, type Profile } from "../src/lib/stationTags";
 
 const root = path.resolve(__dirname, "..");
 const read = <T>(p: string) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8")) as T;
@@ -23,6 +23,7 @@ const profiles = read<Record<string, Profile>>("data/station-profile.json");
 const stations = read<Station[]>("data/subway/stations.json");
 const curated = read<Hotspot[]>("data/hotspots.json");
 const stByName = new Map(stations.map((s) => [s.name, s]));
+const rank = makeRanker(Object.values(profiles));
 
 // 1) Re-tag the landing defaults (curated:false) from real counts.
 let retagged = 0;
@@ -30,7 +31,7 @@ for (const h of curated) {
   if (h.curated !== false) continue;
   const p = profiles[h.stations[0]];
   if (!p) continue;
-  const t = deriveTags(p);
+  const t = deriveTags(p, rank);
   h.vibes = t.vibes;
   h.baseCrowd = t.baseCrowd;
   h.tagSource = "profile";
@@ -51,7 +52,7 @@ for (const s of ranked) {
     skippedNear++;
     continue;
   }
-  const t = deriveTags(profiles[s.name]);
+  const t = deriveTags(profiles[s.name], rank);
   auto.push({
     id: `st-${s.name}`,
     name: `${s.name}역 일대`,

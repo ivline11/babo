@@ -5,6 +5,7 @@ import type { Plan, PlacePoint, Query, Recommendation } from "@/engine/types";
 import { track } from "@/lib/client";
 import { LINE_SHORT, lineColor, lineFromTransitName } from "@/lib/lines";
 import { KakaoMap, type MapPin } from "./KakaoMap";
+import { shownMinutes } from "@/engine/minutes";
 
 type PlanResult = Plan & { center: { lat: number; lng: number } | null };
 type RouteDetail = {
@@ -208,11 +209,11 @@ export function PlanSheet({
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1.5 font-semibold"><TrainFront className="size-4" />{r.origin} → {rec.hotspot.stations[0]}</span>
                       <span className="font-bold tabular-nums">
-                        {routeMode === "all" && r.route ? `${r.route.totalMin}분` : Number.isFinite(r.minutes) ? `${r.minutes}분` : "-"}
+                        {routeMode === "all" && r.route ? `${r.route.totalMin}분` : Number.isFinite(r.minutes) ? `약 ${shownMinutes(r.minutes)}분` : "-"}
                         <span className="ml-1 text-[10px] font-normal text-muted-foreground">{routeMode === "all" && r.route ? "버스 포함" : "지하철"}</span>
                       </span>
                     </div>
-                    {routeMode === "subway" && r.route && Number.isFinite(r.minutes) && Math.abs(r.route.totalMin - r.minutes) > 5 && (
+                    {routeMode === "subway" && r.route && Number.isFinite(r.minutes) && Math.abs(r.route.totalMin - shownMinutes(r.minutes)) > 5 && (
                       <p className="mt-0.5 text-[11px] text-muted-foreground">역까지 걷기·환승 포함 실제 경로 {r.route.totalMin}분 (ODsay)</p>
                     )}
                     {(() => {
@@ -227,7 +228,7 @@ export function PlanSheet({
                       );
                     })()}
                     {routeMode === "all" && r.route && Number.isFinite(r.minutes) && (
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">카드의 지하철 기준 {r.minutes}분 · 걷기 포함 실제 경로 (ODsay)</p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">카드의 지하철 기준 약 {shownMinutes(r.minutes)}분 · 걷기 포함 실제 경로 (ODsay)</p>
                     )}
                     {r.route && (
                       <p className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">

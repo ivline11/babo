@@ -2,7 +2,32 @@ import { CONFIG, VIBE_REASON } from "./config";
 
 const AGE_LABEL = { "10": "10대", "20": "20대", "30": "30대", "40+": "40대 이상" } as const;
 import { diversify, scoreAll, type EngineContext } from "./score";
-import type { Query, Recommendation, Scored, Tag } from "./types";
+import { shownMinutes } from "./minutes";
+import type { Hotspot, Query, Recommendation, Scored, Tag } from "./types";
+
+/** Facts behind a generated place: the counts that define the chosen vibe ("카페 160곳 · 술집 50곳"). */
+export function areaFact(h: Hotspot, vibe: Query["vibe"]): string {
+  const p = h.profile;
+  if (!p) return "";
+  const parts: [string, number][] =
+    vibe === "cafe"
+      ? [["카페", p.cafe]]
+      : vibe === "drink"
+        ? [["술집", p.bar], ["음식점", p.food]]
+        : vibe === "food"
+          ? [["음식점", p.food]]
+          : vibe === "walk"
+            ? [["공원", p.park], ["관광지", p.sight]]
+            : vibe === "culture"
+              ? [["문화시설", p.culture], ["카페", p.cafe]]
+              : vibe === "shop"
+                ? [["쇼핑", p.shop], ["카페", p.cafe]]
+                : [["음식점", p.food], ["카페", p.cafe]];
+  return parts
+    .filter(([, n]) => n > 0)
+    .map(([k, n]) => `${k} ${n}곳`)
+    .join(" · ");
+}
 
 /** Rule-based one-liners built only from computed numbers. */
 export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
@@ -11,18 +36,21 @@ export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
   else if (r.timePenalty && r.hotspot.closeHour) out.push(`${r.hotspot.closeHour}시에 닫아요`);
   const n = r.travel.length;
   if (n > 1) {
-    const diff = Math.max(...r.travel.map((t) => t.minutes)) - Math.min(...r.travel.map((t) => t.minutes));
-    out.push(diff <= 10 ? `이동 시간 차이 ${diff}분` : `가장 먼 사람도 ${r.worst}분`);
+    out.push(r.range <= 10 ? `이동 시간 차이 ${r.range}분` : `가장 먼 사람도 약 ${shownMinutes(r.worst)}분`);
   } else {
-    out.push(`${r.worst}분 거리`);
+    out.push(r.worst === 0 ? "출발역 바로 앞" : `약 ${shownMinutes(r.worst)}분 거리`);
   }
+  if (eventCount > 0) out.push(`오늘 행사 ${eventCount}개`);
   if (q.age && r.liveAgeShare != null) {
     const b = CONFIG.ageBaseline[q.age];
     if (r.liveAgeShare >= b.mean + b.spread / 2) out.push(`지금 ${AGE_LABEL[q.age]} 비율 높은 곳 (${Math.round(r.liveAgeShare)}%)`);
   }
+  // Generated places state facts, never a judgement ("데이트하기 좋아요" on a station nobody would pick for a date).
+  if (r.hotspot.auto) {
+    const fact = areaFact(r.hotspot, q.vibe);
+    if (fact) out.push(fact);
+  } else if (q.vibe !== "any" && r.vibeMatch) out.push(VIBE_REASON[q.vibe]);
   if (r.crowd.source === "live" && r.crowd.level && r.crowd.level <= 2) out.push(`지금 ${r.crowd.label}`);
-  if (eventCount > 0) out.push(`오늘 행사 ${eventCount}개`);
-  if (q.vibe !== "any" && r.vibeMatch) out.push(VIBE_REASON[q.vibe]);
   return out.slice(0, 2);
 }
 
@@ -36,11 +64,17 @@ function tags(r: Scored, eventCount: number): Tag[] {
 
 /**
  * Final 3. With novelty data: 1 safe pick (best score) + 2 new places (outside this week's top), diversified.
- * Without novelty data: plain diversified top 3.
+ * Without novelty data: plain diversified top 3. Either way (checklist R7): at most one generated place,
+ * and at least one tier-1 destination when one passed the gate.
  */
 function pickMix(ranked: Scored[]): Scored[] {
+  return ensureTier1(novelMix(ranked), ranked);
+}
+
+function novelMix(ranked: Scored[]): Scored[] {
   if (!ranked.some((r) => r.novelty > 0)) return diversify(ranked, 3);
-  const [safe] = diversify(ranked, 1);
+  // The safe pick is the best *usual* spot (novelty 0); the bonus must not turn it into a new one.
+  const [safe] = diversify(ranked.filter((r) => r.novelty === 0), 1).concat(diversify(ranked, 1));
   if (!safe) return [];
   const others = ranked.filter((r) => r !== safe && r.hotspot.stations[0] !== safe.hotspot.stations[0]);
   const fresh = diversify([safe, ...others.filter((r) => r.novelty > 0)], 3).slice(1);
@@ -49,6 +83,14 @@ function pickMix(ranked: Scored[]): Scored[] {
     for (const r of diversify([...picks, ...others.filter((o) => !picks.includes(o))], 3)) if (!picks.includes(r)) picks.push(r);
   }
   return picks.slice(0, 3);
+}
+
+function ensureTier1(picks: Scored[], ranked: Scored[]): Scored[] {
+  if (picks.length < 3 || picks.some((p) => p.hotspot.destTier === 1)) return picks;
+  const keep = picks.slice(0, 2);
+  const t1 = ranked.find((r) => r.hotspot.destTier === 1 && !r.closed && !keep.some((k) => k.hotspot.stations[0] === r.hotspot.stations[0]));
+  if (!t1) return picks;
+  return [...keep, t1].sort((a, b) => a.score - b.score);
 }
 
 export type Finalized = { recommendations: Recommendation[]; ranked: Scored[] };

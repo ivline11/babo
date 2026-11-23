@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { getShare } from "@/services/share";
 import { stationColor } from "@/lib/lines";
 import { OG_SIZE, ogFont } from "@/lib/og";
+import { shownMinutes } from "@/engine/minutes";
 
 export const runtime = "nodejs";
 export const size = OG_SIZE;
@@ -41,7 +42,7 @@ export default async function Image({ params }: { params: Promise<{ shareId: str
                     <div style={{ flex: 1, height: 14, background: "#e8eaee", borderRadius: 7, display: "flex" }}>
                       <div style={{ width: `${Math.max(8, (t.minutes / max) * 100)}%`, background: stationColor(t.originLabel), borderRadius: 7 }} />
                     </div>
-                    <div style={{ width: 64, textAlign: "right", display: "flex", justifyContent: "flex-end" }}>{t.minutes}분</div>
+                    <div style={{ width: 64, textAlign: "right", display: "flex", justifyContent: "flex-end" }}>{shownMinutes(t.minutes)}분</div>
                   </div>
                 ))}
               </div>
