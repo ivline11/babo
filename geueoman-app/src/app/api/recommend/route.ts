@@ -8,7 +8,8 @@ export async function POST(req: Request) {
   const parsed = QuerySchema.safeParse(body);
   if (!parsed.success) return bad(zodMessage(parsed.error));
   try {
-    return NextResponse.json(await recommendService(parsed.data));
+    const phase = new URL(req.url).searchParams.get("phase") === "fast" ? "fast" : "full";
+    return NextResponse.json(await recommendService(parsed.data, phase));
   } catch (e) {
     return handleError(e);
   }

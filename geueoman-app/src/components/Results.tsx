@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -15,6 +15,24 @@ import { createShareLink, ShareBar, ShareSheet, type ShareSheetData } from "./Sh
 
 type Weather = { tempC: number | null; pop: number | null; sky: string | null; precip: string | null; rainy: boolean; source: string };
 type Resp = { recommendations: Recommendation[]; sponsored: Recommendation | null; target: Target; weather: Weather | null; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
+
+/**
+ * Full result over the fast one. Untouched → take it whole (live crowd may reorder). Touched → keep the cards
+ * in place and only refresh crowd/reasons/tags of the same places plus the weather.
+ */
+function mergeFull(fast: Resp, full: Resp, touched: boolean): Resp {
+  if (!touched) return full;
+  const byId = new Map(full.recommendations.map((r) => [r.hotspot.id, r]));
+  return {
+    ...fast,
+    weather: full.weather,
+    crowdSource: full.crowdSource,
+    recommendations: fast.recommendations.map((r) => {
+      const f = byId.get(r.hotspot.id);
+      return f ? { ...r, crowd: f.crowd, reasons: f.reasons, tags: f.tags, alternative: f.alternative } : r;
+    }),
+  };
+}
 
 const LOADING = ["동선 그어보는 중…", "다들 몇 분 걸리는지 재는 중…", "붐비는 곳 피하는 중…"];
 
@@ -35,23 +53,39 @@ export function Results({ search }: { search: string }) {
   const [excluded, setExcluded] = useState<string[] | null>(null);
   useEffect(() => setExcluded(visited.list()), []);
 
+  // Whether the user already acted on the first result (then the full result must not reshuffle the cards).
+  const touched = useRef(false);
+  useEffect(() => {
+    if (open || selected.length || dartSeed !== null) touched.current = true;
+  }, [open, selected, dartSeed]);
+
   const load = useCallback(async () => {
     if (excluded === null) return; // wait for the device's "가봤어요" list
     setError(null);
     setData(null);
+    touched.current = false;
     if (!form.origins.length) return setError("출발역을 입력해 주세요");
+    const body = JSON.stringify({ ...formToQuery(form), exclude: excluded });
+    const post = (phase: "fast" | "full") => fetch(`/api/recommend?phase=${phase}`, { method: "POST", headers: { "content-type": "application/json" }, body });
+    // Checklist R9: graph result first, live crowd + weather fill in when they arrive.
+    const full = post("full");
     try {
-      const r = await fetch("/api/recommend", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...formToQuery(form), exclude: excluded }),
-      });
+      const r = await post("fast");
       const d = await r.json();
       if (!r.ok) return setError(d.error ?? "추천하지 못했어요");
       setData(d);
-      track("recommend", { n: form.origins.length, vibe: form.vibe, when: form.when, crowd: d.crowdSource });
+      track("recommend", { n: form.origins.length, vibe: form.vibe, when: form.when });
     } catch {
       setError("인터넷 연결을 확인해 주세요");
+      return;
+    }
+    try {
+      const r = await full;
+      if (!r.ok) return;
+      const d: Resp = await r.json();
+      setData((prev) => (prev ? mergeFull(prev, d, touched.current) : d));
+    } catch {
+      /* the fast result stays; crowd stays "추정" */
     }
   }, [form, excluded]);
 

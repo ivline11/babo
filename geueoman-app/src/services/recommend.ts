@@ -9,6 +9,7 @@ import {
   shownMinutes,
   type EngineContext,
   type Query,
+  type EventItem,
   type Recommendation,
 } from "@/engine";
 import { fetchCrowdMany } from "@/adapters/seoulCitydata";
@@ -72,31 +73,42 @@ export function fromStoredQuery(sq: StoredQuery): Query {
   return { origins: sq.s.map((station) => ({ kind: "station" as const, station })), when: normalizeWhen(sq.w), at: sq.t, vibe: sq.v, budget: sq.b, age: sq.a };
 }
 
-export async function recommendService(q: Query): Promise<RecommendResult> {
+/**
+ * Two phases (checklist R9). "fast": graph + this week's novelty + events, no live crowd or weather, so the first
+ * result shows in well under a second. "full": the same plus live crowd (top 10, "now" only) and the forecast.
+ * Every network step runs in parallel and has its own time cap.
+ */
+export async function recommendService(q: Query, phase: "fast" | "full" = "full"): Promise<RecommendResult & { phase: "fast" | "full" }> {
   const clock = kstClock();
   const target: Target = resolveTarget(q.when, q.at, clock, HOLIDAYS);
-  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target, weeklyTop: await weeklyTop() };
+  const [top, events, slots] = await Promise.all([weeklyTop(), eventsOn(target.date), sponsoredSlots(clock.date)]);
+  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target, weeklyTop: top };
 
-  // Pass 1: graph scoring only. Pass 2: inject live crowd (top candidates) and the forecast, then rescore.
+  // Pass 1 (pure) picks who is worth asking about; events near those places then count in the score.
   const first = scoreAll(ctx, q);
-  let ranked = first;
+  const eventCounts = countEvents(events, first.slice(0, 40).map((r) => r.hotspot.id), target.date);
+  let ranked = scoreAll({ ...ctx, eventCounts }, q);
   let crowdSource: "live" | "estimate" = "estimate";
-  const ids = q.when === "now" ? crowdCandidates(first) : [];
-  const top = first[0]?.hotspot;
-  const [live, weather] = await Promise.all([
-    fetchCrowdMany(ids.map((id) => ({ id, name: hotspotById.get(id)!.seoulCitydataName! }))),
-    top?.lat != null && top.lng != null ? forecastAt({ lat: top.lat, lng: top.lng }, target, clock) : Promise.resolve(null),
-  ]);
-  if (Object.keys(live).length || weather?.rainy) {
-    ranked = scoreAll({ ...ctx, liveCrowd: live, rainy: !!weather?.rainy }, q);
-    if (Object.keys(live).length) crowdSource = "live";
+  let weather: Weather | null = null;
+  if (phase === "full") {
+    const ids = q.when === "now" ? crowdCandidates(ranked) : [];
+    const best = ranked[0]?.hotspot;
+    const [live, w] = await Promise.all([
+      fetchCrowdMany(ids.map((id) => ({ id, name: hotspotById.get(id)!.seoulCitydataName! }))),
+      best?.lat != null && best.lng != null ? forecastAt({ lat: best.lat, lng: best.lng }, target, clock) : Promise.resolve(null),
+    ]);
+    weather = w;
+    if (Object.keys(live).length || weather?.rainy) {
+      ranked = scoreAll({ ...ctx, eventCounts, liveCrowd: live, rainy: !!weather?.rainy }, q);
+      if (Object.keys(live).length) crowdSource = "live";
+    }
   }
-  const recommendations = withLastTrains(finalize(ranked, q, await eventCounts(ranked.slice(0, 15).map((r) => r.hotspot.id), target.date)), q, target);
-  const stored = toStoredQuery(q);
+  const recommendations = withLastTrains(finalize(ranked, q, eventCounts), q, target);
   return {
+    phase,
     recommendations,
-    sponsored: await sponsoredCard(ranked, recommendations, clock.date),
-    queryId: encodeQuery(stored),
+    sponsored: sponsoredCard(slots, ranked, recommendations),
+    queryId: encodeQuery(toStoredQuery(q)),
     dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, worst: r.worst })),
     origins: recommendations[0]?.travel.map((t) => t.originLabel) ?? [],
     crowdSource,
@@ -117,9 +129,13 @@ export function scoreForHotspots(q: Query, ids: string[]) {
   return ids.map((id) => byId.get(id)).filter((r) => !!r);
 }
 
-/** Events active on `date` near each hotspot (needs coordinates; empty when unknown). */
-async function eventCounts(ids: string[], date: string): Promise<Record<string, number>> {
-  const events = await Promise.race([listEvents(date), new Promise<[]>((r) => setTimeout(() => r([]), 800))]);
+/** Events active on `date` (capped at 800 ms; empty when unknown). */
+async function eventsOn(date: string): Promise<EventItem[]> {
+  return Promise.race([listEvents(date).catch(() => [] as EventItem[]), new Promise<EventItem[]>((r) => setTimeout(() => r([]), 800))]);
+}
+
+/** Events near each hotspot (needs coordinates; empty when unknown). */
+function countEvents(events: EventItem[], ids: string[], date: string): Record<string, number> {
   if (!events.length) return {};
   const out: Record<string, number> = {};
   for (const id of ids) {
@@ -132,17 +148,23 @@ async function eventCounts(ids: string[], date: string): Promise<Record<string, 
   return out;
 }
 
-/** Active sponsored hotspot that is reachable for this group (within the organic eligible set) and not already shown. */
-async function sponsoredCard(ranked: ReturnType<typeof scoreAll>, organic: Recommendation[], date: string): Promise<Recommendation | null> {
+type Slot = { id: string; hotspot_id: string };
+
+/** Active sponsored slots for today (capped at 600 ms). */
+async function sponsoredSlots(date: string): Promise<Slot[]> {
   const client = db();
-  if (!client) return null;
+  if (!client) return [];
   const res = await Promise.race([
     client.from("sponsored_slots").select("id,hotspot_id").eq("active", true).lte("starts_on", date).gte("ends_on", date).not("hotspot_id", "is", null),
     new Promise<null>((r) => setTimeout(() => r(null), 600)),
   ]);
-  if (!res || res.error || !res.data?.length) return null;
+  return res && !res.error && res.data ? (res.data as Slot[]) : [];
+}
+
+/** Sponsored hotspot that is reachable for this group (within the organic eligible set) and not already shown. */
+function sponsoredCard(slots: Slot[], ranked: ReturnType<typeof scoreAll>, organic: Recommendation[]): Recommendation | null {
   const shown = new Set(organic.map((r) => r.hotspot.id));
-  for (const slot of res.data as { id: string; hotspot_id: string }[]) {
+  for (const slot of slots) {
     const row = ranked.find((r) => r.hotspot.id === slot.hotspot_id);
     if (!row || shown.has(row.hotspot.id)) continue;
     const [rec] = finalize([row], { origins: [], when: "now", vibe: "any", budget: "any" });

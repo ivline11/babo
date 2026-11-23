@@ -2,3 +2,4 @@
 .claude/
 agent-skills/
 skills-lock.json
+.playwright-mcp/
