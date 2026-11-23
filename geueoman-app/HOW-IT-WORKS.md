@@ -2,6 +2,7 @@
 
 > 기준 2026-11-23 (`main`). 숫자는 `src/engine/config.ts`의 실제 설정값이에요.
 > 기능 목록은 `FEATURES.md`, 진행 상황은 `checklist.md`, 직접 실행 피드백은 `FEEDBACK.md`.
+> ⚠️ 6~7장(점수·3곳 고르기)은 `checklist.md` R단계(추천 재설계)가 끝나면 다시 쓴다. 지금 방식의 문제는 `FEEDBACK.md`.
 
 ---
 

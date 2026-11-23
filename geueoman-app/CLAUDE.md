@@ -42,7 +42,7 @@ Goal: a product real people use and that can later be sold. Monetisation path: *
 | Login | **None in v1.** Anonymous device id in localStorage. |
 | Sharing | No group-room flow. User builds everything on the main screen, then **shares the result** (chosen candidates) as a link + image card. |
 | Meet Map | **Public, anonymised, district-level aggregates** only (e.g. "Sinchon · Jamsil → Seongsu"). Never raw GPS or individual pins. |
-| Monetisation | **Sponsored places & events**, always labelled "광고". Build the data model for it now, sell later. |
+| Monetisation | **Sponsored places & events**, always labelled "광고". Start only after ~1k recommendations/week, outside the decision screens first (place/share pages → reservation links → group-dining and event sponsors). Order in `checklist.md` M. |
 | First public release | **Within 1 week.** Week 2 adds events + Meet Map polish. |
 
 ---
@@ -58,12 +58,12 @@ Goal: a product real people use and that can later be sold. Monetisation path: *
 | **F5** | **Meet Map** — public anonymised map of where neighbourhoods meet | Content that brings people back and makes the product feel alive. Data asset for ads later. |
 | **F6** | **Dart** — "그냥 정해줘": random pick among the good options, with animation | Fun, shareable, matches "fewer choices". |
 
-**Not in v1 (Won't):** login, booking/payment, bus/KTX routing, nationwide coverage, crowd forecasts, native app, group voting rooms, ratings/reviews (we have no licensed source — never invent them).
+**Won't:** login, in-app booking/payment (outbound reservation links are allowed, checklist M2), KTX routing, nationwide coverage, crowd forecasts, native app, group chat rooms, ratings/reviews (we have no licensed source — never invent them).
+**Allowed since 2026-11-23:** a lightweight vote on a share link (no accounts, one vote per device/IP hash) — checklist V1.
 
 ### 3.1 Release plan
 
-- **v1 (day 7)**: F1, F2, F4, F6, live crowd badge, Meet Map recording + simple map page.
-- **v1.1 (day 14)**: F3 events, Meet Map visual polish, sponsored-slot plumbing (no paid partners yet), analytics dashboard.
+v1 and v1.1 are shipped (deployed at https://babo-six.vercel.app). The order from here is in `checklist.md`: **R** recommendation redesign → **L** launch → **V** vote link / friends add origins → **S** year-end season → **K** retention → **M** monetisation.
 
 ---
 
@@ -306,6 +306,9 @@ type Query = {
 
 ### 7.2 Pipeline
 
+> **Being replaced (2026-11-23, `checklist.md` R4):** fairness becomes a **gate** (worst ≤ best + 15 min, spread ≤ 25 min) and the passing places are ranked by a **destination score** (curated `destTier` 1–3 + log area size + vibe strength + live activity/age + today's events + price); travel time is only a small bonus. Crowd penalises 붐빔 only. Picks: ≥ 1 tier-1 place, ≤ 1 auto-generated place. Rewrite this section when R is done.
+
+
 1. **Resolve origins** — GPS → 3 nearest stations by haversine; cost = walk (distance / 80 m·min⁻¹ × 1.3) + graph time, take min.
 2. **Travel matrix** — one Dijkstra per origin → `t[o][h]` minutes to each hotspot's best station.
 3. **Hard filters** — vibe, budget (area price level within ±1 of the chosen band; both 1..5), exclude, max travel cap (no one > 90 min); relaxed in order cap → budget → vibe when fewer than 3 remain. Teens (10대): drinking areas are always filtered (never relaxed) and 술 becomes 아무거나.
@@ -473,64 +476,16 @@ Dashboards (`/admin` behind `CRON_SECRET`-style key):
 
 ## 10. Build plan
 
-Each phase has an exit condition. Update checkboxes as you go.
+Done (details in git history and §12):
+- **v1 / v1.1**: scaffold, data (640 stations, 522 places), engine, adapters, all screens, share + OG + Kakao share, Meet Map, events job, sponsored slot, `/admin`, PWA, E2E.
+- **Metro stages 15–27**: one data.go.kr key, every station as a candidate, time/opening-hours/holiday fit, last trains (392 stations), price 1..5 and age from 상권정보, non-Seoul events, weather, bus toggle, API daily budgets, IP-hash dedupe.
 
-### Day 1 — Setup & keys
-- [x] Next.js + TS + Tailwind + shadcn + Vitest + Playwright scaffold, `pnpm dev` runs
-- [x] Keys: Seoul Open Data, Kakao (REST + JS, domain), ODsay, Supabase. (TourAPI, Anthropic, search: day 8)
-- [x] `scripts/check-apis.ts` passes; ODsay key mode decided (Web key vs proxy)
-- Exit: check script green, Vercel preview deploy live
+**Next work lives in `checklist.md`** (stages R → L → V → S → K → M, every item with its reason). Exit criteria there are binding: do not start the next stage before the current one passes.
 
-### Day 2 — Data
-- [x] `extract-landing-data.ts` → `edges.json` (640 stations asserted)
-- [x] `build-stations.ts` → coordinates for all stations (misses listed and fixed)
-- [x] `hotspots.json` merged (104 + 121, deduped, districts, tags) — 200 places; Seoul API names verified against the official 121 list; metro tags need review
-- Exit: test "every hotspot station exists in graph" passes
-
-### Day 3 — Engine
-- [x] graph, dijkstra, nearest station, score, diversify, dart, reasons, plan slotting (pure)
-- [x] Tests: 신촌+잠실 → central Seoul; 천안+홍대입구 → Suwon area; 붐빔 #1 drops; dart within top 10 and reproducible with seed; vibe=drink never returns walk-only places
-- Exit: all tests pass, scoring < 50 ms
-
-### Day 4 — Adapters & services
-- [x] Seoul crowd (timeout, cache, zod, fallback), Kakao local (autocomplete, category, coord2address), ODsay (lazy)
-- [x] `/api/recommend`, `/api/plan`, `/api/stations`, `/api/route-detail`
-- Exit: with every external API disabled, recommend still returns 3 places labelled `estimate`
-
-### Day 5 — Main + results UI
-- [x] Main screen exactly per §4.2, GPS button, chips, sticky CTA
-- [x] Results cards, travel bars, crowd badge, plan bottom sheet with map, swap, dart overlay
-- Exit: on a phone, first paint → result in ≤ 3 taps and < 3 s
-
-### Day 6 — Share & Meet Map
-- [x] `/api/share`, `/s/[id]` page, OG image, Web Share API + copy link, reactions
-- [x] `meet_edges` write on share, `/map` page (arcs + top places, k ≥ 3)
-- Exit: share link previews correctly in KakaoTalk and Instagram DM
-
-### Day 7 — Polish & launch
-- [x] Loading/empty/error states, privacy notice, 404, PWA manifest + icons
-- [x] Analytics wired, Lighthouse mobile ≥ 85, E2E main flow green
-- [ ] Production deploy, post to public channels (same channels as mid-term + 1 new)
-- Exit: live URL used by ≥ 20 real people
-
-### Days 8–14 — v1.1
-- [x] Events job: TourAPI + Seoul culture + web search/LLM extraction → `events` (daily cron)
-- [x] "오늘 행사" tags, events in plan sheet, event can fill slot 3
-- [x] Meet Map polish (weekly insights), sponsored-slot rendering with "광고" label (no paid partners yet)
-- [x] `/admin` metrics
-- Exit: events shown for ≥ 50% of Seoul recommendations on weekends; next XYZ test running
-
-### Phase 3 — Whole metro area at Seoul quality (roadmap: `checklist.md` stages 15–27)
-- [x] Every station as a candidate: Kakao category counts per station (500 m) → auto vibe tags; drop "dead" stations as destinations (`data/hotspots.auto.json`, 322 generated, 494/640 stations)
-- [ ] Price/age tags from 소상공인 상가(상권)정보 business mix, collected once by script; price level 1..5 to match the budget bands
-- [ ] Crowd estimate outside Seoul from Korail 2023 hourly ridership pattern, labelled "추정 (2023 승하차 통계)"
-- [ ] Events: 한국문화정보원 문화정보 adapter + TourAPI `lDongRegnCd` 41·28 (경기도 15062536 dropped)
-- [ ] Time fit: opening hours (TourAPI `detailIntro2`) + holidays (특일) + time-of-day penalties
-- Exit: 20 random non-Seoul station pairs → 3 places each with tags, estimated crowd and a plan; "혼잡 정보 없음" ≤ 10%
-
-### Next XYZ hypotheses (product validation)
+Product hypotheses to validate after launch:
 - "At least 30% of users who get a recommendation will share a result."
 - "At least 20% of share opens will tap '나도 장소 추천받기'."
+- "At least 40% of people who open a vote link will vote." (after V1)
 
 ---
 
@@ -580,6 +535,12 @@ Each phase has an exit condition. Update checkboxes as you go.
 | 2026-11-21 | localhost test fixes: card and plan sheet both subway-only minutes; `덜 붐빔` only for live 여유; `새로운 곳` only with enough data, picks = 1 safe + 2 new; `timeFit` against evening markets/museums; 먹자골목 allowed in 구경; share errors in Korean + manual copy field | Card 25 min vs sheet 42 min (bus) confused users; tags appeared on almost every card |
 | 2026-11-22 | Area price level 1..5 from 상권정보 restaurant mix (relative bands 20/45/70/90 %), curated levels blended 50/50; budget filter ±1 band + up to 6 min fit | Budget bands 3–5 returned identical results with a 3-level price scale |
 | 2026-11-22 | Age matters: live Seoul age share (PPLTN_RATE_*) or 상권-based bias, weight up to 9 min, age-specific plan keywords; teens never get drinking areas or bar slots (filter, not score) | Owner test: age changed nothing (151/200 flat biases, 4-min weight) |
+| 2026-11-23 | Recommendation redesign is the top priority: fairness = gate, rank by destination score with curated `destTier`; golden set of 30 queries + owner 1–5 ratings before tuning | Hands-on test: 6 of 7 combos returned "a station in the middle" (상왕십리, 봉천, 의왕). Shared results are the product's ad |
+| 2026-11-23 | Card minutes = graph + ~4 min (station access + wait), shown as "약 N분" (single number, bars unchanged) | Card 10 min vs real 21 min looked wrong; a range would clutter the per-person bars |
+| 2026-11-23 | Show graph results first, fill crowd/weather when they arrive (target first result 1.5 s) | 5.3 s first result; §4.1 rule 5 |
+| 2026-11-23 | Meet Map before k ≥ 3: show "이번 주 많이 추천된 동네" from real recommendation counts instead of an empty screen | An empty menu signals an unused app; the data is real |
+| 2026-11-23 | Growth order: launch before December → vote link + friends add origins → year-end group mode → saved groups; monetisation only after ~1k recs/week, never inside the decision screens | The receiver of a link must have something to do; December is the peak season for group meetups; trust in results drives sharing |
+| 2026-11-23 | Docs slimmed: `checklist.md` (plan with reasons), `FEATURES.md` (what users see), `HOW-IT-WORKS.md` (how it computes), `FEEDBACK.md` (findings + decisions) | Finished work was repeated across files |
 
 ---
 
