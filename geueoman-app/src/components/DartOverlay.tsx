@@ -10,12 +10,15 @@ export function DartOverlay({
   pool,
   seed,
   onPick,
+  onOpen,
   onRetry,
   onClose,
 }: {
   pool: DartOption[];
   seed: number;
   onPick: (o: DartOption) => void;
+  /** Open the picked area's screen. */
+  onOpen?: (o: DartOption) => void;
   onRetry: () => void;
   onClose: () => void;
 }) {
@@ -55,6 +58,11 @@ export function DartOverlay({
             공유하기
           </button>
         </div>
+        {done && onOpen && (
+          <button type="button" onClick={() => onOpen(cur)} className="mt-3 text-sm font-semibold underline underline-offset-4">
+            {cur.label}에서 뭐 할지 보기
+          </button>
+        )}
       </div>
     </div>
   );

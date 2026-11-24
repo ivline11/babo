@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { PlacePoint } from "@/engine";
+import type { AreaQuery, PlacePoint } from "@/engine";
 import { env } from "@/lib/env";
 import { cached, HOUR } from "./cache";
 import { getJson } from "./http";
@@ -16,7 +16,7 @@ const Doc = z.object({
   y: z.string(),
   place_url: z.string().default(""),
 });
-const SearchResp = z.object({ documents: z.array(Doc) });
+const SearchResp = z.object({ documents: z.array(Doc), meta: z.object({ is_end: z.boolean() }).partial().optional() });
 const AddrResp = z.object({
   documents: z.array(z.object({ address: z.object({ region_1depth_name: z.string(), region_2depth_name: z.string(), region_3depth_name: z.string() }).nullable() })),
 });
@@ -81,4 +81,34 @@ export async function coordToDistrict(lat: number, lng: number): Promise<string 
   } catch {
     return null;
   }
+}
+
+export type RawPlace = { id: string; name: string; path: string; lat: number; lng: number; url: string };
+
+/**
+ * One area query, up to `pages` × 15 places within `radius` of the point (Kakao caps a query at 45).
+ * Cached 12 h (Kakao policy: ≤ 24 h). Empty on any failure.
+ */
+export async function searchArea(q: AreaQuery, lat: number, lng: number, radius: number, pages = 3): Promise<RawPlace[]> {
+  if (!kakaoEnabled()) return [];
+  const id = q.kind === "category" ? `c:${q.code}` : `k:${q.keyword}:${q.code ?? ""}`;
+  const key = `kakao:area:${id}:${lat.toFixed(4)},${lng.toFixed(4)}:${radius}:${pages}`;
+  return cached(key, 12 * HOUR, async () => {
+    const out: RawPlace[] = [];
+    for (let page = 1; page <= pages; page++) {
+      const u = new URL(`${BASE}/search/${q.kind === "category" ? "category" : "keyword"}.json`);
+      const params: Record<string, string> = { x: String(lng), y: String(lat), radius: String(radius), size: "15", page: String(page), sort: "accuracy" };
+      if (q.kind === "category") params.category_group_code = q.code;
+      else {
+        params.query = q.keyword;
+        if (q.code) params.category_group_code = q.code;
+      }
+      Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+      if (!(await allowCalls("kakao"))) break;
+      const r = await getJson("kakao-area", u.toString(), SearchResp, { headers: headers() });
+      for (const d of r.documents) out.push({ id: d.id, name: d.place_name, path: d.category_name, lat: Number(d.y), lng: Number(d.x), url: d.place_url });
+      if (r.meta?.is_end !== false) break;
+    }
+    return out;
+  }).catch(() => []);
 }

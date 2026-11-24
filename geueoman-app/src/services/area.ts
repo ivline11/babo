@@ -1,0 +1,74 @@
+import "server-only";
+import { classify, distanceM, isBarPath, markHot, sortPlaces, TAB_BY_ID, type AreaPlace, type AreaTabId, type Hotspot } from "@/engine";
+import { searchArea, type RawPlace } from "@/adapters/kakaoLocal";
+import { blogCount } from "@/adapters/naverBlog";
+import { hotspotPoint } from "./plan";
+
+/** Search radius around the station (m): a 10–15 minute walk. */
+const RADIUS = 1000;
+/** Places checked against Naver per list (nearest first); keeps the 25k/day budget safe. */
+const BLOG_CHECKS = 30;
+
+export type AreaResult = {
+  center: { lat: number; lng: number } | null;
+  tab: AreaTabId;
+  sub: string | null;
+  places: AreaPlace[];
+  /** Places per sub chip in this list (chips with 0 still show; they search on tap). */
+  counts: Record<string, number>;
+  hotSource: "naver" | "none";
+};
+
+/**
+ * Places for one tab (and optionally one sub chip) around a hotspot (checklist B3/B4).
+ * Kakao gives at most 45 per query, so a tab merges its base queries; a chip searches its own keyword.
+ */
+export async function areaService(h: Hotspot, tabId: AreaTabId, subId?: string | null): Promise<AreaResult> {
+  const tab = TAB_BY_ID.get(tabId)!;
+  const sub = subId ? (tab.subs.find((s) => s.id === subId) ?? null) : null;
+  const center = await hotspotPoint(h);
+  if (!center) return { center: null, tab: tabId, sub: sub?.id ?? null, places: [], counts: {}, hotSource: "none" };
+
+  const jobs: { q: Parameters<typeof searchArea>[0]; by?: string; pages: number }[] = sub
+    ? [{ q: sub.query, by: sub.id, pages: 3 }]
+    : tab.baseFromSubs
+      ? tab.subs.map((s) => ({ q: s.query, by: s.id, pages: 1 }))
+      : tab.base.map((q) => ({ q, pages: 3 }));
+  const found = await Promise.all(jobs.map(async (j) => (await searchArea(j.q, center.lat, center.lng, RADIUS, j.pages)).map((p) => ({ p, by: j.by }))));
+
+  const seen = new Map<string, { p: RawPlace; by?: string }>();
+  for (const { p, by } of found.flat()) if (!seen.has(p.id)) seen.set(p.id, { p, by });
+  let places: AreaPlace[] = [...seen.values()]
+    // Bars come back from the restaurant search too; they live in the 술 tab.
+    .filter(({ p }) => (tabId === "food" ? !isBarPath(p.path) : true))
+    .map(({ p, by }) => ({
+      id: p.id,
+      name: p.name,
+      path: p.path,
+      category: p.path.split(" > ").slice(-1)[0] ?? "",
+      lat: p.lat,
+      lng: p.lng,
+      url: p.url,
+      tab: tabId,
+      sub: classify(tab, p.path, by) as string | null,
+      keep: classify(tab, p.path, by) !== undefined,
+      distM: distanceM(center, p),
+      blog: null,
+      hot: false,
+    }))
+    .filter((p) => p.keep && (!sub || p.sub === sub.id))
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    .map(({ keep, ...p }) => p);
+
+  // 🔥: blog posts for the nearest places ("성수 ○○식당"). Without a Naver key the list is just by distance.
+  const area = h.label.split(/[·\s(]/)[0];
+  const nearest = [...places].sort((a, b) => a.distM - b.distM).slice(0, BLOG_CHECKS);
+  const counts = await Promise.all(nearest.map((p) => blogCount(`${area} ${p.name}`)));
+  const blogById = new Map(nearest.map((p, i) => [p.id, counts[i]]));
+  const hotSource = counts.some((c) => c != null) ? "naver" : "none";
+  places = sortPlaces(markHot(places.map((p) => ({ ...p, blog: blogById.get(p.id) ?? null }))));
+
+  const subCounts: Record<string, number> = {};
+  for (const p of places) if (p.sub) subCounts[p.sub] = (subCounts[p.sub] ?? 0) + 1;
+  return { center, tab: tabId, sub: sub?.id ?? null, places, counts: subCounts, hotSource };
+}

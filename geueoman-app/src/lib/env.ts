@@ -6,6 +6,9 @@ const e = process.env;
 export const env = {
   seoulKey: e.SEOUL_OPENAPI_KEY || undefined,
   kakaoRestKey: e.KAKAO_REST_API_KEY || undefined,
+  /** Naver search API (blog post counts for 🔥). */
+  naverClientId: e.NAVER_CLIENT_ID || undefined,
+  naverClientSecret: e.NAVER_CLIENT_SECRET || undefined,
   odsayKey: e.ODSAY_API_KEY || undefined,
   /** One 공공데이터포털 key for every data.go.kr dataset. TOUR_API_KEY is the legacy name, still accepted. */
   dataGoKrKey: e.DATA_GO_KR_KEY || e.TOUR_API_KEY || undefined,

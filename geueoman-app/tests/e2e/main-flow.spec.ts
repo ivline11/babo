@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("main flow: two stations → 3 places → plan → share link → friend CTA", async ({ page, context }) => {
+test("main flow: two stations → 3 places → area screen → share link → friend CTA", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -15,11 +15,13 @@ test("main flow: two stations → 3 places → plan → share link → friend CT
   await expect(cards).toHaveCount(3);
   await expect(cards.first()).toContainText("분");
 
-  // Plan sheet opens and closes.
+  // Card opens the area screen (tabs + list), back returns to the results.
   await cards.first().getByRole("button").first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "닫기" }).last().click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/place\/.+\?o=/);
+  await expect(page.getByRole("navigation", { name: "분류" })).toBeVisible();
+  await page.getByRole("link", { name: "뒤로" }).click();
+  await expect(page).toHaveURL(/\/r\?o=/);
+  await expect(cards).toHaveCount(3);
 
   // Select two cards and share (no Web Share in headless → link copied).
   await cards.nth(0).getByRole("button", { name: "공유할 곳으로 선택" }).click();

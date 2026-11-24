@@ -1,72 +1,72 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, TrainFront } from "lucide-react";
 import { VIBE_LABEL } from "@/engine/config";
-import { hotspotById, hotspots } from "@/lib/data";
-import { LineBadges, StationNode } from "@/components/Line";
+import { resolveTarget, tabForVibe, type Recommendation } from "@/engine";
+import { hotspotById, kstClock } from "@/lib/data";
+import { HOLIDAYS } from "@/lib/holidays";
+import { formToParams, formToQuery, paramsToForm } from "@/lib/form";
+import { encodeQuery } from "@/lib/schemas";
+import { scoreForHotspots, toStoredQuery } from "@/services/recommend";
+import { withLastTrains } from "@/services/lastTrains";
+import { hotspotPoint } from "@/services/plan";
+import { AreaView } from "@/components/AreaView";
 
-type Props = { params: Promise<{ id: string }> };
-
-export function generateStaticParams() {
-  return hotspots.map((h) => ({ id: h.id }));
-}
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const h = hotspotById.get(decodeURIComponent((await params).id));
   if (!h) return {};
-  const title = `${h.label}에서 만나기`;
-  const description = `${h.district} ${h.stations[0]}역 · ${h.vibes.map((v) => VIBE_LABEL[v]).join(", ")}. 친구들 출발역만 넣으면 ${h.label}까지 각자 몇 분인지 바로 나와요`;
+  const title = `${h.label}에서 뭐 하지`;
+  const description = `${h.district} ${h.stations[0]}역 근처 식사·카페·술·놀거리·문화를 지도에서 한눈에. ${h.vibes.map((v) => VIBE_LABEL[v]).join(", ")}`;
   return { title, description, openGraph: { title, description }, alternates: { canonical: `/place/${h.id}` } };
 }
 
-/** Area landing page for search traffic. Shows only curated facts (district, lines, vibe tags) — no invented ratings. */
-export default async function PlacePage({ params }: Props) {
+/**
+ * Area screen (checklist v2 B): opened from a result card, 각자 출발점, the dart, the meet map or search.
+ * With origin params it also shows everyone's travel time and the routes; without them it is the plain area guide.
+ */
+export default async function PlacePage({ params, searchParams }: Props) {
   const h = hotspotById.get(decodeURIComponent((await params).id));
   if (!h) notFound();
-  const alts = h.alternatives.map((id) => hotspotById.get(id)).filter((a) => !!a);
+  const sp = await searchParams;
+  const usp = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : [])));
+  const form = paramsToForm(usp);
+  const clock = kstClock();
+  const target = resolveTarget(form.when, form.at, clock, HOLIDAYS);
+
+  let travel: Recommendation["travel"] | undefined;
+  let lastTrains: Recommendation["lastTrains"];
+  let queryId: string | undefined;
+  if (form.origins.length) {
+    try {
+      const q = formToQuery(form);
+      const [row] = scoreForHotspots(q, [h.id]);
+      if (row) {
+        travel = row.travel;
+        const [rec] = withLastTrains([{ hotspot: h, rank: 1, score: 0, travel: row.travel, crowd: row.crowd, reasons: [], tags: [] }], q, target);
+        lastTrains = rec.lastTrains;
+      }
+      queryId = encodeQuery(toStoredQuery(q));
+    } catch {
+      /* unknown station etc. → plain area guide */
+    }
+  }
+
+  // Route timeline starts at the meeting time; "지금" rounds up to the next half hour.
+  const startMin = form.when === "now" ? Math.ceil((clock.hour * 60 + clock.minute) / 30) * 30 : target.hour * 60 + target.minute;
+  const center = await hotspotPoint(h);
+
   return (
-    <div className="min-h-dvh px-5 pb-32">
-      <header className="-mx-3 flex items-center gap-2 py-3">
-        <Link href="/" aria-label="홈" className="grid size-10 place-items-center rounded-full active:bg-muted">
-          <ArrowLeft className="size-5" />
-        </Link>
-      </header>
-      <div className="flex items-center gap-3">
-        <StationNode station={h.stations[0]} size={40} />
-        <div>
-          <h1 className="text-[26px] font-extrabold leading-tight">{h.label}</h1>
-          <p className="text-sm text-muted-foreground">{h.district}</p>
-        </div>
-      </div>
-      <p className="mt-4 flex items-center gap-2 text-[15px] font-medium">
-        <TrainFront className="size-4" /> {h.stations[0].endsWith("역") ? h.stations[0] : `${h.stations[0]}역`} <LineBadges station={h.stations[0]} />
-      </p>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {h.vibes.map((v) => (
-          <span key={v} className="rounded-full bg-card px-3 py-1 text-sm">{VIBE_LABEL[v]}</span>
-        ))}
-      </div>
-      <p className="mt-6 text-[15px] leading-relaxed text-foreground/80">
-        친구들 출발역만 넣으면 {h.label}까지 각자 몇 분인지, 지금 붐비는지, 가서 뭐 할지 바로 나와요.
-      </p>
-      {alts.length > 0 && (
-        <section className="mt-8">
-          <h2 className="mb-2 text-sm font-bold">근처 다른 곳</h2>
-          <ul className="flex flex-wrap gap-1.5">
-            {alts.map((a) => (
-              <li key={a.id}>
-                <Link href={`/place/${a.id}`} className="inline-block rounded-full border border-border bg-card px-3 py-1.5 text-sm">{a.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <div className="fixed inset-x-0 bottom-0 mx-auto w-full max-w-md bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <Link href={`/?o=${encodeURIComponent(h.stations[0])}&add=1&from=place`} className="grid h-14 place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground">
-          이 역에서 출발하기
-        </Link>
-      </div>
-    </div>
+    <AreaView
+      hotspot={{ id: h.id, label: h.label, district: h.district, station: h.stations[0] }}
+      center={center}
+      initialTab={tabForVibe(form.vibe)}
+      travel={travel}
+      lastTrains={lastTrains}
+      queryId={queryId}
+      startMin={startMin}
+      backHref={form.origins.length ? `/r?${formToParams(form)}` : "/"}
+      startHref={`/?o=${encodeURIComponent(h.stations[0])}&add=1&from=place`}
+    />
   );
 }

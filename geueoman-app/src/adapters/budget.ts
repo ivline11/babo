@@ -7,12 +7,13 @@ import { db } from "@/lib/supabase";
  * Counters live in Supabase `api_usage` (migration 0002). If the table/DB is unavailable, calls are allowed
  * (fail-open) so the app keeps working, and an in-memory counter still caps each instance.
  */
-export type Api = "odsay" | "seoul" | "kakao" | "kcisa";
+export type Api = "odsay" | "seoul" | "kakao" | "kcisa" | "naver";
 const CAPS: Record<Api, number> = {
   odsay: Number(process.env.BUDGET_ODSAY ?? 900), // free plan: 1,000/day
   seoul: Number(process.env.BUDGET_SEOUL ?? 20000),
   kakao: Number(process.env.BUDGET_KAKAO ?? 90000), // map/local keyword search: 100k/day
   kcisa: Number(process.env.BUDGET_KCISA ?? 5000),
+  naver: Number(process.env.BUDGET_NAVER ?? 20000), // search API: 25k/day
 };
 const local = new Map<string, number>();
 

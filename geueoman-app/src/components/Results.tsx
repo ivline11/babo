@@ -10,7 +10,6 @@ import { formatTarget } from "@/lib/when";
 import { formToParams, formToQuery, paramsToForm, track } from "@/lib/client";
 import { DartOverlay, type DartOption } from "./DartOverlay";
 import { PlaceCard } from "./PlaceCard";
-import { PlanSheet } from "./PlanSheet";
 import { createShareLink, ShareBar, ShareSheet, type ShareSheetData } from "./ShareBar";
 
 type Weather = { tempC: number | null; pop: number | null; sky: string | null; precip: string | null; rainy: boolean; source: string };
@@ -44,7 +43,6 @@ export function Results({ search }: { search: string }) {
   const [data, setData] = useState<Resp | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
-  const [open, setOpen] = useState<Recommendation | null>(null);
   const [dartSeed, setDartSeed] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [sheet, setSheet] = useState<ShareSheetData | null>(null);
@@ -54,8 +52,8 @@ export function Results({ search }: { search: string }) {
   // Whether the user already acted on the first result (then the full result must not reshuffle the cards).
   const touched = useRef(false);
   useEffect(() => {
-    if (open || selected.length || dartSeed !== null) touched.current = true;
-  }, [open, selected, dartSeed]);
+    if (selected.length || dartSeed !== null) touched.current = true;
+  }, [selected, dartSeed]);
 
   const load = useCallback(async () => {
     setError(null);
@@ -139,7 +137,7 @@ export function Results({ search }: { search: string }) {
       }}
       onOpen={() => {
         track("card_open", { hotspot: r.hotspot.id, rank: r.rank });
-        setOpen(r);
+        router.push(`/place/${encodeURIComponent(r.hotspot.id)}?${formToParams(form)}`);
       }}
       onSkip={r.originSpot ? undefined : () => skip(r)}
     />
@@ -225,7 +223,7 @@ export function Results({ search }: { search: string }) {
                 const id = data.sponsored!.hotspot.id;
                 setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
               }}
-              onOpen={() => setOpen(data.sponsored)}
+              onOpen={() => router.push(`/place/${encodeURIComponent(data.sponsored!.hotspot.id)}?${formToParams(form)}`)}
             />
           </div>
         )}
@@ -247,13 +245,13 @@ export function Results({ search }: { search: string }) {
         />
       )}
 
-      {open && <PlanSheet rec={open} vibe={form.vibe} budget={form.budget} date={data?.target.date} age={form.age} rainy={!!data?.weather?.rainy} withRoutes={open.rank === 1 && !open.sponsored} onClose={() => setOpen(null)} />}
       {data && dartSeed !== null && (
         <DartOverlay
           pool={data.dartPool}
           seed={dartSeed}
           onRetry={() => setDartSeed(Math.floor(Math.random() * 2 ** 31))}
           onClose={() => setDartSeed(null)}
+          onOpen={(o) => router.push(`/place/${encodeURIComponent(o.hotspotId)}?${formToParams(form)}`)}
           onPick={async (o) => {
             setDartSeed(null);
             await doShare([o.hotspotId], true);
