@@ -228,6 +228,14 @@ export function Results({ search }: { search: string }) {
           </div>
         )}
         {data && data.recommendations.length > 0 && (
+          <Link
+            href={`/?m=area&${formToParams(form)}`}
+            className="flex h-12 items-center justify-center rounded-2xl border border-dashed border-border text-[15px] font-semibold text-muted-foreground"
+          >
+            만날 동네가 따로 있어요 · 직접 고르기
+          </Link>
+        )}
+        {data && data.recommendations.length > 0 && (
           <p className="pt-1 text-center text-xs text-muted-foreground">
             지하철 기준 예상 시간 · 혼잡도 {data.crowdSource === "live" ? "서울시 실시간 데이터" : "추정"}
           </p>

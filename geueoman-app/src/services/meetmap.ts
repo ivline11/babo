@@ -1,6 +1,6 @@
 import "server-only";
 import { aggregateMeet, type MeetAggregate, type MeetRow } from "@/engine";
-import { hotspotById, stations } from "@/lib/data";
+import { areaById, hotspotById, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { weekStart } from "./share";
 
@@ -24,9 +24,17 @@ export async function meetMapService(range: MeetRange, vibe: string | null): Pro
   const client = db();
   if (!client) return EMPTY;
   let q = client.from("meet_edges").select("origin_district,hotspot_id,count");
-  if (range !== "all") q = q.gte("week", weekStart(new Date(Date.now() - (range === "week" ? 0 : 28) * 864e5)));
+  if (range !== "all")
+    q = q.gte("week", weekStart(new Date(Date.now() - (range === "week" ? 0 : 28) * 864e5)));
   if (vibe && vibe !== "any") q = q.eq("vibe", vibe);
   const { data, error } = await q.limit(20000);
   if (error || !data) return EMPTY;
-  return { available: true, ...aggregateMeet(data as MeetRow[], hotspotById, centroids) };
+  // Shares can point at station areas ("역-천안"); resolve those too.
+  const lookup = new Map(hotspotById);
+  for (const r of data as MeetRow[])
+    if (!lookup.has(r.hotspot_id)) {
+      const a = areaById(r.hotspot_id);
+      if (a) lookup.set(a.id, a);
+    }
+  return { available: true, ...aggregateMeet(data as MeetRow[], lookup, centroids) };
 }

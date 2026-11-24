@@ -61,6 +61,49 @@ export const stations = stationsJson as unknown as Station[];
 export const hotspotById = new Map(hotspots.map((h) => [h.id, h]));
 export const stationByName = new Map(stations.map((s) => [s.name, s]));
 
+const SEOUL_GU = new Set("종로구 중구 용산구 성동구 광진구 동대문구 중랑구 성북구 강북구 도봉구 노원구 은평구 서대문구 마포구 양천구 강서구 구로구 금천구 영등포구 동작구 관악구 서초구 강남구 송파구 강동구".split(" "));
+
+/** Area ids for plain stations (no curated place there): "역-천안". */
+export const STATION_AREA_PREFIX = "역-";
+
+/**
+ * Any subway station as an area (checklist v2 D): a stand-in hotspot built from the station itself, so
+ * "만날 동네 정했어" works for all stations, not only the curated/generated places.
+ */
+function stationArea(name: string): Hotspot | null {
+  const s = stationByName.get(name);
+  if (!s && !getGraph().lines.has(name)) return null;
+  const seoul = !!s?.district && SEOUL_GU.has(s.district);
+  return {
+    id: STATION_AREA_PREFIX + name,
+    name,
+    label: name,
+    stations: [name],
+    lat: s?.lat ?? null,
+    lng: s?.lng ?? null,
+    region: seoul ? "seoul" : "other",
+    district: s?.district ?? "",
+    vibes: [],
+    priceLevel: 3,
+    ageBias: { "10": 0.5, "20": 0.5, "30": 0.5, "40+": 0.5 },
+    baseCrowd: 2,
+    alternatives: [],
+  };
+}
+
+/** Hotspot by id, or a station area for "역-{name}" ids. */
+export function areaById(id: string): Hotspot | null {
+  const h = hotspotById.get(id);
+  if (h) return h;
+  return id.startsWith(STATION_AREA_PREFIX) ? stationArea(id.slice(STATION_AREA_PREFIX.length)) : null;
+}
+
+/** Best area id for a station: the curated place whose main station it is (tier 1 first), else the station area. */
+export function areaIdForStation(name: string): string {
+  const own = hotspots.filter((h) => h.stations[0] === name && !h.auto).sort((a, b) => (a.destTier ?? 2) - (b.destTier ?? 2));
+  return own[0]?.id ?? hotspots.find((h) => h.stations[0] === name)?.id ?? STATION_AREA_PREFIX + name;
+}
+
 export function getGraph(): Graph {
   return (graph ??= buildGraph(edges as Record<string, string>));
 }

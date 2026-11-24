@@ -15,6 +15,7 @@ import {
 } from "@/engine/area";
 import type { PlacePoint, Query, Recommendation } from "@/engine/types";
 import { read, track, write } from "@/lib/client";
+import { RECENT_AREAS_KEY, type PickedArea } from "./AreaPicker";
 import { HOT_ICON, placeIcon, TAB_ICON } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
 import { AreaMap, type AreaPin } from "./AreaMap";
@@ -63,6 +64,11 @@ export function AreaView(props: AreaViewProps) {
   const [tab, setTab] = useState<AreaTabId>(props.initialTab);
   const [sub, setSub] = useState<string | null>(null);
   const [cache, setCache] = useState<Record<string, AreaResult | "error">>({});
+  // "최근 본 동네" on the main screen.
+  useEffect(() => {
+    const prev = read<PickedArea[]>(RECENT_AREAS_KEY, []).filter((a) => a.id !== hotspot.id);
+    write(RECENT_AREAS_KEY, [{ id: hotspot.id, label: hotspot.label }, ...prev].slice(0, 8));
+  }, [hotspot.id, hotspot.label]);
   const [selected, setSelected] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const key = `${tab}:${sub ?? ""}`;
@@ -410,7 +416,7 @@ export function AreaView(props: AreaViewProps) {
               href={props.startHref}
               className="mt-8 grid h-14 place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground"
             >
-              친구들 출발역 넣고 몇 분인지 보기
+              각자 출발역 넣고 몇 분 걸리는지 보기
             </Link>
           )}
         </div>

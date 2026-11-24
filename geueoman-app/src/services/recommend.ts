@@ -8,6 +8,7 @@ import {
   morePicks,
   originPicks,
   scoreAll,
+  scoreRows,
   shownMinutes,
   type EngineContext,
   type Query,
@@ -18,7 +19,7 @@ import { fetchCrowdMany } from "@/adapters/seoulCitydata";
 import { forecastAt, type Weather } from "@/adapters/weather";
 import { withLastTrains } from "./lastTrains";
 import { HOLIDAYS } from "@/lib/holidays";
-import { getGraph, hotspotById, hotspots, kstClock, stationByName, stations } from "@/lib/data";
+import { areaById, getGraph, hotspotById, hotspots, kstClock, stationByName, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { encodeQuery, type StoredQuery } from "@/lib/schemas";
 import { eventsNear, normalizeWhen, resolveTarget, type Target } from "@/engine";
@@ -128,15 +129,15 @@ export async function recommendService(q: Query, phase: "fast" | "full" = "full"
   };
 }
 
-/** Recompute the scored rows for specific hotspots (share pages, dart picks). Uses estimates only. */
+/**
+ * Travel and estimates for specific areas (share pages, dart picks, the area screen). No filters or fairness gate:
+ * the place is already chosen. Works for station areas ("역-천안") too.
+ */
 export function scoreForHotspots(q: Query, ids: string[]) {
   const clock = kstClock();
-  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target: resolveTarget(q.when, q.at, clock, HOLIDAYS), weeklyTop: [] };
-  const all = scoreAll({ ...ctx }, { ...q, exclude: [] });
-  const byId = new Map(all.map((r) => [r.hotspot.id, r]));
-  // scoreAll may have filtered some out (vibe/budget); fall back to an unfiltered vibe=any pass.
-  const loose = ids.some((id) => !byId.has(id)) ? scoreAll(ctx, { ...q, vibe: "any", budget: "any" }) : [];
-  for (const r of loose) if (!byId.has(r.hotspot.id)) byId.set(r.hotspot.id, r);
+  const areas = ids.map(areaById).filter((h) => !!h);
+  const ctx: EngineContext = { graph: getGraph(), hotspots: areas, stations, clock, target: resolveTarget(q.when, q.at, clock, HOLIDAYS), weeklyTop: [] };
+  const byId = new Map(scoreRows(ctx, { ...q, exclude: [] }).rows.map((r) => [r.hotspot.id, r]));
   return ids.map((id) => byId.get(id)).filter((r) => !!r);
 }
 

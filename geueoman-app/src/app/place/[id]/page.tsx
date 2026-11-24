@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VIBE_LABEL } from "@/engine/config";
 import { resolveTarget, tabForVibe, type Recommendation } from "@/engine";
-import { hotspotById, kstClock } from "@/lib/data";
+import { areaById, kstClock } from "@/lib/data";
 import { HOLIDAYS } from "@/lib/holidays";
 import { formToParams, formToQuery, paramsToForm } from "@/lib/form";
 import { encodeQuery } from "@/lib/schemas";
@@ -14,7 +14,7 @@ import { AreaView } from "@/components/AreaView";
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const h = hotspotById.get(decodeURIComponent((await params).id));
+  const h = areaById(decodeURIComponent((await params).id));
   if (!h) return {};
   const title = `${h.label}에서 뭐 하지`;
   const description = `${h.district} ${h.stations[0]}역 근처 식사·카페·술·놀거리·문화를 지도에서 한눈에. ${h.vibes.map((v) => VIBE_LABEL[v]).join(", ")}`;
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * With origin params it also shows everyone's travel time and the routes; without them it is the plain area guide.
  */
 export default async function PlacePage({ params, searchParams }: Props) {
-  const h = hotspotById.get(decodeURIComponent((await params).id));
+  const h = areaById(decodeURIComponent((await params).id));
   if (!h) notFound();
   const sp = await searchParams;
   const usp = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : [])));
@@ -66,7 +66,7 @@ export default async function PlacePage({ params, searchParams }: Props) {
       queryId={queryId}
       startMin={startMin}
       backHref={form.origins.length ? `/r?${formToParams(form)}` : "/"}
-      startHref={`/?o=${encodeURIComponent(h.stations[0])}&add=1&from=place`}
+      startHref={`/?${new URLSearchParams({ m: "area", area: h.id, al: h.label, ...(form.origins.length ? { o: form.origins.join(",") } : {}) })}`}
       vibe={form.vibe}
       budget={form.budget}
       age={form.age}

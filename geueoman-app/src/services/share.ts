@@ -1,7 +1,7 @@
 import "server-only";
 import { customAlphabet } from "nanoid";
 import { CONFIG, type Query } from "@/engine";
-import { hotspotById, kstClock, stationByName } from "@/lib/data";
+import { areaById, kstClock, stationByName } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { decodeQuery, type StoredQuery } from "@/lib/schemas";
 import { fromStoredQuery, scoreForHotspots } from "./recommend";
@@ -68,7 +68,7 @@ function statelessId(queryId: string, ids: string[], viaDart: boolean) {
 export async function createShare(input: { queryId: string; hotspotIds: string[]; viaDart: boolean; anonId?: string; clientHash?: string; route?: ShareStop[] }) {
   const sq = decodeQuery(input.queryId);
   if (!sq) return { error: "결과가 오래됐어요. 다시 찾아 주세요" } as const;
-  const ids = [...new Set(input.hotspotIds)].filter((id) => hotspotById.has(id)).slice(0, 3);
+  const ids = [...new Set(input.hotspotIds)].filter((id) => !!areaById(id)).slice(0, 3);
   if (!ids.length) return { error: "공유할 장소를 골라 주세요" } as const;
 
   const client = db();
@@ -102,7 +102,7 @@ export async function getShare(id: string): Promise<ShareView | null> {
     try {
       const raw = JSON.parse(Buffer.from(id.slice(1), "base64url").toString("utf8")) as { q: string; h: string[]; d: number };
       const sq = decodeQuery(raw.q);
-      const ids = (raw.h ?? []).filter((h) => hotspotById.has(h)).slice(0, 3);
+      const ids = (raw.h ?? []).filter((h) => !!areaById(h)).slice(0, 3);
       if (!sq || !ids.length) return null;
       const items = await buildItems(fromStoredQuery(sq), ids, true);
       return { id, query: sq, items, viaDart: !!raw.d, decided: ids[0], persisted: false, reactions: {} };
@@ -186,7 +186,7 @@ const AT = /^오[전후] \d{1,2}:\d{2}$/;
  * Labels and times must have the app's own format.
  */
 async function verifyRoute(hotspotId: string, stops: ShareStop[]): Promise<ShareStop[] | undefined> {
-  const h = hotspotById.get(hotspotId);
+  const h = areaById(hotspotId);
   const center = h ? await hotspotPoint(h) : null;
   if (!center) return undefined;
   const out = await Promise.all(
