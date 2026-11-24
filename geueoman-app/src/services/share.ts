@@ -5,7 +5,9 @@ import { hotspotById, kstClock, stationByName } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { decodeQuery, type StoredQuery } from "@/lib/schemas";
 import { fromStoredQuery, scoreForHotspots } from "./recommend";
-import { planService } from "./plan";
+import { hotspotPoint, planService } from "./plan";
+import { keywordSearch } from "@/adapters/kakaoLocal";
+import { AREA_TABS, distanceM } from "@/engine";
 
 // No "x": stateless fallback ids start with "x" (and are much longer).
 const newId = customAlphabet("23456789abcdefghjkmnpqrstuvwyz", 8);
@@ -73,8 +75,10 @@ export async function createShare(input: { queryId: string; hotspotIds: string[]
   if (!client) return { shareId: statelessId(input.queryId, ids, input.viaDart) } as const;
 
   const q = fromStoredQuery(sq);
-  // A route built on the area screen replaces the automatic plan (one place only).
-  const route = input.route && ids.length === 1 ? input.route : undefined;
+  // A route built on the area screen replaces the automatic plan (one place only). Client text is never
+  // stored: every stop is re-found on Kakao and only Kakao's own name/coordinates are kept.
+  const route = input.route && ids.length === 1 ? await verifyRoute(ids[0], input.route) : undefined;
+  if (input.route && !route) return { error: "동선을 확인하지 못했어요. 다시 담아 주세요" } as const;
   const items = await buildItems(q, ids, !route);
   if (route) items[0].stops = route;
   const districts = [...new Set(sq.s.map((s) => stationByName.get(s)?.district).filter((d): d is string => !!d))];
@@ -172,3 +176,27 @@ export async function react(shareId: string, hotspotId: string, anonId: string) 
 }
 
 export const MEETMAP_MIN = CONFIG.meetMapMinCount;
+
+const STOP_LABELS = new Set(AREA_TABS.map((t) => t.label));
+const AT = /^오[전후] \d{1,2}:\d{2}$/;
+
+/**
+ * Route stops from the client → stops built from Kakao data only. Each stop must be a Kakao place
+ * (found again by name near the area, same id) within 2 km of the area's station; otherwise the route is refused.
+ * Labels and times must have the app's own format.
+ */
+async function verifyRoute(hotspotId: string, stops: ShareStop[]): Promise<ShareStop[] | undefined> {
+  const h = hotspotById.get(hotspotId);
+  const center = h ? await hotspotPoint(h) : null;
+  if (!center) return undefined;
+  const out = await Promise.all(
+    stops.map(async (st) => {
+      const id = st.url.match(/^https?:\/\/place\.map\.kakao\.com\/(\d+)$/)?.[1];
+      if (!id || !STOP_LABELS.has(st.label) || (st.at && !AT.test(st.at))) return null;
+      const hit = (await keywordSearch(st.name, { lat: center.lat, lng: center.lng, radius: 2000 })).find((p) => p.id === id);
+      if (!hit || distanceM(center, hit) > 2000) return null;
+      return { label: st.label, name: hit.name, lat: hit.lat, lng: hit.lng, url: hit.url, ...(st.at ? { at: st.at } : {}), ...(st.walkMin != null ? { walkMin: st.walkMin } : {}) };
+    }),
+  );
+  return out.every((x) => x) ? (out as ShareStop[]) : undefined;
+}
