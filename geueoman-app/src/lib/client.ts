@@ -4,7 +4,7 @@ import { normalizeWhen } from "@/engine/time";
 
 export const EVENTS = [
   "view", "recommend", "card_open", "plan_open", "stop_swap", "place_click", "event_click", "dart", "select",
-  "share_create", "share_open", "share_cta_click", "share_react", "map_open", "map_item_click", "gps_allow", "gps_deny",
+  "share_create", "share_open", "share_cta_click", "share_react", "map_open", "map_item_click", "gps_allow", "gps_deny", "skip", "area_tab", "route_add", "route_share",
 ] as const;
 export type TrackEvent = (typeof EVENTS)[number];
 
@@ -70,7 +70,7 @@ export function formToQuery(f: FormState): Query {
 
 /* ---------- per-device conveniences (localStorage; the app works without them) ---------- */
 
-const read = <T>(k: string, fallback: T): T => {
+export const read = <T>(k: string, fallback: T): T => {
   try {
     const v = localStorage.getItem(k);
     return v ? (JSON.parse(v) as T) : fallback;
@@ -78,19 +78,12 @@ const read = <T>(k: string, fallback: T): T => {
     return fallback;
   }
 };
-const write = (k: string, v: unknown) => {
+export const write = (k: string, v: unknown) => {
   try {
     localStorage.setItem(k, JSON.stringify(v));
   } catch {
     /* private mode etc. */
   }
-};
-
-/** Places this device marked "가봤어요" — excluded from future picks (max 30, newest kept). */
-export const visited = {
-  list: (): string[] => read<string[]>("gm_visited", []),
-  add: (id: string) => write("gm_visited", [id, ...visited.list().filter((x) => x !== id)].slice(0, 30)),
-  clear: () => write("gm_visited", []),
 };
 
 /** Last origin stations, to prefill the main screen on the next visit. */

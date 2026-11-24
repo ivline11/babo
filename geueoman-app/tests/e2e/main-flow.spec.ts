@@ -11,7 +11,7 @@ test("main flow: two stations → 3 places → plan → share link → friend CT
   await page.getByRole("button", { name: "만날 곳 찾기" }).click();
 
   await expect(page).toHaveURL(/\/r\?o=/);
-  const cards = page.locator("main > article");
+  const cards = page.getByTestId("picks").locator("article");
   await expect(cards).toHaveCount(3);
   await expect(cards.first()).toContainText("분");
 
@@ -45,7 +45,7 @@ test("main flow: two stations → 3 places → plan → share link → friend CT
 
 test("dart lands on a place", async ({ page }) => {
   await page.goto("/r?o=홍대입구,강남");
-  await expect(page.locator("main > article")).toHaveCount(3);
+  await expect(page.getByTestId("picks").locator("article")).toHaveCount(3);
   await page.getByRole("button", { name: /다트/ }).click();
   await expect(page.getByText("여기 당첨!")).toBeVisible({ timeout: 8000 });
 });
@@ -57,8 +57,8 @@ test("unknown station shows a Korean error", async ({ page }) => {
 
 test("change vibe in place on the results screen", async ({ page }) => {
   await page.goto("/r?o=신촌,잠실");
-  await expect(page.locator("main > article")).toHaveCount(3);
+  await expect(page.getByTestId("picks").locator("article")).toHaveCount(3);
   await page.getByRole("group", { name: "뭐할까 바꾸기" }).getByRole("button", { name: "술" }).click();
   await expect(page).toHaveURL(/v=drink/);
-  await expect(page.locator("main > article")).toHaveCount(3);
+  await expect(page.getByTestId("picks").locator("article")).toHaveCount(3);
 });

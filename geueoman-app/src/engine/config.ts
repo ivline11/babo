@@ -11,6 +11,8 @@ export const CONFIG = {
   maxTravelMin: 90,
   /** "각자 출발점" cards shown under the main 3 (people > 2 → the ones with the shortest worst trip). */
   maxOriginPicks: 2,
+  /** Spare candidates sent with the result for "다른 데 보기". */
+  morePicks: 6,
   /**
    * Ranking (checklist R4). Fairness is a gate, the destination decides the order.
    * Gate: worst ≤ best worst + slack and (max − min) ≤ range; widened once, then dropped, when fewer than 3 pass.

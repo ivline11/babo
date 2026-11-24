@@ -33,7 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </noscript>
       </head>
       <body className="min-h-dvh antialiased">
-        <div className="mx-auto min-h-dvh w-full max-w-md bg-background">{children}</div>
+        <div className="app-shell mx-auto min-h-dvh w-full max-w-md bg-background">{children}</div>
       </body>
     </html>
   );

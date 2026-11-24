@@ -123,10 +123,26 @@ export function finalize(ranked: Scored[], q: Query, eventCounts: Record<string,
   });
 }
 
-export function recommend(ctx: EngineContext, q: Query, eventCounts?: Record<string, number>): Finalized & { originPicks: Recommendation[] } {
+export function recommend(ctx: EngineContext, q: Query, eventCounts?: Record<string, number>): Finalized & { originPicks: Recommendation[]; more: Recommendation[] } {
   const ranked = scoreAll(ctx, q);
   const recommendations = finalize(ranked, q, eventCounts);
-  return { ranked, recommendations, originPicks: originPicks(ctx, q, recommendations, eventCounts) };
+  const homes = originPicks(ctx, q, recommendations, eventCounts);
+  return { ranked, recommendations, originPicks: homes, more: morePicks(ranked, q, [...recommendations, ...homes], eventCounts) };
+}
+
+/**
+ * Next candidates for "다른 데 보기" (swap one card without reloading): diversified from what is left after the
+ * shown cards, same station never twice, still at most one generated place overall.
+ */
+export function morePicks(ranked: Scored[], q: Query, shown: Recommendation[], eventCounts: Record<string, number> = {}, n = CONFIG.morePicks): Recommendation[] {
+  const ids = new Set(shown.map((r) => r.hotspot.id));
+  const stations = new Set(shown.map((r) => r.hotspot.stations[0]));
+  const autoShown = shown.some((r) => r.hotspot.auto);
+  const rest = ranked.filter((r) => !ids.has(r.hotspot.id) && !stations.has(r.hotspot.stations[0]) && !r.closed && !(autoShown && r.hotspot.auto));
+  return diversify(rest, n).map((r, i) => {
+    const ec = eventCounts[r.hotspot.id] ?? 0;
+    return { hotspot: r.hotspot, rank: 4 + i, score: Math.round(r.score * 10) / 10, travel: r.travel, crowd: r.crowd, reasons: reasons(r, q, ec), tags: tags(r, ec) };
+  });
 }
 
 /**

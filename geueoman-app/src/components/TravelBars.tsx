@@ -9,18 +9,18 @@ export function TravelBars({ travel, compact }: { travel: Pick<TravelLeg, "origi
   return (
     <ul className="space-y-2">
       {travel.map((t, i) => (
-        <li key={i} className="flex items-center gap-2 text-[13px]">
-          <StationNode station={t.originLabel.replace(/ 근처$/, "")} size={12} />
-          <span className="w-[4.5rem] shrink-0 truncate font-medium text-foreground/80">{t.originLabel}</span>
-          <span className="relative h-[6px] flex-1 rounded-full bg-muted">
+        <li key={i} className="flex items-center gap-2.5 text-[15px]">
+          <StationNode station={t.originLabel.replace(/ 근처$/, "")} size={14} />
+          <span className="w-[5.5rem] shrink-0 truncate font-medium text-foreground/80">{t.originLabel}</span>
+          <span className="relative h-2 flex-1 rounded-full bg-muted">
             <span
               className="absolute inset-y-0 left-0 rounded-full"
               style={{ width: `${Math.max(6, (t.minutes / scale) * 100)}%`, background: stationColor(t.originLabel) }}
             />
           </span>
-          <span className="w-16 shrink-0 text-right font-bold tabular-nums">
-            {t.minutes > 0 && <span className="mr-0.5 text-[11px] font-normal text-muted-foreground">약</span>}
-            {shownMinutes(t.minutes)}분{!compact && t.source === "estimate" && <span className="ml-0.5 text-[10px] font-normal text-muted-foreground">추정</span>}
+          <span className="w-[4.5rem] shrink-0 text-right font-bold tabular-nums">
+            {t.minutes > 0 && <span className="mr-0.5 text-xs font-normal text-muted-foreground">약</span>}
+            {shownMinutes(t.minutes)}분{!compact && t.source === "estimate" && <span className="ml-0.5 text-[11px] font-normal text-muted-foreground">추정</span>}
           </span>
         </li>
       ))}

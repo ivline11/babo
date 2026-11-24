@@ -158,3 +158,10 @@
   :where(a, button, [role="option"], summary):focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
   :where(input, textarea):focus, :where(input, textarea):focus-visible { outline: none; }
 }
+
+/* Pages that need room on a PC (results, area screen) mark themselves with .wide-page; everything else stays phone-width. */
+@media (min-width: 1024px) {
+  .app-shell:has(.wide-page) {
+    max-width: 72rem;
+  }
+}

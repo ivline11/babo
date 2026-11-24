@@ -7,14 +7,14 @@ import type { Recommendation } from "@/engine/types";
 import { VIBE_LABEL } from "@/engine/config";
 import type { Target } from "@/engine/time";
 import { formatTarget } from "@/lib/when";
-import { formToParams, formToQuery, paramsToForm, track, visited } from "@/lib/client";
+import { formToParams, formToQuery, paramsToForm, track } from "@/lib/client";
 import { DartOverlay, type DartOption } from "./DartOverlay";
 import { PlaceCard } from "./PlaceCard";
 import { PlanSheet } from "./PlanSheet";
 import { createShareLink, ShareBar, ShareSheet, type ShareSheetData } from "./ShareBar";
 
 type Weather = { tempC: number | null; pop: number | null; sky: string | null; precip: string | null; rainy: boolean; source: string };
-type Resp = { recommendations: Recommendation[]; originPicks?: Recommendation[]; sponsored: Recommendation | null; target: Target; weather: Weather | null; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
+type Resp = { recommendations: Recommendation[]; originPicks?: Recommendation[]; more?: Recommendation[]; sponsored: Recommendation | null; target: Target; weather: Weather | null; queryId: string; dartPool: DartOption[]; origins: string[]; crowdSource: "live" | "estimate" };
 
 /**
  * Full result over the fast one. Untouched → take it whole (live crowd may reorder). Touched → keep the cards
@@ -50,8 +50,6 @@ export function Results({ search }: { search: string }) {
   const [sheet, setSheet] = useState<ShareSheetData | null>(null);
   const [loadingMsg, setLoadingMsg] = useState(0);
 
-  const [excluded, setExcluded] = useState<string[] | null>(null);
-  useEffect(() => setExcluded(visited.list()), []);
 
   // Whether the user already acted on the first result (then the full result must not reshuffle the cards).
   const touched = useRef(false);
@@ -60,12 +58,11 @@ export function Results({ search }: { search: string }) {
   }, [open, selected, dartSeed]);
 
   const load = useCallback(async () => {
-    if (excluded === null) return; // wait for the device's "가봤어요" list
     setError(null);
     setData(null);
     touched.current = false;
     if (!form.origins.length) return setError("출발역을 입력해 주세요");
-    const body = JSON.stringify({ ...formToQuery(form), exclude: excluded });
+    const body = JSON.stringify(formToQuery(form));
     const post = (phase: "fast" | "full") => fetch(`/api/recommend?phase=${phase}`, { method: "POST", headers: { "content-type": "application/json" }, body });
     // Checklist R9: graph result first, live crowd + weather fill in when they arrive.
     const full = post("full");
@@ -87,7 +84,7 @@ export function Results({ search }: { search: string }) {
     } catch {
       /* the fast result stays; crowd stays "추정" */
     }
-  }, [form, excluded]);
+  }, [form]);
 
   useEffect(() => {
     load();
@@ -115,6 +112,22 @@ export function Results({ search }: { search: string }) {
 
 
 
+  /** "다른 데 보기": swap one card for the next spare candidate, keeping the others in place. */
+  const skip = (r: Recommendation) => {
+    if (!data) return;
+    touched.current = true;
+    const shown = new Set([...data.recommendations, ...(data.originPicks ?? [])].map((x) => x.hotspot.id));
+    const next = (data.more ?? []).find((m) => !shown.has(m.hotspot.id));
+    track("skip", { hotspot: r.hotspot.id, next: next?.hotspot.id ?? null });
+    if (!next) return setToast("더 보여줄 곳이 없어요. 조건을 바꿔 보세요");
+    setSelected((s) => s.filter((x) => x !== r.hotspot.id));
+    setData({
+      ...data,
+      recommendations: data.recommendations.map((x) => (x.hotspot.id === r.hotspot.id ? { ...next, rank: x.rank } : x)),
+      more: (data.more ?? []).filter((m) => m.hotspot.id !== next.hotspot.id),
+    });
+  };
+
   const card = (r: Recommendation) => (
     <PlaceCard
       key={r.hotspot.id}
@@ -128,12 +141,7 @@ export function Results({ search }: { search: string }) {
         track("card_open", { hotspot: r.hotspot.id, rank: r.rank });
         setOpen(r);
       }}
-      onVisited={() => {
-        track("select", { hotspot: r.hotspot.id, visited: true });
-        visited.add(r.hotspot.id);
-        setSelected((s) => s.filter((x) => x !== r.hotspot.id));
-        setExcluded(visited.list());
-      }}
+      onSkip={r.originSpot ? undefined : () => skip(r)}
     />
   );
 
@@ -143,15 +151,15 @@ export function Results({ search }: { search: string }) {
   const summary = [whenText, VIBE_LABEL[form.vibe], budgetText, ageText].filter(Boolean).join(" · ");
 
   return (
-    <div className="min-h-dvh pb-32">
+    <div className="wide-page min-h-dvh pb-32">
       <header className="sticky top-0 z-10 bg-background/95 backdrop-blur">
         <div className="flex items-center gap-2 px-3 pt-3 pb-2">
           <Link href={`/?${formToParams(form)}`} aria-label="다시 입력" className="grid size-10 place-items-center rounded-full active:bg-muted">
             <ArrowLeft className="size-5" />
           </Link>
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-bold">{form.origins.join(" · ")}</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="truncate text-[17px] font-bold">{form.origins.join(" · ")}</p>
+            <p className="text-sm text-muted-foreground">
               {summary}
               {data?.weather && <WeatherText w={data.weather} />}
             </p>
@@ -165,7 +173,7 @@ export function Results({ search }: { search: string }) {
               type="button"
               aria-pressed={form.vibe === v}
               onClick={() => form.vibe !== v && router.replace(`/r?${formToParams({ ...form, vibe: v })}`, { scroll: false })}
-              className={`h-8 shrink-0 rounded-full border px-3 text-[13px] font-medium ${form.vibe === v ? "border-foreground bg-foreground text-background" : "border-border bg-card"}`}
+              className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium ${form.vibe === v ? "border-foreground bg-foreground text-background" : "border-border bg-card"}`}
             >
               {VIBE_LABEL[v]}
             </button>
@@ -178,7 +186,7 @@ export function Results({ search }: { search: string }) {
           <div className="space-y-3" aria-busy="true">
             <p className="py-2 text-center text-sm font-semibold text-muted-foreground">{LOADING[loadingMsg]}</p>
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-44 animate-pulse rounded-2xl bg-muted" />
+              <div key={i} className="h-56 animate-pulse rounded-3xl bg-muted" />
             ))}
           </div>
         )}
@@ -199,29 +207,14 @@ export function Results({ search }: { search: string }) {
             <Link href={`/?${formToParams({ ...form, vibe: "any", budget: "any" })}`} className="mt-3 inline-block text-sm underline">조건 풀고 다시 보기</Link>
           </div>
         )}
-        {data?.recommendations.map((r) => card(r))}
+        <div data-testid="picks" className="grid gap-3 lg:grid-cols-3 lg:gap-4">{data?.recommendations.map((r) => card(r))}</div>
         {data?.originPicks && data.originPicks.length > 0 && (
           <section aria-labelledby="origin-picks" className="space-y-3 pt-3">
             <div className="px-1">
-              <h2 id="origin-picks" className="text-[15px] font-extrabold">각자 출발점</h2>
+              <h2 id="origin-picks" className="text-lg font-extrabold">각자 출발점</h2>
             </div>
-            {data.originPicks.map((r) => card(r))}
+            <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">{data.originPicks.map((r) => card(r))}</div>
           </section>
-        )}
-        {excluded && excluded.length > 0 && data && (
-          <p className="text-center text-xs text-muted-foreground">
-            가본 곳 {excluded.length}곳은 뺐어요 ·{" "}
-            <button
-              type="button"
-              className="underline underline-offset-2"
-              onClick={() => {
-                visited.clear();
-                setExcluded([]);
-              }}
-            >
-              다시 넣기
-            </button>
-          </p>
         )}
         {data?.sponsored && (
           <div className="pt-2 opacity-90">
@@ -237,7 +230,7 @@ export function Results({ search }: { search: string }) {
           </div>
         )}
         {data && data.recommendations.length > 0 && (
-          <p className="pt-1 text-center text-[11px] text-muted-foreground">
+          <p className="pt-1 text-center text-xs text-muted-foreground">
             지하철 기준 예상 시간 · 혼잡도 {data.crowdSource === "live" ? "서울시 실시간 데이터" : "추정"}
           </p>
         )}

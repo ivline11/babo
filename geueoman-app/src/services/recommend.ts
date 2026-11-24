@@ -5,6 +5,7 @@ import {
   EngineError,
   finalize,
   nearestStations,
+  morePicks,
   originPicks,
   scoreAll,
   shownMinutes,
@@ -28,6 +29,8 @@ export type RecommendResult = {
   recommendations: Recommendation[];
   /** "각자 출발점" cards under the main 3: meet at someone's own station (one person travels). */
   originPicks: Recommendation[];
+  /** Spare candidates for "다른 데 보기" (client swaps a card without reloading). */
+  more: Recommendation[];
   /** Separate, clearly labelled ad card. Never inserted into or reordering the organic 3. */
   sponsored: Recommendation | null;
   queryId: string;
@@ -114,6 +117,7 @@ export async function recommendService(q: Query, phase: "fast" | "full" = "full"
     phase,
     recommendations,
     originPicks: homes,
+    more: withLastTrains(morePicks(ranked, q, [...recommendations, ...homes], eventCounts), q, target),
     sponsored: sponsoredCard(slots, ranked, [...recommendations, ...homes]),
     queryId: encodeQuery(toStoredQuery(q)),
     dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, worst: r.worst })),
