@@ -218,6 +218,16 @@ export function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng
 
 /* ---------- route (checklist C) ---------- */
 
+/** Automatic course slot label (engine/plan) → area tab, to seed a new route with the suggested course. */
+export function tabForPlanSlot(label: string): AreaTabId {
+  if (/식사|한정식/.test(label)) return "food";
+  if (/카페|디저트|찻집/.test(label)) return "cafe";
+  if (/1차|2차/.test(label)) return "drink";
+  if (/전시|실내 구경/.test(label)) return "culture";
+  if (/놀거리|노래방|사진/.test(label)) return "indoor";
+  return "outdoor";
+}
+
 export type RouteStop = { id: string; name: string; lat: number; lng: number; url: string; tab: AreaTabId; sub: string | null };
 export type TimedStop = RouteStop & { start: number; end: number; walkMin: number };
 

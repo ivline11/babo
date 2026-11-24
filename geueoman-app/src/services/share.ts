@@ -11,7 +11,7 @@ import { planService } from "./plan";
 const newId = customAlphabet("23456789abcdefghjkmnpqrstuvwyz", 8);
 const isStateless = (id: string) => id.startsWith("x") && id.length > 8;
 
-export type ShareStop = { label: string; name: string; lat: number; lng: number; url: string };
+export type ShareStop = { label: string; name: string; lat: number; lng: number; url: string; at?: string; walkMin?: number };
 export type ShareItem = {
   hotspotId: string;
   label: string;
@@ -63,7 +63,7 @@ function statelessId(queryId: string, ids: string[], viaDart: boolean) {
   return "x" + Buffer.from(JSON.stringify({ q: queryId, h: ids, d: viaDart ? 1 : 0 }), "utf8").toString("base64url");
 }
 
-export async function createShare(input: { queryId: string; hotspotIds: string[]; viaDart: boolean; anonId?: string; clientHash?: string }) {
+export async function createShare(input: { queryId: string; hotspotIds: string[]; viaDart: boolean; anonId?: string; clientHash?: string; route?: ShareStop[] }) {
   const sq = decodeQuery(input.queryId);
   if (!sq) return { error: "결과가 오래됐어요. 다시 찾아 주세요" } as const;
   const ids = [...new Set(input.hotspotIds)].filter((id) => hotspotById.has(id)).slice(0, 3);
@@ -73,7 +73,10 @@ export async function createShare(input: { queryId: string; hotspotIds: string[]
   if (!client) return { shareId: statelessId(input.queryId, ids, input.viaDart) } as const;
 
   const q = fromStoredQuery(sq);
-  const items = await buildItems(q, ids, true);
+  // A route built on the area screen replaces the automatic plan (one place only).
+  const route = input.route && ids.length === 1 ? input.route : undefined;
+  const items = await buildItems(q, ids, !route);
+  if (route) items[0].stops = route;
   const districts = [...new Set(sq.s.map((s) => stationByName.get(s)?.district).filter((d): d is string => !!d))];
   const id = newId();
   const row = { id, anon_id: input.anonId ?? null, query: sq, origin_districts: districts, items, decided_hotspot: ids[0], via_dart: input.viaDart };

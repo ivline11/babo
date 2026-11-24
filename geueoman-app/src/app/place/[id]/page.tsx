@@ -67,6 +67,11 @@ export default async function PlacePage({ params, searchParams }: Props) {
       startMin={startMin}
       backHref={form.origins.length ? `/r?${formToParams(form)}` : "/"}
       startHref={`/?o=${encodeURIComponent(h.stations[0])}&add=1&from=place`}
+      vibe={form.vibe}
+      budget={form.budget}
+      age={form.age}
+      date={target.date}
+      origins={form.origins}
     />
   );
 }

@@ -4,12 +4,14 @@ import { anonId, track } from "@/lib/client";
 import { kakaoShareAvailable, shareToKakao } from "@/lib/kakaoShare";
 
 /** Creates the share link. Never throws; errors are short Korean messages (§4.4). */
-export async function createShareLink(input: { queryId: string; ids: string[]; viaDart: boolean }): Promise<{ url: string } | { error: string }> {
+export type RouteShareStop = { label: string; name: string; lat: number; lng: number; url: string; at?: string; walkMin?: number };
+
+export async function createShareLink(input: { queryId: string; ids: string[]; viaDart: boolean; route?: RouteShareStop[] }): Promise<{ url: string } | { error: string }> {
   try {
     const r = await fetch("/api/share", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ queryId: input.queryId, selectedHotspotIds: input.ids, viaDart: input.viaDart, anonId: anonId() }),
+      body: JSON.stringify({ queryId: input.queryId, selectedHotspotIds: input.ids, viaDart: input.viaDart, anonId: anonId(), ...(input.route ? { route: input.route } : {}) }),
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.url) return { error: d.error ?? "링크를 못 만들었어요. 조금 있다 다시 해 주세요" };

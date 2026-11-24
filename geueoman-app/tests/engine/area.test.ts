@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classify, isBarPath, markHot, sortPlaces, TAB_BY_ID, tabForVibe, type AreaPlace } from "@/engine/area";
+import { buildRoute, classify, clockLabel, isBarPath, markHot, sortPlaces, TAB_BY_ID, tabForPlanSlot, tabForVibe, type AreaPlace, type RouteStop } from "@/engine/area";
 
 const place = (id: string, o: Partial<AreaPlace> = {}): AreaPlace => ({
   id, name: id, path: "", category: "", lat: 37.5, lng: 127, url: "", tab: "food", sub: null, distM: 100, blog: null, hot: false, ...o,
@@ -47,5 +47,44 @@ describe("area tabs (checklist v2 B)", () => {
 
   it("marks nothing hot without blog counts", () => {
     expect(markHot([place("a"), place("b")]).some((p) => p.hot)).toBe(false);
+  });
+});
+
+
+const stop = (id: string, tab: RouteStop["tab"], lat: number, sub: string | null = null): RouteStop => ({ id, name: id, lat, lng: 127, url: "", tab, sub });
+
+describe("route timeline (checklist v2 C)", () => {
+  it("orders eat → cafe → do → drink regardless of the order they were added", () => {
+    const r = buildRoute([stop("bar", "drink", 37.5), stop("escape", "indoor", 37.5, "escape"), stop("cafe", "cafe", 37.5), stop("meal", "food", 37.5)], 19 * 60);
+    expect(r.map((x) => x.id)).toEqual(["meal", "cafe", "escape", "bar"]);
+  });
+
+  it("lays stops on a clock from the meeting time with stay and walking minutes", () => {
+    const from = { lat: 37.5, lng: 127 };
+    const r = buildRoute([stop("meal", "food", 37.5), stop("cafe", "cafe", 37.501)], 19 * 60, from);
+    expect(r[0].start).toBe(19 * 60);
+    expect(r[0].end).toBe(20 * 60);
+    expect(r[1].walkMin).toBeGreaterThan(0);
+    expect(r[1].start).toBe(r[0].end + r[1].walkMin);
+  });
+
+  it("within a stage, goes to the nearer place first", () => {
+    const from = { lat: 37.5, lng: 127 };
+    const r = buildRoute([stop("far", "indoor", 37.51), stop("near", "indoor", 37.501)], 600, from);
+    expect(r.map((x) => x.id)).toEqual(["near", "far"]);
+  });
+
+  it("uses sub-specific stays (movies are long, photo booths short)", () => {
+    const r = buildRoute([stop("movie", "culture", 37.5, "cinema"), stop("photo", "indoor", 37.5, "photo")], 0);
+    const byId = Object.fromEntries(r.map((x) => [x.id, x.end - x.start]));
+    expect(byId.movie).toBeGreaterThan(byId.photo);
+  });
+
+  it("formats clock labels and seeds tabs from course slot labels", () => {
+    expect(clockLabel(19 * 60 + 5)).toBe("오후 7:05");
+    expect(clockLabel(24 * 60 + 30)).toBe("오전 12:30");
+    expect(tabForPlanSlot("식사")).toBe("food");
+    expect(tabForPlanSlot("2차")).toBe("drink");
+    expect(tabForPlanSlot("전시")).toBe("culture");
   });
 });
