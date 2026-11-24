@@ -24,7 +24,7 @@ import { RoutesSection } from "./RoutesSection";
 import { createShareLink, ShareSheet, type ShareSheetData } from "./ShareBar";
 import { TravelBars } from "./TravelBars";
 
-type AreaResult = {
+export type AreaResult = {
   center: { lat: number; lng: number } | null;
   places: AreaPlace[];
   counts: Record<string, number>;
@@ -35,6 +35,8 @@ export type AreaViewProps = {
   hotspot: { id: string; label: string; district: string; station: string };
   center: { lat: number; lng: number } | null;
   initialTab: AreaTabId;
+  /** First tab's list rendered on the server (absent when Kakao was slow; the client then fetches it). */
+  initialData?: AreaResult;
   travel?: Recommendation["travel"];
   lastTrains?: Recommendation["lastTrains"];
   queryId?: string;
@@ -63,7 +65,7 @@ export function AreaView(props: AreaViewProps) {
   const { hotspot, center, travel } = props;
   const [tab, setTab] = useState<AreaTabId>(props.initialTab);
   const [sub, setSub] = useState<string | null>(null);
-  const [cache, setCache] = useState<Record<string, AreaResult | "error">>({});
+  const [cache, setCache] = useState<Record<string, AreaResult | "error">>(() => (props.initialData ? { [`${props.initialTab}:`]: props.initialData } : {}));
   // "최근 본 동네" on the main screen.
   useEffect(() => {
     const prev = read<PickedArea[]>(RECENT_AREAS_KEY, []).filter((a) => a.id !== hotspot.id);

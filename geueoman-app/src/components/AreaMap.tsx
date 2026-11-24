@@ -3,7 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { loadKakao } from "./KakaoMap";
 import { HOT_ICON, STATION_ICON } from "@/lib/placeIcons";
 
-export type AreaPin = { id: string; lat: number; lng: number; icon: string; hot?: boolean; inRoute?: boolean };
+export type AreaPin = {
+  id: string;
+  lat: number;
+  lng: number;
+  icon: string;
+  hot?: boolean;
+  inRoute?: boolean;
+};
 
 /**
  * Icon-only map for the area screen: no text on the map (checklist B2). Tapping a pin selects it;
@@ -35,22 +42,32 @@ export function AreaMap({
   useEffect(() => {
     let cancelled = false;
     let observer: ResizeObserver | null = null;
-    loadKakao()
-      .then((kakao) => {
-        if (cancelled || !ref.current) return;
-        const pos = new kakao.maps.LatLng(center.lat, center.lng);
-        mapRef.current = new kakao.maps.Map(ref.current, { center: pos, level: 4 });
-        const st = document.createElement("div");
-        st.className = "grid size-9 place-items-center rounded-full bg-foreground text-lg shadow-lg";
-        st.textContent = STATION_ICON;
-        new kakao.maps.CustomOverlay({ position: pos, content: st, zIndex: 1 }).setMap(mapRef.current);
-        // The container changes size (phone ↔ PC layout, window resize); Kakao needs relayout() then.
-        const ro = new ResizeObserver(() => mapRef.current?.relayout());
-        ro.observe(ref.current);
-        observer = ro;
-        setReady(true);
-      })
-      .catch(() => setFailed(true));
+    // The map SDK is heavy; load it once the list is on screen and the browser is idle.
+    const idle = (cb: () => void) =>
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(cb, { timeout: 1500 })
+        : setTimeout(cb, 300);
+    idle(() =>
+      loadKakao()
+        .then((kakao) => {
+          if (cancelled || !ref.current) return;
+          const pos = new kakao.maps.LatLng(center.lat, center.lng);
+          mapRef.current = new kakao.maps.Map(ref.current, { center: pos, level: 4 });
+          const st = document.createElement("div");
+          st.className =
+            "grid size-9 place-items-center rounded-full bg-foreground text-lg shadow-lg";
+          st.textContent = STATION_ICON;
+          new kakao.maps.CustomOverlay({ position: pos, content: st, zIndex: 1 }).setMap(
+            mapRef.current,
+          );
+          // The container changes size (phone ↔ PC layout, window resize); Kakao needs relayout() then.
+          const ro = new ResizeObserver(() => mapRef.current?.relayout());
+          ro.observe(ref.current);
+          observer = ro;
+          setReady(true);
+        })
+        .catch(() => setFailed(true)),
+    );
     return () => {
       cancelled = true;
       observer?.disconnect();
@@ -79,7 +96,12 @@ export function AreaMap({
         el.appendChild(b);
       }
       el.onclick = () => pick.current(p.id);
-      const o = new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(p.lat, p.lng), content: el, zIndex: sel ? 10 : p.inRoute ? 5 : 2, clickable: true });
+      const o = new kakao.maps.CustomOverlay({
+        position: new kakao.maps.LatLng(p.lat, p.lng),
+        content: el,
+        zIndex: sel ? 10 : p.inRoute ? 5 : 2,
+        clickable: true,
+      });
       o.setMap(mapRef.current);
       return o;
     });
@@ -91,6 +113,11 @@ export function AreaMap({
     if (p) mapRef.current.panTo(new window.kakao.maps.LatLng(p.lat, p.lng));
   }, [ready, selectedId, pins]);
 
-  if (failed) return <div className={className + " grid place-items-center text-sm text-muted-foreground"}>지도를 불러오지 못했어요</div>;
+  if (failed)
+    return (
+      <div className={className + " grid place-items-center text-sm text-muted-foreground"}>
+        지도를 불러오지 못했어요
+      </div>
+    );
   return <div ref={ref} className={className} />;
 }

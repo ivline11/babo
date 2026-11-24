@@ -10,6 +10,7 @@ import { scoreForHotspots, toStoredQuery } from "@/services/recommend";
 import { withLastTrains } from "@/services/lastTrains";
 import { hotspotPoint } from "@/services/plan";
 import { AreaView } from "@/components/AreaView";
+import { areaService } from "@/services/area";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -54,13 +55,19 @@ export default async function PlacePage({ params, searchParams }: Props) {
 
   // Route timeline starts at the meeting time; "지금" rounds up to the next half hour.
   const startMin = form.when === "now" ? Math.ceil((clock.hour * 60 + clock.minute) / 30) * 30 : target.hour * 60 + target.minute;
-  const center = await hotspotPoint(h);
+  const initialTab = tabForVibe(form.vibe);
+  // First tab's list comes with the page (faster first paint); capped so a slow Kakao never holds the page.
+  const [center, initialData] = await Promise.all([
+    hotspotPoint(h),
+    Promise.race([areaService(h, initialTab).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 1500))]),
+  ]);
 
   return (
     <AreaView
       hotspot={{ id: h.id, label: h.label, district: h.district, station: h.stations[0] }}
       center={center}
-      initialTab={tabForVibe(form.vibe)}
+      initialTab={initialTab}
+      initialData={initialData && initialData.places.length ? initialData : undefined}
       travel={travel}
       lastTrains={lastTrains}
       queryId={queryId}
