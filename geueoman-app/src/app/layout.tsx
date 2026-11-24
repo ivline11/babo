@@ -8,9 +8,9 @@ const site = siteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: "그어만 | 우리 어디서 만나?", template: "%s · 그어만" },
+  title: { default: "그어만 | 그래서 어디서 만남?", template: "%s · 그어만" },
   description: "출발역만 넣으면 만날 곳이랑 코스까지 나와요",
-  openGraph: { title: "그어만 | 우리 어디서 만나?", description: "출발역만 넣으면 만날 곳이랑 코스까지 나와요", locale: "ko_KR", type: "website" },
+  openGraph: { title: "그어만 | 그래서 어디서 만남?", description: "출발역만 넣으면 만날 곳이랑 코스까지 나와요", locale: "ko_KR", type: "website" },
   appleWebApp: { capable: true, title: "그어만", statusBarStyle: "default" },
 };
 
