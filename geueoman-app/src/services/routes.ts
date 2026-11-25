@@ -45,7 +45,9 @@ export type AroundRoute = { kind: "near" | "hot" | "swap"; title: string; stops:
 export async function routesAround(h: Hotspot, anchors: RouteStop[], vibe: Query["vibe"]): Promise<AroundRoute[]> {
   if (!anchors.length) return [];
   const template = ROUTE_TEMPLATE[vibe];
-  const centroid = { lat: anchors.reduce((a, b) => a + b.lat, 0) / anchors.length, lng: anchors.reduce((a, b) => a + b.lng, 0) / anchors.length };
+  // Rounded to ~100 m so nearby picks share the cached candidate lists.
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const centroid = { lat: r3(anchors.reduce((a, b) => a + b.lat, 0) / anchors.length), lng: r3(anchors.reduce((a, b) => a + b.lng, 0) / anchors.length) };
   const tabs = [...new Set([...template, ...template.map((t) => ACTIVITY_SWAP[t]).filter((t): t is AreaTabId => !!t)])];
   const lists = await Promise.all(tabs.map((t) => areaService(h, t, undefined, centroid, "light").catch(() => null)));
   const pool: Partial<Record<AreaTabId, AreaPlace[]>> = Object.fromEntries(tabs.map((t, i) => [t, lists[i]?.places ?? []]));

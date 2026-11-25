@@ -38,9 +38,8 @@ export type AreaResult = {
 export type AreaViewProps = {
   hotspot: { id: string; label: string; district: string; station: string };
   center: { lat: number; lng: number } | null;
+  /** Tab to open for "이 근처 더 보기" when none is open yet (from the chosen vibe). */
   initialTab: AreaTabId;
-  /** First tab's list rendered on the server (absent when Kakao was slow; the client then fetches it). */
-  initialData?: AreaResult;
   travel?: Recommendation["travel"];
   lastTrains?: Recommendation["lastTrains"];
   queryId?: string;
@@ -67,14 +66,13 @@ function distLabel(m: number, from: string): string {
  */
 export function AreaView(props: AreaViewProps) {
   const { hotspot, center, travel } = props;
-  const [tab, setTab] = useState<AreaTabId>(props.initialTab);
+  // Nothing is loaded until the group picks what to look at (empty map first, checklist F0).
+  const [tab, setTab] = useState<AreaTabId | null>(null);
   const [sub, setSub] = useState<string | null>(null);
   const [hotOnly, setHotOnly] = useState(false);
   // Keys: "tab:chip:around". A tab loads every chip at once (E4); a chip then filters that list instantly and
   // fetches its own fuller list in the background.
-  const [cache, setCache] = useState<Record<string, AreaResult | "error">>(() =>
-    props.initialData ? { [`${props.initialTab}::`]: props.initialData } : {},
-  );
+  const [cache, setCache] = useState<Record<string, AreaResult | "error">>({});
   const [around, setAround] = useState<Around | null>(null);
   const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -88,14 +86,14 @@ export function AreaView(props: AreaViewProps) {
   }, [hotspot.id, hotspot.label]);
 
   const aKey = around ? `${around.lat},${around.lng}` : "";
-  const tabKey = `${tab}::${aKey}`;
-  const subKey = sub ? `${tab}:${sub}:${aKey}` : null;
-  const data = cache[tabKey];
+  const tabKey = tab ? `${tab}::${aKey}` : null;
+  const subKey = tab && sub ? `${tab}:${sub}:${aKey}` : null;
+  const data = tabKey ? cache[tabKey] : undefined;
   const subData = subKey ? cache[subKey] : undefined;
 
   const inflight = useRef(new Set<string>());
   useEffect(() => {
-    const want = [tabKey, ...(subKey ? [subKey] : [])].filter(
+    const want = [...(tabKey ? [tabKey] : []), ...(subKey ? [subKey] : [])].filter(
       (k) => !cache[k] && !inflight.current.has(k),
     );
     for (const k of want) {
@@ -253,7 +251,9 @@ export function AreaView(props: AreaViewProps) {
       name: s.name,
     });
     setSelected(null);
-    track("area_tab", { tab, hotspot: hotspot.id, nearby: true });
+    // Nothing open yet → start with what the group wanted to do.
+    if (!tab) setTab(props.initialTab);
+    track("area_tab", { tab: tab ?? props.initialTab, hotspot: hotspot.id, nearby: true });
     requestAnimationFrame(() =>
       listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
@@ -311,7 +311,7 @@ export function AreaView(props: AreaViewProps) {
       }));
     return [...list, ...extra];
   }, [places, route, inRoute]);
-  const tabDef = TAB_BY_ID.get(tab)!;
+  const tabDef = tab ? TAB_BY_ID.get(tab)! : null;
 
   const pickFromMap = (id: string) => {
     setSelected(id);
@@ -475,7 +475,10 @@ export function AreaView(props: AreaViewProps) {
                 type="button"
                 aria-pressed={tab === t.id}
                 onClick={() => {
-                  if (tab === t.id) return;
+                  setSub(null);
+                  setSelected(null);
+                  // Tap the open tab again to clear the map.
+                  if (tab === t.id) return setTab(null);
                   track("area_tab", { tab: t.id, hotspot: hotspot.id });
                   setTab(t.id);
                   setSub(null);
@@ -507,7 +510,7 @@ export function AreaView(props: AreaViewProps) {
                 <PlaceIcon icon={specialIconRef("hot")} size={16} /> 핫플만
               </button>
             )}
-            {tabDef.subs.map((s) => {
+            {tabDef?.subs.map((s) => {
               return (
                 <button
                   key={s.id}
@@ -525,7 +528,7 @@ export function AreaView(props: AreaViewProps) {
                       : "bg-muted text-foreground/80",
                   )}
                 >
-                  <PlaceIcon icon={placeIconRef(tab, s.id)} size={18} />
+                  <PlaceIcon icon={placeIconRef(tabDef!.id, s.id)} size={18} />
                   {s.label}
                 </button>
               );
@@ -539,7 +542,12 @@ export function AreaView(props: AreaViewProps) {
         </nav>
 
         <div className="px-5 lg:px-0">
-          {!data && (
+          {!tab && (
+            <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
+              위에서 보고 싶은 걸 고르면 지도와 목록에 떠요
+            </p>
+          )}
+          {tab && !data && (
             <div className="space-y-2" aria-busy="true">
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="h-[4.5rem] animate-pulse rounded-2xl bg-muted" />
@@ -555,7 +563,7 @@ export function AreaView(props: AreaViewProps) {
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
               {hotOnly
                 ? "여기엔 핫플 표시가 붙은 곳이 없어요"
-                : `근처 1km 안에 ${sub ? tabDef.subs.find((s) => s.id === sub)?.label : tabDef.label} 장소가 없어요`}
+                : `근처 1km 안에 ${sub ? tabDef?.subs.find((s) => s.id === sub)?.label : tabDef?.label} 장소가 없어요`}
             </p>
           )}
           <ul ref={listRef} className="space-y-2">

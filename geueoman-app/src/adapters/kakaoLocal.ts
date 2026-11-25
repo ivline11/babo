@@ -94,8 +94,7 @@ export async function searchArea(q: AreaQuery, lat: number, lng: number, radius:
   const id = q.kind === "category" ? `c:${q.code}` : `k:${q.keyword}:${q.code ?? ""}`;
   const key = `kakao:area:${id}:${lat.toFixed(4)},${lng.toFixed(4)}:${radius}:${pages}`;
   return cached(key, 12 * HOUR, async () => {
-    const out: RawPlace[] = [];
-    for (let page = 1; page <= pages; page++) {
+    const one = async (page: number): Promise<{ places: RawPlace[]; end: boolean }> => {
       const u = new URL(`${BASE}/search/${q.kind === "category" ? "category" : "keyword"}.json`);
       const params: Record<string, string> = { x: String(lng), y: String(lat), radius: String(radius), size: "15", page: String(page), sort: "accuracy" };
       if (q.kind === "category") params.category_group_code = q.code;
@@ -104,11 +103,14 @@ export async function searchArea(q: AreaQuery, lat: number, lng: number, radius:
         if (q.code) params.category_group_code = q.code;
       }
       Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
-      if (!(await allowCalls("kakao"))) break;
+      if (!(await allowCalls("kakao"))) return { places: [], end: true };
       const r = await getJson("kakao-area", u.toString(), SearchResp, { headers: headers() });
-      for (const d of r.documents) out.push({ id: d.id, name: d.place_name, path: d.category_name, lat: Number(d.y), lng: Number(d.x), url: d.place_url });
-      if (r.meta?.is_end !== false) break;
-    }
-    return out;
+      return { places: r.documents.map((d) => ({ id: d.id, name: d.place_name, path: d.category_name, lat: Number(d.y), lng: Number(d.x), url: d.place_url })), end: r.meta?.is_end !== false };
+    };
+    // Page 1 first; when there is more, pages 2..n together (checklist F4: one round trip instead of two).
+    const first = await one(1);
+    if (first.end || pages <= 1) return first.places;
+    const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => one(i + 2).catch(() => ({ places: [], end: true }))));
+    return [...first.places, ...rest.flatMap((r) => r.places)];
   }).catch(() => []);
 }

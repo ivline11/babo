@@ -59,6 +59,7 @@ pnpm dev                     # http://localhost:3000
 2. **SQL Editor**에서 아래 파일을 순서대로 붙여넣고 실행한다.
    1. `supabase/migrations/0001_init.sql`: 공유, 만남 지도, 행사, 통계 테이블
    2. `supabase/migrations/0002_abuse_guards.sql`: API 하루 상한, 중복 방지
+   3. `supabase/migrations/0003_api_cache.sql`: 동네 목록을 서버끼리 같이 쓰는 저장소 (없어도 동작하지만 느림)
 3. Project URL과 키 3개를 환경변수에 넣는다.
 
 ## 배포 (Vercel)
@@ -67,7 +68,10 @@ pnpm dev                     # http://localhost:3000
 2. **Root Directory**를 `geueoman-app`으로 지정한다. Framework는 Next.js가 자동으로 잡힌다.
 3. 위 환경변수를 Production과 Preview에 넣는다.
 4. 배포한다. 이후에는 `main`에 푸시하면 자동 배포된다.
-5. 크론(`vercel.json`): 매일 05:00(KST)에 `/api/cron/events`가 행사를 모은다. 첫 수집은 손으로 한 번 실행한다.
+5. 크론(`vercel.json`) 두 개:
+   - 매일 05:00(KST) `/api/cron/events`: 행사 수집, 90일 지난 통계 삭제
+   - 매일 04:00(KST) `/api/cron/warm`: 1등급 동네 목록 미리 채우기
+   첫 수집은 손으로 한 번 실행한다.
    ```bash
    curl -H "Authorization: Bearer $CRON_SECRET" https://babo-six.vercel.app/api/cron/events
    ```
