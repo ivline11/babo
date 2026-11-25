@@ -16,7 +16,7 @@ test("main flow: two stations → 3 places → area screen → share link → fr
   await expect(cards.first()).toContainText("분");
 
   // Card opens the area screen (tabs + list), back returns to the results.
-  await cards.first().getByRole("button", { name: "여기서 동선 짜기" }).click();
+  await cards.first().getByRole("button", { name: "추천 동선 보기" }).click();
   await expect(page).toHaveURL(/\/place\/.+\?o=/);
   await expect(page.getByRole("navigation", { name: "분류" })).toBeVisible();
   await page.getByRole("link", { name: "뒤로" }).click();

@@ -103,7 +103,7 @@ export function PlaceCard({
           onClick={onOpen}
           className="flex h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-foreground text-[15px] font-bold text-background active:opacity-90"
         >
-          여기서 동선 짜기 <ChevronRight className="size-4" />
+          추천 동선 보기 <ChevronRight className="size-4" />
         </button>
         {onSkip && !rec.sponsored && (
           <button
