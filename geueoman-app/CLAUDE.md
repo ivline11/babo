@@ -8,6 +8,8 @@ Code, comments, commits and this file are in English. **All user-facing UI text 
 
 ## 0. Product in one paragraph
 
+> **Current product = v2–v4 (2026-11-25), see §14.** Sections 3–4 and 7.3 below describe v1; where they disagree, §14 wins.
+
 Geueoman is a mobile-first web app that **picks where to go and what to do** for a group.
 Users drop in everyone's starting station, a time and a vibe (date, drinks, cafe…) on one screen and tap one button.
 The app returns **3 places**, each with a ready-made **content plan** (restaurant → cafe → activity) and **what's special there today** (festivals, pop-ups, events).
@@ -113,7 +115,7 @@ The UI must be **simple and obvious**. No problem/solution copy like "약속 장
   - Place name + area photo/illustration, crowd badge, **per-person travel bars**, 1-line reason, up to 2 tags (`오늘 행사`, `덜 붐빔`).
   - Checkbox on each card → selects it for sharing.
 - Travel minutes must match between the card and the plan sheet: both use the **subway-only** basis (graph minutes). ODsay routes in the sheet are filtered to subway paths; bus-inclusive routes come in checklist stage 27.
-- Tap a card → **Plan sheet** (bottom sheet): map with numbered stops, stop list (restaurant → cafe → activity) with walking minutes, "다른 곳" swap per stop, today's events nearby, transit route per person (top place only).
+- *(v1; replaced in v2 by the full-screen area screen, §14.2)* Tap a card → **Plan sheet** (bottom sheet): map with numbered stops, stop list (restaurant → cafe → activity) with walking minutes, "다른 곳" swap per stop, today's events nearby, transit route per person (top place only).
 - Bottom bar: **[다트 던지기]** (secondary) and **[공유하기 (n)]** (primary, n = selected cards; if none selected, shares the top card).
 
 ### 4.4 Shared page (`/s/[shareId]`)
@@ -335,6 +337,8 @@ Golden set: `tests/golden/queries.json` (30 queries), `pnpm eval` → `results.m
 
 ### 7.3 Content plan (`src/engine/plan.ts`)
 
+> v2: this automatic plan now only seeds "기본 동선" on the area screen; routes are built by the group (§14.3).
+
 Slots by vibe:
 
 | Vibe | Slot 1 | Slot 2 | Slot 3 |
@@ -554,3 +558,38 @@ Product hypotheses to validate after launch:
 - Who issues each API key (must be the owner's accounts) and billing card for Anthropic/search provider.
 - ~~Web search provider for the events job~~ → Claude web search (§12). Revisit if Korean result quality is poor.
 - Legal: privacy policy text and location-information terms before public launch (위치정보법 — GPS is processed and discarded, but get the notice right).
+
+## 14. Product v2–v4 (2026-11-24 → 25)
+
+What changed after v1, in the order a user meets it. `checklist.md` has the reasons per item, `HOW-IT-WORKS.md` the numbers.
+
+### 14.1 Two ways in (`src/components/MainForm.tsx`)
+- **어디서 만날까**: stations → 3 places (fairness gate + destination score, §7.2) + 각자 출발점. Card button **"추천 동선 보기"** opens the area screen.
+- **만날 곳 정했어**: one search (`/api/areas`) over 📍 curated places, 🏙 번화가 away from stations (`data/hubs.json`) and 🚉 every station; departure stations optional.
+
+### 14.2 Area screen (`/place/[id]`, `src/components/AreaView.tsx` + `AreaTabs`, `AreaPlaceRow`, `AreaSuggestions`, `RouteBar`, `RouteSheet`)
+- Ids: curated/auto hotspot id, `역-{station}` (any station), `hub-{상권번호}` (번화가 away from stations). `areaById()` resolves all three.
+- Opens **empty** (no search until a tab is tapped). 9 tabs × ~100 chips (`src/engine/area.ts` AREA_TABS), classified by Kakao category path; broad chips (한식·카페 …) only when no specific chip fits.
+- Search centre = the area's **번화가** (`data/districts.json`), radius 2 km; distances "역에서" (hubs: "중심에서"); in-station kiosks dropped, underground malls kept.
+- Map: tab-coloured dots, tapped place and route stops as icons; "이 지역에서 다시 검색"; 🔥 = Naver blog-count top 25 % (API HUB keys).
+- Icons: emoji until PNGs land in `public/icons/places/` (names: that folder's README; `pnpm icons:list`).
+- Lists are cached as one row per area/tab/chip in Supabase `api_cache` for 20 h (Kakao ≤ 24 h), warmed nightly for 1등급 areas (`/api/cron/warm`).
+
+### 14.3 Routes (`src/engine/area.ts`, `src/services/routes.ts`)
+- The group's own lists per area (`src/lib/routeStore.ts`, device only, up to 5: 1안·2안 …). Order = theirs (drag); "순서 자동 정리" only on request. **No clock times or stay lengths**: walking minutes between stops + last trains.
+- **고른 곳 기준 추천** (core): 📌 anchors stay; empty stages of the vibe template are filled with the place that adds the least walking between neighbouring stops (`planAround`). Three takes: 가까운 순 / 핫플 위주 / 다른 거 하기.
+- Share without stations; the share page shows only where + what kind. "내 동선으로 가져오기" copies a shared route into the friend's lists. Shared stops are re-verified against Kakao / our events (never client text).
+
+### 14.4 번화가 data (`scripts/`, quarterly `pnpm data:refresh`)
+- `build-districts.ts`: densest 100 m-grid spot of 상권정보 food/café shops near the area's own named point (Kakao) → centre, radius, shop count (460 areas; parks/palaces excluded).
+- `build-strips.ts`: centres within 350 m = one strip (shared stations, best tier, never twice in a result).
+- `build-hubs.ts`: 소상공인 주요상권 with ≥ 100 food/café shops not already covered → named 번화가 away from stations (199). Over 1.5 km from a station: no subway time shown.
+- Recommendation uses them: area size = 번화가 shops; shown minutes add the station → 번화가 walk (fairness/ranking compare rail time only).
+
+### 14.5 Meet Map v4 (`src/engine/meetmap.ts`)
+- Counted from `shares`: one meetup per share, one per device per place per period, strips merged, places/districts shown only with ≥ 3 devices. "뜨는 동네" (NEW/▲/▼ vs previous period), "○○구 사람들은 여기서 만나요" (default = device's last departure district). `meet_edges` is no longer written.
+
+### 14.6 Ops
+- Admin: `/admin/login` (ADMIN_SECRET, else CRON_SECRET) → HttpOnly cookie; 5 failures / 15 min lockout. Never a secret in a URL.
+- E2E runs against its own build with Supabase switched off (never writes test data).
+- Next: V5 departure from an address / bus times (`checklist.md`).
