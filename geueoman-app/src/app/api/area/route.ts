@@ -6,8 +6,11 @@ import { areaService } from "@/services/area";
 
 const Q = z.object({
   hotspotId: z.string().max(60),
-  tab: z.enum(["food", "cafe", "drink", "outdoor", "indoor", "culture"]),
+  tab: z.enum(["food", "cafe", "drink", "shop", "indoor", "exp", "outdoor", "culture"]),
   sub: z.string().max(20).optional(),
+  // "이 지역에서 다시 검색": map centre, Korea only.
+  lat: z.coerce.number().min(33).max(39).optional(),
+  lng: z.coerce.number().min(124).max(132).optional(),
 });
 
 export async function GET(req: Request) {
@@ -16,7 +19,7 @@ export async function GET(req: Request) {
   const h = areaById(p.data.hotspotId);
   if (!h) return bad("장소를 찾을 수 없어요", 404);
   try {
-    return NextResponse.json(await areaService(h, p.data.tab, p.data.sub), { headers: { "cache-control": "private, max-age=600" } });
+    return NextResponse.json(await areaService(h, p.data.tab, p.data.sub, p.data.lat != null && p.data.lng != null ? { lat: p.data.lat, lng: p.data.lng } : undefined), { headers: { "cache-control": "private, max-age=600" } });
   } catch (e) {
     return handleError(e);
   }

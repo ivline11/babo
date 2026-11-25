@@ -6,7 +6,7 @@ import { CHAIN_WORDS } from "./config";
 import { haversineM, walkMinutes } from "./graph";
 import type { VibeQuery } from "./types";
 
-export type AreaTabId = "food" | "cafe" | "drink" | "outdoor" | "indoor" | "culture";
+export type AreaTabId = "food" | "cafe" | "drink" | "shop" | "indoor" | "exp" | "outdoor" | "culture";
 
 /** A Kakao query: category group search, or keyword search (optionally limited to a category group). */
 export type AreaQuery = { kind: "category"; code: string } | { kind: "keyword"; keyword: string; code?: string };
@@ -24,10 +24,8 @@ export type AreaSub = {
 export type AreaTab = {
   id: AreaTabId;
   label: string;
-  /** Searched when the tab opens with no chip selected (3 pages each, up to 45 places per query). */
+  /** Broad queries searched with the tab, next to one page of every chip (checklist E4). */
   base: AreaQuery[];
-  /** One page per sub instead of the base queries (tabs whose places have no single category group). */
-  baseFromSubs?: boolean;
   subs: AreaSub[];
   stay: number;
 };
@@ -60,6 +58,7 @@ export const AREA_TABS: AreaTab[] = [
       { id: "cafe", label: "카페", query: cat("CE7"), match: /카페$|커피/, stay: 60 },
       { id: "dessert", label: "디저트", query: kw("디저트카페", "CE7"), match: /디저트|케이크|아이스크림|도넛/, stay: 50 },
       { id: "bakery", label: "베이커리", query: kw("베이커리", "CE7"), match: /베이커리|제과|빵/, stay: 40 },
+      { id: "theme", label: "테마카페", query: kw("테마카페", "CE7"), match: /테마카페|북카페|루프탑/, stay: 60 },
     ],
   },
   {
@@ -72,7 +71,68 @@ export const AREA_TABS: AreaTab[] = [
       { id: "pocha", label: "포차", query: kw("포차", "FD6"), match: /포장마차|포차|실내포장마차/, stay: 90 },
       { id: "hof", label: "호프", query: kw("호프", "FD6"), match: /호프|맥주/, stay: 90 },
       { id: "wine", label: "와인바", query: kw("와인바", "FD6"), match: /와인/, stay: 90 },
+      { id: "rooftop", label: "루프탑", query: kw("루프탑바"), match: /루프탑/, stay: 90 },
+      { id: "lp", label: "LP바", query: kw("LP바"), match: /LP|음악/i, stay: 90 },
+      { id: "pub", label: "펍", query: kw("펍", "FD6"), match: /펍|PUB/i, stay: 90 },
       { id: "bar", label: "바", query: kw("칵테일바", "FD6"), match: /칵테일|바$|BAR/i, stay: 90 },
+    ],
+  },
+  {
+    id: "shop",
+    label: "쇼핑",
+    base: [],
+    stay: 60,
+    subs: [
+      { id: "dept", label: "백화점", query: kw("백화점"), match: /백화점/, stay: 90 },
+      { id: "mall", label: "쇼핑몰", query: kw("복합쇼핑몰"), match: /복합쇼핑몰|쇼핑센터|아울렛/, stay: 90 },
+      { id: "underground", label: "지하상가", query: kw("지하상가"), match: /상가,아케이드|지하상가|지하쇼핑/, stay: 50 },
+      { id: "clothes", label: "옷가게", query: kw("옷가게"), match: /의류판매|패션$/, stay: 40 },
+      { id: "select", label: "편집숍", query: kw("편집샵"), match: /패션잡화|편집|의류판매/, stay: 40 },
+      { id: "vintage", label: "빈티지", query: kw("빈티지"), match: /중고용품|구제|의류판매/, stay: 40 },
+      { id: "props", label: "소품샵", query: kw("소품샵"), match: /인테리어장식|소품|팬시|문구/, stay: 30 },
+      { id: "stationery", label: "문구", query: kw("문구"), match: /문구/, stay: 30 },
+      { id: "beauty", label: "화장품", query: kw("화장품"), match: /화장품|향수|드럭스토어/, stay: 30 },
+      { id: "popup", label: "팝업", query: kw("팝업"), match: /팝업스토어/, stay: 40 },
+      { id: "books", label: "서점·음반", query: kw("서점"), match: /서점|책방|음반|레코드/, stay: 40 },
+      { id: "living", label: "생활용품", query: kw("다이소"), match: /생활용품점|다이소/, stay: 30 },
+    ],
+  },
+  {
+    id: "indoor",
+    label: "놀거리",
+    base: [],
+    stay: 60,
+    subs: [
+      { id: "escape", label: "방탈출", query: kw("방탈출"), match: /방탈출/, stay: 70 },
+      { id: "board", label: "보드게임", query: kw("보드게임카페"), match: /보드/, stay: 90 },
+      { id: "karaoke", label: "노래방", query: kw("노래방"), match: /노래/, stay: 60 },
+      { id: "arcade", label: "오락실", query: kw("오락실"), match: /오락실/, stay: 40 },
+      { id: "claw", label: "인형뽑기", query: kw("인형뽑기"), match: /뽑기방$|인형/, stay: 20 },
+      { id: "gacha", label: "가챠", query: kw("가챠샵"), match: /캡슐토이|가챠/, stay: 20 },
+      { id: "comic", label: "만화카페", query: kw("만화카페"), match: /만화/, stay: 90 },
+      { id: "ps", label: "플스방", query: kw("플스방"), match: /플스|멀티방/, stay: 60 },
+      { id: "pc", label: "PC방", query: kw("PC방"), match: /PC방|피씨방/i, stay: 60 },
+      { id: "vr", label: "VR", query: kw("VR체험"), match: /VR|가상현실/i, stay: 50 },
+      { id: "bowling", label: "볼링", query: kw("볼링장"), match: /볼링/, stay: 60 },
+      { id: "billiards", label: "당구", query: kw("당구장"), match: /당구/, stay: 60 },
+      { id: "pingpong", label: "탁구", query: kw("탁구장"), match: /탁구/, stay: 60 },
+      { id: "screenball", label: "스크린야구", query: kw("스크린야구"), match: /스크린야구|야구연습/, stay: 60 },
+      { id: "screengolf", label: "스크린골프", query: kw("스크린골프"), match: /스크린골프|골프연습/, stay: 90 },
+      { id: "climbing", label: "클라이밍", query: kw("클라이밍"), match: /클라이밍/, stay: 90 },
+    ],
+  },
+  {
+    id: "exp",
+    label: "체험",
+    base: [],
+    stay: 60,
+    subs: [
+      { id: "craft", label: "공방·클래스", query: kw("공방"), match: /미술,공예|공방|도자기|클래스/, stay: 90 },
+      { id: "photo", label: "사진관", query: kw("셀프사진관"), match: /사진/, stay: 15 },
+      { id: "fortune", label: "사주·타로", query: kw("사주카페"), match: /사주|운명감정|타로/, stay: 40 },
+      { id: "animal", label: "동물카페", query: kw("고양이카페"), match: /애견카페|고양이카페|동물카페|라쿤|미어캣/, stay: 60 },
+      { id: "spa", label: "찜질방", query: kw("찜질방"), match: /찜질|사우나|스파/, stay: 120 },
+      { id: "nail", label: "네일", query: kw("네일"), match: /네일/, stay: 60 },
     ],
   },
   {
@@ -89,37 +149,16 @@ export const AREA_TABS: AreaTab[] = [
     ],
   },
   {
-    id: "indoor",
-    label: "실내활동",
-    base: [],
-    baseFromSubs: true,
-    stay: 60,
-    subs: [
-      { id: "bowling", label: "볼링", query: kw("볼링장"), match: /볼링/, stay: 60 },
-      { id: "escape", label: "방탈출", query: kw("방탈출"), match: /방탈출/, stay: 70 },
-      { id: "board", label: "보드게임", query: kw("보드게임카페"), match: /보드/, stay: 90 },
-      { id: "karaoke", label: "코인노래방", query: kw("코인노래방"), match: /노래/, stay: 60 },
-      { id: "claw", label: "인형뽑기", query: kw("인형뽑기"), match: /뽑기방$|인형/, stay: 20 },
-      { id: "gacha", label: "가챠", query: kw("가챠샵"), match: /캡슐토이|가챠/, stay: 20 },
-      { id: "ps", label: "플스방", query: kw("플스방"), match: /플스|플레이스테이션|멀티방/, stay: 60 },
-      { id: "pc", label: "PC방", query: kw("PC방"), match: /PC방|피씨방/i, stay: 60 },
-      { id: "pingpong", label: "탁구", query: kw("탁구장"), match: /탁구/, stay: 60 },
-      { id: "billiards", label: "당구", query: kw("당구장"), match: /당구/, stay: 60 },
-      { id: "vr", label: "VR", query: kw("VR"), match: /VR|가상현실/i, stay: 50 },
-      { id: "photo", label: "사진", query: kw("셀프사진관"), match: /사진|포토/, stay: 15 },
-    ],
-  },
-  {
     id: "culture",
     label: "문화",
     base: [cat("CT1")],
     stay: 90,
     subs: [
       { id: "cinema", label: "영화관", query: kw("영화관"), match: /영화/, stay: 130 },
-      { id: "gallery", label: "미술관", query: kw("미술관"), match: /미술|갤러리/, stay: 80 },
-      { id: "exhibit", label: "전시", query: kw("전시관"), match: /전시|박물관|기념관/, stay: 80 },
+      { id: "gallery", label: "미술관", query: kw("미술관"), match: /미술관|갤러리|화랑/, stay: 80 },
+      { id: "exhibit", label: "전시·박물관", query: kw("전시관"), match: /전시|박물관|기념관/, stay: 80 },
       { id: "stage", label: "공연장", query: kw("공연장"), match: /공연|극장|소극장|아트홀/, stay: 120 },
-      { id: "books", label: "서점", query: kw("서점"), match: /서점|책방/, stay: 40 },
+      { id: "aquarium", label: "아쿠아리움", query: kw("아쿠아리움"), match: /아쿠아리움|수족관/, stay: 90 },
     ],
   },
 ];
@@ -135,8 +174,9 @@ export function tabForVibe(v: VibeQuery | undefined): AreaTabId {
     case "date":
       return "cafe";
     case "walk":
-    case "shop":
       return "outdoor";
+    case "shop":
+      return "shop";
     case "culture":
       return "culture";
     default:
@@ -224,17 +264,33 @@ export function tabForPlanSlot(label: string): AreaTabId {
   if (/카페|디저트|찻집/.test(label)) return "cafe";
   if (/1차|2차/.test(label)) return "drink";
   if (/전시|실내 구경/.test(label)) return "culture";
-  if (/놀거리|노래방|사진/.test(label)) return "indoor";
+  if (/사진/.test(label)) return "exp";
+  if (/놀거리|노래방/.test(label)) return "indoor";
+  if (/쇼핑/.test(label)) return "shop";
   return "outdoor";
 }
 
-export type RouteStop = { id: string; name: string; lat: number; lng: number; url: string; tab: AreaTabId; sub: string | null };
+export type RouteStop = {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  url: string;
+  tab: AreaTabId;
+  sub: string | null;
+  /** An event/pop-up stop (url is the event page, not a Kakao place). */
+  event?: boolean;
+};
+
+/** A ready-made route offered under the map (checklist E2). */
+export type SuggestedRoute = { kind: "basic" | "hot" | "event"; title: string; stops: RouteStop[] };
 export type TimedStop = RouteStop & { start: number; end: number; walkMin: number };
 
 /** Usual order of a meetup: eat, coffee, do something, then drinks. */
-const TAB_ORDER: Record<AreaTabId, number> = { food: 0, cafe: 1, outdoor: 2, indoor: 2, culture: 2, drink: 3 };
+const TAB_ORDER: Record<AreaTabId, number> = { food: 0, cafe: 1, shop: 2, outdoor: 2, indoor: 2, exp: 2, culture: 2, drink: 3 };
 
-export function stayMinutes(s: Pick<RouteStop, "tab" | "sub">): number {
+export function stayMinutes(s: Pick<RouteStop, "tab" | "sub" | "event">): number {
+  if (s.event) return 60;
   const tab = TAB_BY_ID.get(s.tab)!;
   return tab.subs.find((x) => x.id === s.sub)?.stay ?? tab.stay;
 }

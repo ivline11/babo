@@ -18,7 +18,8 @@ const B = z.object({
         name: z.string().min(1).max(80),
         lat: z.number().min(33).max(39),
         lng: z.number().min(124).max(132),
-        url: z.string().max(200).regex(/^https?:\/\/place\.map\.kakao\.com\/\d+$/),
+        // Kakao place links, or (for 행사 stops) an event page; the server re-checks both against its own data.
+        url: z.string().max(500).url(),
         at: z.string().max(12).optional(),
         walkMin: z.number().int().min(0).max(120).optional(),
       }),

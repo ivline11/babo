@@ -88,3 +88,23 @@ describe("route timeline (checklist v2 C)", () => {
     expect(tabForPlanSlot("전시")).toBe("culture");
   });
 });
+
+describe("v2 follow-ups (checklist E)", () => {
+  it("has shopping and experience tabs with paths Kakao really returns", () => {
+    const shop = TAB_BY_ID.get("shop")!;
+    expect(classify(shop, "가정,생활 > 상가,아케이드")).toBe("underground");
+    expect(classify(shop, "쇼핑,유통 > 미용 > 화장품 > 향수")).toBe("beauty");
+    expect(classify(shop, "쇼핑,유통 > 이벤트 > 팝업스토어")).toBe("popup");
+    expect(classify(shop, "쇼핑,유통 > 통신판매 > 인터넷쇼핑몰", "mall")).toBeUndefined();
+    const exp = TAB_BY_ID.get("exp")!;
+    expect(classify(exp, "음식점 > 카페 > 테마카페 > 사주카페")).toBe("fortune");
+    expect(classify(exp, "가정,생활 > 사진 > 사진관,포토스튜디오 > 즉석사진")).toBe("photo");
+    expect(tabForVibe("shop")).toBe("shop");
+  });
+
+  it("times event stops at an hour and keeps them in the play stage", () => {
+    const r = buildRoute([{ id: "e", name: "팝업", lat: 37.5, lng: 127, url: "", tab: "culture", sub: null, event: true }, stop("meal", "food", 37.5)], 600);
+    expect(r.map((x) => x.id)).toEqual(["meal", "e"]);
+    expect(r[1].end - r[1].start).toBe(60);
+  });
+});

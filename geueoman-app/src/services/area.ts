@@ -23,17 +23,19 @@ export type AreaResult = {
  * Places for one tab (and optionally one sub chip) around a hotspot (checklist B3/B4).
  * Kakao gives at most 45 per query, so a tab merges its base queries; a chip searches its own keyword.
  */
-export async function areaService(h: Hotspot, tabId: AreaTabId, subId?: string | null): Promise<AreaResult> {
+export async function areaService(h: Hotspot, tabId: AreaTabId, subId?: string | null, around?: { lat: number; lng: number }): Promise<AreaResult> {
   const tab = TAB_BY_ID.get(tabId)!;
   const sub = subId ? (tab.subs.find((s) => s.id === subId) ?? null) : null;
-  const center = await hotspotPoint(h);
-  if (!center) return { center: null, tab: tabId, sub: sub?.id ?? null, places: [], counts: {}, hotSource: "none" };
+  const station = await hotspotPoint(h);
+  // "이 지역에서 다시 검색" (E5) searches around the map centre; distances are then from that centre.
+  const center = around ?? station;
+  if (!center || !station) return { center: station, tab: tabId, sub: sub?.id ?? null, places: [], counts: {}, hotSource: "none" };
 
+  // A tab loads one page of EVERY chip at once (+ its broad query), so chips then filter instantly (E4).
+  // A chip asks for its own 3 pages (up to 45) to fill out its list.
   const jobs: { q: Parameters<typeof searchArea>[0]; by?: string; pages: number }[] = sub
     ? [{ q: sub.query, by: sub.id, pages: 3 }]
-    : tab.baseFromSubs
-      ? tab.subs.map((s) => ({ q: s.query, by: s.id, pages: 1 }))
-      : tab.base.map((q) => ({ q, pages: 3 }));
+    : [...tab.base.map((q) => ({ q, pages: 2 })), ...tab.subs.map((s) => ({ q: s.query, by: s.id, pages: 1 }))];
   const found = await Promise.all(jobs.map(async (j) => (await searchArea(j.q, center.lat, center.lng, RADIUS, j.pages)).map((p) => ({ p, by: j.by }))));
 
   const seen = new Map<string, { p: RawPlace; by?: string }>();
@@ -70,5 +72,5 @@ export async function areaService(h: Hotspot, tabId: AreaTabId, subId?: string |
 
   const subCounts: Record<string, number> = {};
   for (const p of places) if (p.sub) subCounts[p.sub] = (subCounts[p.sub] ?? 0) + 1;
-  return { center, tab: tabId, sub: sub?.id ?? null, places, counts: subCounts, hotSource };
+  return { center: station, tab: tabId, sub: sub?.id ?? null, places, counts: subCounts, hotSource };
 }

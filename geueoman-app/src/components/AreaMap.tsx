@@ -21,12 +21,15 @@ export function AreaMap({
   pins,
   selectedId,
   onPick,
+  onMoved,
   className,
 }: {
   center: { lat: number; lng: number };
   pins: AreaPin[];
   selectedId: string | null;
   onPick: (id: string) => void;
+  /** Map centre after the user drags or zooms (for "이 지역에서 다시 검색"). */
+  onMoved?: (c: { lat: number; lng: number }) => void;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -38,6 +41,8 @@ export function AreaMap({
   const [failed, setFailed] = useState(false);
   const pick = useRef(onPick);
   pick.current = onPick;
+  const moved = useRef(onMoved);
+  moved.current = onMoved;
 
   useEffect(() => {
     let cancelled = false;
@@ -64,6 +69,12 @@ export function AreaMap({
           const ro = new ResizeObserver(() => mapRef.current?.relayout());
           ro.observe(ref.current);
           observer = ro;
+          const report = () => {
+            const c = mapRef.current.getCenter();
+            moved.current?.({ lat: c.getLat(), lng: c.getLng() });
+          };
+          kakao.maps.event.addListener(mapRef.current, "dragend", report);
+          kakao.maps.event.addListener(mapRef.current, "zoom_changed", report);
           setReady(true);
         })
         .catch(() => setFailed(true)),
