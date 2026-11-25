@@ -6,7 +6,7 @@ import { CHAIN_WORDS } from "./config";
 import { haversineM, walkMinutes } from "./graph";
 import type { VibeQuery } from "./types";
 
-export type AreaTabId = "food" | "cafe" | "drink" | "shop" | "indoor" | "exp" | "outdoor" | "culture";
+export type AreaTabId = "food" | "cafe" | "drink" | "shop" | "indoor" | "sport" | "exp" | "outdoor" | "culture";
 
 /** A Kakao query: category group search, or keyword search (optionally limited to a category group). */
 export type AreaQuery = { kind: "category"; code: string } | { kind: "keyword"; keyword: string; code?: string };
@@ -17,6 +17,8 @@ export type AreaSub = {
   query: AreaQuery;
   /** Matches Kakao `category_name` ("음식점 > 한식 > 육류,고기") to put a place under this chip. */
   match: RegExp;
+  /** Broad chip (한식, 카페 …): checked only after every specific chip, so 회·국밥 don't land under 한식. */
+  generic?: boolean;
 };
 
 export type AreaTab = {
@@ -36,12 +38,22 @@ export const AREA_TABS: AreaTab[] = [
     label: "식사",
     base: [cat("FD6")],
     subs: [
-      { id: "korean", label: "한식", query: kw("한식", "FD6"), match: /한식/ },
-      { id: "meat", label: "고기", query: kw("고기", "FD6"), match: /육류|고기|삼겹|갈비|곱창/ },
-      { id: "japanese", label: "일식", query: kw("일식", "FD6"), match: /일식|초밥|돈까스|라멘|우동/ },
-      { id: "chinese", label: "중식", query: kw("중식", "FD6"), match: /중식|중국/ },
-      { id: "western", label: "양식", query: kw("양식", "FD6"), match: /양식|이탈리|파스타|피자|스테이크|햄버거/ },
-      { id: "asian", label: "아시안", query: kw("아시아음식", "FD6"), match: /아시아|베트남|태국|인도/ },
+      { id: "korean", label: "한식", query: kw("한식", "FD6"), match: /한식/, generic: true },
+      { id: "meat", label: "고기", query: kw("고기", "FD6"), match: /육류|고기|삼겹|갈비|곱창|족발|보쌈/ },
+      { id: "seafood", label: "해산물·회", query: kw("횟집", "FD6"), match: /해물|생선|회$|조개|대게|게요리/ },
+      { id: "soup", label: "국밥·해장", query: kw("국밥", "FD6"), match: /국밥|해장국|감자탕|설렁탕|곰탕|순대/ },
+      { id: "shabu", label: "샤브샤브", query: kw("샤브샤브", "FD6"), match: /샤브/ },
+      { id: "japanese", label: "일식", query: kw("일식", "FD6"), match: /일식/, generic: true },
+      { id: "sushi", label: "초밥·오마카세", query: kw("오마카세", "FD6"), match: /초밥|롤$|오마카세/ },
+      { id: "katsu", label: "돈까스·라멘", query: kw("돈까스", "FD6"), match: /돈까스|우동|라면|라멘/ },
+      { id: "chinese", label: "중식·마라", query: kw("중식", "FD6"), match: /중식|중국|양꼬치|마라/ },
+      { id: "western", label: "양식", query: kw("양식", "FD6"), match: /양식|이탈리|파스타|스테이크/, generic: true },
+      { id: "pizza", label: "피자·버거", query: kw("피자", "FD6"), match: /피자|햄버거|버거/ },
+      { id: "chicken", label: "치킨", query: kw("치킨", "FD6"), match: /치킨|닭강정/ },
+      { id: "asian", label: "아시안", query: kw("아시아음식", "FD6"), match: /아시아|베트남|태국|인도|동남아/ },
+      { id: "mexican", label: "멕시칸", query: kw("타코", "FD6"), match: /멕시칸/ },
+      { id: "brunch", label: "브런치·샐러드", query: kw("브런치", "FD6"), match: /브런치|샐러드|샌드위치/ },
+      { id: "buffet", label: "뷔페", query: kw("뷔페", "FD6"), match: /뷔페/ },
       { id: "snack", label: "분식", query: kw("분식", "FD6"), match: /분식|떡볶이|김밥/ },
     ],
   },
@@ -50,10 +62,13 @@ export const AREA_TABS: AreaTab[] = [
     label: "카페",
     base: [cat("CE7")],
     subs: [
-      { id: "cafe", label: "카페", query: cat("CE7"), match: /카페$|커피/ },
-      { id: "dessert", label: "디저트", query: kw("디저트카페", "CE7"), match: /디저트|케이크|아이스크림|도넛/ },
+      { id: "cafe", label: "카페", query: cat("CE7"), match: /카페$|커피/, generic: true },
+      { id: "dessert", label: "디저트", query: kw("디저트카페", "CE7"), match: /디저트|케이크|아이스크림|도넛|빙수/ },
       { id: "bakery", label: "베이커리", query: kw("베이커리", "CE7"), match: /베이커리|제과|빵/ },
-      { id: "theme", label: "테마카페", query: kw("테마카페", "CE7"), match: /테마카페|북카페|루프탑/ },
+      { id: "theme", label: "이색카페", query: kw("이색카페", "CE7"), match: /테마카페/ },
+      { id: "book", label: "북카페", query: kw("북카페", "CE7"), match: /북카페/ },
+      { id: "large", label: "대형카페", query: kw("대형카페", "CE7"), match: /카페$/, generic: true },
+      { id: "rooftop", label: "루프탑", query: kw("루프탑카페", "CE7"), match: /루프탑|카페$/, generic: true },
     ],
   },
   {
@@ -63,12 +78,14 @@ export const AREA_TABS: AreaTab[] = [
     subs: [
       { id: "izakaya", label: "이자카야", query: kw("이자카야", "FD6"), match: /이자카야|일본식주점/ },
       { id: "pocha", label: "포차", query: kw("포차", "FD6"), match: /포장마차|포차|실내포장마차/ },
-      { id: "hof", label: "호프", query: kw("호프", "FD6"), match: /호프|맥주/ },
+      { id: "hof", label: "호프·요리주점", query: kw("요리주점", "FD6"), match: /호프|요리주점/, generic: true },
+      { id: "craft", label: "수제맥주", query: kw("수제맥주", "FD6"), match: /수제맥주|브루|맥주/ },
+      { id: "trad", label: "막걸리·전통주", query: kw("막걸리", "FD6"), match: /전통주|막걸리|주막/ },
       { id: "wine", label: "와인바", query: kw("와인바", "FD6"), match: /와인/ },
+      { id: "whisky", label: "위스키·칵테일", query: kw("위스키바", "FD6"), match: /칵테일|위스키|바$|BAR/i },
       { id: "rooftop", label: "루프탑", query: kw("루프탑바"), match: /루프탑/ },
       { id: "lp", label: "LP바", query: kw("LP바"), match: /LP|음악/i },
       { id: "pub", label: "펍", query: kw("펍", "FD6"), match: /펍|PUB/i },
-      { id: "bar", label: "바", query: kw("칵테일바", "FD6"), match: /칵테일|바$|BAR/i },
     ],
   },
   {
@@ -79,12 +96,15 @@ export const AREA_TABS: AreaTab[] = [
       { id: "dept", label: "백화점", query: kw("백화점"), match: /백화점/ },
       { id: "mall", label: "쇼핑몰", query: kw("복합쇼핑몰"), match: /복합쇼핑몰|쇼핑센터|아울렛/ },
       { id: "underground", label: "지하상가", query: kw("지하상가"), match: /상가,아케이드|지하상가|지하쇼핑/ },
-      { id: "clothes", label: "옷가게", query: kw("옷가게"), match: /의류판매|패션$/ },
-      { id: "select", label: "편집숍", query: kw("편집샵"), match: /패션잡화|편집|의류판매/ },
-      { id: "vintage", label: "빈티지", query: kw("빈티지"), match: /중고용품|구제|의류판매/ },
-      { id: "props", label: "소품샵", query: kw("소품샵"), match: /인테리어장식|소품|팬시|문구/ },
+      { id: "clothes", label: "옷가게", query: kw("옷가게"), match: /의류판매|패션$/, generic: true },
+      { id: "select", label: "편집숍", query: kw("편집샵"), match: /패션잡화|편집|의류판매/, generic: true },
+      { id: "vintage", label: "빈티지", query: kw("빈티지"), match: /중고용품|구제|의류판매/, generic: true },
+      { id: "shoes", label: "신발", query: kw("신발"), match: /구두,신발|신발/ },
+      { id: "gacha", label: "가챠", query: kw("가챠샵"), match: /캡슐토이|가챠/ },
+      { id: "goods", label: "굿즈·피규어", query: kw("피규어"), match: /장난감|완구|취미용품|피규어|굿즈/ },
+      { id: "props", label: "소품샵", query: kw("소품샵"), match: /인테리어장식|소품|팬시/ },
       { id: "stationery", label: "문구", query: kw("문구"), match: /문구/ },
-      { id: "beauty", label: "화장품", query: kw("화장품"), match: /화장품|향수|드럭스토어/ },
+      { id: "beauty", label: "화장품·향수", query: kw("화장품"), match: /화장품|향수|드럭스토어/ },
       { id: "popup", label: "팝업", query: kw("팝업"), match: /팝업스토어/ },
       { id: "books", label: "서점·음반", query: kw("서점"), match: /서점|책방|음반|레코드/ },
       { id: "living", label: "생활용품", query: kw("다이소"), match: /생활용품점|다이소/ },
@@ -100,17 +120,30 @@ export const AREA_TABS: AreaTab[] = [
       { id: "karaoke", label: "노래방", query: kw("노래방"), match: /노래/ },
       { id: "arcade", label: "오락실", query: kw("오락실"), match: /오락실/ },
       { id: "claw", label: "인형뽑기", query: kw("인형뽑기"), match: /뽑기방$|인형/ },
-      { id: "gacha", label: "가챠", query: kw("가챠샵"), match: /캡슐토이|가챠/ },
       { id: "comic", label: "만화카페", query: kw("만화카페"), match: /만화/ },
       { id: "ps", label: "플스방", query: kw("플스방"), match: /플스|멀티방/ },
       { id: "pc", label: "PC방", query: kw("PC방"), match: /PC방|피씨방/i },
       { id: "vr", label: "VR", query: kw("VR체험"), match: /VR|가상현실/i },
+    ],
+  },
+  {
+    id: "sport",
+    label: "운동",
+    base: [],
+    subs: [
       { id: "bowling", label: "볼링", query: kw("볼링장"), match: /볼링/ },
       { id: "billiards", label: "당구", query: kw("당구장"), match: /당구/ },
       { id: "pingpong", label: "탁구", query: kw("탁구장"), match: /탁구/ },
       { id: "screenball", label: "스크린야구", query: kw("스크린야구"), match: /스크린야구|야구연습/ },
       { id: "screengolf", label: "스크린골프", query: kw("스크린골프"), match: /스크린골프|골프연습/ },
       { id: "climbing", label: "클라이밍", query: kw("클라이밍"), match: /클라이밍/ },
+      { id: "gym", label: "헬스장", query: kw("헬스장"), match: /헬스|피트니스/ },
+      { id: "swim", label: "수영장", query: kw("수영장"), match: /수영장/ },
+      { id: "tennis", label: "테니스", query: kw("테니스장"), match: /테니스/ },
+      { id: "futsal", label: "풋살", query: kw("풋살장"), match: /풋살|축구장/ },
+      { id: "skate", label: "스케이트·롤러", query: kw("롤러장"), match: /스케이트|롤러/ },
+      { id: "shooting", label: "사격·양궁", query: kw("사격장"), match: /사격|궁도|양궁/ },
+      { id: "fishing", label: "실내낚시", query: kw("실내낚시"), match: /낚시/ },
     ],
   },
   {
@@ -122,7 +155,9 @@ export const AREA_TABS: AreaTab[] = [
       { id: "photo", label: "사진관", query: kw("셀프사진관"), match: /사진/ },
       { id: "fortune", label: "사주·타로", query: kw("사주카페"), match: /사주|운명감정|타로/ },
       { id: "animal", label: "동물카페", query: kw("고양이카페"), match: /애견카페|고양이카페|동물카페|라쿤|미어캣/ },
-      { id: "spa", label: "찜질방", query: kw("찜질방"), match: /찜질|사우나|스파/ },
+      { id: "hanbok", label: "한복대여", query: kw("한복대여"), match: /한복/ },
+      { id: "spa", label: "찜질방", query: kw("찜질방"), match: /찜질|사우나/ },
+      { id: "massage", label: "마사지", query: kw("마사지"), match: /체형관리|마사지|스파/ },
       { id: "nail", label: "네일", query: kw("네일"), match: /네일/ },
     ],
   },
@@ -135,7 +170,8 @@ export const AREA_TABS: AreaTab[] = [
       { id: "walk", label: "산책로", query: kw("산책로"), match: /산책|둘레길|거리$/ },
       { id: "view", label: "전망", query: kw("전망대"), match: /전망/ },
       { id: "market", label: "시장", query: kw("시장"), match: /시장/ },
-      { id: "sight", label: "명소", query: cat("AT4"), match: /관광|명소|궁|유적/ },
+      { id: "themepark", label: "놀이공원", query: kw("놀이공원"), match: /테마파크|놀이공원/ },
+      { id: "sight", label: "명소", query: cat("AT4"), match: /관광|명소|궁|유적/, generic: true },
     ],
   },
   {
@@ -181,7 +217,8 @@ export function tabForVibe(v: VibeQuery | undefined): AreaTabId {
 export function classify(tab: AreaTab, path: string, foundBy?: string): string | null | undefined {
   const by = foundBy ? tab.subs.find((s) => s.id === foundBy) : undefined;
   if (by && by.match.test(path)) return by.id;
-  const hit = tab.subs.find((s) => s.match.test(path))?.id;
+  // Specific chips first; broad ones (한식, 카페 …) only when nothing specific fits.
+  const hit = (tab.subs.find((s) => !s.generic && s.match.test(path)) ?? tab.subs.find((s) => s.generic && s.match.test(path)))?.id;
   if (hit) return hit;
   return foundBy ? undefined : null;
 }
@@ -276,7 +313,7 @@ export type SuggestedRoute = { kind: "basic" | "hot" | "event"; title: string; s
 export type RouteLeg = RouteStop & { walkMin: number };
 
 /** Usual order of a meetup: eat, coffee, do something, then drinks. */
-const TAB_ORDER: Record<AreaTabId, number> = { food: 0, cafe: 1, shop: 2, outdoor: 2, indoor: 2, exp: 2, culture: 2, drink: 3 };
+const TAB_ORDER: Record<AreaTabId, number> = { food: 0, cafe: 1, shop: 2, outdoor: 2, indoor: 2, sport: 2, exp: 2, culture: 2, drink: 3 };
 
 /**
  * Walking minutes into each stop, in the order the user arranged them (checklist v2 F: no clock times or stay

@@ -16,7 +16,7 @@ describe("area tabs (checklist v2 B)", () => {
   it("puts places under chips by their Kakao category path", () => {
     const indoor = TAB_BY_ID.get("indoor")!;
     expect(classify(indoor, "가정,생활 > 여가시설 > 방탈출카페")).toBe("escape");
-    expect(classify(indoor, "가정,생활 > 여가시설 > 뽑기방 > 랜덤캡슐토이")).toBe("gacha");
+    expect(classify(TAB_BY_ID.get("shop")!, "가정,생활 > 여가시설 > 뽑기방 > 랜덤캡슐토이")).toBe("gacha");
     expect(classify(indoor, "가정,생활 > 여가시설 > 뽑기방")).toBe("claw");
     expect(classify(indoor, "가정,생활 > 여가시설 > 보드카페 > 레드버튼")).toBe("board");
     const drink = TAB_BY_ID.get("drink")!;
@@ -27,7 +27,7 @@ describe("area tabs (checklist v2 B)", () => {
     const indoor = TAB_BY_ID.get("indoor")!;
     expect(classify(indoor, "음식점 > 술집 > 칵테일바", "board")).toBeUndefined();
     // Category searches keep unmatched places (they still belong to the tab).
-    expect(classify(TAB_BY_ID.get("food")!, "음식점 > 뷔페")).toBeNull();
+    expect(classify(TAB_BY_ID.get("food")!, "음식점 > 도시락")).toBeNull();
   });
 
   it("moves bars out of the restaurant list", () => {
@@ -83,6 +83,19 @@ describe("route (checklist v2 C/F)", () => {
 });
 
 describe("v2 follow-ups (checklist E)", () => {
+  it("puts specific food chips before broad ones (회 and 국밥 don't land under 한식)", () => {
+    const food = TAB_BY_ID.get("food")!;
+    expect(classify(food, "음식점 > 한식 > 해물,생선 > 회")).toBe("seafood");
+    expect(classify(food, "음식점 > 한식 > 국밥")).toBe("soup");
+    expect(classify(food, "음식점 > 한식 > 육류,고기 > 족발,보쌈")).toBe("meat");
+    expect(classify(food, "음식점 > 일식 > 돈까스,우동")).toBe("katsu");
+    expect(classify(food, "음식점 > 뷔페 > 한식뷔페")).toBe("buffet");
+    expect(classify(food, "음식점 > 한식 > 한정식")).toBe("korean");
+    const sport = TAB_BY_ID.get("sport")!;
+    expect(classify(sport, "스포츠,레저 > 스포츠시설 > 헬스클럽")).toBe("gym");
+    expect(classify(TAB_BY_ID.get("cafe")!, "음식점 > 카페 > 테마카페 > 고양이카페")).toBe("theme");
+  });
+
   it("has shopping and experience tabs with paths Kakao really returns", () => {
     const shop = TAB_BY_ID.get("shop")!;
     expect(classify(shop, "가정,생활 > 상가,아케이드")).toBe("underground");
