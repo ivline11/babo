@@ -76,3 +76,36 @@ test("만날 동네 정했어: search an area and open its screen", async ({ pag
   await expect(page.getByRole("navigation", { name: "분류" })).toBeVisible();
   await expect(page.getByRole("link", { name: "출발역 넣고 이동시간 보기" })).toBeVisible();
 });
+
+test("area screen: empty map → tab → add a place → route built around it → reorder sheet", async ({ page }) => {
+  await page.goto("/place/%EC%84%B1%EC%88%98%EC%B9%B4%ED%8E%98%EA%B1%B0%EB%A6%AC");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByText("뭐 할지 골라보세요")).toBeVisible();
+  await page.getByRole("button", { name: /식사/ }).first().click();
+  const add = page.getByRole("button", { name: /동선에 담기$/ }).first();
+  await expect(add).toBeVisible({ timeout: 15000 });
+  await add.click();
+  // The cards switch to routes built around the picked place.
+  await expect(page.getByRole("heading", { name: "고른 곳 기준 추천" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "이걸로" }).first()).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "이걸로" }).first().click();
+  await page.getByRole("button", { name: /편집/ }).click();
+  const sheet = page.getByRole("dialog", { name: "내 동선" });
+  await expect(sheet.getByRole("button", { name: /순서 바꾸기/ }).first()).toBeVisible();
+  expect(await sheet.locator("ol li").count()).toBeGreaterThanOrEqual(2);
+  // 📌 pin and list tabs exist.
+  await expect(sheet.getByRole("button", { name: /꼭 갈 곳으로 고정/ }).first()).toBeVisible();
+  await sheet.getByRole("button", { name: "새 목록" }).click();
+  await expect(sheet.getByRole("tab")).toHaveCount(2);
+});
+
+test("만날 곳 정했어: a 번화가 away from stations is searchable and opens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "만날 곳 정했어" }).click();
+  await page.getByRole("textbox", { name: "만날 동네" }).fill("신부");
+  await page.getByRole("option", { name: /신부동/ }).first().click();
+  await page.getByRole("button", { name: /둘러보기/ }).click();
+  await expect(page).toHaveURL(/\/place\/hub-/);
+  await expect(page.getByRole("navigation", { name: "분류" })).toBeVisible();
+});
