@@ -1,6 +1,21 @@
 "use client";
-import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Footprints, GripVertical, MapPinned, Sparkles, Trash2, X } from "lucide-react";
 import type { RouteLeg, RouteStop } from "@/engine/area";
@@ -22,6 +37,7 @@ export function RouteSheet({
   onClear,
   onSuggestOrder,
   onNearby,
+  onPlanAround,
   onShare,
   onClose,
 }: {
@@ -33,6 +49,8 @@ export function RouteSheet({
   onClear: () => void;
   onSuggestOrder: () => void;
   onNearby: (s: RouteStop) => void;
+  /** Jump to "고른 곳으로 짠 동선". */
+  onPlanAround: () => void;
   onShare: () => void;
   onClose: () => void;
 }) {
@@ -52,40 +70,77 @@ export function RouteSheet({
 
   return (
     <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="내 동선">
-      <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <button
+        type="button"
+        aria-label="닫기"
+        className="absolute inset-0 bg-black/40"
+        onClick={onClose}
+      />
       <div className="animate-sheet-up absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-background px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:max-w-xl">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-extrabold">내 동선</h2>
             <p className="text-sm text-muted-foreground">
-              {legs.length ? `${legs.length}곳 · 걸어서 총 ${totalWalk}분 · 끌어서 순서 바꾸기` : "가고 싶은 곳을 담아 보세요"}
+              {legs.length
+                ? `${legs.length}곳 · 걸어서 총 ${totalWalk}분 · 끌어서 순서 바꾸기`
+                : "가고 싶은 곳을 담아 보세요"}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="닫기" className="grid size-10 place-items-center rounded-full bg-muted">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="grid size-10 place-items-center rounded-full bg-muted"
+          >
             <X className="size-5" />
           </button>
         </div>
 
+        {legs.length > 0 && (
+          <button
+            type="button"
+            onClick={onPlanAround}
+            className="mt-3 flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-signal text-[15px] font-bold text-foreground"
+          >
+            <Sparkles className="size-4" /> 고른 곳으로 나머지 동선 짜기
+          </button>
+        )}
         {legs.length > 1 && (
-          <div className="mt-3 flex gap-2">
-            <button type="button" onClick={onSuggestOrder} className="flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold">
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={onSuggestOrder}
+              className="flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold"
+            >
               <Sparkles className="size-4" /> 추천 순서로 정리
             </button>
-            <button type="button" onClick={onClear} className="flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground">
+            <button
+              type="button"
+              onClick={onClear}
+              className="flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground"
+            >
               <Trash2 className="size-4" /> 모두 비우기
             </button>
           </div>
         )}
 
         {!legs.length && (
-          <p className="mt-6 rounded-2xl bg-muted p-5 text-center text-[15px]">목록에서 + 를 누르거나, “이대로 담기”로 한 번에 담아 보세요</p>
+          <p className="mt-6 rounded-2xl bg-muted p-5 text-center text-[15px]">
+            목록에서 + 를 누르거나, “이대로 담기”로 한 번에 담아 보세요
+          </p>
         )}
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={legs.map((l) => l.id)} strategy={verticalListSortingStrategy}>
             <ol className="mt-4 space-y-1">
               {legs.map((l, i) => (
-                <SortableStop key={l.id} leg={l} index={i} onRemove={onRemove} onNearby={onNearby} />
+                <SortableStop
+                  key={l.id}
+                  leg={l}
+                  index={i}
+                  onRemove={onRemove}
+                  onNearby={onNearby}
+                />
               ))}
             </ol>
           </SortableContext>
@@ -98,7 +153,9 @@ export function RouteSheet({
               {trains.map((t) => (
                 <li key={t.originLabel}>
                   <b>{t.originLabel}</b> 쪽 {t.approx ? "약 " : ""}
-                  {t.time.replace(/^(2[4-9])/, (h) => String(Number(h) - 24).padStart(2, "0"))} · {t.line}
+                  {t.time.replace(/^(2[4-9])/, (h) =>
+                    String(Number(h) - 24).padStart(2, "0"),
+                  )} · {t.line}
                   {t.approx ? "" : ` ${t.dest}행`}
                   {t.transfers > 0 && <span className="text-muted-foreground"> · 환승 있음</span>}
                 </li>
@@ -120,16 +177,40 @@ export function RouteSheet({
   );
 }
 
-function SortableStop({ leg, index, onRemove, onNearby }: { leg: RouteLeg; index: number; onRemove: (s: RouteStop) => void; onNearby: (s: RouteStop) => void }) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: leg.id });
+function SortableStop({
+  leg,
+  index,
+  onRemove,
+  onNearby,
+}: {
+  leg: RouteLeg;
+  index: number;
+  onRemove: (s: RouteStop) => void;
+  onNearby: (s: RouteStop) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: leg.id });
   return (
-    <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={isDragging ? "relative z-10" : ""}>
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={isDragging ? "relative z-10" : ""}
+    >
       {leg.walkMin > 0 && (
         <p className="flex items-center gap-1 py-1 pl-14 text-sm text-muted-foreground">
           <Footprints className="size-3.5" /> {index === 0 ? "역에서 " : ""}걸어서 {leg.walkMin}분
         </p>
       )}
-      <div className={`flex items-center gap-2.5 rounded-2xl bg-card p-2.5 ${isDragging ? "shadow-xl ring-2 ring-foreground" : ""}`}>
+      <div
+        className={`flex items-center gap-2.5 rounded-2xl bg-card p-2.5 ${isDragging ? "shadow-xl ring-2 ring-foreground" : ""}`}
+      >
         <button
           type="button"
           ref={setActivatorNodeRef}
@@ -150,10 +231,20 @@ function SortableStop({ leg, index, onRemove, onNearby }: { leg: RouteLeg; index
           </span>
           <span className="block text-sm text-muted-foreground">{stopLabel(leg)}</span>
         </a>
-        <button type="button" onClick={() => onNearby(leg)} aria-label={`${leg.name} 근처 더 보기`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted">
+        <button
+          type="button"
+          onClick={() => onNearby(leg)}
+          aria-label={`${leg.name} 근처 더 보기`}
+          className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted"
+        >
           <MapPinned className="size-4" />
         </button>
-        <button type="button" onClick={() => onRemove(leg)} aria-label={`${leg.name} 빼기`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted">
+        <button
+          type="button"
+          onClick={() => onRemove(leg)}
+          aria-label={`${leg.name} 빼기`}
+          className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted"
+        >
           <X className="size-4" />
         </button>
       </div>

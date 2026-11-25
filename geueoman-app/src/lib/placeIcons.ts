@@ -23,6 +23,19 @@ export const TAB_ICON: Record<AreaTabId, string> = {
   culture: "🎬",
 };
 
+/** Dot colour per tab on the map (places show as dots until tapped). */
+export const TAB_COLOR: Record<AreaTabId, string> = {
+  food: "#ef6c3a",
+  cafe: "#9a6b4b",
+  drink: "#d9a21b",
+  shop: "#d6457a",
+  indoor: "#7a5af0",
+  sport: "#1f9d6b",
+  exp: "#e0708f",
+  outdoor: "#3fa34d",
+  culture: "#3b7bd9",
+};
+
 /** Emoji per chip, keyed "tab_sub" (sub ids repeat across tabs, e.g. cafe_cafe). */
 export const SUB_ICON: Record<string, string> = {
   food_korean: "🍚",

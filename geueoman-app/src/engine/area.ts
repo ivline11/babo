@@ -309,7 +309,7 @@ export type RouteStop = {
 };
 
 /** A ready-made route offered under the map (checklist E2). */
-export type SuggestedRoute = { kind: "basic" | "hot" | "event"; title: string; stops: RouteStop[] };
+export type SuggestedRoute = { kind: "basic" | "hot" | "event" | "near" | "swap"; title: string; stops: RouteStop[] };
 export type RouteLeg = RouteStop & { walkMin: number };
 
 /** Usual order of a meetup: eat, coffee, do something, then drinks. */
@@ -347,4 +347,70 @@ export function suggestOrder(stops: RouteStop[], from?: { lat: number; lng: numb
     }
   }
   return ordered;
+}
+
+/* ---------- route around the places the group already picked (checklist v2 G: the core feature) ---------- */
+
+/** Default route shape by what the group wants to do (stages, not places). */
+export const ROUTE_TEMPLATE: Record<VibeQuery, AreaTabId[]> = {
+  any: ["food", "cafe", "indoor"],
+  food: ["food", "cafe", "indoor"],
+  cafe: ["cafe", "shop", "food"],
+  drink: ["food", "drink", "indoor"],
+  date: ["food", "cafe", "culture"],
+  walk: ["outdoor", "cafe", "food"],
+  culture: ["culture", "cafe", "food"],
+  shop: ["shop", "cafe", "food"],
+};
+
+/** "다른 걸로" variant: swap the activity stage for something else to do. */
+export const ACTIVITY_SWAP: Partial<Record<AreaTabId, AreaTabId>> = { indoor: "shop", shop: "indoor", culture: "exp", exp: "culture", outdoor: "culture", sport: "indoor" };
+
+type Pt = { lat: number; lng: number };
+
+/**
+ * Fill a route around fixed places ("anchors"): anchors take the stage of their tab, the remaining stages of the
+ * template get the candidate that adds the least walking between the neighbouring stops (a 고깃집 here and a
+ * 노래방 two streets away → the café goes on the way between them). `hotWeight` metres of walking a 🔥 place is
+ * worth. Anchors keep their order by stage; nothing is invented when a stage has no candidate.
+ */
+export function planAround(
+  anchors: RouteStop[],
+  template: AreaTabId[],
+  pool: Partial<Record<AreaTabId, AreaPlace[]>>,
+  opts: { hotWeight: number; swap?: Partial<Record<AreaTabId, AreaTabId>> },
+): RouteStop[] {
+  type Slot = { tab: AreaTabId; stop: RouteStop | null; anchor: boolean };
+  // A stage the group already filled is never swapped away.
+  const picked = new Set(anchors.map((a) => a.tab));
+  const slots: Slot[] = template.map((t) => ({ tab: picked.has(t) ? t : (opts.swap?.[t] ?? t), stop: null, anchor: false }));
+  for (const a of anchors) {
+    const free = slots.find((s) => !s.stop && s.tab === a.tab);
+    if (free) Object.assign(free, { stop: a, anchor: true });
+    else slots.push({ tab: a.tab, stop: a, anchor: true });
+  }
+  // Stage order (eat → cafe → do → drink); anchors before empty slots of the same stage keep them together.
+  const ordered = slots
+    .map((s, i) => ({ s, i }))
+    .sort((x, y) => TAB_ORDER[x.s.tab] - TAB_ORDER[y.s.tab] || Number(y.s.anchor) - Number(x.s.anchor) || x.i - y.i)
+    .map((x) => x.s);
+  const used = new Set(anchors.map((a) => a.id));
+  const centroid: Pt | null = anchors.length
+    ? { lat: anchors.reduce((a, b) => a + b.lat, 0) / anchors.length, lng: anchors.reduce((a, b) => a + b.lng, 0) / anchors.length }
+    : null;
+  const d = (a: Pt, b: Pt) => haversineM(a.lat, a.lng, b.lat, b.lng);
+  ordered.forEach((slot, i) => {
+    if (slot.stop) return;
+    const prev = [...ordered.slice(0, i)].reverse().find((s) => s.stop)?.stop ?? null;
+    const next = ordered.slice(i + 1).find((s) => s.anchor)?.stop ?? null;
+    const cost = (x: AreaPlace) => {
+      const detour = prev && next ? d(prev, x) + d(x, next) - d(prev, next) : prev ? d(prev, x) : next ? d(x, next) : centroid ? d(centroid, x) : x.distM;
+      return detour - (x.hot ? opts.hotWeight : 0) + (isChain(x.name) ? 300 : 0);
+    };
+    const best = (pool[slot.tab] ?? []).filter((x) => !used.has(x.id)).sort((a, b) => cost(a) - cost(b) || a.id.localeCompare(b.id))[0];
+    if (!best) return;
+    used.add(best.id);
+    slot.stop = { id: best.id, name: best.name, lat: best.lat, lng: best.lng, url: best.url, tab: best.tab, sub: best.sub };
+  });
+  return ordered.map((s) => s.stop).filter((s): s is RouteStop => !!s);
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { tabForPlanSlot, type AreaTabId, type Hotspot, type Query, type RouteStop, type SuggestedRoute } from "@/engine";
+import { ACTIVITY_SWAP, planAround, ROUTE_TEMPLATE, tabForPlanSlot, type AreaPlace, type AreaTabId, type Hotspot, type Query, type RouteStop, type SuggestedRoute } from "@/engine";
 import { areaService } from "./area";
 import { planService } from "./plan";
 
@@ -33,4 +33,33 @@ export async function suggestedRoutes(h: Hotspot, vibe: Query["vibe"], budget: Q
     out.push({ kind: "event", title: "행사 포함 동선", stops: [...basic.filter((s) => s.tab === "food" || s.tab === "cafe").slice(0, 2), ev] });
   }
   return out;
+}
+
+export type AroundRoute = { kind: "near" | "hot" | "swap"; title: string; stops: RouteStop[] };
+
+/**
+ * Routes built around the places the group already picked (checklist v2 G, the core feature): the remaining
+ * stages are filled with places on the way between the picks. Three takes: least walking, 🔥 first, and a different
+ * activity. Identical takes are dropped.
+ */
+export async function routesAround(h: Hotspot, anchors: RouteStop[], vibe: Query["vibe"]): Promise<AroundRoute[]> {
+  if (!anchors.length) return [];
+  const template = ROUTE_TEMPLATE[vibe];
+  const centroid = { lat: anchors.reduce((a, b) => a + b.lat, 0) / anchors.length, lng: anchors.reduce((a, b) => a + b.lng, 0) / anchors.length };
+  const tabs = [...new Set([...template, ...template.map((t) => ACTIVITY_SWAP[t]).filter((t): t is AreaTabId => !!t)])];
+  const lists = await Promise.all(tabs.map((t) => areaService(h, t, undefined, centroid, "light").catch(() => null)));
+  const pool: Partial<Record<AreaTabId, AreaPlace[]>> = Object.fromEntries(tabs.map((t, i) => [t, lists[i]?.places ?? []]));
+  const anyHot = Object.values(pool).some((l) => l?.some((p) => p.hot));
+  const takes: AroundRoute[] = [
+    { kind: "near", title: "가까운 곳으로", stops: planAround(anchors, template, pool, { hotWeight: 0 }) },
+    ...(anyHot ? [{ kind: "hot" as const, title: "핫플 위주로", stops: planAround(anchors, template, pool, { hotWeight: 500 }) }] : []),
+    { kind: "swap", title: "다른 걸 하고 싶다면", stops: planAround(anchors, template, pool, { hotWeight: 150, swap: ACTIVITY_SWAP }) },
+  ];
+  const seen = new Set<string>();
+  return takes.filter((t) => {
+    const key = t.stops.map((s) => s.id).join(",");
+    if (t.stops.length <= anchors.length || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

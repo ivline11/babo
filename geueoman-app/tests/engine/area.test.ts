@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classify, isBarPath, routeLegs, suggestOrder, markHot, sortPlaces, TAB_BY_ID, tabForPlanSlot, tabForVibe, type AreaPlace, type RouteStop } from "@/engine/area";
+import { classify, isBarPath, planAround, ROUTE_TEMPLATE, routeLegs, suggestOrder, type AreaPlace as AP, markHot, sortPlaces, TAB_BY_ID, tabForPlanSlot, tabForVibe, type AreaPlace, type RouteStop } from "@/engine/area";
 
 const place = (id: string, o: Partial<AreaPlace> = {}): AreaPlace => ({
   id, name: id, path: "", category: "", lat: 37.5, lng: 127, url: "", tab: "food", sub: null, distM: 100, blog: null, hot: false, ...o,
@@ -111,5 +111,43 @@ describe("v2 follow-ups (checklist E)", () => {
   it("puts event stops in the play stage when ordering", () => {
     const r = suggestOrder([{ id: "e", name: "팝업", lat: 37.5, lng: 127, url: "", tab: "culture", sub: null, event: true }, stop("meal", "food", 37.5)]);
     expect(r.map((x) => x.id)).toEqual(["meal", "e"]);
+  });
+});
+
+
+const cand = (id: string, tab: AP["tab"], lat: number, lng: number, o: Partial<AP> = {}): AP => ({
+  id, name: id, path: "", category: "", lat, lng, url: "", tab, sub: null, distM: 0, blog: null, hot: false, ...o,
+});
+
+describe("route around picked places (checklist v2 G)", () => {
+  const meat = stop("고깃집", "food", 37.5);
+  it("fills the other stages near the picked place", () => {
+    const pool = {
+      cafe: [cand("far cafe", "cafe", 37.51, 127), cand("near cafe", "cafe", 37.5005, 127)],
+      indoor: [cand("노래방", "indoor", 37.501, 127)],
+    };
+    const r = planAround([meat], ROUTE_TEMPLATE.any, pool, { hotWeight: 0 });
+    expect(r.map((x) => x.id)).toEqual(["고깃집", "near cafe", "노래방"]);
+  });
+
+  it("puts the in-between stop on the way between two picks", () => {
+    const kara = { ...stop("노래방", "indoor", 37.51), lng: 127 };
+    const pool = {
+      cafe: [cand("off the path", "cafe", 37.505, 127.01), cand("on the way", "cafe", 37.505, 127)],
+    };
+    const r = planAround([meat, kara], ROUTE_TEMPLATE.any, pool, { hotWeight: 0 });
+    expect(r.map((x) => x.id)).toEqual(["고깃집", "on the way", "노래방"]);
+  });
+
+  it("prefers 🔥 when asked, and never swaps a stage the group filled", () => {
+    const pool = {
+      cafe: [cand("plain", "cafe", 37.5002, 127), cand("hot", "cafe", 37.502, 127, { hot: true })],
+      shop: [cand("shop", "shop", 37.5, 127)],
+      indoor: [cand("pc", "indoor", 37.5, 127)],
+    };
+    expect(planAround([meat], ROUTE_TEMPLATE.any, pool, { hotWeight: 500 })[1].id).toBe("hot");
+    const kara = stop("노래방", "indoor", 37.5);
+    const swapped = planAround([meat, kara], ROUTE_TEMPLATE.any, pool, { hotWeight: 0, swap: { indoor: "shop" } });
+    expect(swapped.map((x) => x.tab)).toEqual(["food", "cafe", "indoor"]);
   });
 });

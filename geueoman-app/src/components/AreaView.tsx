@@ -2,10 +2,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, ExternalLink, Plus, RotateCw } from "lucide-react";
-import { AREA_TABS, distanceM, routeLegs, suggestOrder, TAB_BY_ID, type AreaPlace, type AreaTabId, type RouteStop, type SuggestedRoute } from "@/engine/area";
+import {
+  AREA_TABS,
+  distanceM,
+  routeLegs,
+  suggestOrder,
+  TAB_BY_ID,
+  type AreaPlace,
+  type AreaTabId,
+  type RouteStop,
+  type SuggestedRoute,
+} from "@/engine/area";
 import type { Query, Recommendation } from "@/engine/types";
 import { read, track, write } from "@/lib/client";
-import { placeIconRef, specialIconRef } from "@/lib/placeIcons";
+import { placeIconRef, specialIconRef, TAB_COLOR } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
 import { RECENT_AREAS_KEY, type PickedArea } from "./AreaPicker";
 import { AreaMap, type AreaPin } from "./AreaMap";
@@ -63,7 +73,9 @@ export function AreaView(props: AreaViewProps) {
   const [hotOnly, setHotOnly] = useState(false);
   // Keys: "tab:chip:around". A tab loads every chip at once (E4); a chip then filters that list instantly and
   // fetches its own fuller list in the background.
-  const [cache, setCache] = useState<Record<string, AreaResult | "error">>(() => (props.initialData ? { [`${props.initialTab}::`]: props.initialData } : {}));
+  const [cache, setCache] = useState<Record<string, AreaResult | "error">>(() =>
+    props.initialData ? { [`${props.initialTab}::`]: props.initialData } : {},
+  );
   const [around, setAround] = useState<Around | null>(null);
   const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -84,11 +96,18 @@ export function AreaView(props: AreaViewProps) {
 
   const inflight = useRef(new Set<string>());
   useEffect(() => {
-    const want = [tabKey, ...(subKey ? [subKey] : [])].filter((k) => !cache[k] && !inflight.current.has(k));
+    const want = [tabKey, ...(subKey ? [subKey] : [])].filter(
+      (k) => !cache[k] && !inflight.current.has(k),
+    );
     for (const k of want) {
       inflight.current.add(k);
       const [t, sb] = k.split(":");
-      const p = new URLSearchParams({ hotspotId: hotspot.id, tab: t, ...(sb ? { sub: sb } : {}), ...(around ? { lat: String(around.lat), lng: String(around.lng) } : {}) });
+      const p = new URLSearchParams({
+        hotspotId: hotspot.id,
+        tab: t,
+        ...(sb ? { sub: sb } : {}),
+        ...(around ? { lat: String(around.lat), lng: String(around.lng) } : {}),
+      });
       fetch(`/api/area?${p}`)
         .then((r) => (r.ok ? r.json() : Promise.reject()))
         .then((d: AreaResult) => setCache((c) => ({ ...c, [k]: d })))
@@ -101,7 +120,11 @@ export function AreaView(props: AreaViewProps) {
   const places = useMemo(() => {
     if (!ready(data)) return [];
     // The chip's own fuller list once it arrives; until then, filter what the tab already has.
-    const base = !sub ? data.places : ready(subData) ? subData.places : data.places.filter((p) => p.sub === sub);
+    const base = !sub
+      ? data.places
+      : ready(subData)
+        ? subData.places
+        : data.places.filter((p) => p.sub === sub);
     return hotOnly ? base.filter((p) => p.hot) : base;
   }, [data, subData, sub, hotOnly]);
   const fromLabel = around?.name ? `${around.name}에서` : around ? "지도 가운데서" : "역에서";
@@ -109,6 +132,9 @@ export function AreaView(props: AreaViewProps) {
   // ---- route: the group's own list, kept on this device per area, starts empty.
   const [route, setRoute] = useState<RouteStop[]>([]);
   const [suggested, setSuggested] = useState<SuggestedRoute[] | null>(null);
+  /** Routes built around what the group already picked (checklist v2 G). */
+  const [around2, setAround2] = useState<{ key: string; routes: SuggestedRoute[] } | null>(null);
+  const suggestRef = useRef<HTMLElement>(null);
   const [routeOpen, setRouteOpen] = useState(false);
   const [sheet, setSheet] = useState<ShareSheetData | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -117,7 +143,13 @@ export function AreaView(props: AreaViewProps) {
     setRoute(read<StoredRoute | null>(routeKey(hotspot.id), null)?.stops ?? []);
   }, [hotspot.id]);
   useEffect(() => {
-    const p = new URLSearchParams({ hotspotId: hotspot.id, vibe: props.vibe, budget: String(props.budget), date: props.date, ...(props.age ? { age: props.age } : {}) });
+    const p = new URLSearchParams({
+      hotspotId: hotspot.id,
+      vibe: props.vibe,
+      budget: String(props.budget),
+      date: props.date,
+      ...(props.age ? { age: props.age } : {}),
+    });
     fetch(`/api/area/routes?${p}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setSuggested)
@@ -144,21 +176,57 @@ export function AreaView(props: AreaViewProps) {
     if (inRoute.has(p.id)) return removeStop(route.find((r) => r.id === p.id)!);
     if (route.length >= 8) return setToast({ text: "동선은 8곳까지 담을 수 있어요" });
     track("route_add", { tab: p.tab, hotspot: hotspot.id });
-    saveRoute([...route, { id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub }]);
+    saveRoute([
+      ...route,
+      { id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub },
+    ]);
   };
+  // Rebuild "고른 곳으로 짠 동선" whenever the picks change (the first three stops are the anchors).
+  const anchorKey = route
+    .slice(0, 3)
+    .map((r) => r.id)
+    .join(",");
+  useEffect(() => {
+    if (!anchorKey) return setAround2(null);
+    const anchors = route.slice(0, 3);
+    const t = setTimeout(() => {
+      fetch("/api/area/around", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ hotspotId: hotspot.id, vibe: props.vibe, anchors }),
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((routes: SuggestedRoute[]) => setAround2({ key: anchorKey, routes }))
+        .catch(() => setAround2({ key: anchorKey, routes: [] }));
+    }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anchorKey, hotspot.id, props.vibe]);
+  const anchorIds = useMemo(() => new Set(anchorKey ? anchorKey.split(",") : []), [anchorKey]);
+  const cards = route.length ? (around2?.key === anchorKey ? around2.routes : null) : suggested;
+
   const takeSuggested = (r: SuggestedRoute) => {
     const before = route;
     track("route_add", { tab: r.kind, hotspot: hotspot.id, suggested: true });
     saveRoute(r.stops);
-    setToast({ text: `${r.title}을 담았어요`, undo: before.length ? () => saveRoute(before) : undefined });
+    setToast({
+      text: `${r.title}을 담았어요`,
+      undo: before.length ? () => saveRoute(before) : undefined,
+    });
   };
   /** "이 근처 더 보기": search around a stop the group wants to keep, to fill the rest of the route near it. */
   const nearby = (s: RouteStop) => {
     setRouteOpen(false);
-    setAround({ lat: Math.round(s.lat * 1000) / 1000, lng: Math.round(s.lng * 1000) / 1000, name: s.name });
+    setAround({
+      lat: Math.round(s.lat * 1000) / 1000,
+      lng: Math.round(s.lng * 1000) / 1000,
+      name: s.name,
+    });
     setSelected(null);
     track("area_tab", { tab, hotspot: hotspot.id, nearby: true });
-    requestAnimationFrame(() => listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    requestAnimationFrame(() =>
+      listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
   };
 
   const shareRoute = async () => {
@@ -168,26 +236,58 @@ export function AreaView(props: AreaViewProps) {
       ...(props.queryId ? { queryId: props.queryId } : {}),
       ids: [hotspot.id],
       viaDart: false,
-      route: legs.map((l) => ({ label: stopLabel(l), name: l.name, lat: l.lat, lng: l.lng, url: l.url, walkMin: l.walkMin })),
+      route: legs.map((l) => ({
+        label: stopLabel(l),
+        name: l.name,
+        lat: l.lat,
+        lng: l.lng,
+        url: l.url,
+        walkMin: l.walkMin,
+      })),
     });
     setBusy(false);
     if ("error" in out) return setToast({ text: out.error });
     track("route_share", { n: legs.length, hotspot: hotspot.id });
-    setSheet({ url: out.url, title: `${hotspot.label} 이렇게 놀자`, description: legs.map((l) => l.name).join(" → "), origins: props.origins, vibe: props.vibe });
+    setSheet({
+      url: out.url,
+      title: `${hotspot.label} 이렇게 놀자`,
+      description: legs.map((l) => l.name).join(" → "),
+      origins: props.origins,
+      vibe: props.vibe,
+    });
   };
 
   const pins: AreaPin[] = useMemo(() => {
-    const list = places.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng, icon: placeIconRef(p.tab, p.sub), hot: p.hot, inRoute: inRoute.has(p.id) }));
+    const list = places.map((p) => ({
+      id: p.id,
+      lat: p.lat,
+      lng: p.lng,
+      icon: placeIconRef(p.tab, p.sub),
+      color: TAB_COLOR[p.tab],
+      hot: p.hot,
+      inRoute: inRoute.has(p.id),
+    }));
     const listed = new Set(places.map((p) => p.id));
     // Route stops from other tabs stay on the map.
-    const extra = route.filter((r) => !listed.has(r.id)).map((r) => ({ id: r.id, lat: r.lat, lng: r.lng, icon: stopIconRef(r), inRoute: true }));
+    const extra = route
+      .filter((r) => !listed.has(r.id))
+      .map((r) => ({
+        id: r.id,
+        lat: r.lat,
+        lng: r.lng,
+        icon: stopIconRef(r),
+        color: TAB_COLOR[r.tab],
+        inRoute: true,
+      }));
     return [...list, ...extra];
   }, [places, route, inRoute]);
   const tabDef = TAB_BY_ID.get(tab)!;
 
   const pickFromMap = (id: string) => {
     setSelected(id);
-    listRef.current?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    listRef.current
+      ?.querySelector(`[data-id="${id}"]`)
+      ?.scrollIntoView({ block: "center", behavior: "smooth" });
   };
 
   return (
@@ -195,13 +295,18 @@ export function AreaView(props: AreaViewProps) {
       {/* Map column: sticky on PC, on top on phones. */}
       <div className="lg:sticky lg:top-0 lg:h-dvh lg:py-6">
         <header className="flex items-center gap-2 px-3 pt-3 pb-2 lg:px-0 lg:pt-0">
-          <Link href={props.backHref} aria-label="뒤로" className="grid size-10 shrink-0 place-items-center rounded-full active:bg-muted">
+          <Link
+            href={props.backHref}
+            aria-label="뒤로"
+            className="grid size-10 shrink-0 place-items-center rounded-full active:bg-muted"
+          >
             <ArrowLeft className="size-5" />
           </Link>
           <div className="min-w-0">
             <h1 className="truncate text-[22px] leading-tight font-extrabold">{hotspot.label}</h1>
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              {hotspot.station.endsWith("역") ? hotspot.station : `${hotspot.station}역`} <LineBadges station={hotspot.station} size="xs" max={3} />
+              {hotspot.station.endsWith("역") ? hotspot.station : `${hotspot.station}역`}{" "}
+              <LineBadges station={hotspot.station} size="xs" max={3} />
               <span>{hotspot.district}</span>
             </p>
           </div>
@@ -227,7 +332,10 @@ export function AreaView(props: AreaViewProps) {
                 type="button"
                 onClick={() => {
                   // Rounded so nearby re-searches share the server cache.
-                  setAround({ lat: Math.round(mapCenter.lat * 1000) / 1000, lng: Math.round(mapCenter.lng * 1000) / 1000 });
+                  setAround({
+                    lat: Math.round(mapCenter.lat * 1000) / 1000,
+                    lng: Math.round(mapCenter.lng * 1000) / 1000,
+                  });
                   setSelected(null);
                   track("area_tab", { tab, hotspot: hotspot.id, research: true });
                 }}
@@ -249,35 +357,75 @@ export function AreaView(props: AreaViewProps) {
             ) : null}
           </div>
         ) : (
-          <div className="mx-5 grid h-40 place-items-center rounded-3xl bg-muted text-sm text-muted-foreground">지도를 불러오지 못했어요</div>
+          <div className="mx-5 grid h-40 place-items-center rounded-3xl bg-muted text-sm text-muted-foreground">
+            지도를 불러오지 못했어요
+          </div>
         )}
       </div>
 
       {/* List column. */}
       <div className="lg:py-6">
-        {suggested && suggested.length > 0 && (
-          <section aria-labelledby="suggested-h" className="pt-4">
+        {(route.length > 0 || (cards && cards.length > 0)) && (
+          <section ref={suggestRef} aria-labelledby="suggested-h" className="scroll-mt-2 pt-4">
             <h2 id="suggested-h" className="px-5 text-lg font-extrabold lg:px-0">
-              이대로 가도 돼요
+              {route.length ? "고른 곳으로 짠 동선" : "이대로 가도 돼요"}
             </h2>
+            {route.length > 0 && (
+              <p className="px-5 text-sm text-muted-foreground lg:px-0">
+                📌{" "}
+                {route
+                  .slice(0, 3)
+                  .map((r) => r.name)
+                  .join(", ")}
+                 그대로 두고, 나머지를 그 사이·근처에서 골랐어요
+              </p>
+            )}
+            {route.length > 0 && !cards && (
+              <div className="mt-2 flex gap-2.5 px-5 lg:px-0" aria-busy="true">
+                {[0, 1].map((i) => (
+                  <div key={i} className="h-40 w-64 shrink-0 animate-pulse rounded-2xl bg-muted" />
+                ))}
+              </div>
+            )}
+            {cards && route.length > 0 && !cards.length && (
+              <p className="mx-5 mt-2 rounded-2xl bg-muted p-4 text-sm lg:mx-0">
+                근처에서 더 채울 곳을 못 찾았어요. 목록에서 직접 담아 보세요
+              </p>
+            )}
             <div className="mt-2 flex gap-2.5 overflow-x-auto px-5 pb-1 lg:px-0">
-              {suggested.map((r) => (
+              {(cards ?? []).map((r) => (
                 <div key={r.kind} className="w-64 shrink-0 rounded-2xl bg-card p-4">
                   <p className="flex items-center gap-1 text-[15px] font-bold">
-                    {r.kind !== "basic" && <PlaceIcon icon={specialIconRef(r.kind === "hot" ? "hot" : "event")} size={18} />}
+                    {(r.kind === "hot" || r.kind === "event") && (
+                      <PlaceIcon
+                        icon={specialIconRef(r.kind === "hot" ? "hot" : "event")}
+                        size={18}
+                      />
+                    )}
                     {r.title}
                   </p>
                   <p className="mt-2 flex items-center gap-1.5 text-xl" aria-hidden>
                     {r.stops.map((x, i) => (
                       <span key={x.id} className="flex items-center gap-1.5">
                         {i > 0 && <span className="text-sm text-muted-foreground">→</span>}
-                        <PlaceIcon icon={stopIconRef(x)} size={26} />
+                        <span className="relative">
+                          <PlaceIcon icon={stopIconRef(x)} size={26} />
+                          {anchorIds.has(x.id) && (
+                            <span className="absolute -top-2 -right-2 text-xs">📌</span>
+                          )}
+                        </span>
                       </span>
                     ))}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{r.stops.map((x) => x.name).join(" · ")}</p>
-                  <button type="button" onClick={() => takeSuggested(r)} className="mt-3 h-10 w-full rounded-xl bg-foreground text-sm font-bold text-background">
-                    이대로 담기
+                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                    {r.stops.map((x) => x.name).join(" · ")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => takeSuggested(r)}
+                    className="mt-3 h-10 w-full rounded-xl bg-foreground text-sm font-bold text-background"
+                  >
+                    {route.length ? "이걸로 바꾸기" : "이대로 담기"}
                   </button>
                 </div>
               ))}
@@ -286,7 +434,10 @@ export function AreaView(props: AreaViewProps) {
         )}
 
         <div ref={listTopRef} className="scroll-mt-2" />
-        <nav className="sticky top-0 z-10 -mb-px bg-background/95 pt-3 backdrop-blur" aria-label="분류">
+        <nav
+          className="sticky top-0 z-10 -mb-px bg-background/95 pt-3 backdrop-blur"
+          aria-label="분류"
+        >
           <div className="flex gap-1.5 overflow-x-auto px-5 pb-2 lg:px-0">
             {AREA_TABS.map((t) => (
               <button
@@ -302,7 +453,9 @@ export function AreaView(props: AreaViewProps) {
                 }}
                 className={cn(
                   "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold",
-                  tab === t.id ? "border-foreground bg-foreground text-background" : "border-border bg-card",
+                  tab === t.id
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-card",
                 )}
               >
                 <PlaceIcon icon={placeIconRef(t.id, null)} size={20} />
@@ -316,13 +469,15 @@ export function AreaView(props: AreaViewProps) {
                 type="button"
                 aria-pressed={hotOnly}
                 onClick={() => setHotOnly((v) => !v)}
-                className={cn("flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-bold", hotOnly ? "bg-foreground text-background" : "bg-muted text-foreground/80")}
+                className={cn(
+                  "flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-bold",
+                  hotOnly ? "bg-foreground text-background" : "bg-muted text-foreground/80",
+                )}
               >
                 <PlaceIcon icon={specialIconRef("hot")} size={16} /> 핫플만
               </button>
             )}
             {tabDef.subs.map((s) => {
-              const n = ready(data) ? data.counts[s.id] : undefined;
               return (
                 <button
                   key={s.id}
@@ -335,17 +490,22 @@ export function AreaView(props: AreaViewProps) {
                   }}
                   className={cn(
                     "flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-medium",
-                    sub === s.id ? "bg-signal font-bold text-foreground" : "bg-muted text-foreground/80",
+                    sub === s.id
+                      ? "bg-signal font-bold text-foreground"
+                      : "bg-muted text-foreground/80",
                   )}
                 >
                   <PlaceIcon icon={placeIconRef(tab, s.id)} size={18} />
                   {s.label}
-                  {n ? <span className="text-xs text-muted-foreground">{n}</span> : null}
                 </button>
               );
             })}
           </div>
-          {around?.name && <p className="px-5 pb-2 text-sm font-semibold lg:px-0">📍 {around.name} 근처예요. 가까운 순으로 보여줘요</p>}
+          {around?.name && (
+            <p className="px-5 pb-2 text-sm font-semibold lg:px-0">
+              📍 {around.name} 근처예요. 가까운 순으로 보여줘요
+            </p>
+          )}
         </nav>
 
         <div className="px-5 lg:px-0">
@@ -356,17 +516,32 @@ export function AreaView(props: AreaViewProps) {
               ))}
             </div>
           )}
-          {data === "error" && <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">목록을 못 불러왔어요. 잠깐 뒤에 다시 열어 주세요</p>}
+          {data === "error" && (
+            <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
+              목록을 못 불러왔어요. 잠깐 뒤에 다시 열어 주세요
+            </p>
+          )}
           {ready(data) && !places.length && (!sub || ready(subData) || subData === "error") && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
-              {hotOnly ? "여기엔 핫플 표시가 붙은 곳이 없어요" : `근처 1km 안에 ${sub ? tabDef.subs.find((s) => s.id === sub)?.label : tabDef.label} 장소가 없어요`}
+              {hotOnly
+                ? "여기엔 핫플 표시가 붙은 곳이 없어요"
+                : `근처 1km 안에 ${sub ? tabDef.subs.find((s) => s.id === sub)?.label : tabDef.label} 장소가 없어요`}
             </p>
           )}
           <ul ref={listRef} className="space-y-2">
             {places.map((p) => (
               <li key={p.id} data-id={p.id}>
-                <div className={cn("flex items-center gap-3 rounded-2xl border-2 bg-card p-3.5 transition-colors", selected === p.id ? "border-foreground" : "border-transparent")}>
-                  <button type="button" onClick={() => setSelected(p.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <div
+                  className={cn(
+                    "flex items-center gap-3 rounded-2xl border-2 bg-card p-3.5 transition-colors",
+                    selected === p.id ? "border-foreground" : "border-transparent",
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelected(p.id)}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  >
                     <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xl">
                       <PlaceIcon icon={placeIconRef(p.tab, p.sub)} size={28} />
                     </span>
@@ -388,10 +563,19 @@ export function AreaView(props: AreaViewProps) {
                     type="button"
                     onClick={() => toggle(p)}
                     aria-pressed={inRoute.has(p.id)}
-                    aria-label={inRoute.has(p.id) ? `${p.name} 동선에서 빼기` : `${p.name} 동선에 담기`}
-                    className={cn("grid size-10 shrink-0 place-items-center rounded-full border-2", inRoute.has(p.id) ? "border-foreground bg-signal" : "border-border")}
+                    aria-label={
+                      inRoute.has(p.id) ? `${p.name} 동선에서 빼기` : `${p.name} 동선에 담기`
+                    }
+                    className={cn(
+                      "grid size-10 shrink-0 place-items-center rounded-full border-2",
+                      inRoute.has(p.id) ? "border-foreground bg-signal" : "border-border",
+                    )}
                   >
-                    {inRoute.has(p.id) ? <Check className="size-4" strokeWidth={3} /> : <Plus className="size-4" />}
+                    {inRoute.has(p.id) ? (
+                      <Check className="size-4" strokeWidth={3} />
+                    ) : (
+                      <Plus className="size-4" />
+                    )}
                   </button>
                   <a
                     href={p.url}
@@ -408,16 +592,27 @@ export function AreaView(props: AreaViewProps) {
             ))}
           </ul>
           {ready(data) && places.length > 0 && (
-            <p className="pt-3 text-center text-xs text-muted-foreground">장소 정보 카카오맵{data.hotSource === "naver" ? " · 🔥 네이버 블로그 글이 많은 곳" : ""}</p>
+            <p className="pt-3 text-center text-xs text-muted-foreground">
+              장소 정보 카카오맵
+              {data.hotSource === "naver" ? " · 🔥 네이버 블로그 글이 많은 곳" : ""}
+            </p>
           )}
 
           {travel && (
             <div className="mt-8">
-              <RoutesSection hotspotId={hotspot.id} station={hotspot.station} travel={travel} lastTrains={props.lastTrains} />
+              <RoutesSection
+                hotspotId={hotspot.id}
+                station={hotspot.station}
+                travel={travel}
+                lastTrains={props.lastTrains}
+              />
             </div>
           )}
           {!travel && (
-            <Link href={props.startHref} className="mt-8 grid h-14 place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground">
+            <Link
+              href={props.startHref}
+              className="mt-8 grid h-14 place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground"
+            >
               각자 출발역 넣고 몇 분 걸리는지 보기
             </Link>
           )}
@@ -426,12 +621,22 @@ export function AreaView(props: AreaViewProps) {
 
       {/* Route bar: the stops as icons in the group's order. */}
       <div className="fixed inset-x-0 bottom-0 z-20 mx-auto grid w-full max-w-md grid-cols-[1fr_auto] gap-2 bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] lg:max-w-xl">
-        <button type="button" onClick={() => setRouteOpen(true)} className="flex h-14 items-center justify-between rounded-2xl bg-foreground px-4 text-background">
+        <button
+          type="button"
+          onClick={() => setRouteOpen(true)}
+          className="flex h-14 items-center justify-between rounded-2xl bg-foreground px-4 text-background"
+        >
           {legs.length ? (
             <>
-              <span className="flex min-w-0 items-center gap-1 overflow-hidden" aria-label={`내 동선 ${legs.length}곳`}>
+              <span
+                className="flex min-w-0 items-center gap-1 overflow-hidden"
+                aria-label={`내 동선 ${legs.length}곳`}
+              >
                 {legs.map((l) => (
-                  <span key={l.id} className="animate-pop-in grid size-9 shrink-0 place-items-center rounded-full bg-background text-lg">
+                  <span
+                    key={l.id}
+                    className="animate-pop-in grid size-9 shrink-0 place-items-center rounded-full bg-background text-lg"
+                  >
                     <PlaceIcon icon={stopIconRef(l)} size={24} />
                   </span>
                 ))}
@@ -446,7 +651,12 @@ export function AreaView(props: AreaViewProps) {
           )}
         </button>
         {route.length > 0 && (
-          <button type="button" disabled={busy} onClick={shareRoute} className="h-14 rounded-2xl bg-primary px-5 text-[17px] font-bold text-primary-foreground disabled:opacity-40">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={shareRoute}
+            className="h-14 rounded-2xl bg-primary px-5 text-[17px] font-bold text-primary-foreground disabled:opacity-40"
+          >
             {busy ? "만드는 중…" : "공유"}
           </button>
         )}
@@ -466,13 +676,28 @@ export function AreaView(props: AreaViewProps) {
           }}
           onSuggestOrder={() => saveRoute(suggestOrder(route, center ?? undefined))}
           onNearby={nearby}
+          onPlanAround={() => {
+            setRouteOpen(false);
+            requestAnimationFrame(() =>
+              suggestRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+            );
+          }}
           onShare={shareRoute}
           onClose={() => setRouteOpen(false)}
         />
       )}
-      {sheet && <ShareSheet data={sheet} onClose={() => setSheet(null)} onToast={(text) => setToast({ text })} />}
+      {sheet && (
+        <ShareSheet
+          data={sheet}
+          onClose={() => setSheet(null)}
+          onToast={(text) => setToast({ text })}
+        />
+      )}
       {toast && (
-        <div role="status" className="animate-pop-in fixed inset-x-0 bottom-28 z-50 mx-auto flex w-fit items-center gap-3 rounded-full bg-foreground py-2.5 pr-2.5 pl-4 text-sm font-semibold text-background">
+        <div
+          role="status"
+          className="animate-pop-in fixed inset-x-0 bottom-28 z-50 mx-auto flex w-fit items-center gap-3 rounded-full bg-foreground py-2.5 pr-2.5 pl-4 text-sm font-semibold text-background"
+        >
           {toast.text}
           {toast.undo && (
             <button

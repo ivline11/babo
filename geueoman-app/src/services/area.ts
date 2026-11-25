@@ -23,7 +23,14 @@ export type AreaResult = {
  * Places for one tab (and optionally one sub chip) around a hotspot (checklist B3/B4).
  * Kakao gives at most 45 per query, so a tab merges its base queries; a chip searches its own keyword.
  */
-export async function areaService(h: Hotspot, tabId: AreaTabId, subId?: string | null, around?: { lat: number; lng: number }): Promise<AreaResult> {
+export async function areaService(
+  h: Hotspot,
+  tabId: AreaTabId,
+  subId?: string | null,
+  around?: { lat: number; lng: number },
+  /** "light": the tab's broad query only (or its first chips when it has none) — for route building. */
+  mode: "full" | "light" = "full",
+): Promise<AreaResult> {
   const tab = TAB_BY_ID.get(tabId)!;
   const sub = subId ? (tab.subs.find((s) => s.id === subId) ?? null) : null;
   const station = await hotspotPoint(h);
@@ -31,11 +38,17 @@ export async function areaService(h: Hotspot, tabId: AreaTabId, subId?: string |
   const center = around ?? station;
   if (!center || !station) return { center: station, tab: tabId, sub: sub?.id ?? null, places: [], counts: {}, hotSource: "none" };
 
-  // A tab loads one page of EVERY chip at once (+ its broad query), so chips then filter instantly (E4).
-  // A chip asks for its own 3 pages (up to 45) to fill out its list.
+  // A tab shows its broad search (all restaurants, all cafes …) or, for tabs without one, its first chips.
+  // Each chip is its own search (up to 45 places), loaded only when tapped (checklist G2: fewer calls).
   const jobs: { q: Parameters<typeof searchArea>[0]; by?: string; pages: number }[] = sub
     ? [{ q: sub.query, by: sub.id, pages: 3 }]
-    : [...tab.base.map((q) => ({ q, pages: 2 })), ...tab.subs.map((s) => ({ q: s.query, by: s.id, pages: 1 }))];
+    : mode === "light"
+      ? tab.base.length
+        ? tab.base.map((q) => ({ q, pages: 2 }))
+        : tab.subs.slice(0, 4).map((s) => ({ q: s.query, by: s.id, pages: 1 }))
+      : tab.base.length
+        ? tab.base.map((q) => ({ q, pages: 3 }))
+        : tab.subs.slice(0, 4).map((s) => ({ q: s.query, by: s.id, pages: 1 }));
   const found = await Promise.all(jobs.map(async (j) => (await searchArea(j.q, center.lat, center.lng, RADIUS, j.pages)).map((p) => ({ p, by: j.by }))));
 
   const seen = new Map<string, { p: RawPlace; by?: string }>();

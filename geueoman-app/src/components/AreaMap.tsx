@@ -8,6 +8,8 @@ export type AreaPin = {
   lat: number;
   lng: number;
   icon: IconRef;
+  /** Dot colour (tab colour). */
+  color: string;
   hot?: boolean;
   inRoute?: boolean;
 };
@@ -94,26 +96,40 @@ export function AreaMap({
     for (const o of overlays.current) o.setMap(null);
     overlays.current = pins.map((p) => {
       const sel = p.id === selectedId;
+      // Places are coloured dots; only the tapped one and the group's own stops grow into icons (checklist G3).
+      const big = sel || p.inRoute;
       const el = document.createElement("button");
       el.type = "button";
       el.setAttribute("aria-label", "장소 선택");
-      el.className = [
-        "relative grid place-items-center rounded-full bg-white shadow-md transition-transform",
-        sel ? "size-12 text-2xl ring-[3px] ring-foreground" : "size-9 text-lg",
-        p.inRoute && !sel ? "ring-[3px] ring-signal" : "",
-      ].join(" ");
-      paintIcon(el, p.icon, sel ? 30 : 22);
-      if (p.hot) {
-        const b = document.createElement("span");
-        b.className = "absolute -top-1.5 -right-1.5 text-sm";
-        paintIcon(b, specialIconRef("hot"), 14);
-        el.appendChild(b);
+      if (big) {
+        el.className = [
+          "animate-pop-in relative grid place-items-center rounded-full bg-white shadow-md",
+          sel
+            ? "size-12 text-2xl ring-[3px] ring-foreground"
+            : "size-9 text-lg ring-[3px] ring-signal",
+        ].join(" ");
+        paintIcon(el, p.icon, sel ? 30 : 22);
+        if (p.hot) {
+          const b = document.createElement("span");
+          b.className = "absolute -top-1.5 -right-1.5 text-sm";
+          paintIcon(b, specialIconRef("hot"), 14);
+          el.appendChild(b);
+        }
+      } else {
+        // 22px tap target around a 12px dot; 🔥 places get a thicker ring so they still stand out.
+        el.className = "grid size-[22px] place-items-center";
+        const dot = document.createElement("span");
+        dot.className = "block rounded-full border-2 border-white shadow";
+        dot.style.background = p.color;
+        dot.style.width = dot.style.height = p.hot ? "14px" : "11px";
+        if (p.hot) dot.style.boxShadow = "0 0 0 2px #ff7a1a";
+        el.appendChild(dot);
       }
       el.onclick = () => pick.current(p.id);
       const o = new kakao.maps.CustomOverlay({
         position: new kakao.maps.LatLng(p.lat, p.lng),
         content: el,
-        zIndex: sel ? 10 : p.inRoute ? 5 : 2,
+        zIndex: sel ? 10 : p.inRoute ? 5 : p.hot ? 3 : 2,
         clickable: true,
       });
       o.setMap(mapRef.current);
