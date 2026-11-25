@@ -6,7 +6,7 @@ import { kakaoShareAvailable, shareToKakao } from "@/lib/kakaoShare";
 /** Creates the share link. Never throws; errors are short Korean messages (§4.4). */
 export type RouteShareStop = { label: string; name: string; lat: number; lng: number; url: string; at?: string; walkMin?: number };
 
-export async function createShareLink(input: { queryId: string; ids: string[]; viaDart: boolean; route?: RouteShareStop[] }): Promise<{ url: string } | { error: string }> {
+export async function createShareLink(input: { queryId?: string; ids: string[]; viaDart: boolean; route?: RouteShareStop[] }): Promise<{ url: string } | { error: string }> {
   try {
     const r = await fetch("/api/share", {
       method: "POST",

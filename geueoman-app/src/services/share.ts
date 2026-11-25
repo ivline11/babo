@@ -26,6 +26,7 @@ export type ShareItem = {
 };
 export type ShareView = {
   id: string;
+  /** s = [] for a route shared without stations ("만날 동네 정했어" without friends' stations). */
   query: StoredQuery;
   items: ShareItem[];
   viaDart: boolean;
@@ -43,7 +44,10 @@ export function weekStart(now = new Date()): string {
 }
 
 async function buildItems(q: Query, ids: string[], withPlan: boolean): Promise<ShareItem[]> {
-  const rows = scoreForHotspots(q, ids);
+  // A route shared from the area screen may have no stations: no travel bars then.
+  const rows = q.origins.length
+    ? scoreForHotspots(q, ids)
+    : ids.map((id) => areaById(id)).filter((h) => !!h).map((hotspot) => ({ hotspot, travel: [] as { originLabel: string; minutes: number }[] }));
   const date = kstClock().date;
   return Promise.all(
     rows.map(async (r) => {
@@ -67,14 +71,19 @@ function statelessId(queryId: string, ids: string[], viaDart: boolean) {
   return "x" + Buffer.from(JSON.stringify({ q: queryId, h: ids, d: viaDart ? 1 : 0 }), "utf8").toString("base64url");
 }
 
-export async function createShare(input: { queryId: string; hotspotIds: string[]; viaDart: boolean; anonId?: string; clientHash?: string; route?: ShareStop[] }) {
-  const sq = decodeQuery(input.queryId);
+/** Query stored for a route shared without stations. */
+const NO_ORIGINS: StoredQuery = { s: [], w: "now", v: "any", b: "any" };
+
+export async function createShare(input: { queryId?: string; hotspotIds: string[]; viaDart: boolean; anonId?: string; clientHash?: string; route?: ShareStop[] }) {
+  // Stations are optional when sharing a route (checklist E3): then there is nothing to sign and no Meet Map count.
+  if (!input.queryId && !input.route) return { error: "공유할 동선을 담아 주세요" } as const;
+  const sq = input.queryId ? decodeQuery(input.queryId) : NO_ORIGINS;
   if (!sq) return { error: "결과가 오래됐어요. 다시 찾아 주세요" } as const;
   const ids = [...new Set(input.hotspotIds)].filter((id) => !!areaById(id)).slice(0, 3);
   if (!ids.length) return { error: "공유할 장소를 골라 주세요" } as const;
 
   const client = db();
-  if (!client) return { shareId: statelessId(input.queryId, ids, input.viaDart) } as const;
+  if (!client) return input.queryId ? ({ shareId: statelessId(input.queryId, ids, input.viaDart) } as const) : ({ error: "지금은 동선을 공유할 수 없어요" } as const);
 
   const q = fromStoredQuery(sq);
   // A route built on the area screen replaces the automatic plan (one place only). Client text is never
@@ -91,7 +100,7 @@ export async function createShare(input: { queryId: string; hotspotIds: string[]
   if (error && /client_hash/.test(error.message)) ({ error } = await client.from("shares").insert(row)); // migration 0002 not applied yet
   if (error) {
     console.error("[share] insert failed");
-    return { shareId: statelessId(input.queryId, ids, input.viaDart) } as const;
+    return input.queryId ? ({ shareId: statelessId(input.queryId, ids, input.viaDart) } as const) : ({ error: "링크를 못 만들었어요. 조금 있다 다시 해 주세요" } as const);
   }
   // Meet Map: count a device's meet-up at a place at most once per week (re-sharing the same result doesn't inflate it).
   if (districts.length && (await countsForMeetMap(input.clientHash, input.anonId, ids[0]))) {

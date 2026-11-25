@@ -6,7 +6,8 @@ import { createShare } from "@/services/share";
 import { clientHash } from "@/lib/clientHash";
 
 const B = z.object({
-  queryId: z.string().min(4).max(800),
+  /** Optional for a route shared without stations. */
+  queryId: z.string().min(4).max(800).optional(),
   selectedHotspotIds: z.array(z.string().max(60)).min(1).max(3),
   viaDart: z.boolean().default(false),
   anonId: z.string().max(64).optional(),

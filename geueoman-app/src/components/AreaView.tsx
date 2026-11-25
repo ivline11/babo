@@ -162,10 +162,10 @@ export function AreaView(props: AreaViewProps) {
   };
 
   const shareRoute = async () => {
-    if (!props.queryId || !legs.length || busy) return;
+    if (!legs.length || busy) return;
     setBusy(true);
     const out = await createShareLink({
-      queryId: props.queryId,
+      ...(props.queryId ? { queryId: props.queryId } : {}),
       ids: [hotspot.id],
       viaDart: false,
       route: legs.map((l) => ({ label: stopLabel(l), name: l.name, lat: l.lat, lng: l.lng, url: l.url, walkMin: l.walkMin })),
@@ -445,8 +445,8 @@ export function AreaView(props: AreaViewProps) {
             </>
           )}
         </button>
-        {props.queryId && (
-          <button type="button" disabled={!route.length || busy} onClick={shareRoute} className="h-14 rounded-2xl bg-primary px-5 text-[17px] font-bold text-primary-foreground disabled:opacity-40">
+        {route.length > 0 && (
+          <button type="button" disabled={busy} onClick={shareRoute} className="h-14 rounded-2xl bg-primary px-5 text-[17px] font-bold text-primary-foreground disabled:opacity-40">
             {busy ? "만드는 중…" : "공유"}
           </button>
         )}
@@ -456,9 +456,7 @@ export function AreaView(props: AreaViewProps) {
         <RouteSheet
           legs={legs}
           lastTrains={props.lastTrains}
-          canShare={!!props.queryId}
           busy={busy}
-          startHref={props.startHref}
           onReorder={saveRoute}
           onRemove={removeStop}
           onClear={() => {

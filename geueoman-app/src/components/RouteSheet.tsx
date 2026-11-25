@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -17,9 +16,7 @@ import { stopIconRef, stopLabel } from "./routeIcons";
 export function RouteSheet({
   legs,
   lastTrains,
-  canShare,
   busy,
-  startHref,
   onReorder,
   onRemove,
   onClear,
@@ -30,9 +27,7 @@ export function RouteSheet({
 }: {
   legs: RouteLeg[];
   lastTrains?: Recommendation["lastTrains"];
-  canShare: boolean;
   busy: boolean;
-  startHref: string;
   onReorder: (stops: RouteStop[]) => void;
   onRemove: (s: RouteStop) => void;
   onClear: () => void;
@@ -112,20 +107,14 @@ export function RouteSheet({
           </div>
         )}
 
-        {canShare ? (
-          <button
-            type="button"
-            disabled={!legs.length || busy}
-            onClick={onShare}
-            className="mt-4 h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground disabled:opacity-40"
-          >
-            {busy ? "만드는 중…" : "이 동선 공유하기"}
-          </button>
-        ) : (
-          <Link href={startHref} className="mt-4 grid h-14 place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground">
-            친구들 출발역 넣고 공유하기
-          </Link>
-        )}
+        <button
+          type="button"
+          disabled={!legs.length || busy}
+          onClick={onShare}
+          className="mt-4 h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground disabled:opacity-40"
+        >
+          {busy ? "만드는 중…" : "이 동선 공유하기"}
+        </button>
       </div>
     </div>
   );
