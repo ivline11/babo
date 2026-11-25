@@ -1,4 +1,4 @@
-# 장소 아이콘 (102개)
+# 장소 아이콘 (108개)
 
 이 폴더에 아래 이름 그대로 PNG를 넣으면 앱이 이모지 대신 그 그림을 씁니다. 없는 파일은 이모지로 남으니 한 번에 다 없어도 됩니다.
 칩 그림이 없으면 그 탭 그림(`tab_…`)을 씁니다. 그러니 **탭 8개 + station·hot·event 3개만 먼저** 넣어도 전체가 바뀝니다.
@@ -115,5 +115,11 @@
 | `culture_exhibit.png` | 문화 › 전시·박물관 | 🏛️ |
 | `culture_stage.png` | 문화 › 공연장 | 🎭 |
 | `culture_aquarium.png` | 문화 › 아쿠아리움 | 🐠 |
+| `tab_stay.png` | **숙박** 탭 (칩 그림이 없을 때 대신 씀) | 🛏️ |
+| `stay_party.png` | 숙박 › 파티룸 | 🎉 |
+| `stay_hotel.png` | 숙박 › 호텔 | 🏨 |
+| `stay_motel.png` | 숙박 › 모텔 | 🛏️ |
+| `stay_guest.png` | 숙박 › 게스트하우스 | 🏠 |
+| `stay_pension.png` | 숙박 › 펜션·풀빌라 | 🏡 |
 
 > 이 파일은 `pnpm icons:list`가 만듭니다. 탭·칩을 추가하면 다시 실행하세요.

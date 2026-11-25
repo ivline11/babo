@@ -6,7 +6,7 @@ import { areaService } from "@/services/area";
 
 const Q = z.object({
   hotspotId: z.string().max(60),
-  tab: z.enum(["food", "cafe", "drink", "shop", "indoor", "sport", "exp", "outdoor", "culture"]),
+  tab: z.enum(["food", "cafe", "drink", "shop", "indoor", "sport", "exp", "outdoor", "culture", "stay"]),
   sub: z.string().max(20).optional(),
   // "이 지역에서 다시 검색": map centre, Korea only.
   lat: z.coerce.number().min(33).max(39).optional(),

@@ -178,3 +178,15 @@ describe("booking marks (checklist V8)", () => {
     expect(needsBooking({ tab: "indoor", sub: "escape", event: true })).toBe(false);
   });
 });
+
+import { tabOfPath } from "@/engine/area";
+describe("searched places get a tab (owner 2026-11-26)", () => {
+  it("puts any Kakao place under the most specific tab", () => {
+    expect(tabOfPath("가정,생활 > 여가시설 > 방탈출카페")).toEqual({ tab: "indoor", sub: "escape" });
+    expect(tabOfPath("음식점 > 술집 > 와인바")).toEqual({ tab: "drink", sub: "wine" });
+    expect(tabOfPath("음식점 > 한식 > 육류,고기")).toEqual({ tab: "food", sub: "meat" });
+    expect(tabOfPath("음식점 > 카페 > 커피전문점")).toMatchObject({ tab: "cafe" });
+    expect(tabOfPath("여행 > 숙박 > 호텔")).toMatchObject({ tab: "stay" });
+    expect(tabOfPath("사무,교육 > 사무실")).toEqual({ tab: "exp", sub: null });
+  });
+});

@@ -1,7 +1,7 @@
 import "server-only";
 import { customAlphabet } from "nanoid";
 import { CONFIG, type Query } from "@/engine";
-import { areaById, kstClock, stationByName } from "@/lib/data";
+import { areaById, districtOf, kstClock, stationByName } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { decodeQuery, type StoredQuery } from "@/lib/schemas";
 import { fromStoredQuery, scoreForHotspots } from "./recommend";
@@ -168,25 +168,29 @@ const AT = /^오[전후] \d{1,2}:\d{2}$/;
 
 /**
  * Route stops from the client → stops built from Kakao data only. Each stop must be a Kakao place
- * (found again by name near the area, same id) within 2 km of the area's station; otherwise the route is refused.
+ * (found again by name near the area, same id) within 3 km of the area's 번화가 centre or station — the range the
+ * area screen's search covers; otherwise the route is refused.
  * Labels and times must have the app's own format.
  */
 async function verifyRoute(hotspotId: string, stops: ShareStop[], date: string): Promise<ShareStop[] | undefined> {
   const h = areaById(hotspotId);
-  const center = h ? await hotspotPoint(h) : null;
-  if (!center) return undefined;
+  const point = h ? await hotspotPoint(h) : null;
+  // Lists and the place search start from the 번화가 centre; the station point is kept for older shares.
+  const center = (h ? districtOf(h.id) : null) ?? point;
+  if (!center || !point) return undefined;
+  const near = (x: { lat: number; lng: number }) => Math.min(distanceM(center, x), distanceM(point, x)) <= 3000;
   const out = await Promise.all(
     stops.map(async (st) => {
       if (st.label === "행사") {
         // Event stops must be one of our own collected events for the meeting day (title/place from our data).
         const ev = (await listEvents(date)).find((e) => e.url === st.url);
-        if (!ev || distanceM(center, ev) > 2000 || (st.at && !AT.test(st.at))) return null;
+        if (!ev || !near(ev) || (st.at && !AT.test(st.at))) return null;
         return { label: "행사", name: ev.title, lat: ev.lat, lng: ev.lng, url: ev.url, ...(st.at ? { at: st.at } : {}), ...(st.walkMin != null ? { walkMin: st.walkMin } : {}) };
       }
       const id = st.url.match(/^https?:\/\/place\.map\.kakao\.com\/(\d+)$/)?.[1];
       if (!id || !STOP_LABELS.has(st.label) || (st.at && !AT.test(st.at))) return null;
-      const hit = (await keywordSearch(st.name, { lat: center.lat, lng: center.lng, radius: 2000 })).find((p) => p.id === id);
-      if (!hit || distanceM(center, hit) > 2000) return null;
+      const hit = (await keywordSearch(st.name, { lat: center.lat, lng: center.lng, radius: 3500 })).find((p) => p.id === id);
+      if (!hit || !near(hit)) return null;
       return { label: st.label, name: hit.name, lat: hit.lat, lng: hit.lng, url: hit.url, ...(st.at ? { at: st.at } : {}), ...(st.walkMin != null ? { walkMin: st.walkMin } : {}) };
     }),
   );

@@ -6,7 +6,10 @@ import { CHAIN_WORDS } from "./config";
 import { haversineM, walkMinutes } from "./graph";
 import type { VibeQuery } from "./types";
 
-export type AreaTabId = "food" | "cafe" | "drink" | "shop" | "indoor" | "sport" | "exp" | "outdoor" | "culture";
+export type AreaTabId = "food" | "cafe" | "drink" | "shop" | "indoor" | "sport" | "exp" | "outdoor" | "culture" | "stay";
+
+/** Tabs shown on the map only: never put into a route (숙박, user decision 2026-11-26). */
+export const MAP_ONLY_TABS: ReadonlySet<AreaTabId> = new Set(["stay"]);
 
 /** A Kakao query: category group search, or keyword search (optionally limited to a category group). */
 export type AreaQuery = { kind: "category"; code: string } | { kind: "keyword"; keyword: string; code?: string };
@@ -186,6 +189,19 @@ export const AREA_TABS: AreaTab[] = [
       { id: "aquarium", label: "아쿠아리움", query: kw("아쿠아리움"), match: /아쿠아리움|수족관/ },
     ],
   },
+  {
+    // 숙박: on the map for 1박 모임 (파티룸·호텔 …), never in a route (MAP_ONLY_TABS).
+    id: "stay",
+    label: "숙박",
+    base: [cat("AD5")],
+    subs: [
+      { id: "party", label: "파티룸", query: kw("파티룸"), match: /파티룸|공간대여/ },
+      { id: "hotel", label: "호텔", query: kw("호텔", "AD5"), match: /호텔/ },
+      { id: "motel", label: "모텔", query: kw("모텔", "AD5"), match: /모텔|여관/ },
+      { id: "guest", label: "게스트하우스", query: kw("게스트하우스", "AD5"), match: /게스트하우스|호스텔|민박/ },
+      { id: "pension", label: "펜션·풀빌라", query: kw("펜션", "AD5"), match: /펜션|풀빌라|리조트/ },
+    ],
+  },
 ];
 
 export const TAB_BY_ID = new Map(AREA_TABS.map((t) => [t.id, t]));
@@ -231,6 +247,25 @@ export function classify(tab: AreaTab, path: string, foundBy?: string): string |
   const hit = (tab.subs.find((s) => !s.generic && s.match.test(path)) ?? tab.subs.find((s) => s.generic && s.match.test(path)))?.id;
   if (hit) return hit;
   return foundBy ? undefined : null;
+}
+
+/** Tabs checked for a searched place, most specific first (a 방탈출 is also "가정,생활"; a bar is also "음식점"). */
+const SEARCH_TAB_ORDER: AreaTabId[] = ["stay", "indoor", "sport", "exp", "culture", "shop", "drink", "cafe", "outdoor", "food"];
+
+/**
+ * Tab and chip for any place found by the area search (owner 2026-11-26: "명단에 없는 곳도 넣고 싶다"), from its
+ * Kakao category path. Places that fit no chip still get the closest tab by the path's first part; anything else
+ * counts as 체험 so it can still go into a route.
+ */
+export function tabOfPath(path: string): { tab: AreaTabId; sub: string | null } {
+  if (isBarPath(path)) return { tab: "drink", sub: classify(TAB_BY_ID.get("drink")!, path) ?? null };
+  for (const id of SEARCH_TAB_ORDER) {
+    const sub = classify(TAB_BY_ID.get(id)!, path);
+    if (sub) return { tab: id, sub };
+  }
+  const head = path.split(" > ")[0] ?? "";
+  const tab: AreaTabId = /음식점/.test(head) ? "food" : /카페/.test(head) ? "cafe" : /숙박/.test(head) ? "stay" : /문화,예술/.test(head) ? "culture" : /여행|관광/.test(head) ? "outdoor" : /쇼핑|패션|가정,생활 > 생활용품/.test(path) ? "shop" : "exp";
+  return { tab, sub: null };
 }
 
 /** Bars found by the "식사" category search belong in the 술 tab. */
@@ -332,7 +367,7 @@ export type RouteStop = {
 export type RouteLeg = RouteStop & { walkMin: number };
 
 /** Usual order of a meetup: eat, coffee, do something, then drinks. */
-const TAB_ORDER: Record<AreaTabId, number> = { food: 0, cafe: 1, shop: 2, outdoor: 2, indoor: 2, sport: 2, exp: 2, culture: 2, drink: 3 };
+const TAB_ORDER: Record<AreaTabId, number> = { food: 0, cafe: 1, shop: 2, outdoor: 2, indoor: 2, sport: 2, exp: 2, culture: 2, drink: 3, stay: 4 };
 
 /**
  * Walking minutes into each stop, in the order the user arranged them (checklist v2 F: no clock times or stay

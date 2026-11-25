@@ -3,7 +3,7 @@ import { getShare } from "@/services/share";
 import { stationColor } from "@/lib/lines";
 import { OG_SIZE, ogFont } from "@/lib/og";
 import { shownMinutes } from "@/engine/minutes";
-
+import { RouteCard } from "@/lib/ogRouteCard";
 export const runtime = "nodejs";
 export const size = OG_SIZE;
 export const contentType = "image/png";
@@ -11,6 +11,8 @@ export const alt = "우리 여기서 볼까?";
 
 export default async function Image({ params }: { params: Promise<{ shareId: string }> }) {
   const s = await getShare((await params).shareId);
+  const fonts = [{ name: "Pretendard", data: await ogFont(), weight: 700 as const, style: "normal" as const }];
+  if (s && s.items.length === 1 && s.items[0].stops.length > 0 && !s.viaDart) return new ImageResponse(<RouteCard item={s.items[0]} />, { ...OG_SIZE, fonts });
   const items = s?.items.slice(0, 3) ?? [];
   const max = Math.max(60, ...items.flatMap((i) => i.travel.map((t) => t.minutes)));
   return new ImageResponse(

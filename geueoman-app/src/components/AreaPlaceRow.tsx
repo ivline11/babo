@@ -1,11 +1,17 @@
 "use client";
 import { Check, ExternalLink, Plus } from "lucide-react";
-import type { AreaPlace } from "@/engine/area";
+import { MAP_ONLY_TABS, type AreaPlace } from "@/engine/area";
 import { placeIconRef, specialIconRef } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
 import { PlaceIcon } from "./PlaceIcon";
 
-/** One place in the area list: select (moves the map), ＋ to the route, open on Kakao Map. */
+/**
+ * One place in the area list. Touch-first (owner test on a phone, 2026-11-26):
+ * - the row selects the place (map moves there); the Kakao Map link appears only on the selected row, so a thumb
+ *   aiming at 담기 never lands on a link that leaves the app
+ * - 담기 is a wide 44 px pill with a word on it, not a small ＋ next to another round button
+ * - 숙박 (map-only) has no 담기
+ */
 export function AreaPlaceRow({
   place: p,
   selected,
@@ -23,58 +29,61 @@ export function AreaPlaceRow({
   onToggle: () => void;
   onOpenLink: () => void;
 }) {
+  const mapOnly = MAP_ONLY_TABS.has(p.tab);
   return (
     <li data-id={p.id}>
       <div
         className={cn(
-          "flex items-center gap-3 rounded-2xl border-2 bg-card p-3.5 transition-colors",
+          "rounded-2xl border-2 bg-card transition-colors",
           selected ? "border-foreground" : "border-transparent",
         )}
       >
-        <button
-          type="button"
-          onClick={onSelect}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left"
-        >
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xl">
-            <PlaceIcon icon={placeIconRef(p.tab, p.sub)} size={28} />
-          </span>
-          <span className="min-w-0">
-            <span className="flex items-center gap-1">
-              <span className="truncate text-base font-bold">{p.name}</span>
-              {p.hot && (
-                <span aria-label="요즘 많이 언급됨">
-                  <PlaceIcon icon={specialIconRef("hot")} size={16} />
-                </span>
+        <div className="flex items-center gap-2 p-3">
+          <button type="button" onClick={onSelect} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xl">
+              <PlaceIcon icon={placeIconRef(p.tab, p.sub)} size={28} />
+            </span>
+            <span className="min-w-0">
+              <span className="flex items-center gap-1">
+                <span className="truncate text-base font-bold">{p.name}</span>
+                {p.hot && (
+                  <span aria-label="요즘 많이 언급됨">
+                    <PlaceIcon icon={specialIconRef("hot")} size={16} />
+                  </span>
+                )}
+              </span>
+              <span className="block truncate text-sm text-muted-foreground">
+                {p.category} · {distText}
+              </span>
+            </span>
+          </button>
+          {!mapOnly && (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-pressed={inRoute}
+              aria-label={inRoute ? `${p.name} 동선에서 빼기` : `${p.name} 동선에 담기`}
+              className={cn(
+                "flex h-11 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-bold transition-colors active:scale-95",
+                inRoute ? "bg-signal text-foreground" : "border-2 border-foreground/15 text-foreground",
               )}
-            </span>
-            <span className="block truncate text-sm text-muted-foreground">
-              {p.category} · {distText}
-            </span>
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-pressed={inRoute}
-          aria-label={inRoute ? `${p.name} 동선에서 빼기` : `${p.name} 동선에 담기`}
-          className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-full border-2",
-            inRoute ? "border-foreground bg-signal" : "border-border",
+            >
+              {inRoute ? <Check className="size-4" strokeWidth={3} /> : <Plus className="size-4" strokeWidth={2.5} />}
+              {inRoute ? "담음" : "담기"}
+            </button>
           )}
-        >
-          {inRoute ? <Check className="size-4" strokeWidth={3} /> : <Plus className="size-4" />}
-        </button>
-        <a
-          href={p.url}
-          target="_blank"
-          rel="noreferrer"
-          onClick={onOpenLink}
-          aria-label={`${p.name} 카카오맵에서 보기`}
-          className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted"
-        >
-          <ExternalLink className="size-4" />
-        </a>
+        </div>
+        {(selected || mapOnly) && (
+          <a
+            href={p.url}
+            target="_blank"
+            rel="noreferrer"
+            onClick={onOpenLink}
+            className="flex h-10 items-center gap-1 border-t border-border px-4 text-sm font-semibold text-muted-foreground"
+          >
+            카카오맵에서 자세히 보기 <ExternalLink className="size-3.5" />
+          </a>
+        )}
       </div>
     </li>
   );

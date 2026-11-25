@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, RotateCw } from "lucide-react";
+import { ArrowLeft, RotateCw, Search } from "lucide-react";
 import {
   distanceM,
   routeLegs,
   suggestOrder,
+  MAP_ONLY_TABS,
   TAB_BY_ID,
   type AreaPlace,
   type AreaTabId,
@@ -16,6 +17,7 @@ import type { Query, Recommendation } from "@/engine/types";
 import { read, track, write } from "@/lib/client";
 import { addList, loadBook, saveBook, type RouteBook } from "@/lib/routeStore";
 import { placeIconRef, TAB_COLOR } from "@/lib/placeIcons";
+import { PlaceIcon } from "./PlaceIcon";
 import { RECENT_AREAS_KEY, type PickedArea } from "./AreaPicker";
 import { AreaMap, type AreaPin } from "./AreaMap";
 import { LineBadges } from "./Line";
@@ -168,7 +170,23 @@ export function AreaView(props: AreaViewProps) {
   }, [tab, tabReady, aKey, load]);
 
   const ready = (d: AreaResult | "error" | undefined): d is AreaResult => !!d && d !== "error";
+  /** "내가 정한 곳 찾기": any place by name near the area, when it isn't in the lists (owner 2026-11-26). */
+  const [search, setSearch] = useState<{ q: string; places: AreaPlace[] | null } | null>(null);
+  const [qText, setQText] = useState("");
+  const runSearch = (q: string) => {
+    const query = q.trim();
+    if (!query) return setSearch(null);
+    setSearch({ q: query, places: null });
+    setSelected(null);
+    setPreview(null);
+    track("area_search", { hotspot: hotspot.id });
+    fetch(`/api/area/search?${new URLSearchParams({ hotspotId: hotspot.id, q: query })}`)
+      .then((r) => (r.ok ? (r.json() as Promise<AreaPlace[]>) : Promise.reject()))
+      .then((places) => setSearch((cur) => (cur?.q === query ? { q: query, places } : cur)))
+      .catch(() => setSearch((cur) => (cur?.q === query ? { q: query, places: [] } : cur)));
+  };
   const places = useMemo(() => {
+    if (search) return search.places ?? [];
     if (!ready(data)) return [];
     // The chip's own fuller list once it arrives; until then, filter what the tab already has.
     const base = !sub
@@ -177,7 +195,7 @@ export function AreaView(props: AreaViewProps) {
         ? subData.places
         : data.places.filter((p) => p.sub === sub);
     return hotOnly ? base.filter((p) => p.hot) : base;
-  }, [data, subData, sub, hotOnly]);
+  }, [data, subData, sub, hotOnly, search]);
   const fromLabel = around?.name
     ? `${around.name}에서`
     : around
@@ -291,14 +309,15 @@ export function AreaView(props: AreaViewProps) {
     saveRoute(route.filter((r) => r.id !== s.id));
     setToast({ text: "뺐어요", undo: () => saveRoute(before) });
   };
-  const toggle = (p: AreaPlace) => {
+  const toggle = (p: Pick<AreaPlace, "id" | "name" | "lat" | "lng" | "url" | "tab" | "sub">, how: "list" | "map" | "search" = "list") => {
+    if (MAP_ONLY_TABS.has(p.tab)) return;
     if (inRoute.has(p.id)) return removeStop(route.find((r) => r.id === p.id)!);
     if (route.length >= 8) return setToast({ text: "8곳까지만 담을 수 있어요" });
-    track("route_add", { tab: p.tab, hotspot: hotspot.id });
-    saveRoute([
-      ...route,
-      { id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub },
-    ]);
+    track("route_add", { tab: p.tab, hotspot: hotspot.id, how });
+    saveRoute([...route, { id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub }]);
+    // A phone gives no other sign that the tap landed (the bar is at the bottom edge).
+    navigator.vibrate?.(12);
+    setToast({ text: `담았어요 · ${route.length + 1}곳` });
   };
   // Rebuild "고른 곳 기준 추천" whenever the anchors change: the stops pinned 📌 (self-review #7), or, until
   // something is pinned, the first three.
@@ -430,6 +449,7 @@ export function AreaView(props: AreaViewProps) {
     return [...list, ...extra, ...pv];
   }, [places, route, inRoute, preview, drawn]);
   const tabDef = tab ? TAB_BY_ID.get(tab)! : null;
+  const pickedPlace = selected ? (places.find((p) => p.id === selected) ?? null) : null;
 
   const pickFromMap = (id: string) => {
     setSelected(id);
@@ -483,6 +503,30 @@ export function AreaView(props: AreaViewProps) {
               onMoved={setMapCenter}
               className="h-[38dvh] overflow-hidden rounded-3xl bg-muted lg:h-[calc(100dvh-12rem)]"
             />
+            {pickedPlace && (
+              // Tap a pin → add it right here (touch: no scrolling down to find its row first).
+              <div className="animate-pop-in absolute inset-x-2.5 bottom-2.5 z-10 flex items-center gap-2 rounded-2xl bg-background p-2.5 shadow-lg">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted">
+                  <PlaceIcon icon={placeIconRef(pickedPlace.tab, pickedPlace.sub)} size={24} />
+                </span>
+                <a href={pickedPlace.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-bold">{pickedPlace.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{pickedPlace.category} · 카카오맵 ›</span>
+                </a>
+                {!MAP_ONLY_TABS.has(pickedPlace.tab) && (
+                  <button
+                    type="button"
+                    onClick={() => toggle(pickedPlace, "map")}
+                    className={`h-11 shrink-0 rounded-full px-4 text-sm font-bold active:scale-95 ${inRoute.has(pickedPlace.id) ? "bg-signal" : "bg-foreground text-background"}`}
+                  >
+                    {inRoute.has(pickedPlace.id) ? "담음" : "담기"}
+                  </button>
+                )}
+                <button type="button" aria-label="닫기" onClick={() => setSelected(null)} className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted">
+                  ✕
+                </button>
+              </div>
+            )}
             {mapCenter && distanceM(mapCenter, around ?? props.view ?? center) > 300 ? (
               <button
                 type="button"
@@ -537,6 +581,41 @@ export function AreaView(props: AreaViewProps) {
         )}
 
         <div ref={listTopRef} className="scroll-mt-2" />
+        <form
+          role="search"
+          className="mx-5 mt-5 flex items-center gap-2 rounded-2xl bg-card px-3.5 lg:mx-0"
+          onSubmit={(e) => {
+            e.preventDefault();
+            runSearch(qText);
+            (document.activeElement as HTMLElement | null)?.blur();
+          }}
+        >
+          <Search className="size-4 shrink-0 text-muted-foreground" />
+          <input
+            type="search"
+            enterKeyHint="search"
+            value={qText}
+            onChange={(e) => {
+              setQText(e.target.value);
+              if (!e.target.value) setSearch(null);
+            }}
+            placeholder="정해둔 곳 검색 (가게 이름)"
+            aria-label="이 근처 장소 검색"
+            className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => {
+                setQText("");
+                setSearch(null);
+              }}
+              className="h-9 shrink-0 rounded-full px-2 text-sm font-semibold text-muted-foreground"
+            >
+              지우기
+            </button>
+          )}
+        </form>
         <AreaTabs
           tab={tab}
           sub={sub}
@@ -547,6 +626,8 @@ export function AreaView(props: AreaViewProps) {
           onTab={(id) => {
             setSub(null);
             setSelected(null);
+            setSearch(null);
+            setQText("");
             // Tap the open tab again to clear the map.
             if (tab === id) return setTab(null);
             track("area_tab", { tab: id, hotspot: hotspot.id });
@@ -561,24 +642,33 @@ export function AreaView(props: AreaViewProps) {
         />
 
         <div className="px-5 lg:px-0">
-          {!tab && (
+          {search && (
+            <p className="pb-2 text-sm font-semibold text-muted-foreground">
+              {search.places == null
+                ? `'${search.q}' 찾는 중…`
+                : search.places.length
+                  ? `'${search.q}' ${search.places.length}곳 · 담기로 동선에 넣어요`
+                  : `'${search.q}'은(는) 이 근처 3km 안에 없어요`}
+            </p>
+          )}
+          {!tab && !search && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
               👆 뭐 할지 골라보세요
             </p>
           )}
-          {tab && (!data || (sub && !subData && !places.length)) && (
+          {!search && tab && (!data || (sub && !subData && !places.length)) && (
             <div className="space-y-2" aria-busy="true">
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="h-[4.5rem] animate-pulse rounded-2xl bg-muted" />
               ))}
             </div>
           )}
-          {data === "error" && (
+          {!search && data === "error" && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
               못 불러왔어요. 다시 눌러주세요
             </p>
           )}
-          {ready(data) && !places.length && (!sub || ready(subData) || subData === "error") && (
+          {!search && ready(data) && !places.length && (!sub || ready(subData) || subData === "error") && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
               {hotOnly
                 ? "여긴 핫플이 없어요"
@@ -594,15 +684,15 @@ export function AreaView(props: AreaViewProps) {
                 inRoute={inRoute.has(p.id)}
                 distText={distLabel(p.distM, fromLabel)}
                 onSelect={() => setSelected(p.id)}
-                onToggle={() => toggle(p)}
+                onToggle={() => toggle(p, search ? "search" : "list")}
                 onOpenLink={() => track("place_click", { tab, hotspot: hotspot.id })}
               />
             ))}
           </ul>
-          {ready(data) && places.length > 0 && (
+          {(search ? places.length > 0 : ready(data) && places.length > 0) && (
             <p className="pt-3 text-center text-xs text-muted-foreground">
               정보 카카오맵
-              {data.hotSource === "naver" ? " · 🔥 블로그 언급 많음" : ""}
+              {!search && ready(data) && data.hotSource === "naver" ? " · 🔥 블로그 언급 많음" : ""}
             </p>
           )}
 

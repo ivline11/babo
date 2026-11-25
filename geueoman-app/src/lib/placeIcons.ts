@@ -21,6 +21,7 @@ export const TAB_ICON: Record<AreaTabId, string> = {
   exp: "🎨",
   outdoor: "🌳",
   culture: "🎬",
+  stay: "🛏️",
 };
 
 /** Dot colour per tab on the map (places show as dots until tapped). */
@@ -34,6 +35,7 @@ export const TAB_COLOR: Record<AreaTabId, string> = {
   exp: "#e0708f",
   outdoor: "#3fa34d",
   culture: "#3b7bd9",
+  stay: "#5b6472",
 };
 
 /** Emoji per chip, keyed "tab_sub" (sub ids repeat across tabs, e.g. cafe_cafe). */
@@ -117,6 +119,11 @@ export const SUB_ICON: Record<string, string> = {
   exp_spa: "♨️",
   exp_massage: "💆",
   exp_nail: "💅",
+  stay_party: "🎉",
+  stay_hotel: "🏨",
+  stay_motel: "🛏️",
+  stay_guest: "🏠",
+  stay_pension: "🏡",
   outdoor_park: "🌳",
   outdoor_walk: "🚶",
   outdoor_view: "🌇",

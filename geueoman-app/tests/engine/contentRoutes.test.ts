@@ -75,6 +75,15 @@ describe("content routes (checklist V6-2)", () => {
   });
 });
 
+describe("stop order is mixed (owner 2026-11-26)", () => {
+  it("does not start every route with 식사", () => {
+    const firsts = Array.from({ length: 40 }, (_, i) => contentRoutes(pool(), { vibe: "play", seed: hashSeed(`m${i}`) })).flat().map((r) => r.flow[0]);
+    const food = firsts.filter((f) => f === "식사").length / firsts.length;
+    expect(food).toBeGreaterThan(0.2);
+    expect(food).toBeLessThan(0.65);
+  });
+});
+
 describe("40대+ walk less (V6-3)", () => {
   it("takes the nearer café over a 🔥 one further from the activity", () => {
     const base = { lat: 37.5, lng: 127 };

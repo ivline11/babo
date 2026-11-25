@@ -138,14 +138,26 @@ export function contentRoutes(pool: Pool, o: ContentRouteOpts): ContentRoute[] {
       const second = middle[1] ?? pick("indoor", anchor, (p) => p.sub === "karaoke") ?? pick("drink", anchor, (p) => p.sub !== anchor.sub);
       order = [food, anchor, second].filter((x): x is AreaPlace => !!x);
     } else {
-      const r = rand();
-      // Evening: the activity first, then dinner (V6-3). Day: mostly eat first.
-      const shapes: ((m: AreaPlace[]) => (AreaPlace | null)[])[] = o.evening
-        ? [(m) => [...m, food, cafe], (m) => [food, ...m, cafe], (m) => [cafe, ...m, food]]
-        : [(m) => [food, ...m, cafe], (m) => [food, cafe, ...m], (m) => [...m, food, cafe]];
-      const weights = [0.55, 0.3, 0.15];
-      const i = r < weights[0] ? 0 : r < weights[0] + weights[1] ? 1 : 2;
-      order = shapes[i](middle).filter((x): x is AreaPlace => !!x);
+      // Not always 식사 first (owner 2026-11-26: "적당히 섞어줘"). Day: about 40 % start with food, the rest with the
+      // activity or a café; evening: the activity first most often, café never last-but-dinner-after.
+      const shapes: [number, (m: AreaPlace[]) => (AreaPlace | null)[]][] = o.evening
+        ? [
+            [0.35, (m) => [...m, food, cafe]],
+            [0.25, (m) => [food, ...m, cafe]],
+            [0.2, (m) => [cafe, ...m, food]],
+            [0.2, (m) => [...m, cafe, food]],
+          ]
+        : [
+            [0.25, (m) => [food, ...m, cafe]],
+            [0.15, (m) => [food, cafe, ...m]],
+            [0.25, (m) => [...m, food, cafe]],
+            [0.2, (m) => [cafe, ...m, food]],
+            [0.15, (m) => [...m, cafe, food]],
+          ];
+      let r = rand();
+      let i = 0;
+      while (i < shapes.length - 1 && r >= shapes[i][0]) r -= shapes[i++][0];
+      order = shapes[i][1](middle).filter((x): x is AreaPlace => !!x);
     }
     if (order.length < 2) return null;
     for (const p of order) used.add(p.id);

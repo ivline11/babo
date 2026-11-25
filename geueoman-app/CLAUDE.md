@@ -525,6 +525,7 @@ Finished work: `git log` and §12. Open work, in order: `checklist.md`. Every it
 | 2026-11-25 | V6: 6 big vibe buttons + optional detail chips; when/budget/age in one line; suggested routes = flow-only rows per content (picks first, each alone + combined), seeded order, age/time/budget applied internally, no prices shown | Owner: first screen had too many choices; one "기본 동선" card ignored what people actually want to do; prices would be guesses |
 | 2026-11-26 | 번화가 nicknames from chain branch names + blog check (신불당 먹자골목, 가로수길) | Admin-dong names ("불당동 · …") are not what locals say; branch names follow local usage and are cheap to count |
 | 2026-11-26 | V8: one dark button per screen; the area map draws the first suggested route on arrival (numbered stops + line); route rows grouped by kind and drawn as small line maps; "예약 필요" on book-ahead kinds; routes load in two rounds (asked-for rows ~1 s, then all) | Self-review: every button was black, the map opened empty, titles repeated, 방탈출 suggested without a booking hint, cold areas took up to 7 s |
+| 2026-11-26 | Owner phone test: wide 담기 pill and Kakao link only on the selected row; add from a map pin card; mouse/touch drag sensors split; place search (3 km, any Kakao place, tab from its category; share check widened to the same 3 km); 숙박 tab on the map only, never in routes; route order mixed (~40 % start with 식사); route share card drawn as a line map | Mis-taps opened Kakao Map; decided places were missing from the lists; the shared link preview was empty text; every route began with 식사 |
 
 ---
 
@@ -545,7 +546,7 @@ What changed after v1, in the order a user meets it. `checklist.md` has the reas
 
 ### 14.2 Area screen (`/place/[id]`, `src/components/AreaView.tsx` + `AreaTabs`, `AreaPlaceRow`, `AreaSuggestions`, `RouteBar`, `RouteSheet`)
 - Ids: curated/auto hotspot id, `역-{station}` (any station), `hub-{상권번호}` (번화가 away from stations). `areaById()` resolves all three.
-- Opens **empty** (no search until a tab is tapped). 9 tabs × ~100 chips (`src/engine/area.ts` AREA_TABS), classified by Kakao category path; broad chips (한식·카페 …) only when no specific chip fits.
+- Opens with the first suggested route drawn on the map (V8); lists load when a tab is tapped. 10 tabs × ~105 chips (숙박 is map-only, `MAP_ONLY_TABS`) (`src/engine/area.ts` AREA_TABS), classified by Kakao category path; broad chips (한식·카페 …) only when no specific chip fits.
 - Search centre = the area's **번화가** (`data/districts.json`), radius 2 km; distances "역에서" (hubs: "중심에서"); in-station kiosks dropped, underground malls kept.
 - Map: tab-coloured dots, tapped place and route stops as icons; "이 지역에서 다시 검색"; 🔥 = Naver blog-count top 25 % (API HUB keys).
 - Icons: emoji until PNGs land in `public/icons/places/` (names: that folder's README; `pnpm icons:list`).

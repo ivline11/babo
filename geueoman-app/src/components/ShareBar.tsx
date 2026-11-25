@@ -37,7 +37,15 @@ export function ShareSheet({ data, onClose, onToast }: { data: ShareSheetData; o
       <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="animate-sheet-up absolute inset-x-0 bottom-0 mx-auto w-full max-w-md rounded-t-3xl bg-background p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <p className="text-[17px] font-bold">공유하기</p>
-        <p className="mt-0.5 truncate text-sm text-muted-foreground">{data.description}</p>
+        {/* What the chat will show (the link card), instead of a line of text. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${data.url}/opengraph-image`}
+          alt={data.description}
+          width={1200}
+          height={630}
+          className="mt-3 aspect-[1200/630] w-full rounded-2xl bg-muted object-cover"
+        />
         <div className="mt-4 grid grid-cols-3 gap-2">
           {kakaoShareAvailable() && (
             <button
