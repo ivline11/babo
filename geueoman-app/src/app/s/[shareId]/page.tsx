@@ -7,6 +7,7 @@ import { AREA_TABS } from "@/engine/area";
 import { TravelBars } from "@/components/TravelBars";
 import { LineBadges } from "@/components/Line";
 import { PlaceIcon } from "@/components/PlaceIcon";
+import { ImportRoute } from "@/components/ImportRoute";
 import { ReactButton, ShareCta, ShareOpenTracker } from "@/components/ShareActions";
 import { placeIconRef } from "@/lib/placeIcons";
 import { getShare, type ShareView } from "@/services/share";
@@ -97,6 +98,7 @@ export default async function SharePage({ params }: Props) {
                 ))}
               </ol>
             )}
+            {route && <ImportRoute areaId={it.hotspotId} stops={it.stops} />}
             <a
               href={`https://map.kakao.com/?q=${encodeURIComponent(it.station + "역")}`}
               target="_blank"

@@ -15,6 +15,7 @@ import {
 } from "@/engine/area";
 import type { Query, Recommendation } from "@/engine/types";
 import { read, track, write } from "@/lib/client";
+import { addList, loadBook, saveBook, type RouteBook } from "@/lib/routeStore";
 import { placeIconRef, specialIconRef, TAB_COLOR } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
 import { RECENT_AREAS_KEY, type PickedArea } from "./AreaPicker";
@@ -52,8 +53,6 @@ export type AreaViewProps = {
   origins: string[];
 };
 
-type StoredRoute = { stops: RouteStop[] };
-const routeKey = (id: string) => `gm_route:${id}`;
 /** Where the list is searched around: the station, the map centre, or a stop the user picked ("이 근처 더 보기"). */
 type Around = { lat: number; lng: number; name?: string };
 type Toast = { text: string; undo?: () => void };
@@ -129,8 +128,10 @@ export function AreaView(props: AreaViewProps) {
   }, [data, subData, sub, hotOnly]);
   const fromLabel = around?.name ? `${around.name}에서` : around ? "지도 가운데서" : "역에서";
 
-  // ---- route: the group's own list, kept on this device per area, starts empty.
-  const [route, setRoute] = useState<RouteStop[]>([]);
+  // ---- routes: several named lists per area on this device ("1안", "비 오면" …), one current; start empty.
+  const [book, setBook] = useState<RouteBook | null>(null);
+  const current = book?.lists.find((l) => l.id === book.current) ?? book?.lists[0];
+  const route = useMemo(() => current?.stops ?? [], [current]);
   const [suggested, setSuggested] = useState<SuggestedRoute[] | null>(null);
   /** Routes built around what the group already picked (checklist v2 G). */
   const [around2, setAround2] = useState<{ key: string; routes: SuggestedRoute[] } | null>(null);
@@ -140,8 +141,12 @@ export function AreaView(props: AreaViewProps) {
   const [toast, setToast] = useState<Toast | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    setRoute(read<StoredRoute | null>(routeKey(hotspot.id), null)?.stops ?? []);
+    setBook(loadBook(hotspot.id));
   }, [hotspot.id]);
+  const commitBook = (b: RouteBook) => {
+    setBook(b);
+    saveBook(hotspot.id, b);
+  };
   useEffect(() => {
     const p = new URLSearchParams({
       hotspotId: hotspot.id,
@@ -162,8 +167,33 @@ export function AreaView(props: AreaViewProps) {
   }, [toast]);
 
   const saveRoute = (stops: RouteStop[]) => {
-    setRoute(stops);
-    write(routeKey(hotspot.id), { stops } satisfies StoredRoute);
+    if (!book || !current) return;
+    commitBook({
+      ...book,
+      lists: book.lists.map((l) => (l.id === current.id ? { ...l, stops } : l)),
+    });
+  };
+  const listOps = {
+    switchTo: (id: string) => {
+      if (book) commitBook({ ...book, current: id });
+    },
+    add: () => {
+      if (book) commitBook(addList(book));
+    },
+    rename: (id: string, name: string) =>
+      book &&
+      commitBook({
+        ...book,
+        lists: book.lists.map((l) => (l.id === id ? { ...l, name: name.slice(0, 12) } : l)),
+      }),
+    remove: (id: string) => {
+      if (!book) return;
+      const lists = book.lists.filter((l) => l.id !== id);
+      if (!lists.length) return commitBook(addList({ lists: [], current: "" }));
+      const before = book;
+      commitBook({ lists, current: book.current === id ? lists[0].id : book.current });
+      setToast({ text: "목록을 지웠어요", undo: () => commitBook(before) });
+    },
   };
   const inRoute = useMemo(() => new Set(route.map((r) => r.id)), [route]);
   const legs = useMemo(() => routeLegs(route, center ?? undefined), [route, center]);
@@ -377,7 +407,7 @@ export function AreaView(props: AreaViewProps) {
                   .slice(0, 3)
                   .map((r) => r.name)
                   .join(", ")}
-                 그대로 두고, 나머지를 그 사이·근처에서 골랐어요
+                그대로 두고, 나머지를 그 사이·근처에서 골랐어요
               </p>
             )}
             {route.length > 0 && !cards && (
@@ -645,7 +675,9 @@ export function AreaView(props: AreaViewProps) {
             </>
           ) : (
             <>
-              <span className="text-[17px] font-bold">내 동선</span>
+              <span className="text-[17px] font-bold">
+                {current && book && book.lists.length > 1 ? current.name : "내 동선"}
+              </span>
               <span className="truncate pl-3 text-sm opacity-80">+ 를 누르면 여기 담겨요</span>
             </>
           )}
@@ -664,6 +696,9 @@ export function AreaView(props: AreaViewProps) {
 
       {routeOpen && (
         <RouteSheet
+          lists={book?.lists ?? []}
+          currentId={current?.id ?? ""}
+          listOps={listOps}
           legs={legs}
           lastTrains={props.lastTrains}
           busy={busy}

@@ -17,7 +17,17 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Footprints, GripVertical, MapPinned, Sparkles, Trash2, X } from "lucide-react";
+import {
+  Footprints,
+  GripVertical,
+  MapPinned,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
+import { MAX_LISTS, type RouteList } from "@/lib/routeStore";
 import type { RouteLeg, RouteStop } from "@/engine/area";
 import type { Recommendation } from "@/engine/types";
 import { PlaceIcon } from "./PlaceIcon";
@@ -29,6 +39,9 @@ import { stopIconRef, stopLabel } from "./routeIcons";
  * those. Last trains are shown when someone has to catch one.
  */
 export function RouteSheet({
+  lists,
+  currentId,
+  listOps,
   legs,
   lastTrains,
   busy,
@@ -41,6 +54,15 @@ export function RouteSheet({
   onShare,
   onClose,
 }: {
+  /** Several named routes per area ("1안", "비 오면" …). */
+  lists: RouteList[];
+  currentId: string;
+  listOps: {
+    switchTo: (id: string) => void;
+    add: () => void;
+    rename: (id: string, name: string) => void;
+    remove: (id: string) => void;
+  };
   legs: RouteLeg[];
   lastTrains?: Recommendation["lastTrains"];
   busy: boolean;
@@ -94,6 +116,59 @@ export function RouteSheet({
           >
             <X className="size-5" />
           </button>
+        </div>
+
+        <div
+          className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1"
+          role="tablist"
+          aria-label="내 목록"
+        >
+          {lists.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              role="tab"
+              aria-selected={l.id === currentId}
+              onClick={() => l.id !== currentId && listOps.switchTo(l.id)}
+              className={`flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-bold ${l.id === currentId ? "bg-foreground text-background" : "bg-muted"}`}
+            >
+              {l.name}
+              <span className="font-normal opacity-70">{l.stops.length}</span>
+            </button>
+          ))}
+          {lists.length < MAX_LISTS && (
+            <button
+              type="button"
+              onClick={listOps.add}
+              aria-label="새 목록"
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-dashed border-border"
+            >
+              <Plus className="size-4" />
+            </button>
+          )}
+          <span className="flex-1" />
+          <button
+            type="button"
+            aria-label="목록 이름 바꾸기"
+            onClick={() => {
+              const cur = lists.find((l) => l.id === currentId);
+              const name = window.prompt("목록 이름", cur?.name ?? "")?.trim();
+              if (name) listOps.rename(currentId, name);
+            }}
+            className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted"
+          >
+            <Pencil className="size-4" />
+          </button>
+          {lists.length > 1 && (
+            <button
+              type="button"
+              aria-label="이 목록 지우기"
+              onClick={() => listOps.remove(currentId)}
+              className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted"
+            >
+              <Trash2 className="size-4" />
+            </button>
+          )}
         </div>
 
         {legs.length > 0 && (
