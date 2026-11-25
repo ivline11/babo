@@ -117,7 +117,7 @@ export function Results({ search }: { search: string }) {
     const shown = new Set([...data.recommendations, ...(data.originPicks ?? [])].map((x) => x.hotspot.id));
     const next = (data.more ?? []).find((m) => !shown.has(m.hotspot.id));
     track("skip", { hotspot: r.hotspot.id, next: next?.hotspot.id ?? null });
-    if (!next) return setToast("더 보여줄 곳이 없어요. 조건을 바꿔 보세요");
+    if (!next) return setToast("더 없어요. 조건을 바꿔보세요");
     setSelected((s) => s.filter((x) => x !== r.hotspot.id));
     setData({
       ...data,
@@ -232,7 +232,7 @@ export function Results({ search }: { search: string }) {
             href={`/?m=area&${formToParams(form)}`}
             className="flex h-12 items-center justify-center rounded-2xl border border-dashed border-border text-[15px] font-semibold text-muted-foreground"
           >
-            만날 동네가 따로 있어요 · 직접 고르기
+            다른 동네 직접 고르기
           </Link>
         )}
         {data && data.recommendations.length > 0 && (
@@ -285,7 +285,7 @@ function WeatherText({ w }: { w: Weather }) {
       {w.pop != null && w.pop > 0 ? ` ${w.pop}%` : ""}
       {w.tempC != null ? ` · ${w.tempC}°` : ""}
       <span className="ml-1 text-[10px]">{w.source}</span>
-      {w.rainy && <span className="ml-1 font-semibold text-foreground/80">실내 위주로 골랐어요</span>}
+      {w.rainy && <span className="ml-1 font-semibold text-foreground/80">비 와서 실내 위주</span>}
     </span>
   );
 }

@@ -104,8 +104,8 @@ export function RouteSheet({
             <h2 className="text-xl font-extrabold">내 동선</h2>
             <p className="text-sm text-muted-foreground">
               {legs.length
-                ? `${legs.length}곳 · 걸어서 총 ${totalWalk}분 · 끌어서 순서 바꾸기`
-                : "가고 싶은 곳을 담아 보세요"}
+                ? `${legs.length}곳 · 도보 ${totalWalk}분 · 꾹 눌러 순서 변경`
+                : "아직 비어 있어요"}
             </p>
           </div>
           <button
@@ -177,7 +177,7 @@ export function RouteSheet({
             onClick={onPlanAround}
             className="mt-3 flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-signal text-[15px] font-bold text-foreground"
           >
-            <Sparkles className="size-4" /> 고른 곳으로 나머지 동선 짜기
+            <Sparkles className="size-4" /> 이 곳 기준으로 추천받기
           </button>
         )}
         {legs.length > 1 && (
@@ -187,21 +187,21 @@ export function RouteSheet({
               onClick={onSuggestOrder}
               className="flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold"
             >
-              <Sparkles className="size-4" /> 추천 순서로 정리
+              <Sparkles className="size-4" /> 순서 자동 정리
             </button>
             <button
               type="button"
               onClick={onClear}
               className="flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground"
             >
-              <Trash2 className="size-4" /> 모두 비우기
+              <Trash2 className="size-4" /> 비우기
             </button>
           </div>
         )}
 
         {!legs.length && (
           <p className="mt-6 rounded-2xl bg-muted p-5 text-center text-[15px]">
-            목록에서 + 를 누르거나, “이대로 담기”로 한 번에 담아 보세요
+            목록에서 ＋ 눌러 담기
           </p>
         )}
 
@@ -245,7 +245,7 @@ export function RouteSheet({
           onClick={onShare}
           className="mt-4 h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground disabled:opacity-40"
         >
-          {busy ? "만드는 중…" : "이 동선 공유하기"}
+          {busy ? "만드는 중…" : "공유하기"}
         </button>
       </div>
     </div>
@@ -280,7 +280,7 @@ function SortableStop({
     >
       {leg.walkMin > 0 && (
         <p className="flex items-center gap-1 py-1 pl-14 text-sm text-muted-foreground">
-          <Footprints className="size-3.5" /> {index === 0 ? "역에서 " : ""}걸어서 {leg.walkMin}분
+          <Footprints className="size-3.5" /> {index === 0 ? "역에서 " : ""}도보 {leg.walkMin}분
         </p>
       )}
       <div

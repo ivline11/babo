@@ -104,9 +104,6 @@ export default async function MapPage({
         {!data.topPlaces.length && popular.length > 0 && (
           <section>
             <h2 className="mb-1 text-[17px] font-bold">이번 주 많이 열어 본 동네</h2>
-            <p className="mb-3 text-sm text-muted-foreground">
-              추천 결과에서 사람들이 눌러 본 곳이에요
-            </p>
             <ul className="space-y-2">
               {popular.map((p) => (
                 <li key={p.hotspotId}>

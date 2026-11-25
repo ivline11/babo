@@ -68,11 +68,11 @@ test("change vibe in place on the results screen", async ({ page }) => {
 
 test("만날 동네 정했어: search an area and open its screen", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "만날 동네 정했어" }).click();
+  await page.getByRole("tab", { name: "만날 곳 정했어" }).click();
   await page.getByRole("textbox", { name: "만날 동네" }).fill("연남");
   await page.getByRole("option", { name: /연남동/ }).click();
-  await page.getByRole("button", { name: "연남동에서 뭐 할지 보기" }).click();
+  await page.getByRole("button", { name: "연남동 둘러보기" }).click();
   await expect(page).toHaveURL(/\/place\/%EC%97%B0%EB%82%A8%EB%8F%99|\/place\/연남동/);
   await expect(page.getByRole("navigation", { name: "분류" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "각자 출발역 넣고 몇 분 걸리는지 보기" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "출발역 넣고 이동시간 보기" })).toBeVisible();
 });

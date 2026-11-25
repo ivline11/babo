@@ -18,19 +18,19 @@ export async function suggestedRoutes(h: Hotspot, vibe: Query["vibe"], budget: Q
     .filter((s) => s.place)
     .map((s) => ({ id: s.place!.id, name: s.place!.name, lat: s.place!.lat, lng: s.place!.lng, url: s.place!.url, tab: tabForPlanSlot(s.label), sub: null }));
   const out: SuggestedRoute[] = [];
-  if (basic.length >= 2) out.push({ kind: "basic", title: "추천 동선", stops: basic });
+  if (basic.length >= 2) out.push({ kind: "basic", title: "기본 동선", stops: basic });
 
   const lists = await Promise.all((["food", "cafe", thirdTab(vibe)] as const).map((t) => areaService(h, t).catch(() => null)));
   const hot = lists
     .map((l) => l?.places.find((p) => p.hot))
     .filter((p) => !!p)
     .map((p): RouteStop => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub }));
-  if (hot.length >= 2) out.push({ kind: "hot", title: "핫플 포함 동선", stops: hot });
+  if (hot.length >= 2) out.push({ kind: "hot", title: "핫플 동선", stops: hot });
 
   const e = plan.events[0];
   if (e) {
     const ev: RouteStop = { id: `event:${e.id}`, name: e.title, lat: e.lat, lng: e.lng, url: e.url, tab: "culture", sub: null, event: true };
-    out.push({ kind: "event", title: "행사 포함 동선", stops: [...basic.filter((s) => s.tab === "food" || s.tab === "cafe").slice(0, 2), ev] });
+    out.push({ kind: "event", title: "행사 동선", stops: [...basic.filter((s) => s.tab === "food" || s.tab === "cafe").slice(0, 2), ev] });
   }
   return out;
 }
@@ -53,9 +53,9 @@ export async function routesAround(h: Hotspot, anchors: RouteStop[], vibe: Query
   const pool: Partial<Record<AreaTabId, AreaPlace[]>> = Object.fromEntries(tabs.map((t, i) => [t, lists[i]?.places ?? []]));
   const anyHot = Object.values(pool).some((l) => l?.some((p) => p.hot));
   const takes: AroundRoute[] = [
-    { kind: "near", title: "가까운 곳으로", stops: planAround(anchors, template, pool, { hotWeight: 0 }) },
-    ...(anyHot ? [{ kind: "hot" as const, title: "핫플 위주로", stops: planAround(anchors, template, pool, { hotWeight: 500 }) }] : []),
-    { kind: "swap", title: "다른 걸 하고 싶다면", stops: planAround(anchors, template, pool, { hotWeight: 150, swap: ACTIVITY_SWAP }) },
+    { kind: "near", title: "가까운 순", stops: planAround(anchors, template, pool, { hotWeight: 0 }) },
+    ...(anyHot ? [{ kind: "hot" as const, title: "핫플 위주", stops: planAround(anchors, template, pool, { hotWeight: 500 }) }] : []),
+    { kind: "swap", title: "다른 거 하기", stops: planAround(anchors, template, pool, { hotWeight: 150, swap: ACTIVITY_SWAP }) },
   ];
   const seen = new Set<string>();
   return takes.filter((t) => {

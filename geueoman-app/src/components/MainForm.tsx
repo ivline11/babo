@@ -172,8 +172,8 @@ export function MainForm({ search }: { search: string }) {
         >
           {(
             [
-              ["find", "어디서 만날지 찾기"],
-              ["area", "만날 동네 정했어"],
+              ["find", "어디서 만날까"],
+              ["area", "만날 곳 정했어"],
             ] as const
           ).map(([m, label]) => (
             <button
@@ -263,7 +263,7 @@ export function MainForm({ search }: { search: string }) {
                   className="mb-2.5 text-[13px] font-semibold text-muted-foreground"
                 >
                   각자 출발역{" "}
-                  <span className="font-normal">(넣으면 몇 분 걸리는지·막차가 나와요)</span>
+                  <span className="font-normal">(이동시간·막차 표시)</span>
                 </h2>
                 {/* Route-map stack: each origin is a station node on one vertical track. */}
                 <div className="relative">
@@ -319,7 +319,7 @@ export function MainForm({ search }: { search: string }) {
                 onClick={() => setFriends(true)}
                 className="flex h-11 items-center gap-2 text-[15px] font-semibold text-muted-foreground"
               >
-                <Plus className="size-4" /> 각자 출발역도 넣기{" "}
+                <Plus className="size-4" /> 출발역 추가{" "}
                 <span className="font-normal">(선택)</span>
               </button>
             )}
@@ -375,7 +375,7 @@ export function MainForm({ search }: { search: string }) {
           className="h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground active:scale-[.99] disabled:opacity-30"
           disabled={mode === "find" ? !filled.length : !area}
         >
-          {mode === "find" ? "만날 곳 찾기" : area ? `${area.label}에서 뭐 할지 보기` : "동네 보기"}
+          {mode === "find" ? "만날 곳 찾기" : area ? `${area.label} 둘러보기` : "동네 보기"}
         </button>
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
           <Link href="/privacy" className="underline-offset-2 hover:underline">

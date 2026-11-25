@@ -124,7 +124,7 @@ export function AreaView(props: AreaViewProps) {
         : data.places.filter((p) => p.sub === sub);
     return hotOnly ? base.filter((p) => p.hot) : base;
   }, [data, subData, sub, hotOnly]);
-  const fromLabel = around?.name ? `${around.name}에서` : around ? "지도 가운데서" : "역에서";
+  const fromLabel = around?.name ? `${around.name}에서` : around ? "지도 중심에서" : "역에서";
 
   // ---- routes: several named lists per area on this device ("1안", "비 오면" …), one current; start empty.
   const [book, setBook] = useState<RouteBook | null>(null);
@@ -190,7 +190,7 @@ export function AreaView(props: AreaViewProps) {
       if (!lists.length) return commitBook(addList({ lists: [], current: "" }));
       const before = book;
       commitBook({ lists, current: book.current === id ? lists[0].id : book.current });
-      setToast({ text: "목록을 지웠어요", undo: () => commitBook(before) });
+      setToast({ text: "지웠어요", undo: () => commitBook(before) });
     },
   };
   const inRoute = useMemo(() => new Set(route.map((r) => r.id)), [route]);
@@ -198,11 +198,11 @@ export function AreaView(props: AreaViewProps) {
   const removeStop = (s: RouteStop) => {
     const before = route;
     saveRoute(route.filter((r) => r.id !== s.id));
-    setToast({ text: `${s.name}을 뺐어요`, undo: () => saveRoute(before) });
+    setToast({ text: "뺐어요", undo: () => saveRoute(before) });
   };
   const toggle = (p: AreaPlace) => {
     if (inRoute.has(p.id)) return removeStop(route.find((r) => r.id === p.id)!);
-    if (route.length >= 8) return setToast({ text: "동선은 8곳까지 담을 수 있어요" });
+    if (route.length >= 8) return setToast({ text: "8곳까지만 담을 수 있어요" });
     track("route_add", { tab: p.tab, hotspot: hotspot.id });
     saveRoute([
       ...route,
@@ -238,7 +238,7 @@ export function AreaView(props: AreaViewProps) {
     track("route_add", { tab: r.kind, hotspot: hotspot.id, suggested: true });
     saveRoute(r.stops);
     setToast({
-      text: `${r.title}을 담았어요`,
+      text: "담았어요",
       undo: before.length ? () => saveRoute(before) : undefined,
     });
   };
@@ -382,7 +382,7 @@ export function AreaView(props: AreaViewProps) {
                 }}
                 className="absolute top-3 left-1/2 z-10 flex h-10 -translate-x-1/2 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-bold whitespace-nowrap shadow-lg"
               >
-                {around.name ? `${around.name} 근처 · ` : ""}역 주변으로 돌아가기
+                {around.name ? `${around.name} 근처 · ` : ""}역 기준으로
               </button>
             ) : null}
           </div>
@@ -398,7 +398,7 @@ export function AreaView(props: AreaViewProps) {
         {(route.length > 0 || (cards && cards.length > 0)) && (
           <section ref={suggestRef} aria-labelledby="suggested-h" className="scroll-mt-2 pt-4">
             <h2 id="suggested-h" className="px-5 text-lg font-extrabold lg:px-0">
-              {route.length ? "고른 곳으로 짠 동선" : "이대로 가도 돼요"}
+              {route.length ? "고른 곳 기준 추천" : "추천 동선"}
             </h2>
             {route.length > 0 && (
               <p className="px-5 text-sm text-muted-foreground lg:px-0">
@@ -407,7 +407,7 @@ export function AreaView(props: AreaViewProps) {
                   .slice(0, 3)
                   .map((r) => r.name)
                   .join(", ")}
-                그대로 두고, 나머지를 그 사이·근처에서 골랐어요
+                기준으로 근처에서 채웠어요
               </p>
             )}
             {route.length > 0 && !cards && (
@@ -419,7 +419,7 @@ export function AreaView(props: AreaViewProps) {
             )}
             {cards && route.length > 0 && !cards.length && (
               <p className="mx-5 mt-2 rounded-2xl bg-muted p-4 text-sm lg:mx-0">
-                근처에서 더 채울 곳을 못 찾았어요. 목록에서 직접 담아 보세요
+                근처에 더 없어요. 직접 골라주세요
               </p>
             )}
             <div className="mt-2 flex gap-2.5 overflow-x-auto px-5 pb-1 lg:px-0">
@@ -455,7 +455,7 @@ export function AreaView(props: AreaViewProps) {
                     onClick={() => takeSuggested(r)}
                     className="mt-3 h-10 w-full rounded-xl bg-foreground text-sm font-bold text-background"
                   >
-                    {route.length ? "이걸로 바꾸기" : "이대로 담기"}
+                    {route.length ? "이걸로" : "담기"}
                   </button>
                 </div>
               ))}
@@ -536,7 +536,7 @@ export function AreaView(props: AreaViewProps) {
           </div>
           {around?.name && (
             <p className="px-5 pb-2 text-sm font-semibold lg:px-0">
-              📍 {around.name} 근처예요. 가까운 순으로 보여줘요
+              📍 {around.name} 근처
             </p>
           )}
         </nav>
@@ -544,7 +544,7 @@ export function AreaView(props: AreaViewProps) {
         <div className="px-5 lg:px-0">
           {!tab && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
-              위에서 보고 싶은 걸 고르면 지도와 목록에 떠요
+              👆 뭐 할지 골라보세요
             </p>
           )}
           {tab && !data && (
@@ -556,14 +556,14 @@ export function AreaView(props: AreaViewProps) {
           )}
           {data === "error" && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
-              목록을 못 불러왔어요. 잠깐 뒤에 다시 열어 주세요
+              못 불러왔어요. 다시 눌러주세요
             </p>
           )}
           {ready(data) && !places.length && (!sub || ready(subData) || subData === "error") && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
               {hotOnly
-                ? "여기엔 핫플 표시가 붙은 곳이 없어요"
-                : `근처 1km 안에 ${sub ? tabDef?.subs.find((s) => s.id === sub)?.label : tabDef?.label} 장소가 없어요`}
+                ? "여긴 핫플이 없어요"
+                : `근처에 ${sub ? tabDef?.subs.find((s) => s.id === sub)?.label : tabDef?.label} 없어요`}
             </p>
           )}
           <ul ref={listRef} className="space-y-2">
@@ -631,8 +631,8 @@ export function AreaView(props: AreaViewProps) {
           </ul>
           {ready(data) && places.length > 0 && (
             <p className="pt-3 text-center text-xs text-muted-foreground">
-              장소 정보 카카오맵
-              {data.hotSource === "naver" ? " · 🔥 네이버 블로그 글이 많은 곳" : ""}
+              정보 카카오맵
+              {data.hotSource === "naver" ? " · 🔥 블로그 언급 많음" : ""}
             </p>
           )}
 
@@ -651,7 +651,7 @@ export function AreaView(props: AreaViewProps) {
               href={props.startHref}
               className="mt-8 grid h-14 place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground"
             >
-              각자 출발역 넣고 몇 분 걸리는지 보기
+              출발역 넣고 이동시간 보기
             </Link>
           )}
         </div>
@@ -686,7 +686,7 @@ export function AreaView(props: AreaViewProps) {
               <span className="text-[17px] font-bold">
                 {current && book && book.lists.length > 1 ? current.name : "내 동선"}
               </span>
-              <span className="truncate pl-3 text-sm opacity-80">+ 를 누르면 여기 담겨요</span>
+              <span className="truncate pl-3 text-sm opacity-80">＋ 눌러서 담기</span>
             </>
           )}
         </button>
@@ -715,7 +715,7 @@ export function AreaView(props: AreaViewProps) {
           onClear={() => {
             const before = route;
             saveRoute([]);
-            setToast({ text: "동선을 비웠어요", undo: () => saveRoute(before) });
+            setToast({ text: "비웠어요", undo: () => saveRoute(before) });
           }}
           onSuggestOrder={() => saveRoute(suggestOrder(route, center ?? undefined))}
           onNearby={nearby}

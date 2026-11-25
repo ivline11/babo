@@ -28,7 +28,7 @@ export function ImportRoute({ areaId, stops }: { areaId: string; stops: SharedSt
       }}
       className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-foreground text-[15px] font-bold text-background"
     >
-      <Download className="size-4" /> 이 동선 내 걸로 가져와서 고치기
+      <Download className="size-4" /> 내 동선으로 가져오기
     </button>
   );
 }
