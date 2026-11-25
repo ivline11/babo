@@ -96,17 +96,25 @@ export function PlaceCard({
           {selected && <Check className="size-4" strokeWidth={3.5} />}
         </span>
       </button>
-      {onSkip && !rec.sponsored && (
-        <div className="-mt-1 px-5 pb-4">
+      {/* The next step has to be obvious: people missed that tapping the card opens the area screen. */}
+      <div className="-mt-1 flex items-center gap-2 px-5 pb-4">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="flex h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-foreground text-[15px] font-bold text-background active:opacity-90"
+        >
+          여기서 동선 짜기 <ChevronRight className="size-4" />
+        </button>
+        {onSkip && !rec.sponsored && (
           <button
             type="button"
             onClick={onSkip}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-semibold text-muted-foreground active:bg-muted"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold text-muted-foreground active:bg-muted"
           >
-            <RefreshCw className="size-3.5" /> 다른 데 보기
+            <RefreshCw className="size-3.5" /> 다른 데
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }

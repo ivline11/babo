@@ -1,7 +1,7 @@
 import { CONFIG, VIBE_REASON } from "./config";
 
 const AGE_SUBJECT = { "10": "10대가", "20": "20대가", "30": "30대가", "40+": "40대 이상이" } as const;
-import { budgetLevel, diversify, scoreAll, scoreRows, type EngineContext } from "./score";
+import { budgetLevel, diversify, samePlace, scoreAll, scoreRows, type EngineContext } from "./score";
 import { shownMinutes } from "./minutes";
 import type { Hotspot, Query, Recommendation, Scored, Tag } from "./types";
 
@@ -76,11 +76,14 @@ function novelMix(ranked: Scored[]): Scored[] {
   // The safe pick is the best *usual* spot (novelty 0); the bonus must not turn it into a new one.
   const [safe] = diversify(ranked.filter((r) => r.novelty === 0), 1).concat(diversify(ranked, 1));
   if (!safe) return [];
-  const others = ranked.filter((r) => r !== safe && r.hotspot.stations[0] !== safe.hotspot.stations[0]);
-  const fresh = diversify([safe, ...others.filter((r) => r.novelty > 0)], 3).slice(1);
+  const others = ranked.filter((r) => r !== safe && !samePlace(r.hotspot, safe.hotspot));
+  // The safe pick seeds the diversity check but is not guaranteed to come back first: drop it explicitly.
+  const fresh = diversify([safe, ...others.filter((r) => r.novelty > 0)], 3)
+    .filter((r) => r !== safe && !samePlace(r.hotspot, safe.hotspot))
+    .slice(0, 2);
   const picks = [safe, ...fresh];
   if (picks.length < 3) {
-    for (const r of diversify([...picks, ...others.filter((o) => !picks.includes(o))], 3)) if (!picks.includes(r)) picks.push(r);
+    for (const r of diversify([...picks, ...others.filter((o) => !picks.includes(o))], 3)) if (!picks.some((p) => samePlace(p.hotspot, r.hotspot))) picks.push(r);
   }
   return picks.slice(0, 3);
 }
@@ -88,7 +91,9 @@ function novelMix(ranked: Scored[]): Scored[] {
 function ensureTier1(picks: Scored[], ranked: Scored[]): Scored[] {
   if (picks.length < 3 || picks.some((p) => p.hotspot.destTier === 1)) return picks;
   const keep = picks.slice(0, 2);
-  const t1 = ranked.find((r) => r.hotspot.destTier === 1 && !r.closed && !keep.some((k) => k.hotspot.stations[0] === r.hotspot.stations[0]));
+  const fits = (r: Scored) => r.hotspot.destTier === 1 && !r.closed && !keep.some((k) => samePlace(k.hotspot, r.hotspot));
+  // Replacing a "새로운 곳" pick: keep the novelty mix by preferring a 1등급 place that is new too.
+  const t1 = (picks[2].novelty > 0 ? ranked.find((r) => fits(r) && r.novelty > 0) : undefined) ?? ranked.find(fits);
   if (!t1) return picks;
   return [...keep, t1].sort((a, b) => a.score - b.score);
 }
@@ -189,7 +194,7 @@ export function originPicks(ctx: EngineContext, q: Query, shown: Recommendation[
         score: Math.round(row.score * 10) / 10,
         travel: row.travel,
         crowd: row.crowd,
-        reasons: [row.travel[origin].minutes === 0 ? `${label}에서 바로` : `${label}에서 약 ${shownMinutes(row.travel[origin].minutes)}분`, others.length === 1 ? `${far.originLabel}에서 약 ${shownMinutes(far.minutes)}분` : `가장 먼 사람도 약 ${shownMinutes(far.minutes)}분`],
+        reasons: [row.travel[origin].minutes <= (row.hotspot.walkIn ?? 0) ? (row.hotspot.walkIn ? `${label}에서 걸어서 ${row.hotspot.walkIn}분` : `${label}에서 바로`) : `${label}에서 약 ${shownMinutes(row.travel[origin].minutes)}분`, others.length === 1 ? `${far.originLabel}에서 약 ${shownMinutes(far.minutes)}분` : `가장 먼 사람도 약 ${shownMinutes(far.minutes)}분`],
         tags: tags(row, ec),
         originSpot: { originLabel: label },
       };

@@ -11,13 +11,14 @@ const run = (origins: string[], vibe: Query["vibe"] = "any", extra: Partial<Quer
   );
 
 describe("각자 출발점 (origin picks)", () => {
-  it("강남+합정 offers both home stations, each with zero minutes for its own person", () => {
+  it("강남+합정 offers both home stations; its own person only walks", () => {
     const { originPicks } = run(["강남", "합정"]);
     expect(originPicks.map((r) => r.originSpot?.originLabel).sort()).toEqual(["강남", "합정"]);
     for (const r of originPicks) {
       const own = r.travel.find((t) => t.originLabel === r.originSpot!.originLabel)!;
-      expect(own.minutes).toBe(0);
-      expect(r.reasons[0]).toBe(`${r.originSpot!.originLabel}에서 바로`);
+      // Only the walk from their own station to the area's 번화가 (V3-6), no train.
+      expect(own.minutes).toBe(r.hotspot.walkIn ?? 0);
+      expect(r.reasons[0]).toMatch(new RegExp(`^${r.originSpot!.originLabel}에서 (바로|걸어서 \\d+분)$`));
     }
   });
 

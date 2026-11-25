@@ -10,7 +10,7 @@ import { blendCurated } from "./commerceTags";
 import { deriveTags, makeRanker, vibeStrength, type Profile } from "./stationTags";
 import stationsJson from "../../data/subway/stations.json";
 import { HOLIDAYS } from "./holidays";
-import { buildGraph, type Graph, type Hotspot, type Station } from "@/engine";
+import { buildGraph, walkMinutes, type Graph, type Hotspot, type Station } from "@/engine";
 
 let graph: Graph | null = null;
 
@@ -25,6 +25,11 @@ const isFlat = (b: Hotspot["ageBias"]) => new Set(Object.values(b)).size === 1;
 /** Curated vibes are hand-picked: count them as at least this strong even if the station counts are low. */
 const CURATED_MIN_STRENGTH = 0.6;
 
+/**
+ * 번화가 centre per curated area (checklist V3-1, data/districts.json from 상권정보 shop density): where the area's
+ * shops actually cluster, which is often a few hundred metres from the station exit.
+ */
+const districts = districtsJson as Record<string, { lat: number; lng: number; radiusM: number; shops: number; fromStationM: number }>;
 const enrich = (h: Hotspot & { tagSource?: string }, curated: boolean): Hotspot => {
   const p = profiles[h.stations[0]];
   const o = hours[h.id];
@@ -50,6 +55,9 @@ const enrich = (h: Hotspot & { tagSource?: string }, curated: boolean): Hotspot 
     // Age: generated places use the estimate; curated places keep a hand-made bias unless it is flat (all groups equal).
     ...(c && (!curated || isFlat(h.ageBias)) ? { ageBias: c.ageBias } : {}),
     ...(p ? { placeCount: p.food + p.cafe, profile: p } : {}),
+    // V3-6: size from the 번화가 itself, and the walk from the station to it counts as travel.
+    ...(districts[h.id] ? { placeCount: districts[h.id].shops } : {}),
+    ...(districts[h.id] && districts[h.id].fromStationM > 150 ? { walkIn: Math.round(walkMinutes(districts[h.id].fromStationM)) } : {}),
     ...(vs ? { vibeStrength: vs } : {}),
     ...(o ? { restDays: o.restDays, closeHour: o.closeHour } : {}),
   };
@@ -64,12 +72,7 @@ export const stationByName = new Map(stations.map((s) => [s.name, s]));
 
 const SEOUL_GU = new Set("종로구 중구 용산구 성동구 광진구 동대문구 중랑구 성북구 강북구 도봉구 노원구 은평구 서대문구 마포구 양천구 강서구 구로구 금천구 영등포구 동작구 관악구 서초구 강남구 송파구 강동구".split(" "));
 
-/**
- * 번화가 centre per curated area (checklist V3-1, data/districts.json from 상권정보 shop density): where the area's
- * shops actually cluster, which is often a few hundred metres from the station exit.
- */
-const districts = districtsJson as Record<string, { lat: number; lng: number; radiusM: number }>;
-export function districtOf(id: string): { lat: number; lng: number; radiusM: number } | null {
+export function districtOf(id: string): { lat: number; lng: number; radiusM: number; shops: number; fromStationM: number } | null {
   return districts[id] ?? null;
 }
 

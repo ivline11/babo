@@ -1,6 +1,6 @@
 import { CONFIG, CROWD_LABEL } from "./config";
-import { dijkstra, nearestStations, resolveStationName, type Graph } from "./graph";
-import type { Clock, CrowdInfo, CrowdLevel, Hotspot, Query, ResolvedOrigin, Scored, Station } from "./types";
+import { dijkstra, haversineM, nearestStations, resolveStationName, type Graph } from "./graph";
+import type { Clock, CrowdInfo, CrowdLevel, Hotspot, Query, ResolvedOrigin, Scored, Station, TravelLeg } from "./types";
 
 export type EngineContext = {
   graph: Graph;
@@ -168,7 +168,7 @@ export function scoreRows(ctx: EngineContext, query: Query): { origins: Resolved
   for (const h of ctx.hotspots) {
     if (exclude.has(h.id)) continue;
     if (q.age === "10" && isDrinkingArea(h)) continue; // filter, not a score: never relaxed
-    const travel = origins.map((o, i) => {
+    const travel: TravelLeg[] = origins.map((o, i) => {
       let best = Infinity;
       let station = h.stations[0];
       for (const s of h.stations) {
@@ -177,7 +177,14 @@ export function scoreRows(ctx: EngineContext, query: Query): { origins: Resolved
       }
       return { originLabel: o.label, station, minutes: Math.round(best), source: o.source };
     });
+    // Fairness and ranking compare rail time only (generated places sit at their station and have no walk-in).
     const mins = travel.map((t) => t.minutes);
+    // V3-6: the walk from the station to the area's 번화가 is part of the time people see.
+    if (h.walkIn)
+      for (const t of travel) {
+        if (t.minutes === 0) t.walkOnly = true;
+        t.minutes += h.walkIn;
+      }
     if (mins.some((m) => !Number.isFinite(m))) continue; // unreachable by rail
     const worst = Math.max(...mins);
     const range = worst - Math.min(...mins);
@@ -245,7 +252,7 @@ export function diversify(sorted: Scored[], n = 3): Scored[] {
     let bestI = -1;
     let bestS = Infinity;
     pool.forEach((r, i) => {
-      if (picks.some((p) => p.hotspot.stations[0] === r.hotspot.stations[0])) return;
+      if (picks.some((p) => samePlace(p.hotspot, r.hotspot))) return;
       if (r.hotspot.auto && picks.filter((p) => p.hotspot.auto).length >= CONFIG.maxAutoPicks) return;
       let s = r.score;
       if (picks.some((p) => p.hotspot.district === r.hotspot.district)) s += D.sameDistrict;
@@ -256,6 +263,12 @@ export function diversify(sorted: Scored[], n = 3): Scored[] {
     picks.push(pool.splice(bestI, 1)[0]);
   }
   return picks;
+}
+
+/** Same station, same name, or practically the same spot (two places both called "서울숲"). */
+export function samePlace(a: Hotspot, b: Hotspot): boolean {
+  if (a.stations[0] === b.stations[0] || a.label === b.label) return true;
+  return a.lat != null && a.lng != null && b.lat != null && b.lng != null && haversineM(a.lat, a.lng, b.lat, b.lng) < 400;
 }
 
 function jaccard(a: string[], b: string[]): number {

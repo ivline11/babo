@@ -422,6 +422,9 @@ describe("tags and novelty mix (stage 16)", () => {
     expect(newOnes.length).toBeGreaterThanOrEqual(2);
     expect(recs[0].tags).not.toContain("새로운 곳"); // the safe pick is a usual spot
     expect(plain.length).toBe(3);
+    // Never the same place twice (it once repeated the safe pick).
+    expect(new Set(recs.map((r) => r.hotspot.id)).size).toBe(3);
+    expect(new Set(recs.map((r) => r.hotspot.label)).size).toBe(3);
   });
 });
 

@@ -28,8 +28,10 @@ export type Hotspot = {
   destTier?: 1 | 2 | 3;
   /** Generated from station-area counts (scripts/build-auto-hotspots.ts). */
   auto?: boolean;
-  /** Restaurants + cafes within 500 m of the main station (data/station-profile.json). */
+  /** Restaurants + cafes: around the area's 번화가 centre when known (V3), else within 500 m of the station. */
   placeCount?: number;
+  /** Walking minutes from the station to the 번화가 centre (V3-6), added to everyone's travel time. */
+  walkIn?: number;
   /** Raw counts within 500 m of the main station (counts only, no Kakao records). */
   profile?: AreaProfile;
   /** 0..1 per vibe: percentile of the count that defines it among destination stations (checklist R5). */
@@ -71,7 +73,14 @@ export type CrowdInfo = {
   ageRates?: Record<AgeGroup, number>;
 };
 
-export type TravelLeg = { originLabel: string; station: string; minutes: number; source: "graph" | "odsay" | "estimate" };
+export type TravelLeg = {
+  originLabel: string;
+  station: string;
+  minutes: number;
+  source: "graph" | "odsay" | "estimate";
+  /** No train needed: only the walk from their own station to the 번화가 (V3-6). */
+  walkOnly?: boolean;
+};
 
 export type Tag = "오늘 행사" | "덜 붐빔" | "새로운 곳";
 
