@@ -56,6 +56,9 @@ export type District = { lat: number; lng: number; radiusM: number; shops: numbe
 const read = <T>(p: string) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8")) as T;
 const stations = new Map(read<Station[]>("data/subway/stations.json").map((s) => [s.name, s]));
 const curated = read<Hot[]>("data/hotspots.json");
+// V3-7: generated station areas too (named "○○역 일대": no name search, the station is their point).
+const generated = read<Hot[]>("data/hotspots.auto.json").map((h) => ({ ...h, auto: true }));
+const all: (Hot & { auto?: boolean })[] = [...curated, ...generated];
 const outPath = path.join(root, "data/districts.json");
 const out: Record<string, District> = fs.existsSync(outPath) ? read("data/districts.json") : {};
 
@@ -119,15 +122,15 @@ export function densest(pts: { lat: number; lng: number }[], origin: { lat: numb
 }
 
 async function main() {
-  const todo = curated.filter((h) => !out[h.id] && !NOT_A_STRIP.test(h.name));
-  console.log(`curated=${curated.length} done=${curated.length - todo.length} todo=${todo.length}`);
+  const todo = all.filter((h) => !out[h.id] && !NOT_A_STRIP.test(h.name));
+  console.log(`areas=${all.length} done=${all.length - todo.length} todo=${todo.length}`);
   let n = 0;
   for (const h of todo) {
     const st = stations.get(h.stations[0]);
     const station = st ? { lat: st.lat, lng: st.lng } : h.lat != null && h.lng != null ? { lat: h.lat, lng: h.lng } : null;
     if (!station) continue;
     // The area's own point (Kakao name search) > curated point > station.
-    const anchor = await anchorOf(h, station).catch(() => null);
+    const anchor = h.auto ? null : await anchorOf(h, station).catch(() => null);
     const origin = anchor ?? (h.lat != null && h.lng != null ? { lat: h.lat, lng: h.lng } : station);
     // A named anchor is precise: stay close to it (else 홍대 drifts into 연남동's café cluster).
     const maxShift = anchor ? 350 : MAX_SHIFT;

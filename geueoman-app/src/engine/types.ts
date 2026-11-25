@@ -32,6 +32,8 @@ export type Hotspot = {
   placeCount?: number;
   /** Walking minutes from the station to the 번화가 centre (V3-6), added to everyone's travel time. */
   walkIn?: number;
+  /** Strip (one 번화가 shared by several areas, V3-5): never two from the same strip in one result. */
+  stripId?: string;
   /** Raw counts within 500 m of the main station (counts only, no Kakao records). */
   profile?: AreaProfile;
   /** 0..1 per vibe: percentile of the count that defines it among destination stations (checklist R5). */

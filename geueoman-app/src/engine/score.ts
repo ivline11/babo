@@ -267,7 +267,7 @@ export function diversify(sorted: Scored[], n = 3): Scored[] {
 
 /** Same station, same name, or practically the same spot (two places both called "서울숲"). */
 export function samePlace(a: Hotspot, b: Hotspot): boolean {
-  if (a.stations[0] === b.stations[0] || a.label === b.label) return true;
+  if (a.stations[0] === b.stations[0] || a.label === b.label || (a.stripId && a.stripId === b.stripId)) return true;
   return a.lat != null && a.lng != null && b.lat != null && b.lng != null && haversineM(a.lat, a.lng, b.lat, b.lng) < 400;
 }
 

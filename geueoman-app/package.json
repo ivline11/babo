@@ -21,6 +21,7 @@
     "data:hours": "tsx scripts/build-hours.ts",
     "data:commerce": "tsx scripts/build-commerce.ts",
     "data:districts": "tsx scripts/build-districts.ts",
+    "data:strips": "tsx scripts/build-strips.ts",
     "data:price": "tsx scripts/build-price-age.ts",
     "data:last-trains": "tsx scripts/build-last-trains.ts",
     "eval": "tsx scripts/eval.ts",

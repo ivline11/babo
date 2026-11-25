@@ -6,6 +6,7 @@ import hoursJson from "../../data/hotspot-hours.json";
 import priceJson from "../../data/station-price.json";
 import tiersJson from "../../data/dest-tiers.json";
 import districtsJson from "../../data/districts.json";
+import stripsJson from "../../data/strips.json";
 import { blendCurated } from "./commerceTags";
 import { deriveTags, makeRanker, vibeStrength, type Profile } from "./stationTags";
 import stationsJson from "../../data/subway/stations.json";
@@ -62,10 +63,25 @@ const enrich = (h: Hotspot & { tagSource?: string }, curated: boolean): Hotspot 
     ...(o ? { restDays: o.restDays, closeHour: o.closeHour } : {}),
   };
 };
-export const hotspots: Hotspot[] = [
+const enriched: Hotspot[] = [
   ...curatedHotspots.map((h) => enrich(h, true)),
   ...(autoHotspotsJson as unknown as Hotspot[]).map((h) => enrich(h, false)),
 ];
+
+/**
+ * V3-5: areas on the same 번화가 (data/strips.json) share their stations (travel uses the closest one) and a
+ * curated member takes the strip's best tier; the strip id keeps two of them out of one result.
+ */
+const strips = stripsJson as { members: Record<string, string>; strips: Record<string, { members: string[]; stations: string[] }> };
+const byIdTmp = new Map(enriched.map((h) => [h.id, h]));
+export const hotspots: Hotspot[] = enriched.map((h) => {
+  const sid = strips.members[h.id];
+  if (!sid) return h;
+  const s = strips.strips[sid];
+  const stations = [...new Set([...h.stations, ...s.stations])];
+  const best = Math.min(...s.members.map((m) => byIdTmp.get(m)?.destTier ?? 3).filter((t) => t < 3), 3) as 1 | 2 | 3;
+  return { ...h, stations, stripId: sid, ...(!h.auto && best < (h.destTier ?? 3) ? { destTier: best } : {}) };
+});
 export const stations = stationsJson as unknown as Station[];
 export const hotspotById = new Map(hotspots.map((h) => [h.id, h]));
 export const stationByName = new Map(stations.map((s) => [s.name, s]));
