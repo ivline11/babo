@@ -8,7 +8,7 @@ Code, comments, commits and this file are in English. **All user-facing UI text 
 
 ## 0. Product in one paragraph
 
-> **Current product = v2–v4 (2026-11-25), see §14.** Sections 3–4 and 7.3 below describe v1; where they disagree, §14 wins.
+> **Current product = v2–V6 (2026-11-26), see §14.** Sections 3–4 and 7.3 below describe v1; where they disagree, §14 wins.
 
 Geueoman is a mobile-first web app that **picks where to go and what to do** for a group.
 Users drop in everyone's starting station, a time and a vibe (date, drinks, cafe…) on one screen and tap one button.
@@ -548,6 +548,9 @@ Product hypotheses to validate after launch:
 | 2026-11-23 | R implemented: tier list of 60 (`data/dest-tiers.json`), percentile auto tags, gate +15/25 widened to +20/35 below 5 candidates, two-phase response | Golden set: generated #1 6 → 0, tier-1 in results 0 → 28/30; first result 0.2 s warm |
 | 2026-11-23 | Docs slimmed: `checklist.md` (plan with reasons), `FEATURES.md` (what users see), `HOW-IT-WORKS.md` (how it computes), `FEEDBACK.md` (findings + decisions) | Finished work was repeated across files |
 | 2026-11-25 | v2 shipped: area screen (tabs, icon map, Kakao lists, 🔥 via Naver blog counts), route builder with timeline and share, "만날 동네 정했어" entry for any station. `FEATURES.md` and `FEEDBACK.md` removed (stale v1; regressions live in `tests/engine/golden.test.ts`). Setup and deploy steps moved to `README.md` | Product now answers both "where" and "what there" |
+| 2026-11-25 | V3/V4: 번화가 centres (460), strips (62), hubs away from stations (199) with human names; Meet Map counted from shares (k ≥ 3 devices); admin login by HttpOnly cookie | "○○역 반경" mixed in station kiosks and missed 신부동-type 번화가; admin secret in a URL was a security finding |
+| 2026-11-25 | V6: 6 big vibe buttons + optional detail chips; when/budget/age in one line; suggested routes = flow-only rows per content (picks first, each alone + combined), seeded order, age/time/budget applied internally, no prices shown | Owner: first screen had too many choices; one "기본 동선" card ignored what people actually want to do; prices would be guesses |
+| 2026-11-26 | 번화가 nicknames from chain branch names + blog check (신불당 먹자골목, 가로수길) | Admin-dong names ("불당동 · …") are not what locals say; branch names follow local usage and are cheap to count |
 
 ---
 
@@ -559,11 +562,12 @@ Product hypotheses to validate after launch:
 - ~~Web search provider for the events job~~ → Claude web search (§12). Revisit if Korean result quality is poor.
 - Legal: privacy policy text and location-information terms before public launch (위치정보법 — GPS is processed and discarded, but get the notice right).
 
-## 14. Product v2–v4 (2026-11-24 → 25)
+## 14. Product v2–V6 (2026-11-24 → 26)
 
 What changed after v1, in the order a user meets it. `checklist.md` has the reasons per item, `HOW-IT-WORKS.md` the numbers.
 
 ### 14.1 Two ways in (`src/components/MainForm.tsx`)
+- Shared options (V6-1): **뭐할까** = 6 big buttons 아무거나 · 데이트 · 맛집·카페 · 술 · 놀거리 · 더보기 (쇼핑 · 문화 · 운동 · 체험 · 야외), optional detail chips under the chosen one (`k=indoor.escape,…`, up to 3, `src/components/MainOptions.tsx`); **언제 · 예산 · 나잇대** folded into one line that opens a bottom sheet. Budget bands start at 2~5만 (old `b=1` → 2). 놀거리·운동·체험 score as 아무거나 in the recommendation until V6-6 data exists.
 - **어디서 만날까**: stations → 3 places (fairness gate + destination score, §7.2) + 각자 출발점. Card button **"추천 동선 보기"** opens the area screen.
 - **만날 곳 정했어**: one search (`/api/areas`) over 📍 curated places, 🏙 번화가 away from stations (`data/hubs.json`) and 🚉 every station; departure stations optional.
 
@@ -584,6 +588,7 @@ What changed after v1, in the order a user meets it. `checklist.md` has the reas
 ### 14.4 번화가 data (`scripts/`, quarterly `pnpm data:refresh`)
 - `build-districts.ts`: densest 100 m-grid spot of 상권정보 food/café shops near the area's own named point (Kakao) → centre, radius, shop count (460 areas; parks/palaces excluded).
 - `build-strips.ts`: centres within 350 m = one strip (shared stations, best tier, never twice in a result).
+- `name-hubs.ts`: names people use — named street → landmark → road, then a **local nickname** replaces the 동 (불당동 → 신불당, 신사동 → 가로수길) when chain branch names within 400 m use it (≥ 5 and ≥ 25 %, "…신불당점") and Naver blogs do too ("신불당 맛집" ≥ 5,000); neighbours in the same 동 within 1 km share it. `data/hub-names.json` overrides everything.
 - `build-hubs.ts`: 소상공인 주요상권 with ≥ 100 food/café shops not already covered → named 번화가 away from stations (199). Over 1.5 km from a station: no subway time shown.
 - Recommendation uses them: area size = 번화가 shops; shown minutes add the station → 번화가 walk (fairness/ranking compare rail time only).
 
