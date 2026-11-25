@@ -3,6 +3,9 @@
  *   1. a street people named (테마거리 · 먹자골목 · 카페거리) within 400 m → "신부문화거리"
  *   2. a landmark everyone knows within 400 m (역 · 터미널 · 백화점 · 대학교 · 대형마트 · 시장) → "불당동 · 갤러리아 앞"
  *   3. else the road at its centre → "청당동 · 청수14로 일대"
+ * Then a local nickname replaces the 동 when people use one there (불당동 → 신불당): chain shops name their branch
+ * after what locals call the spot ("스타벅스 천안신불당점"), so the branch names within 400 m are counted, and a
+ * nickname is kept only when it is frequent there and Naver blogs use it too ("신불당 맛집").
  * data/hub-names.json (hand-written { hubId: name }) always wins. Same names in one city get 북쪽/남쪽 etc.
  * Run: pnpm data:hub-names (after data:hubs; ~5 Kakao calls per 번화가, cached in data/.hub-names-cache.json)
  */
@@ -30,8 +33,17 @@ const cachePath = path.join(root, "data/.hub-names-cache.json");
 const overridePath = path.join(root, "data/hub-names.json");
 const hubs = JSON.parse(fs.readFileSync(hubsPath, "utf8")) as Hub[];
 const cache: Record<string, Named> = fs.existsSync(cachePath) && !process.argv.includes("--fresh") ? JSON.parse(fs.readFileSync(cachePath, "utf8")) : {};
+const nickPath = path.join(root, "data/.hub-nick-cache.json");
+const nickCache: Record<string, { tokens: [string, number][] }> =
+  fs.existsSync(nickPath) && !process.argv.includes("--fresh") ? JSON.parse(fs.readFileSync(nickPath, "utf8")) : {};
+const NAVER = { id: process.env.NAVER_CLIENT_ID, secret: process.env.NAVER_CLIENT_SECRET };
 const overrides: Record<string, string> = fs.existsSync(overridePath) ? JSON.parse(fs.readFileSync(overridePath, "utf8")) : {};
 const headers = { Authorization: `KakaoAK ${KAKAO}` };
+const distM = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const r = (x: number) => (x * Math.PI) / 180;
+  const q = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(q));
+};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function kakao(url: string): Promise<{ documents: Doc[] }> {
@@ -107,6 +119,70 @@ async function road(h: Hub): Promise<string | null> {
   return null;
 }
 
+/** Apartment, building and institution names show up in branch names too; they are not what people call an area. */
+const NOT_AREA = /지웰|아이파크|호반|아리스타|자이|푸르지오|래미안|편한세상|힐스테이트|캐슬|센트레빌|더샵|파크|프라자|플라자|타워|빌딩|센터|시청|구청|역$|터미널|병원|대학|학교|호$|DT|\d|CGV|롯데|이마트|홈플러스|중앙$|사거리/;
+
+async function blogTotal(q: string): Promise<number> {
+  if (!NAVER.id || !NAVER.secret) return 0;
+  const r = await fetch(`https://naverapihub.apigw.ntruss.com/search/v1/blog?query=${encodeURIComponent(q)}&display=1&start=1&format=json`, {
+    headers: { "X-NCP-APIGW-API-KEY-ID": NAVER.id, "X-NCP-APIGW-API-KEY": NAVER.secret },
+  });
+  if (!r.ok) return 0;
+  return ((await r.json()) as { total?: number }).total ?? 0;
+}
+
+/**
+ * What locals call the spot, from chain branch names within 400 m ("…천안신불당점" → 신불당). A nickname is a
+ * 동 name with a prefix (신불당, 구서면) or a named 길 (송리단길); it must be ≥ 5 shops and ≥ 25 % of the
+ * area-like branch names, and blogs must use it ("신불당 맛집" ≥ 5,000 posts).
+ */
+async function branchTokens(h: Hub): Promise<[string, number][]> {
+  const count: Record<string, number> = {};
+  const city = h.sigungu.replace(/(시|군|구).*$/, "").slice(0, 2);
+  for (const code of ["FD6", "CE7", "CS2"]) {
+    for (const page of [1, 2, 3]) {
+      const r = await fetch(`https://dapi.kakao.com/v2/local/search/category.json?${near(h, { category_group_code: code, page: String(page) })}`, { headers });
+      if (!r.ok) break;
+      const d = (await r.json()) as { documents: Doc[]; meta?: { is_end?: boolean } };
+      for (const x of d.documents) {
+        const parts = x.place_name.trim().split(/\s+/);
+        const m = parts.length > 1 ? parts[parts.length - 1].match(/^(.+?)점$/) : null;
+        if (!m) continue;
+        const t = m[1].replace(new RegExp(`^${city}`), "").replace(/(본|직영|역)$/, "").replace(/동$/, "");
+        if (t.length >= 2 && !NOT_AREA.test(t)) count[t] = (count[t] ?? 0) + 1;
+      }
+      if (d.meta?.is_end) break;
+      await sleep(60);
+    }
+  }
+  return Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 6) as [string, number][];
+}
+
+/**
+ * The nickname among the branch-name tokens: a 동 with 신/구 in front (신불당 for 불당동) or a named 길
+ * (송리단길, 가로수길) — city prefixes ("분당서현", "인천용현") are not nicknames. Frequent there and in blogs.
+ */
+async function chooseNick(tokens: [string, number][], dong: string): Promise<string | null> {
+  const total = tokens.reduce((a, [, n]) => a + n, 0);
+  const root = dong.replace(/동$/, "");
+  const isNick = (t: string) => (!!root && (t === `신${root}` || t === `구${root}`)) || (/^[가-힣]{2,4}길$/.test(t) && !t.startsWith(root));
+  for (const [t, n] of tokens) {
+    if (n < 5 || n / total < 0.25 || !isNick(t)) continue;
+    if ((await blogTotal(`${t} 맛집`)) >= 5000) return t;
+  }
+  return null;
+}
+
+/** "불당동먹자골목" / "불당동 · 불당25로 일대" with nickname 신불당 → "신불당 먹자골목" / "신불당 · 불당25로 일대". */
+export function applyNick(label: string, dong: string, nick: string): string {
+  // A named street is the whole name people use ("가로수길").
+  if (nick.endsWith("길")) return nick;
+  if (!dong) return label;
+  if (label.startsWith(`${dong} · `)) return `${nick} · ${label.slice(dong.length + 3)}`;
+  if (label.startsWith(dong)) return `${nick} ${label.slice(dong.length).trim()}`;
+  return label;
+}
+
 async function nameOf(h: Hub): Promise<Named> {
   const dong = (h.ldong || h.dong || "").replace(/제?\d+동$/, "동");
   const root = dong.replace(/동$/, "");
@@ -143,7 +219,42 @@ async function main() {
   }
   fs.writeFileSync(cachePath, JSON.stringify(cache));
 
-  for (const h of hubs) h.label = overrides[h.id] ?? cache[h.id]?.label ?? h.label;
+  let k = 0;
+  for (const h of hubs) {
+    if (h.id in nickCache) continue;
+    try {
+      nickCache[h.id] = { tokens: await branchTokens(h) };
+    } catch (e) {
+      console.error(`${h.label} nickname: ${(e as Error).message}`);
+      continue;
+    }
+    if (++k % 20 === 0) {
+      fs.writeFileSync(nickPath, JSON.stringify(nickCache));
+      console.log(`${k} nickname checks`);
+    }
+  }
+  fs.writeFileSync(nickPath, JSON.stringify(nickCache));
+
+  const nickOf = new Map<string, string>();
+  for (const h of hubs) {
+    const dong = (h.ldong || h.dong || "").replace(/제?\d+동$/, "동");
+    const nick = nickCache[h.id] ? await chooseNick(nickCache[h.id].tokens, dong) : null;
+    if (nick) nickOf.set(h.id, nick);
+  }
+  // A 번화가 next to one with a nickname (same 동, ≤ 1 km) shares it when its own shops use it at all
+  // (신불당's smaller corner has only 2 branch names saying so).
+  for (const h of hubs) {
+    if (nickOf.has(h.id)) continue;
+    const nb = hubs.find((o) => o !== h && nickOf.has(o.id) && (o.ldong || o.dong) === (h.ldong || h.dong) && distM(o, h) <= 1000);
+    const nick = nb ? nickOf.get(nb.id)! : null;
+    if (nick && !nick.endsWith("길") && nickCache[h.id]?.tokens.some(([t]) => t === nick)) nickOf.set(h.id, nick);
+  }
+  for (const h of hubs) {
+    const base = cache[h.id]?.label ?? h.label;
+    const dong = (h.ldong || h.dong || "").replace(/제?\d+동$/, "동");
+    const nick = nickOf.get(h.id);
+    h.label = overrides[h.id] ?? (nick ? applyNick(base, dong, nick) : base);
+  }
   // Same name twice in one city (two parts of one long street): say which side.
   const groups = new Map<string, Hub[]>();
   for (const h of hubs) groups.set(`${h.sigungu}|${h.label}`, [...(groups.get(`${h.sigungu}|${h.label}`) ?? []), h]);
@@ -158,7 +269,8 @@ async function main() {
   }
   fs.writeFileSync(hubsPath, JSON.stringify(hubs, null, 1) + "\n");
   const how = Object.values(cache).reduce<Record<string, number>>((a, c) => ((a[c.how] = (a[c.how] ?? 0) + 1), a), {});
-  console.log(`named ${hubs.length} 번화가`, how, `overrides ${Object.keys(overrides).length}`);
+  const nicks = hubs.filter((h) => nickOf.has(h.id)).map((h) => h.label);
+  console.log(`named ${hubs.length} 번화가`, how, `overrides ${Object.keys(overrides).length}`, `nicknames ${nicks.length}:`, nicks.join(", "));
 }
 
 if (require.main === module) main();

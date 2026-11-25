@@ -46,3 +46,4 @@ next-env.d.ts
 /playwright-report/
 data/.hubs-cache.json
 data/.hub-names-cache.json
+data/.hub-nick-cache.json
