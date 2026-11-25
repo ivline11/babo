@@ -75,6 +75,21 @@ describe("content routes (checklist V6-2)", () => {
   });
 });
 
+describe("40대+ walk less (V6-3)", () => {
+  it("takes the nearer café over a 🔥 one further from the activity", () => {
+    const base = { lat: 37.5, lng: 127 };
+    const at = (m: number) => ({ lat: base.lat + m / 111_000, lng: base.lng });
+    const pool = {
+      indoor: [p("indoor", "board", { ...at(0) })],
+      food: [p("food", "korean", { ...at(-100) })],
+      cafe: [p("cafe", "cafe", { id: "far-hot", hot: true, ...at(600) }), p("cafe", "cafe", { id: "near", ...at(250) })],
+    };
+    const pickCafe = (age?: "40+") => contentRoutes(pool, { vibe: "play", age, seed: 1 })[0].stops.find((s) => s.tab === "cafe")?.id;
+    expect(pickCafe()).toBe("far-hot");
+    expect(pickCafe("40+")).toBe("near");
+  });
+});
+
 describe("reasons for the new vibes", () => {
   it("never shows an empty reason for 놀거리·운동·체험 (no dangling comma on the card)", async () => {
     const { getGraph, hotspots } = await import("@/lib/data");

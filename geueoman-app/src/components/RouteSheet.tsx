@@ -28,7 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { MAX_LISTS, type RouteList } from "@/lib/routeStore";
-import type { RouteLeg, RouteStop } from "@/engine/area";
+import { needsBooking, type RouteLeg, type RouteStop } from "@/engine/area";
 import type { Recommendation } from "@/engine/types";
 import { PlaceIcon } from "./PlaceIcon";
 import { stopIconRef, stopLabel } from "./routeIcons";
@@ -310,7 +310,10 @@ function SortableStop({
             <span className="mr-1 text-muted-foreground tabular-nums">{index + 1}</span>
             {leg.name}
           </span>
-          <span className="block text-sm text-muted-foreground">{stopLabel(leg)}</span>
+          <span className="block text-sm text-muted-foreground">
+            {stopLabel(leg)}
+            {needsBooking(leg) && <span className="ml-1.5 rounded bg-signal px-1 text-[11px] font-bold text-foreground">예약 필요</span>}
+          </span>
         </a>
         <button
           type="button"

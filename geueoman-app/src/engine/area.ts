@@ -292,6 +292,15 @@ export function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng
   return Math.round(haversineM(a.lat, a.lng, b.lat, b.lng));
 }
 
+/**
+ * Kinds people book ahead (방탈출 time slots, 공방 classes, 오마카세 seats, 공연 tickets, 스크린골프 bays): marked
+ * "예약" on routes so nobody walks up to a full room (V8). Everything else is usually walk-in.
+ */
+const BOOK_AHEAD = new Set(["indoor.escape", "exp.craft", "food.sushi", "culture.stage", "sport.screengolf"]);
+export function needsBooking(s: { tab: AreaTabId; sub: string | null; event?: boolean }): boolean {
+  return !s.event && BOOK_AHEAD.has(`${s.tab}.${s.sub}`);
+}
+
 /* ---------- route (checklist C) ---------- */
 
 /** Automatic course slot label (engine/plan) → area tab, to seed a new route with the suggested course. */

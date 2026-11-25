@@ -1,6 +1,7 @@
 import "server-only";
 import {
   CONTENT_GROUPS,
+  VIBE_GROUP,
   contentRoutes,
   contentRoutesAround,
   eventsNear,
@@ -36,9 +37,10 @@ const TABS: AreaTabId[] = ["food", "cafe", ...CONTENT_GROUPS.map((g) => g.tab)];
  * Every tab's cached list for the area (the same rows the area screen shows), plus each picked chip's own list so
  * a 5th-chip pick like 오락실 is there too.
  */
-async function poolFor(h: Hotspot, picks: string[], around?: { lat: number; lng: number }, radiusM?: number) {
-  const tabs = await Promise.all(TABS.map((t) => areaService(h, t, undefined, around, "light", radiusM).catch(() => null)));
-  const pool: Partial<Record<AreaTabId, AreaPlace[]>> = Object.fromEntries(TABS.map((t, i) => [t, tabs[i]?.places ?? []]));
+async function poolFor(h: Hotspot, picks: string[], around?: { lat: number; lng: number }, radiusM?: number, only?: AreaTabId[]) {
+  const want = only ?? TABS;
+  const tabs = await Promise.all(want.map((t) => areaService(h, t, undefined, around, "light", radiusM).catch(() => null)));
+  const pool: Partial<Record<AreaTabId, AreaPlace[]>> = Object.fromEntries(want.map((t, i) => [t, tabs[i]?.places ?? []]));
   const chips = await Promise.all(
     picks.map((k) => {
       const [tab, sub] = k.split(".") as [AreaTabId, string];
@@ -57,10 +59,17 @@ async function poolFor(h: Hotspot, picks: string[], around?: { lat: number; lng:
  * Ready-made routes for an area (checklist V6-2/3): one short row per content (picks first, then what the area has),
  * plus 행사 동선 when something is on near the area that day.
  */
-export async function suggestedRoutes(h: Hotspot, a: RouteAsk): Promise<ContentRoute[]> {
+export async function suggestedRoutes(h: Hotspot, a: RouteAsk, phase: "fast" | "full" = "full"): Promise<ContentRoute[]> {
   const { date, evening } = target(a);
-  const pool = await poolFor(h, a.picks);
+  // "fast" (V8): food, café, the picked kinds and the vibe's own group only — the rows people asked for show first,
+  // the client then asks for "full" (every group + 행사) and swaps it in.
+  const only =
+    phase === "fast"
+      ? ([...new Set(["food", "cafe", ...a.picks.map((k) => k.split(".")[0]), ...CONTENT_GROUPS.filter((g) => g.id === VIBE_GROUP[a.vibe]).map((g) => g.tab)])] as AreaTabId[])
+      : undefined;
+  const pool = await poolFor(h, a.picks, undefined, undefined, only);
   const out = contentRoutes(pool, { vibe: a.vibe, picks: a.picks, age: a.age, budget: a.budget, evening, seed: hashSeed(`${h.id}|${date}`) });
+  if (phase === "fast") return out.slice(0, 10);
   const center = districtOf(h.id) ?? (await hotspotPoint(h));
   const e = center ? eventsNear(await listEvents(date).catch(() => []), center.lat, center.lng, date)[0] : undefined;
   if (e) {

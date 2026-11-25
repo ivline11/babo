@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, useEffect, useState, type Ref } from "react";
-import type { RouteStop } from "@/engine/area";
+import { needsBooking, type RouteStop } from "@/engine/area";
 import type { ContentRoute } from "@/engine/contentRoutes";
 import { TAB_COLOR } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
@@ -39,6 +39,7 @@ function FlowLine({ r }: { r: ContentRoute }) {
             <span className="flex shrink-0 items-center gap-1">
               <span aria-hidden className="size-2.5 rounded-full border-2 bg-card" style={{ borderColor: color }} />
               <span className="text-[15px] font-bold whitespace-nowrap">{label}</span>
+              {s && needsBooking(s) && <span className="text-[11px] font-semibold text-muted-foreground">예약</span>}
             </span>
           </Fragment>
         );

@@ -43,7 +43,7 @@ const AGE_SUBS: Record<AgeGroup, string[]> = {
   "40+": ["korean", "trad", "gallery", "walk", "park"],
 };
 /** Which group the main screen's vibe means. */
-const VIBE_GROUP: Partial<Record<VibeQuery, string>> = { play: "play", drink: "drink", shop: "shop", culture: "culture", exp: "exp", sport: "sport", walk: "outdoor", date: "culture" };
+export const VIBE_GROUP: Partial<Record<VibeQuery, string>> = { play: "play", drink: "drink", shop: "shop", culture: "culture", exp: "exp", sport: "sport", walk: "outdoor", date: "culture" };
 
 /** Rough per-person price level of a chip (1 cheap … 3 pricey). Used to fit the budget, never shown (V6-4). */
 const PRICE: Record<string, 1 | 3> = {
@@ -104,8 +104,10 @@ export function contentRoutes(pool: Pool, o: ContentRouteOpts): ContentRoute[] {
   const allowed = (tab: AreaTabId, sub: string | null) => !(teen && tab === "drink") && !(o.evening && DAY_ONLY.has(`${tab}.${sub}`));
 
   /** Best place of a kind: 🔥 first, the age's chips, the budget, then near; chains last. */
+  // 40대+: shorter walks between stops (V6-3) — each metre counts more against a 🔥 or a favourite kind.
+  const walkW = o.age === "40+" ? 1.6 : 1;
   const score = (p: AreaPlace, near: Pt | null) =>
-    (near ? d(near, p) : p.distM) -
+    walkW * (near ? d(near, p) : p.distM) -
     (p.hot ? 400 : 0) -
     (p.sub && ageSubs.has(p.sub) ? 250 : 0) +
     (level != null ? Math.max(0, priceOf(p) - level) * 500 : 0) +

@@ -9,13 +9,19 @@ import { LineBadges } from "@/components/Line";
 import { PlaceIcon } from "@/components/PlaceIcon";
 import { ImportRoute } from "@/components/ImportRoute";
 import { ReactButton, ShareCta, ShareOpenTracker } from "@/components/ShareActions";
-import { placeIconRef } from "@/lib/placeIcons";
+import { placeIconRef, TAB_COLOR } from "@/lib/placeIcons";
 import { getShare, type ShareView } from "@/services/share";
 
 type Props = { params: Promise<{ shareId: string }> };
 
 /** A single place with a route = shared from the area screen ("이렇게 놀자"); otherwise a pick of places. */
 const isRoute = (s: ShareView) => s.items.length === 1 && s.items[0].stops.length > 0 && !s.viaDart;
+
+/** Stop label → the tab's colour (the node ring on the shared line map). */
+function stopColor(label: string): string {
+  const tab = AREA_TABS.find((t) => t.label === label);
+  return tab ? TAB_COLOR[tab.id] : "#17191d";
+}
 
 /** Stop label ("식사", "놀거리", "행사" …) → icon. */
 function stopIcon(label: string) {
@@ -77,13 +83,20 @@ export default async function SharePage({ params }: Props) {
             )}
             {it.stops.length > 0 && (
               // Where we go and what kind of place: no clock times or durations (the group decides those).
-              <ol className={route ? "mt-4 space-y-2" : "mt-3.5 space-y-1 border-t border-border pt-3 text-sm"}>
+              // A shared route is drawn like a line map (V8): one node per stop on a single track.
+              <ol className={route ? "relative mt-4 space-y-3" : "mt-3.5 space-y-1 border-t border-border pt-3 text-sm"}>
+                {route && it.stops.length > 1 && (
+                  <span aria-hidden className="absolute top-5 bottom-5 left-[19px] w-[3px] rounded-full bg-foreground/15" />
+                )}
                 {it.stops.map((st, j) => (
-                  <li key={j}>
-                    <a href={st.url} target="_blank" rel="noreferrer" className={route ? "flex items-center gap-3 rounded-xl bg-muted/60 p-3" : "flex items-center gap-2"}>
+                  <li key={j} className={route ? "relative" : undefined}>
+                    <a href={st.url} target="_blank" rel="noreferrer" className={route ? "flex items-center gap-3" : "flex items-center gap-2"}>
                       {route ? (
-                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-background text-xl">
-                          <PlaceIcon icon={stopIcon(st.label)} size={26} />
+                        <span
+                          className="relative z-10 grid size-10 shrink-0 place-items-center rounded-full border-[3px] bg-card text-xl"
+                          style={{ borderColor: stopColor(st.label) }}
+                        >
+                          <PlaceIcon icon={stopIcon(st.label)} size={24} />
                         </span>
                       ) : (
                         <span className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-[11px] font-bold text-background">{j + 1}</span>

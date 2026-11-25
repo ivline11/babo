@@ -169,3 +169,12 @@ describe("번화가 cleanup (checklist V3-3)", () => {
     expect(isStationKiosk({ name: "GS25 강남대로점", path: "가정,생활 > 편의점 > GS25", lat: 37.5, lng: 127.03, addr: "서울 강남구 테헤란로 지하 1" }, station, "강남")).toBe(false);
   });
 });
+
+import { needsBooking } from "@/engine/area";
+describe("booking marks (checklist V8)", () => {
+  it("marks kinds people book ahead, never events or walk-in places", () => {
+    expect(needsBooking({ tab: "indoor", sub: "escape" })).toBe(true);
+    expect(needsBooking({ tab: "indoor", sub: "karaoke" })).toBe(false);
+    expect(needsBooking({ tab: "indoor", sub: "escape", event: true })).toBe(false);
+  });
+});

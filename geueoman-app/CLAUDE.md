@@ -524,6 +524,7 @@ Finished work: `git log` and §12. Open work, in order: `checklist.md`. Every it
 | 2026-11-25 | V3/V4: 번화가 centres (460), strips (62), hubs away from stations (199) with human names; Meet Map counted from shares (k ≥ 3 devices); admin login by HttpOnly cookie | "○○역 반경" mixed in station kiosks and missed 신부동-type 번화가; admin secret in a URL was a security finding |
 | 2026-11-25 | V6: 6 big vibe buttons + optional detail chips; when/budget/age in one line; suggested routes = flow-only rows per content (picks first, each alone + combined), seeded order, age/time/budget applied internally, no prices shown | Owner: first screen had too many choices; one "기본 동선" card ignored what people actually want to do; prices would be guesses |
 | 2026-11-26 | 번화가 nicknames from chain branch names + blog check (신불당 먹자골목, 가로수길) | Admin-dong names ("불당동 · …") are not what locals say; branch names follow local usage and are cheap to count |
+| 2026-11-26 | V8: one dark button per screen; the area map draws the first suggested route on arrival (numbered stops + line); route rows grouped by kind and drawn as small line maps; "예약 필요" on book-ahead kinds; routes load in two rounds (asked-for rows ~1 s, then all) | Self-review: every button was black, the map opened empty, titles repeated, 방탈출 suggested without a booking hint, cold areas took up to 7 s |
 
 ---
 

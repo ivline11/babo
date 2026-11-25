@@ -223,14 +223,30 @@ export function AreaView(props: AreaViewProps) {
       ...(props.picks.length ? { k: props.picks.join(",") } : {}),
       ...(props.age ? { age: props.age } : {}),
     });
-    fetch(`/api/area/routes?${p}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((r: ContentRoute[]) => {
-        setSuggested(r);
-        // The map is never just empty (V8): the first suggested route shows until a tab or another row is picked.
-        setPreview((p) => p ?? r[0] ?? null);
+    let stale = false;
+    let full = false;
+    const get = (phase: "fast" | "full") =>
+      fetch(`/api/area/routes?${p}&phase=${phase}`).then((r) => (r.ok ? (r.json() as Promise<ContentRoute[]>) : Promise.reject()));
+    // Two rounds (V8): the rows people asked for first, then every kind + 행사.
+    const show = (r: ContentRoute[]) => {
+      if (stale) return;
+      setSuggested(r);
+      // The map is never just empty: the first suggestion shows until a tab or another row is picked; a row
+      // already on the map stays (same key → the full round's version).
+      setPreview((cur) => (cur ? (r.find((x) => x.key === cur.key) ?? cur) : (r[0] ?? null)));
+    };
+    get("fast")
+      .then((r) => !full && show(r))
+      .catch(() => {});
+    get("full")
+      .then((r) => {
+        full = true;
+        show(r);
       })
-      .catch(() => setSuggested([]));
+      .catch(() => !stale && setSuggested((s) => s ?? []));
+    return () => {
+      stale = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hotspot.id, props.vibe, props.budget, props.age, props.when, props.at, props.picks.join()]);
   useEffect(() => {
