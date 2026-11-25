@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VIBE_LABEL } from "@/engine/config";
 import { resolveTarget, tabForVibe, type Recommendation } from "@/engine";
-import { areaById, kstClock } from "@/lib/data";
+import { areaById, districtOf, kstClock, stationByName } from "@/lib/data";
 import { HOLIDAYS } from "@/lib/holidays";
 import { formToParams, formToQuery, paramsToForm } from "@/lib/form";
 import { encodeQuery } from "@/lib/schemas";
@@ -53,12 +53,18 @@ export default async function PlacePage({ params, searchParams }: Props) {
   }
 
   const initialTab = tabForVibe(form.vibe);
-  const center = await hotspotPoint(h);
+  // Station = 🚉 marker and "역에서" distances; the map opens on the area's 번화가 (V3-1) when known.
+  const st = stationByName.get(h.stations[0]);
+  const areaPoint = await hotspotPoint(h);
+  const center = st ? { lat: st.lat, lng: st.lng } : areaPoint;
+  const district = districtOf(h.id);
+  const view = district ? { lat: district.lat, lng: district.lng } : (areaPoint ?? center);
 
   return (
     <AreaView
       hotspot={{ id: h.id, label: h.label, district: h.district, station: h.stations[0] }}
       center={center}
+      view={view}
       initialTab={initialTab}
       travel={travel}
       lastTrains={lastTrains}

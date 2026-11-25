@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classify, isBarPath, planAround, ROUTE_TEMPLATE, routeLegs, suggestOrder, type AreaPlace as AP, markHot, sortPlaces, TAB_BY_ID, tabForPlanSlot, tabForVibe, type AreaPlace, type RouteStop } from "@/engine/area";
+import { classify, isBarPath, isStationKiosk, planAround, ROUTE_TEMPLATE, routeLegs, suggestOrder, type AreaPlace as AP, markHot, sortPlaces, TAB_BY_ID, tabForPlanSlot, tabForVibe, type AreaPlace, type RouteStop } from "@/engine/area";
 
 const place = (id: string, o: Partial<AreaPlace> = {}): AreaPlace => ({
   id, name: id, path: "", category: "", lat: 37.5, lng: 127, url: "", tab: "food", sub: null, distM: 100, blog: null, hot: false, ...o,
@@ -149,5 +149,19 @@ describe("route around picked places (checklist v2 G)", () => {
     const kara = stop("노래방", "indoor", 37.5);
     const swapped = planAround([meat, kara], ROUTE_TEMPLATE.any, pool, { hotWeight: 0, swap: { indoor: "shop" } });
     expect(swapped.map((x) => x.tab)).toEqual(["food", "cafe", "indoor"]);
+  });
+});
+
+
+describe("번화가 cleanup (checklist V3-3)", () => {
+  const station = { lat: 37.4979, lng: 127.0276 };
+  it("drops convenience kiosks inside the station", () => {
+    expect(isStationKiosk({ name: "GS25 강남역 지하점", path: "가정,생활 > 편의점 > GS25", lat: 37.4980, lng: 127.0277, addr: "서울 강남구 강남대로 지하 396" }, station, "강남")).toBe(true);
+    expect(isStationKiosk({ name: "바르다김선생 강남역사점", path: "음식점 > 분식 > 김밥", lat: 37.4981, lng: 127.0275, addr: "서울 강남구 역삼동" }, station, "강남")).toBe(true);
+  });
+  it("keeps underground malls, real restaurants and shops outside the station", () => {
+    expect(isStationKiosk({ name: "강남역 지하쇼핑센터", path: "가정,생활 > 상가,아케이드", lat: 37.4980, lng: 127.0277, addr: "서울 강남구 강남대로 지하 396" }, station, "강남")).toBe(false);
+    expect(isStationKiosk({ name: "고깃집", path: "음식점 > 한식 > 육류,고기", lat: 37.4980, lng: 127.0277, addr: "서울 강남구 강남대로 지하 396" }, station, "강남")).toBe(false);
+    expect(isStationKiosk({ name: "GS25 강남대로점", path: "가정,생활 > 편의점 > GS25", lat: 37.5, lng: 127.03, addr: "서울 강남구 테헤란로 지하 1" }, station, "강남")).toBe(false);
   });
 });

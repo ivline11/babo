@@ -25,9 +25,13 @@ export function AreaMap({
   onPick,
   onMoved,
   focus,
+  view,
   className,
 }: {
+  /** The station (🚉 marker). */
   center: { lat: number; lng: number };
+  /** Where the map opens (the area's 번화가); defaults to the station. */
+  view?: { lat: number; lng: number } | null;
   pins: AreaPin[];
   selectedId: string | null;
   onPick: (id: string) => void;
@@ -62,7 +66,8 @@ export function AreaMap({
         .then((kakao) => {
           if (cancelled || !ref.current) return;
           const pos = new kakao.maps.LatLng(center.lat, center.lng);
-          mapRef.current = new kakao.maps.Map(ref.current, { center: pos, level: 4 });
+          const start = view ? new kakao.maps.LatLng(view.lat, view.lng) : pos;
+          mapRef.current = new kakao.maps.Map(ref.current, { center: start, level: 5 });
           const st = document.createElement("div");
           st.className =
             "grid size-9 place-items-center rounded-full bg-foreground text-lg shadow-lg";
@@ -88,6 +93,7 @@ export function AreaMap({
       cancelled = true;
       observer?.disconnect();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [center.lat, center.lng]);
 
   useEffect(() => {

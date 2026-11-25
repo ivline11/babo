@@ -38,6 +38,8 @@ export type AreaResult = {
 export type AreaViewProps = {
   hotspot: { id: string; label: string; district: string; station: string };
   center: { lat: number; lng: number } | null;
+  /** The area's 번화가 centre: where the map opens (checklist V3-1). */
+  view?: { lat: number; lng: number } | null;
   /** Tab to open for "이 근처 더 보기" when none is open yet (from the chosen vibe). */
   initialTab: AreaTabId;
   travel?: Recommendation["travel"];
@@ -74,6 +76,8 @@ export function AreaView(props: AreaViewProps) {
   // fetches its own fuller list in the background.
   const [cache, setCache] = useState<Record<string, AreaResult | "error">>({});
   const [around, setAround] = useState<Around | null>(null);
+  /** Search radius (checklist V3-2): 1 · 2 · 3 km, from the 번화가 centre. */
+  const [radius, setRadius] = useState<1000 | 2000 | 3000>(2000);
   const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -85,7 +89,7 @@ export function AreaView(props: AreaViewProps) {
     write(RECENT_AREAS_KEY, [{ id: hotspot.id, label: hotspot.label }, ...prev].slice(0, 8));
   }, [hotspot.id, hotspot.label]);
 
-  const aKey = around ? `${around.lat},${around.lng}` : "";
+  const aKey = (around ? `${around.lat},${around.lng}` : "") + `@${radius}`;
   const tabKey = tab ? `${tab}::${aKey}` : null;
   const subKey = tab && sub ? `${tab}:${sub}:${aKey}` : null;
   const data = tabKey ? cache[tabKey] : undefined;
@@ -104,6 +108,7 @@ export function AreaView(props: AreaViewProps) {
         tab: t,
         ...(sb ? { sub: sb } : {}),
         ...(around ? { lat: String(around.lat), lng: String(around.lng) } : {}),
+        r: String(radius),
       });
       fetch(`/api/area?${p}`)
         .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -111,7 +116,7 @@ export function AreaView(props: AreaViewProps) {
         .catch(() => setCache((c) => ({ ...c, [k]: "error" })))
         .finally(() => inflight.current.delete(k));
     }
-  }, [tabKey, subKey, cache, hotspot.id, around]);
+  }, [tabKey, subKey, cache, hotspot.id, around, radius]);
 
   const ready = (d: AreaResult | "error" | undefined): d is AreaResult => !!d && d !== "error";
   const places = useMemo(() => {
@@ -350,6 +355,7 @@ export function AreaView(props: AreaViewProps) {
           <div className="relative mx-5 lg:mx-0">
             <AreaMap
               center={center}
+              view={props.view}
               focus={around}
               pins={pins}
               selectedId={selected}
@@ -357,7 +363,30 @@ export function AreaView(props: AreaViewProps) {
               onMoved={setMapCenter}
               className="h-[38dvh] overflow-hidden rounded-3xl bg-muted lg:h-[calc(100dvh-12rem)]"
             />
-            {mapCenter && distanceM(mapCenter, around ?? center) > 300 ? (
+            <div
+              className="absolute right-3 bottom-3 z-10 flex overflow-hidden rounded-full bg-background shadow-lg"
+              role="group"
+              aria-label="검색 반경"
+            >
+              {([1000, 2000, 3000] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={radius === r}
+                  onClick={() => {
+                    setRadius(r);
+                    setSelected(null);
+                  }}
+                  className={cn(
+                    "h-8 px-3 text-xs font-bold",
+                    radius === r ? "bg-foreground text-background" : "text-muted-foreground",
+                  )}
+                >
+                  {r / 1000}km
+                </button>
+              ))}
+            </div>
+            {mapCenter && distanceM(mapCenter, around ?? props.view ?? center) > 300 ? (
               <button
                 type="button"
                 onClick={() => {
@@ -395,7 +424,7 @@ export function AreaView(props: AreaViewProps) {
 
       {/* List column. */}
       <div className="lg:py-6">
-        {(route.length > 0 || (cards && cards.length > 0)) && (
+        {((route.length > 0 && (route.length < 3 || !cards || cards.length > 0)) || (!route.length && cards && cards.length > 0)) && (
           <section ref={suggestRef} aria-labelledby="suggested-h" className="scroll-mt-2 pt-4">
             <h2 id="suggested-h" className="px-5 text-lg font-extrabold lg:px-0">
               {route.length ? "고른 곳 기준 추천" : "추천 동선"}
@@ -406,7 +435,7 @@ export function AreaView(props: AreaViewProps) {
                 {route
                   .slice(0, 3)
                   .map((r) => r.name)
-                  .join(", ")}
+                  .join(", ")}{" "}
                 기준으로 근처에서 채웠어요
               </p>
             )}
@@ -417,7 +446,7 @@ export function AreaView(props: AreaViewProps) {
                 ))}
               </div>
             )}
-            {cards && route.length > 0 && !cards.length && (
+            {cards && route.length > 0 && route.length < 3 && !cards.length && (
               <p className="mx-5 mt-2 rounded-2xl bg-muted p-4 text-sm lg:mx-0">
                 근처에 더 없어요. 직접 골라주세요
               </p>
@@ -535,9 +564,7 @@ export function AreaView(props: AreaViewProps) {
             })}
           </div>
           {around?.name && (
-            <p className="px-5 pb-2 text-sm font-semibold lg:px-0">
-              📍 {around.name} 근처
-            </p>
+            <p className="px-5 pb-2 text-sm font-semibold lg:px-0">📍 {around.name} 근처</p>
           )}
         </nav>
 
@@ -563,7 +590,7 @@ export function AreaView(props: AreaViewProps) {
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
               {hotOnly
                 ? "여긴 핫플이 없어요"
-                : `근처에 ${sub ? tabDef?.subs.find((s) => s.id === sub)?.label : tabDef?.label} 없어요`}
+                : `${radius / 1000}km 안에 ${sub ? tabDef?.subs.find((s) => s.id === sub)?.label : tabDef?.label} 없어요`}
             </p>
           )}
           <ul ref={listRef} className="space-y-2">

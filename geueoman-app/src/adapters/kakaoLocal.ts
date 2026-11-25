@@ -12,6 +12,7 @@ const Doc = z.object({
   category_name: z.string().default(""),
   category_group_code: z.string().optional().default(""),
   address_name: z.string().default(""),
+  road_address_name: z.string().optional().default(""),
   x: z.string(),
   y: z.string(),
   place_url: z.string().default(""),
@@ -83,7 +84,7 @@ export async function coordToDistrict(lat: number, lng: number): Promise<string 
   }
 }
 
-export type RawPlace = { id: string; name: string; path: string; lat: number; lng: number; url: string };
+export type RawPlace = { id: string; name: string; path: string; lat: number; lng: number; url: string; addr?: string };
 
 /**
  * One area query, up to `pages` × 15 places within `radius` of the point (Kakao caps a query at 45).
@@ -105,7 +106,7 @@ export async function searchArea(q: AreaQuery, lat: number, lng: number, radius:
       Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
       if (!(await allowCalls("kakao"))) return { places: [], end: true };
       const r = await getJson("kakao-area", u.toString(), SearchResp, { headers: headers() });
-      return { places: r.documents.map((d) => ({ id: d.id, name: d.place_name, path: d.category_name, lat: Number(d.y), lng: Number(d.x), url: d.place_url })), end: r.meta?.is_end !== false };
+      return { places: r.documents.map((d) => ({ id: d.id, name: d.place_name, path: d.category_name, lat: Number(d.y), lng: Number(d.x), url: d.place_url, addr: d.road_address_name || d.address_name })), end: r.meta?.is_end !== false };
     };
     // Page 1 first; when there is more, pages 2..n together (checklist F4: one round trip instead of two).
     const first = await one(1);

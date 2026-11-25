@@ -11,6 +11,8 @@ const Q = z.object({
   // "이 지역에서 다시 검색": map centre, Korea only.
   lat: z.coerce.number().min(33).max(39).optional(),
   lng: z.coerce.number().min(124).max(132).optional(),
+  /** Search radius in metres (1 · 2 · 3 km, checklist V3-2). */
+  r: z.enum(["1000", "2000", "3000"]).default("2000"),
 });
 
 export async function GET(req: Request) {
@@ -19,7 +21,7 @@ export async function GET(req: Request) {
   const h = areaById(p.data.hotspotId);
   if (!h) return bad("장소를 찾을 수 없어요", 404);
   try {
-    return NextResponse.json(await areaService(h, p.data.tab, p.data.sub, p.data.lat != null && p.data.lng != null ? { lat: p.data.lat, lng: p.data.lng } : undefined), { headers: { "cache-control": "private, max-age=600" } });
+    return NextResponse.json(await areaService(h, p.data.tab, p.data.sub, p.data.lat != null && p.data.lng != null ? { lat: p.data.lat, lng: p.data.lng } : undefined, "full", Number(p.data.r)), { headers: { "cache-control": "private, max-age=600" } });
   } catch (e) {
     return handleError(e);
   }

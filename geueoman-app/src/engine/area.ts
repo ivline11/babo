@@ -414,3 +414,18 @@ export function planAround(
   });
   return ordered.map((s) => s.stop).filter((s): s is RouteStop => !!s);
 }
+
+/* ---------- 번화가 cleanup (checklist V3-3) ---------- */
+
+const KIOSK = /편의점|패스트푸드|김밥|토스트|도시락|약국|꽃집|화원|떡,한과|제과,베이커리 > (파리바게뜨|뚜레쥬르)/;
+
+/** In the station building: very close, underground or named after the station's concourse, and a kiosk-type shop. */
+/** Kiosk-type shops inside a station are not where people meet. */
+export function isStationKiosk(p: { name: string; path: string; lat: number; lng: number; addr?: string }, station: { lat: number; lng: number }, stationName: string): boolean {
+  if (/상가,아케이드|지하상가|쇼핑몰|백화점/.test(p.path)) return false;
+  if (!KIOSK.test(p.path)) return false;
+  const close = distanceM(station, p) <= 150;
+  const inside = /지하|역사|대합실|B1/.test(p.addr ?? "") || p.name.includes(`${stationName}역 `) || /역사점|역내점|역구내/.test(p.name);
+  return close && inside;
+}
+

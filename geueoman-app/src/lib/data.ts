@@ -5,6 +5,7 @@ import profileJson from "../../data/station-profile.json";
 import hoursJson from "../../data/hotspot-hours.json";
 import priceJson from "../../data/station-price.json";
 import tiersJson from "../../data/dest-tiers.json";
+import districtsJson from "../../data/districts.json";
 import { blendCurated } from "./commerceTags";
 import { deriveTags, makeRanker, vibeStrength, type Profile } from "./stationTags";
 import stationsJson from "../../data/subway/stations.json";
@@ -62,6 +63,15 @@ export const hotspotById = new Map(hotspots.map((h) => [h.id, h]));
 export const stationByName = new Map(stations.map((s) => [s.name, s]));
 
 const SEOUL_GU = new Set("종로구 중구 용산구 성동구 광진구 동대문구 중랑구 성북구 강북구 도봉구 노원구 은평구 서대문구 마포구 양천구 강서구 구로구 금천구 영등포구 동작구 관악구 서초구 강남구 송파구 강동구".split(" "));
+
+/**
+ * 번화가 centre per curated area (checklist V3-1, data/districts.json from 상권정보 shop density): where the area's
+ * shops actually cluster, which is often a few hundred metres from the station exit.
+ */
+const districts = districtsJson as Record<string, { lat: number; lng: number; radiusM: number }>;
+export function districtOf(id: string): { lat: number; lng: number; radiusM: number } | null {
+  return districts[id] ?? null;
+}
 
 /** Area ids for plain stations (no curated place there): "역-천안". */
 export const STATION_AREA_PREFIX = "역-";

@@ -1,12 +1,15 @@
 import "server-only";
-import { classify, distanceM, isBarPath, markHot, sortPlaces, TAB_BY_ID, type AreaPlace, type AreaTabId, type Hotspot } from "@/engine";
+import { classify, distanceM, isBarPath, isStationKiosk, markHot, sortPlaces, TAB_BY_ID, type AreaPlace, type AreaTabId, type Hotspot } from "@/engine";
 import { searchArea, type RawPlace } from "@/adapters/kakaoLocal";
 import { blogCount } from "@/adapters/naverBlog";
 import { hotspotPoint } from "./plan";
+import { districtOf, stationByName } from "@/lib/data";
 import { cached, HOUR, MIN } from "@/adapters/cache";
 
 /** Search radius around the station (m): a 10–15 minute walk. */
-const RADIUS = 1000;
+/** Search radii the area screen offers (checklist V3-2: wider than the old 1 km). */
+export const RADII = [1000, 2000, 3000] as const;
+export const DEFAULT_RADIUS = 2000;
 /** Places checked against Naver per list (nearest first); keeps the 25k/day budget safe. */
 const BLOG_CHECKS = 30;
 /** Longest a list waits for Naver before showing without the missing 🔥 marks. */
@@ -38,11 +41,12 @@ export async function areaService(
   subId?: string | null,
   around?: { lat: number; lng: number },
   mode: "full" | "light" = "full",
+  radiusM: number = DEFAULT_RADIUS,
 ): Promise<AreaResult> {
   const a = around ? `${around.lat.toFixed(3)},${around.lng.toFixed(3)}` : "";
-  const key = `area:v1:${h.id}:${tabId}:${subId ?? ""}:${a}:${mode}`;
+  const key = `area:v2:${h.id}:${tabId}:${subId ?? ""}:${a}:${mode}:${radiusM}`;
   const r = await cached(key, 20 * HOUR, async () => {
-    const res = await areaUncached(h, tabId, subId, around, mode);
+    const res = await areaUncached(h, tabId, subId, around, mode, radiusM);
     if (!res.places.length) throw Object.assign(new Error("empty"), { res });
     return res;
   }, { shared: true, ttlFor: (v) => (v.partial ? 3 * MIN : 20 * HOUR) }).catch((e: Error & { res?: AreaResult }) => {
@@ -59,12 +63,16 @@ async function areaUncached(
   around?: { lat: number; lng: number },
   /** "light": the tab's broad query only (or its first chips when it has none) — for route building. */
   mode: "full" | "light" = "full",
+  radiusM: number = DEFAULT_RADIUS,
 ): Promise<AreaResult> {
   const tab = TAB_BY_ID.get(tabId)!;
   const sub = subId ? (tab.subs.find((s) => s.id === subId) ?? null) : null;
-  const station = await hotspotPoint(h);
-  // "이 지역에서 다시 검색" (E5) searches around the map centre; distances are then from that centre.
-  const center = around ?? station;
+  // Distances are "역에서" (people arrive by subway); searches start from the 번화가 centre (V3-1) unless the
+  // user moved the map or picked a stop ("이 지역에서 다시 검색" / "이 근처").
+  const st = stationByName.get(h.stations[0]);
+  const areaPoint = await hotspotPoint(h);
+  const station = st ? { lat: st.lat, lng: st.lng } : areaPoint;
+  const center = around ?? districtOf(h.id) ?? areaPoint;
   if (!center || !station) return { center: station, tab: tabId, sub: sub?.id ?? null, places: [], counts: {}, hotSource: "none" };
 
   // A tab shows its broad search (all restaurants, all cafes …) or, for tabs without one, its first chips.
@@ -78,13 +86,16 @@ async function areaUncached(
       : tab.base.length
         ? tab.base.map((q) => ({ q, pages: 3 }))
         : tab.subs.slice(0, 4).map((s) => ({ q: s.query, by: s.id, pages: 1 }));
-  const found = await Promise.all(jobs.map(async (j) => (await searchArea(j.q, center.lat, center.lng, RADIUS, j.pages)).map((p) => ({ p, by: j.by }))));
+  const found = await Promise.all(jobs.map(async (j) => (await searchArea(j.q, center.lat, center.lng, radiusM, j.pages)).map((p) => ({ p, by: j.by }))));
 
   const seen = new Map<string, { p: RawPlace; by?: string }>();
   for (const { p, by } of found.flat()) if (!seen.has(p.id)) seen.set(p.id, { p, by });
   let places: AreaPlace[] = [...seen.values()]
     // Bars come back from the restaurant search too; they live in the 술 tab.
     .filter(({ p }) => (tabId === "food" ? !isBarPath(p.path) : true))
+    // V3-3: kiosks inside the station (convenience stores, 김밥·토스트, fast food, pharmacies …) are not where people
+    // meet. Underground malls (상가,아케이드) and everything else stay.
+    .filter(({ p }) => !(station && isStationKiosk(p, station, h.stations[0])))
     .map(({ p, by }) => ({
       id: p.id,
       name: p.name,
@@ -96,7 +107,7 @@ async function areaUncached(
       tab: tabId,
       sub: classify(tab, p.path, by) as string | null,
       keep: classify(tab, p.path, by) !== undefined,
-      distM: distanceM(center, p),
+      distM: distanceM(around ?? station!, p),
       blog: null,
       hot: false,
     }))
