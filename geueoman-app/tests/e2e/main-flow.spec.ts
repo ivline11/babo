@@ -30,7 +30,8 @@ test("main flow: two stations → 3 places → area screen → share link → fr
   const sheet = page.getByRole("dialog", { name: "공유하기" });
   await expect(sheet).toBeVisible();
   const url = await sheet.getByLabel("공유 링크").inputValue();
-  expect(url).toMatch(/\/s\//);
+  // Stateless share id ("x…") proves the E2E server runs without the real database.
+  expect(url).toMatch(/\/s\/x/);
   await sheet.getByRole("button", { name: /링크 복사/ }).click();
   await expect(page.getByRole("status")).toContainText("복사");
 
