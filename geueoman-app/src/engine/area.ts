@@ -306,6 +306,8 @@ export type RouteStop = {
   sub: string | null;
   /** An event/pop-up stop (url is the event page, not a Kakao place). */
   event?: boolean;
+  /** 📌 "꼭 갈 곳": the anchors "고른 곳 기준 추천" builds around. */
+  pinned?: boolean;
 };
 
 /** A ready-made route offered under the map (checklist E2). */

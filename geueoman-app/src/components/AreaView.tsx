@@ -36,7 +36,13 @@ export type AreaResult = {
 };
 
 export type AreaViewProps = {
-  hotspot: { id: string; label: string; district: string; station: string; /** Set for a 번화가 far from the subway. */ stationNote?: string };
+  hotspot: {
+    id: string;
+    label: string;
+    district: string;
+    station: string;
+    /** Set for a 번화가 far from the subway. */ stationNote?: string;
+  };
   center: { lat: number; lng: number } | null;
   /** The area's 번화가 centre: where the map opens (checklist V3-1). */
   view?: { lat: number; lng: number } | null;
@@ -76,8 +82,9 @@ export function AreaView(props: AreaViewProps) {
   // fetches its own fuller list in the background.
   const [cache, setCache] = useState<Record<string, AreaResult | "error">>({});
   const [around, setAround] = useState<Around | null>(null);
-  /** Search radius (checklist V3-2): 1 · 2 · 3 km, from the 번화가 centre. */
-  const [radius, setRadius] = useState<1000 | 2000 | 3000>(2000);
+  /** Search radius from the 번화가 centre. Fixed: Kakao returns ≤ 45 places per query anyway, so a picker only
+   * multiplied calls without showing more (self-review #5). */
+  const radius = 2000;
   const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -116,7 +123,7 @@ export function AreaView(props: AreaViewProps) {
         .catch(() => setCache((c) => ({ ...c, [k]: "error" })))
         .finally(() => inflight.current.delete(k));
     }
-  }, [tabKey, subKey, cache, hotspot.id, around, radius]);
+  }, [tabKey, subKey, cache, hotspot.id, around]);
 
   const ready = (d: AreaResult | "error" | undefined): d is AreaResult => !!d && d !== "error";
   const places = useMemo(() => {
@@ -129,7 +136,13 @@ export function AreaView(props: AreaViewProps) {
         : data.places.filter((p) => p.sub === sub);
     return hotOnly ? base.filter((p) => p.hot) : base;
   }, [data, subData, sub, hotOnly]);
-  const fromLabel = around?.name ? `${around.name}에서` : around ? "지도 중심에서" : hotspot.id.startsWith("hub-") ? "중심에서" : "역에서";
+  const fromLabel = around?.name
+    ? `${around.name}에서`
+    : around
+      ? "지도 중심에서"
+      : hotspot.id.startsWith("hub-")
+        ? "중심에서"
+        : "역에서";
 
   // ---- routes: several named lists per area on this device ("1안", "비 오면" …), one current; start empty.
   const [book, setBook] = useState<RouteBook | null>(null);
@@ -150,7 +163,10 @@ export function AreaView(props: AreaViewProps) {
     setBook(b);
     saveBook(hotspot.id, b);
   };
+  // Ready-made routes load when asked for (self-review #6: the screen starts empty, nothing searched up front).
+  const [wantSuggested, setWantSuggested] = useState(false);
   useEffect(() => {
+    if (!wantSuggested) return;
     const p = new URLSearchParams({
       hotspotId: hotspot.id,
       vibe: props.vibe,
@@ -162,7 +178,7 @@ export function AreaView(props: AreaViewProps) {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setSuggested)
       .catch(() => setSuggested([]));
-  }, [hotspot.id, props.vibe, props.budget, props.age, props.date]);
+  }, [wantSuggested, hotspot.id, props.vibe, props.budget, props.age, props.date]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), toast.undo ? 4000 : 2200);
@@ -214,14 +230,15 @@ export function AreaView(props: AreaViewProps) {
       { id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub },
     ]);
   };
-  // Rebuild "고른 곳으로 짠 동선" whenever the picks change (the first three stops are the anchors).
-  const anchorKey = route
-    .slice(0, 3)
-    .map((r) => r.id)
-    .join(",");
+  // Rebuild "고른 곳 기준 추천" whenever the anchors change: the stops pinned 📌 (self-review #7), or, until
+  // something is pinned, the first three.
+  const anchors = useMemo(() => {
+    const pinned = route.filter((r) => r.pinned);
+    return (pinned.length ? pinned : route).slice(0, 3);
+  }, [route]);
+  const anchorKey = anchors.map((r) => r.id).join(",");
   useEffect(() => {
     if (!anchorKey) return setAround2(null);
-    const anchors = route.slice(0, 3);
     const t = setTimeout(() => {
       fetch("/api/area/around", {
         method: "POST",
@@ -369,29 +386,6 @@ export function AreaView(props: AreaViewProps) {
               onMoved={setMapCenter}
               className="h-[38dvh] overflow-hidden rounded-3xl bg-muted lg:h-[calc(100dvh-12rem)]"
             />
-            <div
-              className="absolute right-3 bottom-3 z-10 flex overflow-hidden rounded-full bg-background shadow-lg"
-              role="group"
-              aria-label="검색 반경"
-            >
-              {([1000, 2000, 3000] as const).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  aria-pressed={radius === r}
-                  onClick={() => {
-                    setRadius(r);
-                    setSelected(null);
-                  }}
-                  className={cn(
-                    "h-8 px-3 text-xs font-bold",
-                    radius === r ? "bg-foreground text-background" : "text-muted-foreground",
-                  )}
-                >
-                  {r / 1000}km
-                </button>
-              ))}
-            </div>
             {mapCenter && distanceM(mapCenter, around ?? props.view ?? center) > 300 ? (
               <button
                 type="button"
@@ -430,19 +424,26 @@ export function AreaView(props: AreaViewProps) {
 
       {/* List column. */}
       <div className="lg:py-6">
-        {((route.length > 0 && (route.length < 3 || !cards || cards.length > 0)) || (!route.length && cards && cards.length > 0)) && (
+        {!route.length && !wantSuggested && (
+          <div className="px-5 pt-4 lg:px-0">
+            <button
+              type="button"
+              onClick={() => setWantSuggested(true)}
+              className="flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl border border-border bg-card text-[15px] font-bold"
+            >
+              ✨ 추천 동선 보기
+            </button>
+          </div>
+        )}
+        {((route.length > 0 && (route.length < 3 || !cards || cards.length > 0)) ||
+          (!route.length && cards && cards.length > 0)) && (
           <section ref={suggestRef} aria-labelledby="suggested-h" className="scroll-mt-2 pt-4">
             <h2 id="suggested-h" className="px-5 text-lg font-extrabold lg:px-0">
               {route.length ? "고른 곳 기준 추천" : "추천 동선"}
             </h2>
             {route.length > 0 && (
               <p className="px-5 text-sm text-muted-foreground lg:px-0">
-                📌{" "}
-                {route
-                  .slice(0, 3)
-                  .map((r) => r.name)
-                  .join(", ")}{" "}
-                기준으로 근처에서 채웠어요
+                📌 {anchors.map((r) => r.name).join(", ")} 기준으로 근처에서 채웠어요
               </p>
             )}
             {route.length > 0 && !cards && (
@@ -752,6 +753,9 @@ export function AreaView(props: AreaViewProps) {
           }}
           onSuggestOrder={() => saveRoute(suggestOrder(route, center ?? undefined))}
           onNearby={nearby}
+          onPin={(st) =>
+            saveRoute(route.map((r) => (r.id === st.id ? { ...r, pinned: !r.pinned } : r)))
+          }
           onPlanAround={() => {
             setRouteOpen(false);
             requestAnimationFrame(() =>

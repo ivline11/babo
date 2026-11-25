@@ -50,6 +50,7 @@ export function RouteSheet({
   onClear,
   onSuggestOrder,
   onNearby,
+  onPin,
   onPlanAround,
   onShare,
   onClose,
@@ -71,6 +72,8 @@ export function RouteSheet({
   onClear: () => void;
   onSuggestOrder: () => void;
   onNearby: (s: RouteStop) => void;
+  /** 📌 toggle: this stop is a must-go anchor. */
+  onPin: (s: RouteStop) => void;
   /** Jump to "고른 곳으로 짠 동선". */
   onPlanAround: () => void;
   onShare: () => void;
@@ -215,6 +218,7 @@ export function RouteSheet({
                   index={i}
                   onRemove={onRemove}
                   onNearby={onNearby}
+                  onPin={onPin}
                 />
               ))}
             </ol>
@@ -257,11 +261,13 @@ function SortableStop({
   index,
   onRemove,
   onNearby,
+  onPin,
 }: {
   leg: RouteLeg;
   index: number;
   onRemove: (s: RouteStop) => void;
   onNearby: (s: RouteStop) => void;
+  onPin: (s: RouteStop) => void;
 }) {
   const {
     attributes,
@@ -306,6 +312,15 @@ function SortableStop({
           </span>
           <span className="block text-sm text-muted-foreground">{stopLabel(leg)}</span>
         </a>
+        <button
+          type="button"
+          onClick={() => onPin(leg)}
+          aria-pressed={!!leg.pinned}
+          aria-label={leg.pinned ? `${leg.name} 고정 풀기` : `${leg.name} 꼭 갈 곳으로 고정`}
+          className={`grid size-9 shrink-0 place-items-center rounded-full ${leg.pinned ? "bg-signal" : "opacity-40 active:bg-muted"}`}
+        >
+          📌
+        </button>
         <button
           type="button"
           onClick={() => onNearby(leg)}

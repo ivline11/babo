@@ -102,10 +102,7 @@ export async function createShare(input: { queryId?: string; hotspotIds: string[
     console.error("[share] insert failed");
     return input.queryId ? ({ shareId: statelessId(input.queryId, ids, input.viaDart) } as const) : ({ error: "링크를 못 만들었어요. 조금 있다 다시 해 주세요" } as const);
   }
-  // Meet Map: count a device's meet-up at a place at most once per week (re-sharing the same result doesn't inflate it).
-  if (districts.length && (await countsForMeetMap(input.clientHash, input.anonId, ids[0]))) {
-    await client.rpc("add_meet_edges", { p_week: weekStart(), p_districts: districts, p_hotspot: ids[0], p_vibe: sq.v });
-  }
+  // The Meet Map (V4) counts straight from this row (device, place, districts); nothing else to write.
   return { shareId: id } as const;
 }
 
@@ -152,29 +149,6 @@ export async function reactionCounts(shareId: string): Promise<Record<string, nu
  * (≥ 5 shares from one client in 10 minutes). Client = server-side IP+UA hash; falls back to the device id
  * when migration 0002 isn't applied. Fails closed.
  */
-async function countsForMeetMap(clientHash: string | undefined, anonId: string | undefined, hotspotId: string): Promise<boolean> {
-  const client = db();
-  if (!client) return false;
-  const byHash = !!clientHash;
-  const col = byHash ? "client_hash" : "anon_id";
-  const val = byHash ? clientHash! : anonId;
-  if (!val || val === "no-storage") return false;
-  const week = await client
-    .from("shares")
-    .select("id", { count: "exact", head: true })
-    .eq(col, val)
-    .eq("decided_hotspot", hotspotId)
-    .gte("created_at", `${weekStart()}T00:00:00+09:00`);
-  if (week.error && byHash) return countsForMeetMap(undefined, anonId, hotspotId); // column missing → device id
-  if (week.error || week.count == null || week.count > 1) return false;
-  const burst = await client
-    .from("shares")
-    .select("id", { count: "exact", head: true })
-    .eq(col, val)
-    .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString());
-  if (burst.error || burst.count == null || burst.count >= 5) return false;
-  return true;
-}
 
 export async function react(shareId: string, hotspotId: string, anonId: string) {
   const client = db();
