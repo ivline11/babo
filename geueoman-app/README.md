@@ -31,6 +31,7 @@ pnpm dev                     # http://localhost:3000
 | `SUPABASE_SERVICE_ROLE_KEY` | 필수 | 같은 화면의 `service_role` 키 (서버에서만 씀) | 〃 |
 | `NEXT_PUBLIC_SITE_URL` | 필수 | 로컬 `http://localhost:3000`, 배포 `https://babo-six.vercel.app` (**https 포함**) | 공유 링크, 카톡 미리보기 이미지 |
 | `CRON_SECRET` | 필수 | 아무 긴 무작위 문자열 (예: `openssl rand -hex 32`) | 행사 수집 크론 인증, 결과 ID 서명 |
+| `ADMIN_SECRET` | 권장 | 긴 무작위 문자열. `/admin/login`에서 입력하는 관리자 비밀번호 (없으면 `CRON_SECRET`을 씀) | 지표·번화가 확인 화면 |
 | `QUERY_SIGNING_SECRET` | 선택 | 긴 무작위 문자열. 없으면 `CRON_SECRET`을 씀 | 결과 ID 서명 (공유 위조 방지) |
 | `SEOUL_OPENAPI_KEY` | 권장 | [서울 열린데이터광장](https://data.seoul.go.kr) → 인증키 신청 | 실시간 혼잡·연령 비율, 서울 문화행사 |
 | `DATA_GO_KR_KEY` | 권장 | [공공데이터포털](https://www.data.go.kr) 일반 인증키 (계정당 하나). 아래 데이터셋마다 **활용 신청**을 해야 그 키로 열림 | 행사·날씨·공휴일·상권 |

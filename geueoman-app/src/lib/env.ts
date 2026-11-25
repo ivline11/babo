@@ -19,6 +19,8 @@ export const env = {
   supabaseUrl: e.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/rest\/v1\/?$/, "").replace(/\/$/, "") || undefined,
   supabaseServiceKey: e.SUPABASE_SERVICE_ROLE_KEY || undefined,
   cronSecret: e.CRON_SECRET || undefined,
+  /** Admin pages (/admin). Falls back to CRON_SECRET; set its own value so the cron secret is never typed anywhere. */
+  adminSecret: e.ADMIN_SECRET || undefined,
   siteUrl: siteUrl(),
   /** Set DISABLE_EXTERNAL_APIS=1 to verify fallbacks (Day 4 exit test). */
   disableExternal: e.DISABLE_EXTERNAL_APIS === "1",

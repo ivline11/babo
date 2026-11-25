@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { timingSafeEqual } from "node:crypto";
-import { env } from "@/lib/env";
+import { redirect } from "next/navigation";
+import { isAdmin } from "@/lib/adminAuth";
 import { computeMetrics, type Row } from "@/lib/metrics";
 import { db } from "@/lib/supabase";
 import { usageToday } from "@/adapters/budget";
@@ -9,18 +8,12 @@ import { usageToday } from "@/adapters/budget";
 export const metadata: Metadata = { title: "지표", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-function allowed(key: string | undefined) {
-  if (!env.cronSecret || !key) return false;
-  const a = Buffer.from(key);
-  const b = Buffer.from(env.cronSecret);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 const pct = (v: number | null) => (v == null ? "–" : `${(v * 100).toFixed(1)}%`);
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ key?: string; days?: string }> }) {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const sp = await searchParams;
-  if (!allowed(sp.key)) notFound();
+  if (!(await isAdmin())) redirect("/admin/login");
   const client = db();
   const days = Math.min(90, Math.max(1, Number(sp.days) || 30));
   if (!client) return <p className="p-6">Supabase가 연결되지 않았어요.</p>;
