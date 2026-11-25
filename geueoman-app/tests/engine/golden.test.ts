@@ -40,7 +40,8 @@ describe("golden set (checklist R)", () => {
   it("no pick is closed at the meeting time", () => {
     for (const { g, recs } of results) for (const r of recs) expect(r.reasons, `${g.id} ${r.hotspot.label}`).not.toContain("약속 시간엔 문을 닫아요");
   });
-  it("FEEDBACK.md regressions stay fixed", () => {
+  // Awkward v1 picks found by hand-testing on 2026-11-23 (상왕십리·신설동·봉천·신대방·노량진 1위·의왕·당정).
+  it("v1 feedback regressions stay fixed", () => {
     expect(labels("g01")).not.toEqual(expect.arrayContaining(["상왕십리"]));
     expect(labels("g01")).not.toEqual(expect.arrayContaining(["신설동"]));
     expect(labels("g02")).not.toContain("봉천");

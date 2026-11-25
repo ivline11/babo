@@ -1,7 +1,7 @@
 # 그어만 체크리스트 v2
 
 > 갱신 2026-11-24 · 배포 https://babo-six.vercel.app
-> 설계 `CLAUDE.md` · 동작 원리 `HOW-IT-WORKS.md` · 기능 목록 `FEATURES.md` · 직접 써본 결과 `FEEDBACK.md`
+> 설치·배포 `README.md` · 동작 원리 `HOW-IT-WORKS.md` · 설계 `CLAUDE.md`
 > 표시: ⬜ 할 일 · ✅ 완료 · ⛔ 막힘 · 👤 본인이 해야 함
 
 **진행 규칙**

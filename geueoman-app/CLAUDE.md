@@ -249,6 +249,8 @@ Event rules: show only events whose date range includes the meet date, within ~8
 SEOUL_OPENAPI_KEY=
 KAKAO_REST_API_KEY=
 NEXT_PUBLIC_KAKAO_JS_KEY=
+NAVER_CLIENT_ID=              # Naver search API: blog post counts for 🔥 on the area screen (optional)
+NAVER_CLIENT_SECRET=
 ODSAY_API_KEY=
 ODSAY_PROXY_URL=
 DATA_GO_KR_KEY=               # ONE 공공데이터포털 key for every data.go.kr dataset (TourAPI, 문화정보, 상권정보, 기상청, 특일 …) — apply for each dataset, same key
@@ -541,6 +543,7 @@ Product hypotheses to validate after launch:
 | 2026-11-23 | Growth order: launch before December → vote link + friends add origins → year-end group mode → saved groups; monetisation only after ~1k recs/week, never inside the decision screens | The receiver of a link must have something to do; December is the peak season for group meetups; trust in results drives sharing |
 | 2026-11-23 | R implemented: tier list of 60 (`data/dest-tiers.json`), percentile auto tags, gate +15/25 widened to +20/35 below 5 candidates, two-phase response | Golden set: generated #1 6 → 0, tier-1 in results 0 → 28/30; first result 0.2 s warm |
 | 2026-11-23 | Docs slimmed: `checklist.md` (plan with reasons), `FEATURES.md` (what users see), `HOW-IT-WORKS.md` (how it computes), `FEEDBACK.md` (findings + decisions) | Finished work was repeated across files |
+| 2026-11-25 | v2 shipped: area screen (tabs, icon map, Kakao lists, 🔥 via Naver blog counts), route builder with timeline and share, "만날 동네 정했어" entry for any station. `FEATURES.md` and `FEEDBACK.md` removed (stale v1; regressions live in `tests/engine/golden.test.ts`). Setup and deploy steps moved to `README.md` | Product now answers both "where" and "what there" |
 
 ---
 
