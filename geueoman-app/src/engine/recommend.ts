@@ -2,7 +2,7 @@ import { CONFIG, VIBE_REASON } from "./config";
 
 const AGE_SUBJECT = { "10": "10대가", "20": "20대가", "30": "30대가", "40+": "40대 이상이" } as const;
 import { budgetLevel, diversify, samePlace, scoreAll, scoreRows, type EngineContext } from "./score";
-import { shownMinutes } from "./minutes";
+import { shownMinutes, shownWorst } from "./minutes";
 import type { Hotspot, Query, Recommendation, Scored, Tag } from "./types";
 
 /** Facts behind a generated place: the counts that define the chosen vibe ("카페 160곳 · 술집 50곳"). */
@@ -36,9 +36,10 @@ export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
   else if (r.timePenalty && r.hotspot.closeHour) out.push(`${r.hotspot.closeHour}시에 닫아요`);
   const n = r.travel.length;
   if (n > 1) {
-    out.push(r.range <= 10 ? `서로 ${r.range}분 차이` : `가장 먼 사람도 약 ${shownMinutes(r.worst)}분`);
+    // Same numbers as the bars (they include the walk into the 번화가); `r.worst` is rail-only for fairness.
+    out.push(r.range <= 10 ? `서로 ${r.range}분 차이` : `가장 먼 사람도 약 ${shownWorst(r.travel)}분`);
   } else {
-    out.push(r.worst === 0 ? "출발역 바로 앞" : `약 ${shownMinutes(r.worst)}분 거리`);
+    out.push(r.worst === 0 && !r.hotspot.walkIn ? "출발역 바로 앞" : `약 ${shownWorst(r.travel)}분 거리`);
   }
   if (eventCount > 0) out.push(`오늘 행사 ${eventCount}개`);
   if (q.age && r.liveAgeShare != null) {

@@ -9,7 +9,7 @@ import {
   originPicks,
   scoreAll,
   scoreRows,
-  shownMinutes,
+  shownWorst,
   type EngineContext,
   type Query,
   type EventItem,
@@ -121,7 +121,7 @@ export async function recommendService(q: Query, phase: "fast" | "full" = "full"
     more: withLastTrains(morePicks(ranked, q, [...recommendations, ...homes], eventCounts), q, target),
     sponsored: sponsoredCard(slots, ranked, [...recommendations, ...homes]),
     queryId: encodeQuery(toStoredQuery(q)),
-    dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, worst: r.worst })),
+    dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, worst: Math.max(...r.travel.map((t) => t.minutes)) })),
     origins: recommendations[0]?.travel.map((t) => t.originLabel) ?? [],
     crowdSource,
     target,
@@ -180,7 +180,7 @@ function sponsoredCard(slots: Slot[], ranked: ReturnType<typeof scoreAll>, organ
     const row = ranked.find((r) => r.hotspot.id === slot.hotspot_id);
     if (!row || shown.has(row.hotspot.id)) continue;
     const [rec] = finalize([row], { origins: [], when: "now", vibe: "any", budget: "any" });
-    return { ...rec, reasons: [`가장 먼 사람도 약 ${shownMinutes(row.worst)}분`], tags: [], sponsored: { id: slot.id, label: "광고", hotspotId: row.hotspot.id } };
+    return { ...rec, reasons: [`가장 먼 사람도 약 ${shownWorst(row.travel)}분`], tags: [], sponsored: { id: slot.id, label: "광고", hotspotId: row.hotspot.id } };
   }
   return null;
 }
