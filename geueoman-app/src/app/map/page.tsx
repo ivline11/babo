@@ -153,20 +153,7 @@ export default async function MapPage({
                 ))}
               </ol>
             </section>
-            {data.insights.length > 0 && (
-              <section>
-                <h2 className="mb-3 text-[17px] font-bold">동네별로 보면</h2>
-                <ul className="space-y-2">
-                  {data.insights.map((s) => (
-                    <li key={s.district} className="rounded-2xl bg-card p-3.5 text-[15px]">
-                      <b>{s.district}</b> 사람들은 주로 <b className="text-primary">{s.label}</b>
-                      에서 만나요
-                      <span className="ml-1 text-xs text-muted-foreground">({s.count}번)</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            {/* "○○구 사람들은 주로 …에서 만나요" removed until the counting is redesigned (checklist V4-1). */}
           </>
         )}
         <p className="text-center text-[11px] text-muted-foreground">
