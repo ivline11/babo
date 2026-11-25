@@ -1,9 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ExternalLink, Plus, RotateCw } from "lucide-react";
+import { ArrowLeft, RotateCw } from "lucide-react";
 import {
-  AREA_TABS,
   distanceM,
   routeLegs,
   suggestOrder,
@@ -16,13 +15,15 @@ import {
 import type { Query, Recommendation } from "@/engine/types";
 import { read, track, write } from "@/lib/client";
 import { addList, loadBook, saveBook, type RouteBook } from "@/lib/routeStore";
-import { placeIconRef, specialIconRef, TAB_COLOR } from "@/lib/placeIcons";
-import { cn } from "@/lib/utils";
+import { placeIconRef, TAB_COLOR } from "@/lib/placeIcons";
 import { RECENT_AREAS_KEY, type PickedArea } from "./AreaPicker";
 import { AreaMap, type AreaPin } from "./AreaMap";
 import { LineBadges } from "./Line";
-import { PlaceIcon } from "./PlaceIcon";
 import { RouteSheet } from "./RouteSheet";
+import { AreaSuggestions } from "./AreaSuggestions";
+import { AreaTabs } from "./AreaTabs";
+import { AreaPlaceRow } from "./AreaPlaceRow";
+import { RouteBar } from "./RouteBar";
 import { RoutesSection } from "./RoutesSection";
 import { createShareLink, ShareSheet, type ShareSheetData } from "./ShareBar";
 import { TravelBars } from "./TravelBars";
@@ -437,143 +438,38 @@ export function AreaView(props: AreaViewProps) {
         )}
         {((route.length > 0 && (route.length < 3 || !cards || cards.length > 0)) ||
           (!route.length && cards && cards.length > 0)) && (
-          <section ref={suggestRef} aria-labelledby="suggested-h" className="scroll-mt-2 pt-4">
-            <h2 id="suggested-h" className="px-5 text-lg font-extrabold lg:px-0">
-              {route.length ? "고른 곳 기준 추천" : "추천 동선"}
-            </h2>
-            {route.length > 0 && (
-              <p className="px-5 text-sm text-muted-foreground lg:px-0">
-                📌 {anchors.map((r) => r.name).join(", ")} 기준으로 근처에서 채웠어요
-              </p>
-            )}
-            {route.length > 0 && !cards && (
-              <div className="mt-2 flex gap-2.5 px-5 lg:px-0" aria-busy="true">
-                {[0, 1].map((i) => (
-                  <div key={i} className="h-40 w-64 shrink-0 animate-pulse rounded-2xl bg-muted" />
-                ))}
-              </div>
-            )}
-            {cards && route.length > 0 && route.length < 3 && !cards.length && (
-              <p className="mx-5 mt-2 rounded-2xl bg-muted p-4 text-sm lg:mx-0">
-                근처에 더 없어요. 직접 골라주세요
-              </p>
-            )}
-            <div className="mt-2 flex gap-2.5 overflow-x-auto px-5 pb-1 lg:px-0">
-              {(cards ?? []).map((r) => (
-                <div key={r.kind} className="w-64 shrink-0 rounded-2xl bg-card p-4">
-                  <p className="flex items-center gap-1 text-[15px] font-bold">
-                    {(r.kind === "hot" || r.kind === "event") && (
-                      <PlaceIcon
-                        icon={specialIconRef(r.kind === "hot" ? "hot" : "event")}
-                        size={18}
-                      />
-                    )}
-                    {r.title}
-                  </p>
-                  <p className="mt-2 flex items-center gap-1.5 text-xl" aria-hidden>
-                    {r.stops.map((x, i) => (
-                      <span key={x.id} className="flex items-center gap-1.5">
-                        {i > 0 && <span className="text-sm text-muted-foreground">→</span>}
-                        <span className="relative">
-                          <PlaceIcon icon={stopIconRef(x)} size={26} />
-                          {anchorIds.has(x.id) && (
-                            <span className="absolute -top-2 -right-2 text-xs">📌</span>
-                          )}
-                        </span>
-                      </span>
-                    ))}
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                    {r.stops.map((x) => x.name).join(" · ")}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => takeSuggested(r)}
-                    className="mt-3 h-10 w-full rounded-xl bg-foreground text-sm font-bold text-background"
-                  >
-                    {route.length ? "이걸로" : "담기"}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
+          <AreaSuggestions
+            ref={suggestRef}
+            routeLength={route.length}
+            anchors={anchors}
+            anchorIds={anchorIds}
+            cards={cards}
+            onTake={takeSuggested}
+          />
         )}
 
         <div ref={listTopRef} className="scroll-mt-2" />
-        <nav
-          className="sticky top-0 z-10 -mb-px bg-background/95 pt-3 backdrop-blur"
-          aria-label="분류"
-        >
-          <div className="flex gap-1.5 overflow-x-auto px-5 pb-2 lg:px-0">
-            {AREA_TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={tab === t.id}
-                onClick={() => {
-                  setSub(null);
-                  setSelected(null);
-                  // Tap the open tab again to clear the map.
-                  if (tab === t.id) return setTab(null);
-                  track("area_tab", { tab: t.id, hotspot: hotspot.id });
-                  setTab(t.id);
-                  setSub(null);
-                  setSelected(null);
-                }}
-                className={cn(
-                  "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold",
-                  tab === t.id
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border bg-card",
-                )}
-              >
-                <PlaceIcon icon={placeIconRef(t.id, null)} size={20} />
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <div className="flex gap-1.5 overflow-x-auto px-5 pb-3 lg:px-0">
-            {ready(data) && data.hotSource === "naver" && (
-              <button
-                type="button"
-                aria-pressed={hotOnly}
-                onClick={() => setHotOnly((v) => !v)}
-                className={cn(
-                  "flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-bold",
-                  hotOnly ? "bg-foreground text-background" : "bg-muted text-foreground/80",
-                )}
-              >
-                <PlaceIcon icon={specialIconRef("hot")} size={16} /> 핫플만
-              </button>
-            )}
-            {tabDef?.subs.map((s) => {
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-pressed={sub === s.id}
-                  onClick={() => {
-                    // Tap again to see the whole tab.
-                    setSub(sub === s.id ? null : s.id);
-                    setSelected(null);
-                  }}
-                  className={cn(
-                    "flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-medium",
-                    sub === s.id
-                      ? "bg-signal font-bold text-foreground"
-                      : "bg-muted text-foreground/80",
-                  )}
-                >
-                  <PlaceIcon icon={placeIconRef(tabDef!.id, s.id)} size={18} />
-                  {s.label}
-                </button>
-              );
-            })}
-          </div>
-          {around?.name && (
-            <p className="px-5 pb-2 text-sm font-semibold lg:px-0">📍 {around.name} 근처</p>
-          )}
-        </nav>
+        <AreaTabs
+          tab={tab}
+          sub={sub}
+          hotOnly={hotOnly}
+          showHot={ready(data) && data.hotSource === "naver"}
+          aroundName={around?.name}
+          onTab={(id) => {
+            setSub(null);
+            setSelected(null);
+            // Tap the open tab again to clear the map.
+            if (tab === id) return setTab(null);
+            track("area_tab", { tab: id, hotspot: hotspot.id });
+            setTab(id);
+          }}
+          onSub={(id) => {
+            // Tap again to see the whole tab.
+            setSub(sub === id ? null : id);
+            setSelected(null);
+          }}
+          onHotOnly={() => setHotOnly((v) => !v)}
+        />
 
         <div className="px-5 lg:px-0">
           {!tab && (
@@ -602,65 +498,16 @@ export function AreaView(props: AreaViewProps) {
           )}
           <ul ref={listRef} className="space-y-2">
             {places.map((p) => (
-              <li key={p.id} data-id={p.id}>
-                <div
-                  className={cn(
-                    "flex items-center gap-3 rounded-2xl border-2 bg-card p-3.5 transition-colors",
-                    selected === p.id ? "border-foreground" : "border-transparent",
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelected(p.id)}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                  >
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xl">
-                      <PlaceIcon icon={placeIconRef(p.tab, p.sub)} size={28} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1">
-                        <span className="truncate text-base font-bold">{p.name}</span>
-                        {p.hot && (
-                          <span aria-label="요즘 많이 언급됨">
-                            <PlaceIcon icon={specialIconRef("hot")} size={16} />
-                          </span>
-                        )}
-                      </span>
-                      <span className="block truncate text-sm text-muted-foreground">
-                        {p.category} · {distLabel(p.distM, fromLabel)}
-                      </span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggle(p)}
-                    aria-pressed={inRoute.has(p.id)}
-                    aria-label={
-                      inRoute.has(p.id) ? `${p.name} 동선에서 빼기` : `${p.name} 동선에 담기`
-                    }
-                    className={cn(
-                      "grid size-10 shrink-0 place-items-center rounded-full border-2",
-                      inRoute.has(p.id) ? "border-foreground bg-signal" : "border-border",
-                    )}
-                  >
-                    {inRoute.has(p.id) ? (
-                      <Check className="size-4" strokeWidth={3} />
-                    ) : (
-                      <Plus className="size-4" />
-                    )}
-                  </button>
-                  <a
-                    href={p.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => track("place_click", { tab, hotspot: hotspot.id })}
-                    aria-label={`${p.name} 카카오맵에서 보기`}
-                    className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted"
-                  >
-                    <ExternalLink className="size-4" />
-                  </a>
-                </div>
-              </li>
+              <AreaPlaceRow
+                key={p.id}
+                place={p}
+                selected={selected === p.id}
+                inRoute={inRoute.has(p.id)}
+                distText={distLabel(p.distM, fromLabel)}
+                onSelect={() => setSelected(p.id)}
+                onToggle={() => toggle(p)}
+                onOpenLink={() => track("place_click", { tab, hotspot: hotspot.id })}
+              />
             ))}
           </ul>
           {ready(data) && places.length > 0 && (
@@ -691,50 +538,14 @@ export function AreaView(props: AreaViewProps) {
         </div>
       </div>
 
-      {/* Route bar: the stops as icons in the group's order. */}
-      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto grid w-full max-w-md grid-cols-[1fr_auto] gap-2 bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] lg:max-w-xl">
-        <button
-          type="button"
-          onClick={() => setRouteOpen(true)}
-          className="flex h-14 items-center justify-between rounded-2xl bg-foreground px-4 text-background"
-        >
-          {legs.length ? (
-            <>
-              <span
-                className="flex min-w-0 items-center gap-1 overflow-hidden"
-                aria-label={`내 동선 ${legs.length}곳`}
-              >
-                {legs.map((l) => (
-                  <span
-                    key={l.id}
-                    className="animate-pop-in grid size-9 shrink-0 place-items-center rounded-full bg-background text-lg"
-                  >
-                    <PlaceIcon icon={stopIconRef(l)} size={24} />
-                  </span>
-                ))}
-              </span>
-              <span className="shrink-0 pl-3 text-sm font-semibold">편집</span>
-            </>
-          ) : (
-            <>
-              <span className="text-[17px] font-bold">
-                {current && book && book.lists.length > 1 ? current.name : "내 동선"}
-              </span>
-              <span className="truncate pl-3 text-sm opacity-80">＋ 눌러서 담기</span>
-            </>
-          )}
-        </button>
-        {route.length > 0 && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={shareRoute}
-            className="h-14 rounded-2xl bg-primary px-5 text-[17px] font-bold text-primary-foreground disabled:opacity-40"
-          >
-            {busy ? "만드는 중…" : "공유"}
-          </button>
-        )}
-      </div>
+      <RouteBar
+        legs={legs}
+        title={current && book && book.lists.length > 1 ? current.name : "내 동선"}
+        canShare={route.length > 0}
+        busy={busy}
+        onOpen={() => setRouteOpen(true)}
+        onShare={shareRoute}
+      />
 
       {routeOpen && (
         <RouteSheet

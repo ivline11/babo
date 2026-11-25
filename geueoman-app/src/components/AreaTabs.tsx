@@ -1,0 +1,84 @@
+"use client";
+import { AREA_TABS, TAB_BY_ID, type AreaTabId } from "@/engine/area";
+import { placeIconRef, specialIconRef } from "@/lib/placeIcons";
+import { cn } from "@/lib/utils";
+import { PlaceIcon } from "./PlaceIcon";
+
+/** Sticky tabs (식사·카페 …) and the open tab's chips; nothing is open at first (empty map). */
+export function AreaTabs({
+  tab,
+  sub,
+  hotOnly,
+  showHot,
+  aroundName,
+  onTab,
+  onSub,
+  onHotOnly,
+}: {
+  tab: AreaTabId | null;
+  sub: string | null;
+  hotOnly: boolean;
+  showHot: boolean;
+  aroundName?: string;
+  onTab: (id: AreaTabId) => void;
+  onSub: (id: string) => void;
+  onHotOnly: () => void;
+}) {
+  const tabDef = tab ? TAB_BY_ID.get(tab)! : null;
+  return (
+    <nav className="sticky top-0 z-10 -mb-px bg-background/95 pt-3 backdrop-blur" aria-label="분류">
+      <div className="flex gap-1.5 overflow-x-auto px-5 pb-2 lg:px-0">
+        {AREA_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            aria-pressed={tab === t.id}
+            onClick={() => onTab(t.id)}
+            className={cn(
+              "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold",
+              tab === t.id
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-card",
+            )}
+          >
+            <PlaceIcon icon={placeIconRef(t.id, null)} size={20} />
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-1.5 overflow-x-auto px-5 pb-3 lg:px-0">
+        {showHot && (
+          <button
+            type="button"
+            aria-pressed={hotOnly}
+            onClick={onHotOnly}
+            className={cn(
+              "flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-bold",
+              hotOnly ? "bg-foreground text-background" : "bg-muted text-foreground/80",
+            )}
+          >
+            <PlaceIcon icon={specialIconRef("hot")} size={16} /> 핫플만
+          </button>
+        )}
+        {tabDef?.subs.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={sub === s.id}
+            onClick={() => onSub(s.id)}
+            className={cn(
+              "flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-medium",
+              sub === s.id ? "bg-signal font-bold text-foreground" : "bg-muted text-foreground/80",
+            )}
+          >
+            <PlaceIcon icon={placeIconRef(tabDef.id, s.id)} size={18} />
+            {s.label}
+          </button>
+        ))}
+      </div>
+      {aroundName && (
+        <p className="px-5 pb-2 text-sm font-semibold lg:px-0">📍 {aroundName} 근처</p>
+      )}
+    </nav>
+  );
+}
