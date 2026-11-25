@@ -13,6 +13,7 @@ import { haversineM } from "./graph";
 import { isChain, planAround, TAB_BY_ID, type AreaPlace, type AreaTabId, type RouteStop } from "./area";
 import { rng } from "./recommend";
 import type { AgeGroup, Budget, VibeQuery } from "./types";
+export { CONTENT_COUNT_CHIPS } from "./content";
 
 /** Content groups a route can be about (the middle stop). Order = default order of the rows. */
 export const CONTENT_GROUPS: { id: string; label: string; tab: AreaTabId; subs: string[] }[] = [

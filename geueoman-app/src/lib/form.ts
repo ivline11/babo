@@ -46,6 +46,7 @@ export function formToQuery(f: FormState): Query {
     when: f.when,
     ...(f.when === "custom" && f.at ? { at: f.at } : {}),
     vibe: f.vibe,
+    ...(f.picks?.length ? { picks: f.picks } : {}),
     budget: f.budget,
     ...(f.age ? { age: f.age } : {}),
   };

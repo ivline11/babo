@@ -40,6 +40,10 @@ export type Hotspot = {
   profile?: AreaProfile;
   /** 0..1 per vibe: percentile of the count that defines it among destination stations (checklist R5). */
   vibeStrength?: Partial<Record<Vibe, number>>;
+  /** V6-6: how many of each counted chip within 1 km of the 번화가 ("indoor.escape": 12), data/content-counts.json. */
+  contentCounts?: Record<string, number>;
+  /** V6-6: 0..1 percentile among areas, per chip and per group ("group:play"). */
+  contentRank?: Record<string, number>;
   /** "day" = mostly closes in the evening (palaces, museums, markets, mountains). Curated. */
   hours?: "day";
   /** From TourAPI detailIntro2 (data/hotspot-hours.json). */
@@ -55,6 +59,8 @@ export type Origin = { kind: "station"; station: string } | { kind: "gps"; lat: 
 
 export type Query = {
   origins: Origin[];
+  /** Detail chips from the main screen ("indoor.escape"); counted ones rank areas by how much of them there is (V6-6). */
+  picks?: string[];
   when: When;
   /** KST "YYYY-MM-DDTHH:mm" when `when` is "custom". */
   at?: string;

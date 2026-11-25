@@ -1,7 +1,9 @@
 import { CONFIG, VIBE_REASON } from "./config";
 
 const AGE_SUBJECT = { "10": "10대가", "20": "20대가", "30": "30대가", "40+": "40대 이상이" } as const;
-import { budgetLevel, diversify, samePlace, scoreAll, scoreRows, type EngineContext } from "./score";
+import { TAB_BY_ID } from "./area";
+import { CONTENT_COUNT_CHIPS, CONTENT_GROUP_OF_TAB } from "./content";
+import { budgetLevel, contentKeys, diversify, samePlace, scoreAll, scoreRows, type EngineContext } from "./score";
 import { shownMinutes, shownWorst } from "./minutes";
 import type { Hotspot, Query, Recommendation, Scored, Tag } from "./types";
 
@@ -29,6 +31,28 @@ export function areaFact(h: Hotspot, vibe: Query["vibe"]): string {
     .join(" · ");
 }
 
+/**
+ * V6-6: what the group asked for, counted around the 번화가 ("방탈출 12곳 · 노래방 31곳"). Picked chips first; for
+ * 놀거리·운동·체험 the two most common kinds of the group. Empty when there is nothing to say.
+ */
+export function contentFact(h: Hotspot, q: Query): string {
+  const keys = contentKeys(q);
+  const c = h.contentCounts;
+  if (!keys || !c) return "";
+  const chips = keys[0].startsWith("group:")
+    ? CONTENT_COUNT_CHIPS.filter((k) => CONTENT_GROUP_OF_TAB[k.split(".")[0]] === keys[0].slice(6))
+        .filter((k) => (c[k] ?? 0) > 0)
+        .sort((a, b) => (c[b] ?? 0) - (c[a] ?? 0))
+        .slice(0, 2)
+    : keys.filter((k) => (c[k] ?? 0) > 0).slice(0, 2);
+  const label = (k: string) => {
+    const [tab, sub] = k.split(".");
+    return (TAB_BY_ID.get(tab as never)?.subs.find((s) => s.id === sub)?.label ?? sub).split("·")[0];
+  };
+  // 45 is Kakao's cap per search (scripts/build-content.ts): say "이상" instead of a made-up exact number.
+  return chips.map((k) => `${label(k)} ${c[k]}곳${c[k] >= 45 ? " 이상" : ""}`).join(" · ");
+}
+
 /** Rule-based one-liners built only from computed numbers. */
 export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
   const out: string[] = [];
@@ -41,13 +65,18 @@ export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
   } else {
     out.push(r.worst === 0 && !r.hotspot.walkIn ? "출발역 바로 앞" : `약 ${shownWorst(r.travel)}분 거리`);
   }
+  // What they asked for, counted, comes right after the travel line (it is what tells the three cards apart).
+  const content = contentFact(r.hotspot, q);
+  if (content) out.push(content);
   if (eventCount > 0) out.push(`오늘 행사 ${eventCount}개`);
   if (q.age && r.liveAgeShare != null) {
     const b = CONFIG.ageBaseline[q.age];
     if (r.liveAgeShare >= b.mean + b.spread / 2) out.push(`지금 ${AGE_SUBJECT[q.age]} 많아요 (${Math.round(r.liveAgeShare)}%)`);
   }
   // Generated places state facts, never a judgement ("데이트하기 좋아요" on a station nobody would pick for a date).
-  if (r.hotspot.auto) {
+  if (content) {
+    /* the counts already say it */
+  } else if (r.hotspot.auto) {
     const fact = areaFact(r.hotspot, q.vibe);
     if (fact) out.push(fact);
   } else if (q.vibe !== "any" && r.vibeMatch && VIBE_REASON[q.vibe]) out.push(VIBE_REASON[q.vibe]);

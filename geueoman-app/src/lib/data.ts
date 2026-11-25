@@ -6,6 +6,8 @@ import hoursJson from "../../data/hotspot-hours.json";
 import priceJson from "../../data/station-price.json";
 import tiersJson from "../../data/dest-tiers.json";
 import districtsJson from "../../data/districts.json";
+import contentCountsJson from "../../data/content-counts.json";
+import { CONTENT_COUNT_CHIPS, CONTENT_GROUP_OF_TAB } from "@/engine/content";
 import stripsJson from "../../data/strips.json";
 import hubsJson from "../../data/hubs.json";
 import { blendCurated } from "./commerceTags";
@@ -64,10 +66,42 @@ const enrich = (h: Hotspot & { tagSource?: string }, curated: boolean): Hotspot 
     ...(o ? { restDays: o.restDays, closeHour: o.closeHour } : {}),
   };
 };
-const enriched: Hotspot[] = [
+const enrichedBase: Hotspot[] = [
   ...curatedHotspots.map((h) => enrich(h, true)),
   ...(autoHotspotsJson as unknown as Hotspot[]).map((h) => enrich(h, false)),
 ];
+
+/**
+ * V6-6: content counts within 1 km of each area (data/content-counts.json) → percentile among the areas that have
+ * counts, per chip and per group ("group:play" = all 놀거리 chips). 0 when there is none.
+ */
+const contentCounts = contentCountsJson as Record<string, Record<string, number>>;
+function contentRanks(): Map<string, Record<string, number>> {
+  const ids = enrichedBase.map((h) => h.id).filter((id) => contentCounts[id]);
+  const value = (id: string, key: string) => {
+    const c = contentCounts[id];
+    if (!key.startsWith("group:")) return c[key] ?? 0;
+    const g = key.slice(6);
+    return CONTENT_COUNT_CHIPS.filter((k) => CONTENT_GROUP_OF_TAB[k.split(".")[0]] === g).reduce((a, k) => a + (c[k] ?? 0), 0);
+  };
+  const keys = [...CONTENT_COUNT_CHIPS, ...new Set(Object.values(CONTENT_GROUP_OF_TAB))].map((k) => (k.includes(".") ? k : `group:${k}`));
+  const out = new Map<string, Record<string, number>>(ids.map((id) => [id, {}]));
+  for (const key of keys) {
+    const vals = ids.map((id) => value(id, key)).sort((a, b) => a - b);
+    for (const id of ids) {
+      const x = value(id, key);
+      // Share of areas with less of it (ties count half); none at all is always 0.
+      const below = vals.filter((v) => v < x).length;
+      const equal = vals.filter((v) => v === x).length;
+      out.get(id)![key] = x === 0 ? 0 : Math.round(((below + equal / 2) / vals.length) * 1000) / 1000;
+    }
+  }
+  return out;
+}
+const ranks = contentRanks();
+const enriched: Hotspot[] = enrichedBase.map((h) =>
+  contentCounts[h.id] ? { ...h, contentCounts: contentCounts[h.id], contentRank: ranks.get(h.id) } : h,
+);
 
 /**
  * V3-5: areas on the same 번화가 (data/strips.json) share their stations (travel uses the closest one) and a

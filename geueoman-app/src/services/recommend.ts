@@ -73,11 +73,11 @@ export function toStoredQuery(q: Query): StoredQuery {
     if (!stations.length) throw new EngineError("gps_unavailable", "현재 위치로 역을 찾을 수 없어요. 역 이름을 입력해 주세요");
     return nearestStations(stations, o.lat, o.lng, 1)[0].station;
   });
-  return { s, w: q.when, ...(q.when === "custom" && q.at ? { t: q.at } : {}), v: q.vibe, b: q.budget, ...(q.age ? { a: q.age } : {}) };
+  return { s, w: q.when, ...(q.when === "custom" && q.at ? { t: q.at } : {}), v: q.vibe, b: q.budget, ...(q.age ? { a: q.age } : {}), ...(q.picks?.length ? { k: q.picks } : {}) };
 }
 
 export function fromStoredQuery(sq: StoredQuery): Query {
-  return { origins: sq.s.map((station) => ({ kind: "station" as const, station })), when: normalizeWhen(sq.w), at: sq.t, vibe: sq.v, budget: sq.b, age: sq.a };
+  return { origins: sq.s.map((station) => ({ kind: "station" as const, station })), when: normalizeWhen(sq.w), at: sq.t, vibe: sq.v, budget: sq.b, age: sq.a, ...(sq.k?.length ? { picks: sq.k } : {}) };
 }
 
 /**

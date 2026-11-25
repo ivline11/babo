@@ -2,6 +2,7 @@ import { VIBE_QUERIES } from "@/engine/types";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { normalizeWhen } from "@/engine/time";
+import { parsePicks } from "@/engine/contentRoutes";
 
 export const OriginSchema = z.union([
   z.object({ kind: z.literal("station"), station: z.string().trim().min(1).max(30) }),
@@ -13,6 +14,7 @@ export const QuerySchema = z.object({
   when: z.string().max(20).optional().transform((w) => normalizeWhen(w)),
   at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
   vibe: z.enum(VIBE_QUERIES).default("any"),
+  picks: z.array(z.string().max(30)).max(8).optional().transform((p) => (p ? parsePicks(p.join(",")) : undefined)),
   budget: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).default("any"),
   age: z.enum(["10", "20", "30", "40+"]).optional(),
   exclude: z.array(z.string().max(60)).max(50).optional(),
@@ -28,6 +30,7 @@ export const StoredQuerySchema = z.object({
   v: z.enum(VIBE_QUERIES),
   b: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
   a: z.enum(["10", "20", "30", "40+"]).optional(),
+  k: z.array(z.string().max(30)).max(4).optional(),
 });
 export type StoredQuery = z.input<typeof StoredQuerySchema>;
 

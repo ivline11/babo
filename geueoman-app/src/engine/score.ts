@@ -1,3 +1,4 @@
+import { CONTENT_COUNT_CHIPS, CONTENT_VIBES } from "./content";
 import { CONFIG, CROWD_LABEL } from "./config";
 import { dijkstra, haversineM, nearestStations, resolveStationName, type Graph } from "./graph";
 import type { Clock, CrowdInfo, CrowdLevel, Hotspot, Query, ResolvedOrigin, Scored, Station, TravelLeg } from "./types";
@@ -128,16 +129,22 @@ export function strengthOf(h: Hotspot, vibe: Exclude<Query["vibe"], "any" | "pla
  */
 export function destScore(h: Hotspot, q: Query, crowd: CrowdInfo | undefined, events: number): { dest: number; vibeMatch: boolean } {
   const D = CONFIG.dest;
-  const v = effectiveQuery(q).vibe as Exclude<Query["vibe"], "play" | "sport" | "exp">;
-  const vibeMatch = v === "any" || h.vibes.includes(v);
+  const ev = effectiveQuery(q).vibe;
+  // 놀거리·운동·체험 are scored by content counts (contentStrength); an area without counts counts as 아무거나.
+  const v = ((CONTENT_VIBES as readonly string[]).includes(ev) ? "any" : ev) as Exclude<Query["vibe"], "play" | "sport" | "exp">;
   const tier = D.tier[h.destTier ?? (h.auto ? 3 : 2)];
   const size = D.size * sizeBonus(h);
+  // V6-6: picked chips (방탈출 …) or 놀거리·운동·체험 rank areas by how much of it there is around the 번화가.
+  const cs = contentStrength(h, q);
+  const vibeMatch = cs != null ? cs >= CONFIG.contentMatch : v === "any" || h.vibes.includes(v);
   const vibe =
-    v === "any"
-      ? D.variety * (EVERYDAY.filter((x) => strengthOf(h, x) >= 0.5).length / EVERYDAY.length)
-      : vibeMatch
-        ? D.vibe * strengthOf(h, v)
-        : 0;
+    cs != null
+      ? D.vibe * cs
+      : v === "any"
+        ? D.variety * (EVERYDAY.filter((x) => strengthOf(h, x) >= 0.5).length / EVERYDAY.length)
+        : vibeMatch
+          ? D.vibe * strengthOf(h, v)
+          : 0;
   const age = q.age ? ageFit(h, q.age, crowd).value * D.age : 0;
   const lvl = budgetLevel(q.budget);
   const price = lvl === null ? 0 : Math.max(0, D.budgetMatch - D.budgetStep * Math.abs(h.priceLevel - lvl));
@@ -146,14 +153,29 @@ export function destScore(h: Hotspot, q: Query, crowd: CrowdInfo | undefined, ev
   return { dest: tier + size + vibe + age + price + event - busy, vibeMatch };
 }
 
+/**
+ * The content counts a query is about (V6-6): its picked chips that are counted, else the 놀거리·운동·체험 group.
+ * null = not a content query (술·카페 … keep the station-area strengths).
+ */
+export function contentKeys(q: Query): string[] | null {
+  const picks = (q.picks ?? []).filter((k) => (CONTENT_COUNT_CHIPS as readonly string[]).includes(k));
+  if (picks.length) return picks;
+  if ((CONTENT_VIBES as readonly string[]).includes(q.vibe)) return [`group:${q.vibe}`];
+  return null;
+}
+
+/** 0..1: mean percentile of the query's content keys; null when not a content query or the area has no counts. */
+export function contentStrength(h: Hotspot, q: Query): number | null {
+  const keys = contentKeys(q);
+  if (!keys || !h.contentRank) return null;
+  return keys.reduce((a, k) => a + (h.contentRank![k] ?? 0), 0) / keys.length;
+}
+
 type Opts = { vibe: boolean; budget: boolean; cap: boolean; gate: "strict" | "wide" | "off" };
 
 /** Teens: "술" is never a valid vibe (UI disables it too). */
 export function effectiveQuery(query: Query): Query {
   if (query.age === "10" && query.vibe === "drink") return { ...query, vibe: "any" };
-  // 놀거리·운동·체험 have no per-area strength yet (checklist V6-6): score areas as "아무거나"; routes still
-  // follow the content.
-  if (query.vibe === "play" || query.vibe === "sport" || query.vibe === "exp") return { ...query, vibe: "any" };
   return query;
 }
 

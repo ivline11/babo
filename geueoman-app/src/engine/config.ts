@@ -1,6 +1,8 @@
 import type { AgeGroup, CrowdLevel, SlotKind, VibeQuery } from "./types";
 
 export const CONFIG = {
+  /** V6-6: an area "has" the picked content when its percentile among areas is at least this. */
+  contentMatch: 0.4,
   /** Transfer at the same station name between lines: 4 min walk + 3 min wait. */
   transferMin: 7,
   /** GPS origin: walking speed (m/min) and detour factor. */

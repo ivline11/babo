@@ -24,11 +24,12 @@
     "data:strips": "tsx scripts/build-strips.ts",
     "data:hubs": "tsx scripts/build-hubs.ts",
     "data:hub-names": "tsx scripts/name-hubs.ts",
-    "data:refresh": "tsx scripts/build-districts.ts --fresh && tsx scripts/build-strips.ts && tsx scripts/build-hubs.ts --fresh && tsx scripts/name-hubs.ts",
+    "data:refresh": "tsx scripts/build-districts.ts --fresh && tsx scripts/build-strips.ts && tsx scripts/build-hubs.ts --fresh && tsx scripts/name-hubs.ts && tsx scripts/build-content.ts --fresh",
     "data:price": "tsx scripts/build-price-age.ts",
     "data:last-trains": "tsx scripts/build-last-trains.ts",
     "eval": "tsx scripts/eval.ts",
-    "icons:list": "tsx scripts/icon-list.ts"
+    "icons:list": "tsx scripts/icon-list.ts",
+    "data:content": "tsx scripts/build-content.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",
