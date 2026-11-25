@@ -104,7 +104,7 @@ test("만날 곳 정했어: a 번화가 away from stations is searchable and ope
   await page.goto("/");
   await page.getByRole("tab", { name: "만날 곳 정했어" }).click();
   await page.getByRole("textbox", { name: "만날 동네" }).fill("신부");
-  await page.getByRole("option", { name: /신부동/ }).first().click();
+  await page.getByRole("option", { name: /신부/ }).first().click();
   await page.getByRole("button", { name: /둘러보기/ }).click();
   await expect(page).toHaveURL(/\/place\/hub-/);
   await expect(page.getByRole("navigation", { name: "분류" })).toBeVisible();
