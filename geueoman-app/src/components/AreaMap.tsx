@@ -12,6 +12,8 @@ export type AreaPin = {
   color: string;
   hot?: boolean;
   inRoute?: boolean;
+  /** Stop number on the drawn route (1, 2, 3 …). */
+  order?: number;
 };
 
 /**
@@ -26,6 +28,7 @@ export function AreaMap({
   onMoved,
   focus,
   view,
+  path,
   className,
 }: {
   /** The station (🚉 marker). */
@@ -39,12 +42,15 @@ export function AreaMap({
   onMoved?: (c: { lat: number; lng: number }) => void;
   /** Pan here when it changes (re-search around a point); the station marker stays on `center`. */
   focus?: { lat: number; lng: number } | null;
+  /** A route to draw (line through the stops in order); the map zooms to show all of it when it changes. */
+  path?: { lat: number; lng: number }[] | null;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const mapRef = useRef<any>(null);
   const overlays = useRef<any[]>([]);
+  const line = useRef<any>(null);
   /* eslint-enable @typescript-eslint/no-explicit-any */
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -115,6 +121,13 @@ export function AreaMap({
             : "size-9 text-lg ring-[3px] ring-signal",
         ].join(" ");
         paintIcon(el, p.icon, sel ? 30 : 22);
+        if (p.order) {
+          const n = document.createElement("span");
+          n.className =
+            "absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-foreground text-[11px] font-bold text-background tabular-nums";
+          n.textContent = String(p.order);
+          el.appendChild(n);
+        }
         if (p.hot) {
           const b = document.createElement("span");
           b.className = "absolute -top-1.5 -right-1.5 text-sm";
@@ -148,6 +161,31 @@ export function AreaMap({
     const p = pins.find((x) => x.id === selectedId);
     if (p) mapRef.current.panTo(new window.kakao.maps.LatLng(p.lat, p.lng));
   }, [ready, selectedId, pins]);
+
+  // The route line, and a view that shows the whole route (checklist V8: tap a row → see where it goes).
+  const pathKey = (path ?? []).map((p) => `${p.lat},${p.lng}`).join(";");
+  useEffect(() => {
+    if (!ready) return;
+    const kakao = window.kakao;
+    line.current?.setMap(null);
+    line.current = null;
+    if (!path || path.length < 2) return;
+    const pts = path.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
+    line.current = new kakao.maps.Polyline({
+      path: pts,
+      strokeWeight: 4,
+      strokeColor: "#17191d",
+      strokeOpacity: 0.75,
+      strokeStyle: "solid",
+    });
+    line.current.setMap(mapRef.current);
+    const b = new kakao.maps.LatLngBounds();
+    for (const p of pts) b.extend(p);
+    mapRef.current.setBounds(b, 48, 48, 48, 48);
+    // Stops a street apart would zoom to rooftop level; keep the neighbourhood in view.
+    if (mapRef.current.getLevel() < 3) mapRef.current.setLevel(3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, pathKey]);
 
   useEffect(() => {
     if (!ready || !focus) return;

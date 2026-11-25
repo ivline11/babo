@@ -23,8 +23,14 @@ export function PlaceCard({
   onSelect,
   onOpen,
   onSkip,
+  primary = false,
+  quiet,
 }: {
   rec: Recommendation;
+  /** The one dark "추천 동선 보기" on the screen (V8: 1위 only). */
+  primary?: boolean;
+  /** Crowd/tags every card shares say nothing about this card (V8): hidden. */
+  quiet?: { crowd: boolean; tags: string[] };
   selected: boolean;
   onSelect: () => void;
   onOpen: () => void;
@@ -61,8 +67,8 @@ export function PlaceCard({
           <TravelBars travel={rec.travel} />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-t border-border pt-3.5">
-          <CrowdBadge crowd={rec.crowd} />
-          {rec.tags.map((t) => (
+          {!quiet?.crowd && <CrowdBadge crowd={rec.crowd} />}
+          {rec.tags.filter((t) => !quiet?.tags.includes(t)).map((t) => (
             <span
               key={t}
               className="rounded-md bg-signal px-1.5 py-0.5 text-xs font-bold text-foreground"
@@ -101,7 +107,10 @@ export function PlaceCard({
         <button
           type="button"
           onClick={onOpen}
-          className="flex h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-foreground text-[15px] font-bold text-background active:opacity-90"
+          className={cn(
+            "flex h-11 flex-1 items-center justify-center gap-1 rounded-xl text-[15px] font-bold active:opacity-90",
+            primary ? "bg-foreground text-background" : "border border-foreground/20 text-foreground",
+          )}
         >
           추천 동선 보기 <ChevronRight className="size-4" />
         </button>

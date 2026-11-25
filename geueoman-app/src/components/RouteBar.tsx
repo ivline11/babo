@@ -1,9 +1,13 @@
 "use client";
 import type { RouteLeg } from "@/engine/area";
+import { cn } from "@/lib/utils";
 import { PlaceIcon } from "./PlaceIcon";
 import { stopIconRef } from "./routeIcons";
 
-/** Bottom bar: the route's stops as icons in the group's order, plus share. */
+/**
+ * Bottom bar: the route's stops as icons in the group's order, plus share. One dark button at a time (V8): empty →
+ * a quiet hint; stops but nothing to share yet → the bar; shareable → 공유 is the main button.
+ */
 export function RouteBar({
   legs,
   title,
@@ -24,7 +28,14 @@ export function RouteBar({
       <button
         type="button"
         onClick={onOpen}
-        className="flex h-14 items-center justify-between rounded-2xl bg-foreground px-4 text-background"
+        className={cn(
+          "flex h-14 items-center justify-between rounded-2xl px-4",
+          !legs.length
+            ? "border border-dashed border-foreground/25 bg-background/90 text-foreground backdrop-blur"
+            : canShare
+              ? "bg-card text-foreground shadow-md"
+              : "bg-foreground text-background",
+        )}
       >
         {legs.length ? (
           <>
@@ -35,7 +46,10 @@ export function RouteBar({
               {legs.map((l) => (
                 <span
                   key={l.id}
-                  className="animate-pop-in grid size-9 shrink-0 place-items-center rounded-full bg-background text-lg"
+                  className={cn(
+                    "animate-pop-in grid size-9 shrink-0 place-items-center rounded-full text-lg",
+                    canShare ? "bg-muted" : "bg-background",
+                  )}
                 >
                   <PlaceIcon icon={stopIconRef(l)} size={24} />
                 </span>
@@ -45,8 +59,8 @@ export function RouteBar({
           </>
         ) : (
           <>
-            <span className="text-[17px] font-bold">{title}</span>
-            <span className="truncate pl-3 text-sm opacity-80">＋ 눌러서 담기</span>
+            <span className="text-[15px] font-bold">{title}</span>
+            <span className="truncate pl-3 text-sm text-muted-foreground">담기를 누르면 여기 모여요</span>
           </>
         )}
       </button>

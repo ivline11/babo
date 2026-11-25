@@ -195,7 +195,10 @@ export function AreaView(props: AreaViewProps) {
   const [around2, setAround2] = useState<{ key: string; routes: ContentRoute[] } | null>(null);
   /** A suggested route shown on the map before it is taken (V6-2: tap a row). */
   const [preview, setPreview] = useState<ContentRoute | null>(null);
-  useEffect(() => setPreview(null), [tab]);
+  // Opening a tab shows its list instead; the preview comes back by tapping a row.
+  useEffect(() => {
+    if (tab) setPreview(null);
+  }, [tab]);
   const suggestRef = useRef<HTMLElement>(null);
   const [routeOpen, setRouteOpen] = useState(false);
   const [sheet, setSheet] = useState<ShareSheetData | null>(null);
@@ -222,7 +225,11 @@ export function AreaView(props: AreaViewProps) {
     });
     fetch(`/api/area/routes?${p}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setSuggested)
+      .then((r: ContentRoute[]) => {
+        setSuggested(r);
+        // The map is never just empty (V8): the first suggested route shows until a tab or another row is picked.
+        setPreview((p) => p ?? r[0] ?? null);
+      })
       .catch(() => setSuggested([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hotspot.id, props.vibe, props.budget, props.age, props.when, props.at, props.picks.join()]);
@@ -307,7 +314,6 @@ export function AreaView(props: AreaViewProps) {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anchorKey, hotspot.id, props.vibe]);
-  const anchorIds = useMemo(() => new Set(anchorKey ? anchorKey.split(",") : []), [anchorKey]);
   const cards = route.length ? (around2?.key === anchorKey ? around2.routes : null) : suggested;
 
   const takeSuggested = (r: ContentRoute) => {
@@ -365,7 +371,10 @@ export function AreaView(props: AreaViewProps) {
     });
   };
 
+  /** The route drawn on the map: the row being previewed, else the group's own route. */
+  const drawn = useMemo(() => (preview ? preview.stops : route.length >= 2 ? route : null), [preview, route]);
   const pins: AreaPin[] = useMemo(() => {
+    const orderOf = new Map((drawn ?? []).map((s, i) => [s.id, i + 1]));
     const list = places.map((p) => ({
       id: p.id,
       lat: p.lat,
@@ -374,6 +383,7 @@ export function AreaView(props: AreaViewProps) {
       color: TAB_COLOR[p.tab],
       hot: p.hot,
       inRoute: inRoute.has(p.id),
+      order: orderOf.get(p.id),
     }));
     const listed = new Set(places.map((p) => p.id));
     // Route stops from other tabs stay on the map.
@@ -386,6 +396,7 @@ export function AreaView(props: AreaViewProps) {
         icon: stopIconRef(r),
         color: TAB_COLOR[r.tab],
         inRoute: true,
+        order: orderOf.get(r.id),
       }));
     const shown = new Set([...listed, ...extra.map((e) => e.id)]);
     // The route row tapped last, until it is taken or another tab is opened.
@@ -398,9 +409,10 @@ export function AreaView(props: AreaViewProps) {
         icon: stopIconRef(r),
         color: TAB_COLOR[r.tab],
         inRoute: true,
+        order: orderOf.get(r.id),
       }));
     return [...list, ...extra, ...pv];
-  }, [places, route, inRoute, preview]);
+  }, [places, route, inRoute, preview, drawn]);
   const tabDef = tab ? TAB_BY_ID.get(tab)! : null;
 
   const pickFromMap = (id: string) => {
@@ -448,6 +460,7 @@ export function AreaView(props: AreaViewProps) {
               center={center}
               view={props.view}
               focus={around}
+              path={drawn}
               pins={pins}
               selectedId={selected}
               onPick={pickFromMap}
@@ -497,12 +510,11 @@ export function AreaView(props: AreaViewProps) {
             ref={suggestRef}
             routeLength={route.length}
             anchors={anchors}
-            anchorIds={anchorIds}
             cards={cards}
             previewKey={preview?.key ?? null}
             onPreview={(r) => {
               setPreview(r);
-              setSelected(r.stops[0]?.id ?? null);
+              setSelected(null);
             }}
             onTake={takeSuggested}
           />
@@ -591,7 +603,7 @@ export function AreaView(props: AreaViewProps) {
           {!travel && !hotspot.stationNote && (
             <Link
               href={props.startHref}
-              className="mt-8 grid h-14 place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground"
+              className="mt-6 grid h-12 place-items-center rounded-2xl border border-foreground/15 text-[15px] font-semibold"
             >
               출발역 넣고 이동시간 보기
             </Link>

@@ -1,11 +1,12 @@
 "use client";
-import { VIBE_QUERIES } from "@/engine/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { Recommendation } from "@/engine/types";
 import { VIBE_LABEL } from "@/engine/config";
+import { VIBE_OPTIONS } from "./MainOptions";
+import { CrowdBadge } from "./CrowdBadge";
 import type { Target } from "@/engine/time";
 import { formatTarget } from "@/lib/when";
 import { formToParams, formToQuery, paramsToForm, track } from "@/lib/client";
@@ -36,7 +37,6 @@ function mergeFull(fast: Resp, full: Resp, touched: boolean): Resp {
 
 const LOADING = ["동선 그어보는 중…", "다들 몇 분 걸리는지 재는 중…", "붐비는 곳 피하는 중…"];
 
-const VIBES = VIBE_QUERIES;
 
 export function Results({ search }: { search: string }) {
   const router = useRouter();
@@ -127,10 +127,21 @@ export function Results({ search }: { search: string }) {
     });
   };
 
+  // What all three cards share (all "여유 · 덜 붐빔") tells nothing apart: hide it on the cards (V8).
+  const top = data?.recommendations ?? [];
+  const quiet =
+    top.length >= 2
+      ? {
+          crowd: top.every((x) => x.crowd.label === top[0].crowd.label && x.crowd.source === top[0].crowd.source),
+          tags: top[0].tags.filter((t) => top.every((x) => x.tags.includes(t))),
+        }
+      : undefined;
   const card = (r: Recommendation) => (
     <PlaceCard
       key={r.hotspot.id}
       rec={r}
+      primary={r.rank === 1 && !r.originSpot}
+      quiet={r.originSpot ? undefined : quiet}
       selected={selected.includes(r.hotspot.id)}
       onSelect={() => {
         track("select", { hotspot: r.hotspot.id });
@@ -166,17 +177,21 @@ export function Results({ search }: { search: string }) {
         </div>
         {/* Change the vibe in place — no trip back to the main screen. */}
         <div className="-mb-px flex gap-1.5 overflow-x-auto px-5 pb-2.5" role="group" aria-label="뭐할까 바꾸기">
-          {VIBES.filter((v) => !(form.age === "10" && v === "drink")).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={form.vibe === v}
-              onClick={() => form.vibe !== v && router.replace(`/r?${formToParams({ ...form, vibe: v })}`, { scroll: false })}
-              className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium ${form.vibe === v ? "border-foreground bg-foreground text-background" : "border-border bg-card"}`}
-            >
-              {VIBE_LABEL[v]}
-            </button>
-          ))}
+          {/* Another kind of outing drops the detail chips picked for the old one. */}
+          {VIBE_OPTIONS.filter((o) => !(form.age === "10" && o.vibe === "drink")).map((o) => {
+            const on = form.vibe === o.vibe || !!o.also?.includes(form.vibe);
+            return (
+              <button
+                key={o.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => !on && router.replace(`/r?${formToParams({ ...form, vibe: o.vibe, picks: [] })}`, { scroll: false })}
+                className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium ${on ? "border-foreground bg-foreground text-background" : "border-border bg-card"}`}
+              >
+                {o.label}
+              </button>
+            );
+          })}
         </div>
       </header>
 
@@ -205,6 +220,17 @@ export function Results({ search }: { search: string }) {
             <p className="mt-2 font-semibold">조건에 맞는 곳이 없어요</p>
             <Link href={`/?${formToParams({ ...form, vibe: "any", budget: "any" })}`} className="mt-3 inline-block text-sm underline">조건 풀고 다시 보기</Link>
           </div>
+        )}
+        {quiet && (quiet.crowd || quiet.tags.length > 0) && top[0] && (
+          <p className="flex flex-wrap items-center gap-2 px-1 text-sm text-muted-foreground">
+            세 곳 모두
+            {quiet.crowd && <CrowdBadge crowd={top[0].crowd} />}
+            {quiet.tags.map((t) => (
+              <span key={t} className="rounded-md bg-signal px-1.5 py-0.5 text-xs font-bold text-foreground">
+                {t}
+              </span>
+            ))}
+          </p>
         )}
         <div data-testid="picks" className="grid gap-3 lg:grid-cols-3 lg:gap-4">{data?.recommendations.map((r) => card(r))}</div>
         {data?.originPicks && data.originPicks.length > 0 && (

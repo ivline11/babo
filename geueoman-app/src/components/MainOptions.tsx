@@ -30,6 +30,8 @@ const MORE: Big[] = [
   { id: "walk", label: "야외", vibe: "walk", picks: c("outdoor", "park", "walk", "view", "market") },
 ];
 const ALL = [...MAIN, ...MORE];
+/** The same options, flat (results screen header): one vocabulary everywhere. */
+export const VIBE_OPTIONS: { id: string; label: string; vibe: VibeQuery; also?: VibeQuery[] }[] = ALL.map(({ id, label, vibe, also }) => ({ id, label, vibe, also }));
 const bigOf = (v: VibeQuery) => ALL.find((b) => b.vibe === v || b.also?.includes(v)) ?? MAIN[0];
 
 const pickLabel = (k: string) => {
