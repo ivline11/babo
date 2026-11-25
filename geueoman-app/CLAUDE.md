@@ -578,7 +578,7 @@ What changed after v1, in the order a user meets it. `checklist.md` has the reas
 ### 14.3 Routes (`src/engine/area.ts`, `src/services/routes.ts`)
 - The group's own lists per area (`src/lib/routeStore.ts`, device only, up to 5: 1안·2안 …). Order = theirs (drag); "순서 자동 정리" only on request. **No clock times or stay lengths**: walking minutes between stops + last trains.
 - **추천 동선 (V6)**: short rows, flow only ("놀거리 동선 · 식사 → 방탈출 → 카페"), no names/prices/emoji; picks from the main screen (`k=indoor.escape,…`) first, each alone + all together, then one row per content group the area has (`src/engine/contentRoutes.ts`). Age/time/budget reorder and filter inside; the price guess is never shown. Tap = map preview, 담기 = real places.
-- **고른 곳 기준 추천** (core): 📌 anchors stay; empty stages of the vibe template are filled with the place that adds the least walking between neighbouring stops (`planAround`). Three takes: 가까운 순 / 핫플 위주 / 다른 거 하기.
+- **고른 곳 기준 추천** (core): 📌 anchors stay; empty stages of the vibe template are filled with the place that adds the least walking between neighbouring stops (`planAround`), shown in the same rows: 가까운 곳으로, then one "○○ 더하기" row per content group (`contentRoutesAround`).
 - Share without stations; the share page shows only where + what kind. "내 동선으로 가져오기" copies a shared route into the friend's lists. Shared stops are re-verified against Kakao / our events (never client text).
 
 ### 14.4 번화가 data (`scripts/`, quarterly `pnpm data:refresh`)
