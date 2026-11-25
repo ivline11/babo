@@ -31,9 +31,18 @@ function load(): Promise<any> {
   });
 }
 
-/** KakaoTalk share card: result link + "우리도 찾아보기" back to the main screen (§4.4, viral loop). */
+/**
+ * KakaoTalk share. A "scrap" message (owner 2026-11-26: PC KakaoTalk showed "모바일에서 확인해 주세요" for the feed card
+ * with buttons): KakaoTalk reads the shared page's own preview (title, description, the OG card image) — the same
+ * card as pasting the link — and it opens on PC and phone alike. The "우리도 찾아보기" button lives on the page.
+ * Falls back to the feed card when scrap is unavailable.
+ */
 export async function shareToKakao(input: { url: string; ctaUrl: string; title: string; description: string; imageUrl: string }) {
   const Kakao = await load();
+  if (typeof Kakao.Share.sendScrap === "function") {
+    Kakao.Share.sendScrap({ requestUrl: input.url });
+    return;
+  }
   Kakao.Share.sendDefault({
     objectType: "feed",
     content: {
