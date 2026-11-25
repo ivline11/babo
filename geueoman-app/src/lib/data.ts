@@ -7,6 +7,7 @@ import priceJson from "../../data/station-price.json";
 import tiersJson from "../../data/dest-tiers.json";
 import districtsJson from "../../data/districts.json";
 import stripsJson from "../../data/strips.json";
+import hubsJson from "../../data/hubs.json";
 import { blendCurated } from "./commerceTags";
 import { deriveTags, makeRanker, vibeStrength, type Profile } from "./stationTags";
 import stationsJson from "../../data/subway/stations.json";
@@ -89,7 +90,40 @@ export const stationByName = new Map(stations.map((s) => [s.name, s]));
 const SEOUL_GU = new Set("종로구 중구 용산구 성동구 광진구 동대문구 중랑구 성북구 강북구 도봉구 노원구 은평구 서대문구 마포구 양천구 강서구 구로구 금천구 영등포구 동작구 관악구 서초구 강남구 송파구 강동구".split(" "));
 
 export function districtOf(id: string): { lat: number; lng: number; radiusM: number; shops: number; fromStationM: number } | null {
+  const hub = hubById.get(id);
+  if (hub) return { lat: hub.lat, lng: hub.lng, radiusM: hub.radiusM, shops: hub.shops, fromStationM: hub.stationM };
   return districts[id] ?? null;
+}
+
+/**
+ * Named 번화가 that are not tied to a station (V4 번화가 업데이트, data/hubs.json from 주요상권): 천안 신부동,
+ * 수원 행궁동 … Searchable by name; they open as an area centred on the 상권 with its nearest station.
+ */
+export type Hub = { id: string; label: string; name: string; sido: string; sigungu: string; dong: string; ldong?: string; lat: number; lng: number; radiusM: number; shops: number; station: string; stationM: number };
+export const hubs = hubsJson as Hub[];
+const hubById = new Map(hubs.map((h) => [h.id, h]));
+
+function hubArea(id: string): Hotspot | null {
+  const h = hubById.get(id);
+  if (!h) return null;
+  return {
+    id: h.id,
+    name: h.name,
+    label: h.label,
+    stations: [h.station],
+    lat: h.lat,
+    lng: h.lng,
+    region: h.sido.startsWith("서울") ? "seoul" : h.sido.startsWith("인천") ? "incheon" : h.sido.startsWith("경기") ? "gyeonggi" : "other",
+    district: h.sigungu,
+    vibes: [],
+    priceLevel: 3,
+    ageBias: { "10": 0.5, "20": 0.5, "30": 0.5, "40+": 0.5 },
+    baseCrowd: 2,
+    alternatives: [],
+    placeCount: h.shops,
+    // Walking from the station only when it is a reasonable walk; farther hubs show rail time to the nearest station.
+    ...(h.stationM > 150 && h.stationM <= 1500 ? { walkIn: Math.round(walkMinutes(h.stationM)) } : {}),
+  };
 }
 
 /** Area ids for plain stations (no curated place there): "역-천안". */
@@ -124,6 +158,7 @@ function stationArea(name: string): Hotspot | null {
 export function areaById(id: string): Hotspot | null {
   const h = hotspotById.get(id);
   if (h) return h;
+  if (id.startsWith("hub-")) return hubArea(id);
   return id.startsWith(STATION_AREA_PREFIX) ? stationArea(id.slice(STATION_AREA_PREFIX.length)) : null;
 }
 

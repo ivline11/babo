@@ -129,7 +129,7 @@ export function AreaView(props: AreaViewProps) {
         : data.places.filter((p) => p.sub === sub);
     return hotOnly ? base.filter((p) => p.hot) : base;
   }, [data, subData, sub, hotOnly]);
-  const fromLabel = around?.name ? `${around.name}에서` : around ? "지도 중심에서" : "역에서";
+  const fromLabel = around?.name ? `${around.name}에서` : around ? "지도 중심에서" : hotspot.id.startsWith("hub-") ? "중심에서" : "역에서";
 
   // ---- routes: several named lists per area on this device ("1안", "비 오면" …), one current; start empty.
   const [book, setBook] = useState<RouteBook | null>(null);

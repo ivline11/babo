@@ -44,7 +44,7 @@ export async function areaService(
   radiusM: number = DEFAULT_RADIUS,
 ): Promise<AreaResult> {
   const a = around ? `${around.lat.toFixed(3)},${around.lng.toFixed(3)}` : "";
-  const key = `area:v2:${h.id}:${tabId}:${subId ?? ""}:${a}:${mode}:${radiusM}`;
+  const key = `area:v3:${h.id}:${tabId}:${subId ?? ""}:${a}:${mode}:${radiusM}`;
   const r = await cached(key, 20 * HOUR, async () => {
     const res = await areaUncached(h, tabId, subId, around, mode, radiusM);
     if (!res.places.length) throw Object.assign(new Error("empty"), { res });
@@ -107,7 +107,8 @@ async function areaUncached(
       tab: tabId,
       sub: classify(tab, p.path, by) as string | null,
       keep: classify(tab, p.path, by) !== undefined,
-      distM: distanceM(around ?? station!, p),
+      // A 번화가 away from stations (V4 hub) measures from its own centre.
+      distM: distanceM(around ?? (h.id.startsWith("hub-") ? center : station!), p),
       blog: null,
       hot: false,
     }))

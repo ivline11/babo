@@ -4,7 +4,9 @@ import { MapPin, Search, X } from "lucide-react";
 import { read } from "@/lib/client";
 
 export type PickedArea = { id: string; label: string };
-type Hit = PickedArea & { hint: string };
+type Hit = PickedArea & { hint: string; kind?: "place" | "hub" | "station" };
+const KIND = { place: "📍", hub: "🏙", station: "🚉" } as const;
+const KIND_LABEL = { place: "동네", hub: "번화가", station: "역" } as const;
 
 export const RECENT_AREAS_KEY = "gm_recent_areas";
 
@@ -66,9 +68,15 @@ export function AreaPicker({ value, onChange, autoFocus }: { value: PickedArea |
                 }}
                 className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-muted"
               >
-                <MapPin className="size-4 shrink-0 text-muted-foreground" />
-                <span className="font-semibold">{h.label}</span>
-                <span className="truncate text-sm text-muted-foreground">{h.hint}</span>
+                <span className="w-5 shrink-0 text-center" aria-hidden>
+                  {KIND[h.kind ?? "place"]}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{h.label}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {KIND_LABEL[h.kind ?? "place"]} · {h.hint}
+                  </span>
+                </span>
               </button>
             </li>
           ))}
