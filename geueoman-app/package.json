@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "tsx scripts/icon-list.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -21,11 +22,15 @@
     "data:commerce": "tsx scripts/build-commerce.ts",
     "data:price": "tsx scripts/build-price-age.ts",
     "data:last-trains": "tsx scripts/build-last-trains.ts",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "icons:list": "tsx scripts/icon-list.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",
     "@base-ui/react": "^1.9.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@supabase/supabase-js": "^2.119.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { loadKakao } from "./KakaoMap";
-import { HOT_ICON, STATION_ICON } from "@/lib/placeIcons";
+import { paintIcon, specialIconRef, type IconRef } from "@/lib/placeIcons";
 
 export type AreaPin = {
   id: string;
   lat: number;
   lng: number;
-  icon: string;
+  icon: IconRef;
   hot?: boolean;
   inRoute?: boolean;
 };
@@ -22,6 +22,7 @@ export function AreaMap({
   selectedId,
   onPick,
   onMoved,
+  focus,
   className,
 }: {
   center: { lat: number; lng: number };
@@ -30,6 +31,8 @@ export function AreaMap({
   onPick: (id: string) => void;
   /** Map centre after the user drags or zooms (for "이 지역에서 다시 검색"). */
   onMoved?: (c: { lat: number; lng: number }) => void;
+  /** Pan here when it changes (re-search around a point); the station marker stays on `center`. */
+  focus?: { lat: number; lng: number } | null;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -61,7 +64,7 @@ export function AreaMap({
           const st = document.createElement("div");
           st.className =
             "grid size-9 place-items-center rounded-full bg-foreground text-lg shadow-lg";
-          st.textContent = STATION_ICON;
+          paintIcon(st, specialIconRef("station"), 24);
           new kakao.maps.CustomOverlay({ position: pos, content: st, zIndex: 1 }).setMap(
             mapRef.current,
           );
@@ -99,11 +102,11 @@ export function AreaMap({
         sel ? "size-12 text-2xl ring-[3px] ring-foreground" : "size-9 text-lg",
         p.inRoute && !sel ? "ring-[3px] ring-signal" : "",
       ].join(" ");
-      el.textContent = p.icon;
+      paintIcon(el, p.icon, sel ? 30 : 22);
       if (p.hot) {
         const b = document.createElement("span");
         b.className = "absolute -top-1.5 -right-1.5 text-sm";
-        b.textContent = HOT_ICON;
+        paintIcon(b, specialIconRef("hot"), 14);
         el.appendChild(b);
       }
       el.onclick = () => pick.current(p.id);
@@ -123,6 +126,11 @@ export function AreaMap({
     const p = pins.find((x) => x.id === selectedId);
     if (p) mapRef.current.panTo(new window.kakao.maps.LatLng(p.lat, p.lng));
   }, [ready, selectedId, pins]);
+
+  useEffect(() => {
+    if (!ready || !focus) return;
+    mapRef.current.panTo(new window.kakao.maps.LatLng(focus.lat, focus.lng));
+  }, [ready, focus]);
 
   if (failed)
     return (

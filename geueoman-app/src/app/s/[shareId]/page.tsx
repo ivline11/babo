@@ -52,9 +52,9 @@ export default async function SharePage({ params }: Props) {
                 {it.stops.map((st, j) => (
                   <li key={j} className="flex items-center gap-2">
                     <span className="grid size-5 place-items-center rounded-full bg-foreground text-[11px] font-bold text-background">{j + 1}</span>
-                    {st.at && <span className="text-xs font-semibold tabular-nums">{st.at}</span>}
                     <span className="text-xs text-muted-foreground">{st.label}</span>
                     <a href={st.url} target="_blank" rel="noreferrer" className="truncate font-medium">{st.name}</a>
+                    {j > 0 && st.walkMin ? <span className="ml-auto shrink-0 text-xs text-muted-foreground">걸어서 {st.walkMin}분</span> : null}
                   </li>
                 ))}
               </ol>

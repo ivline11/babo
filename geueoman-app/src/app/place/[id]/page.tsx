@@ -53,8 +53,6 @@ export default async function PlacePage({ params, searchParams }: Props) {
     }
   }
 
-  // Route timeline starts at the meeting time; "지금" rounds up to the next half hour.
-  const startMin = form.when === "now" ? Math.ceil((clock.hour * 60 + clock.minute) / 30) * 30 : target.hour * 60 + target.minute;
   const initialTab = tabForVibe(form.vibe);
   // First tab's list comes with the page (faster first paint); capped so a slow Kakao never holds the page.
   const [center, initialData] = await Promise.all([
@@ -71,7 +69,6 @@ export default async function PlacePage({ params, searchParams }: Props) {
       travel={travel}
       lastTrains={lastTrains}
       queryId={queryId}
-      startMin={startMin}
       backHref={form.origins.length ? `/r?${formToParams(form)}` : "/"}
       startHref={`/?${new URLSearchParams({ m: "area", area: h.id, al: h.label, ...(form.origins.length ? { o: form.origins.join(",") } : {}) })}`}
       vibe={form.vibe}
