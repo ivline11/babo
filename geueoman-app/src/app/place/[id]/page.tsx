@@ -37,7 +37,11 @@ export default async function PlacePage({ params, searchParams }: Props) {
   let travel: Recommendation["travel"] | undefined;
   let lastTrains: Recommendation["lastTrains"];
   let queryId: string | undefined;
-  if (form.origins.length) {
+  // A 번화가 far from any station (V4 hub): no subway time or routes, just how far the nearest station is.
+  const hubDist = h.id.startsWith("hub-") ? (districtOf(h.id)?.fromStationM ?? 0) : 0;
+  const offRail = hubDist > 1500;
+  const stationNote = offRail ? (hubDist <= 10_000 ? `가까운 역 ${h.stations[0]} · ${(hubDist / 1000).toFixed(1)}km` : "지하철로는 멀어요") : undefined;
+  if (form.origins.length && !offRail) {
     try {
       const q = formToQuery(form);
       const [row] = scoreForHotspots(q, [h.id]);
@@ -56,13 +60,13 @@ export default async function PlacePage({ params, searchParams }: Props) {
   // Station = 🚉 marker and "역에서" distances; the map opens on the area's 번화가 (V3-1) when known.
   const st = stationByName.get(h.stations[0]);
   const areaPoint = await hotspotPoint(h);
-  const center = st ? { lat: st.lat, lng: st.lng } : areaPoint;
+  const center = st && !(h.id.startsWith("hub-") && (districtOf(h.id)?.fromStationM ?? 0) > 10_000) ? { lat: st.lat, lng: st.lng } : areaPoint;
   const district = districtOf(h.id);
   const view = district ? { lat: district.lat, lng: district.lng } : (areaPoint ?? center);
 
   return (
     <AreaView
-      hotspot={{ id: h.id, label: h.label, district: h.district, station: h.stations[0] }}
+      hotspot={{ id: h.id, label: h.label, district: h.district, station: h.stations[0], stationNote }}
       center={center}
       view={view}
       initialTab={initialTab}

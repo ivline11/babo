@@ -36,7 +36,7 @@ export type AreaResult = {
 };
 
 export type AreaViewProps = {
-  hotspot: { id: string; label: string; district: string; station: string };
+  hotspot: { id: string; label: string; district: string; station: string; /** Set for a 번화가 far from the subway. */ stationNote?: string };
   center: { lat: number; lng: number } | null;
   /** The area's 번화가 centre: where the map opens (checklist V3-1). */
   view?: { lat: number; lng: number } | null;
@@ -340,8 +340,14 @@ export function AreaView(props: AreaViewProps) {
           <div className="min-w-0">
             <h1 className="truncate text-[22px] leading-tight font-extrabold">{hotspot.label}</h1>
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              {hotspot.station.endsWith("역") ? hotspot.station : `${hotspot.station}역`}{" "}
-              <LineBadges station={hotspot.station} size="xs" max={3} />
+              {hotspot.stationNote ? (
+                <span>{hotspot.stationNote}</span>
+              ) : (
+                <>
+                  {hotspot.station.endsWith("역") ? hotspot.station : `${hotspot.station}역`}{" "}
+                  <LineBadges station={hotspot.station} size="xs" max={3} />
+                </>
+              )}
               <span>{hotspot.district}</span>
             </p>
           </div>
@@ -673,7 +679,7 @@ export function AreaView(props: AreaViewProps) {
               />
             </div>
           )}
-          {!travel && (
+          {!travel && !hotspot.stationNote && (
             <Link
               href={props.startHref}
               className="mt-8 grid h-14 place-items-center rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground"

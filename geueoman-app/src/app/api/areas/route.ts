@@ -25,7 +25,7 @@ export async function GET(req: Request) {
   const hubHits = hubs
     .filter((h) => norm(h.label).includes(nq) || norm(h.sigungu).includes(nq) || norm(h.dong).includes(nq) || norm(h.ldong ?? "").includes(nq))
     .slice(0, 5)
-    .map((h): Hit => ({ id: h.id, label: h.label, hint: `${h.sigungu} · ${h.station}역에서 ${h.stationM < 1000 ? `${Math.round(h.stationM / 10) * 10}m` : `${(h.stationM / 1000).toFixed(1)}km`}`, kind: "hub" }));
+    .map((h): Hit => ({ id: h.id, label: h.label, hint: h.stationM > 10_000 ? h.sigungu : `${h.sigungu} · ${h.station}역에서 ${h.stationM < 1000 ? `${Math.round(h.stationM / 10) * 10}m` : `${(h.stationM / 1000).toFixed(1)}km`}`, kind: "hub" }));
 
   const g = getGraph();
   const alias = STATION_ALIAS[q];

@@ -23,6 +23,8 @@ if (!KEY) {
 /** 서울 · 경기 · 인천 · 충남(천안·아산) · 강원(춘천): where the app's subway graph reaches. */
 const SIDO = ["11", "41", "28", "44", "51"];
 const MIN_SHOPS = 100;
+/** 상권 this close to a bigger one are the same 번화가. */
+const MERGE_M = 400;
 
 export type Hub = {
   id: string;
@@ -78,6 +80,9 @@ function centroid(wkt: string): { lat: number; lng: number } {
   return { lat: nums.reduce((a, p) => a + p.lat, 0) / nums.length, lng: nums.reduce((a, p) => a + p.lng, 0) / nums.length };
 }
 
+/** Landmarks people don't use to name a 번화가 (주민센터, 초등학교, 우체국 …): then it is "○○동 번화가". */
+const ODD = /주민센터|행정복지센터|초등학교|중학교|고등학교|우체국|우편|병원|의원|아파트|단지|정류장|교회|은행|파출소|지구대|보건소|구청|시청$|사무소|빌딩|프라자$/;
+
 /** "삼양사거리역1번 출구" → "삼양사거리역" (exit numbers say nothing to people). */
 const cleanName = (n: string) => n.replace(/\s*\d+번\s*출구$/, "").replace(/\s*(정류장|교차로)$/, "").trim();
 
@@ -114,7 +119,8 @@ async function main() {
   }
   fs.writeFileSync(cachePath, JSON.stringify(cache));
 
-  const hubs: Hub[] = [];
+  type Draft = Hub & { odd: boolean };
+  const drafts: Draft[] = [];
   for (const z of zones) {
     const c = cache[z.trarNo];
     if (!c || c.shops < MIN_SHOPS) continue;
@@ -122,14 +128,15 @@ async function main() {
     if (districts.some((d) => dist(d, p) < 400)) continue; // already a computed 번화가
     const near = stations.map((s) => ({ s, m: dist(s, p) })).sort((a, b) => a.m - b.m)[0];
     const name = cleanName(z.mainTrarNm);
-    const sigungu = z.signguNm;
-    hubs.push({
+    const dong = (c.ldong || c.dong).replace(/제?\d+동$/, "동");
+    const odd = ODD.test(name);
+    drafts.push({
       id: `hub-${z.trarNo}`,
-      // Prefer the legal 동 people say (신부동) over the administrative one (신안동).
-      label: (c.ldong || c.dong) ? `${(c.ldong || c.dong).replace(/제?\d+동$/, "동")} · ${name}` : name,
+      // "신부동 · 천안고속터미널" when the landmark means something, else "임당동 번화가".
+      label: !dong ? name : odd ? `${dong} 번화가` : `${dong} · ${name}`,
       name,
       sido: z.ctprvnNm,
-      sigungu,
+      sigungu: z.signguNm,
       dong: c.dong,
       ldong: c.ldong ?? "",
       lat: Math.round(p.lat * 1e6) / 1e6,
@@ -138,7 +145,30 @@ async function main() {
       shops: c.shops,
       station: near.s.name,
       stationM: Math.round(near.m),
+      odd,
     });
+  }
+  // One 번화가, one entry: 상권 within MERGE_M of a bigger one fold into it (상동역 twice, 불당동 twice …).
+  drafts.sort((a, b) => b.shops - a.shops);
+  const hubs: Hub[] = [];
+  for (const d of drafts) {
+    const into = hubs.find((h) => dist(h, d) < MERGE_M);
+    if (into) {
+      into.shops += d.shops;
+      // A meaningful landmark beats "○○동 번화가".
+      if (into.label.endsWith(" 번화가") && !d.odd && d.dong) into.label = `${(d.ldong || d.dong).replace(/제?\d+동$/, "동")} · ${d.name}`;
+      continue;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { odd, ...hub } = d;
+    hubs.push(hub);
+  }
+  // Two different 번화가 in one 동 with no landmark: number them by size so they are not indistinguishable.
+  const seenLabel = new Map<string, number>();
+  for (const h of hubs) {
+    const n = (seenLabel.get(h.label) ?? 0) + 1;
+    seenLabel.set(h.label, n);
+    if (n > 1) h.label = `${h.label} ${n}`;
   }
   hubs.sort((a, b) => b.shops - a.shops);
   fs.writeFileSync(outPath, JSON.stringify(hubs, null, 1) + "\n");
