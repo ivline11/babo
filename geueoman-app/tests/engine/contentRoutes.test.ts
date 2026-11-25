@@ -74,3 +74,18 @@ describe("content routes (checklist V6-2)", () => {
     expect(r[0].stops.find((s) => s.tab === "food")?.sub).toBe("snack");
   });
 });
+
+describe("reasons for the new vibes", () => {
+  it("never shows an empty reason for 놀거리·운동·체험 (no dangling comma on the card)", async () => {
+    const { getGraph, hotspots } = await import("@/lib/data");
+    const { recommend } = await import("@/engine");
+    const c = { hour: 14, weekday: 3 };
+    for (const vibe of ["play", "sport", "exp"] as const) {
+      const recs = recommend(
+        { graph: getGraph(), hotspots, stations: [], clock: c, target: c, weeklyTop: [] },
+        { origins: [{ kind: "station", station: "을지로입구" }, { kind: "station", station: "강남" }], when: "custom", vibe, budget: "any" },
+      ).recommendations;
+      for (const r of recs) expect(r.reasons.every((x) => x.trim().length > 0), `${vibe} ${r.hotspot.label}`).toBe(true);
+    }
+  });
+});

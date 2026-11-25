@@ -50,7 +50,7 @@ export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
   if (r.hotspot.auto) {
     const fact = areaFact(r.hotspot, q.vibe);
     if (fact) out.push(fact);
-  } else if (q.vibe !== "any" && r.vibeMatch) out.push(VIBE_REASON[q.vibe]);
+  } else if (q.vibe !== "any" && r.vibeMatch && VIBE_REASON[q.vibe]) out.push(VIBE_REASON[q.vibe]);
   if (r.crowd.source === "live" && r.crowd.level && r.crowd.level <= 2) out.push(r.crowd.level === 1 ? "지금 한산해요" : "지금 적당해요");
   return out.slice(0, 2);
 }
