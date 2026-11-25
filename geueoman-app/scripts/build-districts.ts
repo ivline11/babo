@@ -60,7 +60,8 @@ const curated = read<Hot[]>("data/hotspots.json");
 const generated = read<Hot[]>("data/hotspots.auto.json").map((h) => ({ ...h, auto: true }));
 const all: (Hot & { auto?: boolean })[] = [...curated, ...generated];
 const outPath = path.join(root, "data/districts.json");
-const out: Record<string, District> = fs.existsSync(outPath) ? read("data/districts.json") : {};
+// --fresh: rebuild everything (quarterly refresh); otherwise resume and only fill missing areas.
+const out: Record<string, District> = fs.existsSync(outPath) && !process.argv.includes("--fresh") ? read("data/districts.json") : {};
 
 const RADIUS = 1500;
 const CELL = 100; // m

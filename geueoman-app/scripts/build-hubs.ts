@@ -51,7 +51,9 @@ const stations = read<Station[]>("data/subway/stations.json");
 const districts = Object.values(read<Record<string, { lat: number; lng: number }>>("data/districts.json"));
 const outPath = path.join(root, "data/hubs.json");
 const cachePath = path.join(root, "data/.hubs-cache.json"); // per-zone results, so a re-run resumes
-const cache: Record<string, { shops: number; dong: string; ldong?: string } | null> = fs.existsSync(cachePath) ? read("data/.hubs-cache.json") : {};
+// --fresh: re-count every 상권 (quarterly refresh); otherwise reuse the per-zone cache.
+const cache: Record<string, { shops: number; dong: string; ldong?: string } | null> =
+  fs.existsSync(cachePath) && !process.argv.includes("--fresh") ? read("data/.hubs-cache.json") : {};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const dist = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {

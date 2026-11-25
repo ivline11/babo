@@ -13,7 +13,8 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
           들어가기
         </button>
       </form>
-      {sp.e && <p className="text-sm text-destructive">비밀번호가 달라요</p>}
+      {sp.e === "1" && <p className="text-sm text-destructive">비밀번호가 달라요</p>}
+      {sp.e === "2" && <p className="text-sm text-destructive">너무 많이 틀렸어요. 15분 뒤에 다시 해 주세요</p>}
     </main>
   );
 }

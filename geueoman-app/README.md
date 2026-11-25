@@ -93,6 +93,7 @@ pnpm dev                     # http://localhost:3000
 | `pnpm eval` | 추천 평가 세트 30개 실행 → `tests/golden/results.md` |
 | `pnpm check:apis` | 외부 API 키가 실제로 응답하는지 확인 |
 | `pnpm data:*` | 역·동네 데이터 다시 만들기 (`scripts/`, 보통은 필요 없음) |
+| `pnpm data:refresh` | **분기마다 한 번**: 번화가 중심·묶음·역에서 먼 번화가를 새 상권 데이터로 다시 계산 (공공데이터 약 2,000회, 카카오 약 150회 호출). 끝나면 `pnpm eval`로 추천 결과를 확인하고 커밋 |
 
 ## 문서
 

@@ -23,6 +23,7 @@
     "data:districts": "tsx scripts/build-districts.ts",
     "data:strips": "tsx scripts/build-strips.ts",
     "data:hubs": "tsx scripts/build-hubs.ts",
+    "data:refresh": "tsx scripts/build-districts.ts --fresh && tsx scripts/build-strips.ts && tsx scripts/build-hubs.ts --fresh",
     "data:price": "tsx scripts/build-price-age.ts",
     "data:last-trains": "tsx scripts/build-last-trains.ts",
     "eval": "tsx scripts/eval.ts",
