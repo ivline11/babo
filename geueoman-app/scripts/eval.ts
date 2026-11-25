@@ -29,7 +29,7 @@ const CLOCKS = {
   weekend_eve: { hour: 19, weekday: 0 },
 } satisfies Record<string, Clock>;
 
-const VIBE = { any: "아무거나", date: "데이트", drink: "술", cafe: "카페", food: "맛집", walk: "산책", culture: "전시", shop: "쇼핑" } as const;
+const VIBE = { any: "아무거나", date: "데이트", drink: "술", cafe: "카페", food: "맛집", walk: "산책", culture: "전시", shop: "쇼핑", play: "놀거리", sport: "운동", exp: "체험" } as const;
 const WHEN = { weekday_day: "평일 낮", weekday_eve: "평일 저녁", weekend_day: "주말 낮", sat_eve: "토 저녁", weekend_eve: "일 저녁" } as const;
 
 const dir = join(__dirname, "..", "tests", "golden");

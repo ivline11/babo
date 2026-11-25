@@ -1,5 +1,5 @@
 /** Main-form state ⇄ URL params ⇄ engine query. Shared by client screens and server pages. */
-import type { AgeGroup, Budget, Query, VibeQuery, When } from "@/engine/types";
+import { VIBE_QUERIES, type AgeGroup, type Budget, type Query, type VibeQuery, type When } from "@/engine/types";
 import { normalizeWhen } from "@/engine/time";
 
 export type FormState = { origins: string[]; when: When; at?: string; vibe: VibeQuery; budget: Budget; age?: AgeGroup };
@@ -19,7 +19,7 @@ export function paramsToForm(p: URLSearchParams): FormState {
   const when = normalizeWhen(p.get("w"));
   const t = p.get("t");
   const at = when === "custom" && t && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t) ? t : undefined;
-  const vibe = (["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"] as const).find((v) => v === p.get("v")) ?? "any";
+  const vibe = VIBE_QUERIES.find((v) => v === p.get("v")) ?? "any";
   const b = p.get("b");
   const budget: Budget = b && /^[1-5]$/.test(b) ? (Number(b) as 1 | 2 | 3 | 4 | 5) : "any";
   const age = (["10", "20", "30", "40+"] as const).find((a) => a === p.get("a"));

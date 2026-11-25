@@ -1,3 +1,4 @@
+import { VIBE_QUERIES } from "@/engine/types";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { areaById } from "@/lib/data";
@@ -7,7 +8,7 @@ import { routesAround } from "@/services/routes";
 const TAB = z.enum(["food", "cafe", "drink", "shop", "indoor", "sport", "exp", "outdoor", "culture"]);
 const B = z.object({
   hotspotId: z.string().max(60),
-  vibe: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]).default("any"),
+  vibe: z.enum(VIBE_QUERIES).default("any"),
   // The places the group picked; only echoed back in the suggested routes, never stored.
   anchors: z
     .array(

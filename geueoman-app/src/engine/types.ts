@@ -1,5 +1,7 @@
 export type Vibe = "food" | "cafe" | "drink" | "date" | "walk" | "culture" | "shop";
-export type VibeQuery = "any" | Vibe;
+/** What people can pick on the main screen: station vibes + contents without station data yet (V6). */
+export const VIBE_QUERIES = ["any", "date", "drink", "cafe", "food", "walk", "culture", "shop", "play", "sport", "exp"] as const;
+export type VibeQuery = (typeof VIBE_QUERIES)[number];
 export type AgeGroup = "10" | "20" | "30" | "40+";
 export type When = "now" | "weekday_day" | "weekday_eve" | "weekend_day" | "weekend_eve" | "custom";
 /** Per-person budget: 1 ≤2만, 2 2~5만, 3 5~10만, 4 10~20만, 5 20만+. */

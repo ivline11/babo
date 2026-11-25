@@ -1,3 +1,4 @@
+import { VIBE_QUERIES } from "@/engine/types";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { areaById, kstClock } from "@/lib/data";
@@ -6,7 +7,7 @@ import { suggestedRoutes } from "@/services/routes";
 
 const Q = z.object({
   hotspotId: z.string().max(60),
-  vibe: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]).default("any"),
+  vibe: z.enum(VIBE_QUERIES).default("any"),
   budget: z.enum(["any", "1", "2", "3", "4", "5"]).default("any"),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   age: z.enum(["10", "20", "30", "40+"]).optional(),

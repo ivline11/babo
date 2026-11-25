@@ -118,7 +118,7 @@ export function isDrinkingArea(h: Hotspot): boolean {
 const EVERYDAY = ["food", "cafe", "drink", "walk", "culture", "shop"] as const;
 
 /** Strength 0..1 of a vibe for a place: area percentile, or a fixed value for hand-tagged places without counts. */
-export function strengthOf(h: Hotspot, vibe: Exclude<Query["vibe"], "any">): number {
+export function strengthOf(h: Hotspot, vibe: Exclude<Query["vibe"], "any" | "play" | "sport" | "exp">): number {
   return h.vibeStrength?.[vibe] ?? (h.vibes.includes(vibe) ? 0.6 : 0);
 }
 
@@ -128,14 +128,15 @@ export function strengthOf(h: Hotspot, vibe: Exclude<Query["vibe"], "any">): num
  */
 export function destScore(h: Hotspot, q: Query, crowd: CrowdInfo | undefined, events: number): { dest: number; vibeMatch: boolean } {
   const D = CONFIG.dest;
-  const vibeMatch = q.vibe === "any" || h.vibes.includes(q.vibe);
+  const v = effectiveQuery(q).vibe as Exclude<Query["vibe"], "play" | "sport" | "exp">;
+  const vibeMatch = v === "any" || h.vibes.includes(v);
   const tier = D.tier[h.destTier ?? (h.auto ? 3 : 2)];
   const size = D.size * sizeBonus(h);
   const vibe =
-    q.vibe === "any"
-      ? D.variety * (EVERYDAY.filter((v) => strengthOf(h, v) >= 0.5).length / EVERYDAY.length)
+    v === "any"
+      ? D.variety * (EVERYDAY.filter((x) => strengthOf(h, x) >= 0.5).length / EVERYDAY.length)
       : vibeMatch
-        ? D.vibe * strengthOf(h, q.vibe)
+        ? D.vibe * strengthOf(h, v)
         : 0;
   const age = q.age ? ageFit(h, q.age, crowd).value * D.age : 0;
   const lvl = budgetLevel(q.budget);
@@ -149,7 +150,11 @@ type Opts = { vibe: boolean; budget: boolean; cap: boolean; gate: "strict" | "wi
 
 /** Teens: "술" is never a valid vibe (UI disables it too). */
 export function effectiveQuery(query: Query): Query {
-  return query.age === "10" && query.vibe === "drink" ? { ...query, vibe: "any" } : query;
+  if (query.age === "10" && query.vibe === "drink") return { ...query, vibe: "any" };
+  // 놀거리·운동·체험 have no per-area strength yet (checklist V6-6): score areas as "아무거나"; routes still
+  // follow the content.
+  if (query.vibe === "play" || query.vibe === "sport" || query.vibe === "exp") return { ...query, vibe: "any" };
+  return query;
 }
 
 /**

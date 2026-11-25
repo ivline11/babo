@@ -1,4 +1,5 @@
 "use client";
+import { VIBE_QUERIES } from "@/engine/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -35,7 +36,7 @@ function mergeFull(fast: Resp, full: Resp, touched: boolean): Resp {
 
 const LOADING = ["동선 그어보는 중…", "다들 몇 분 걸리는지 재는 중…", "붐비는 곳 피하는 중…"];
 
-const VIBES = ["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"] as const;
+const VIBES = VIBE_QUERIES;
 
 export function Results({ search }: { search: string }) {
   const router = useRouter();

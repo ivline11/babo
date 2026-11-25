@@ -1,3 +1,4 @@
+import { VIBE_QUERIES } from "@/engine/types";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { normalizeWhen } from "@/engine/time";
@@ -11,7 +12,7 @@ export const QuerySchema = z.object({
   origins: z.array(OriginSchema).min(1, "출발역을 입력해 주세요").max(8, "출발역은 8개까지 넣을 수 있어요"),
   when: z.string().max(20).optional().transform((w) => normalizeWhen(w)),
   at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
-  vibe: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]).default("any"),
+  vibe: z.enum(VIBE_QUERIES).default("any"),
   budget: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).default("any"),
   age: z.enum(["10", "20", "30", "40+"]).optional(),
   exclude: z.array(z.string().max(60)).max(50).optional(),
@@ -24,7 +25,7 @@ export const StoredQuerySchema = z.object({
   s: z.array(z.string().min(1).max(30)).min(1).max(8),
   w: z.string().max(20).transform((w) => normalizeWhen(w)),
   t: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
-  v: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]),
+  v: z.enum(VIBE_QUERIES),
   b: z.union([z.literal("any"), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
   a: z.enum(["10", "20", "30", "40+"]).optional(),
 });

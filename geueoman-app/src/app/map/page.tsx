@@ -1,3 +1,4 @@
+import { VIBE_QUERIES } from "@/engine/types";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -18,7 +19,7 @@ const RANGES: { v: MeetRange; t: string }[] = [
   { v: "month", t: "이번 달" },
   { v: "all", t: "전체" },
 ];
-const VIBES = ["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"] as const;
+const VIBES = VIBE_QUERIES;
 
 /** Rank change against the previous period: NEW, ▲2, ▼1 or nothing. */
 function Change({ p }: { p: RankedPlace }) {

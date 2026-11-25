@@ -77,8 +77,11 @@ export const VIBE_LABEL: Record<VibeQuery, string> = {
   cafe: "카페",
   food: "맛집",
   walk: "산책",
-  culture: "전시",
+  culture: "문화",
   shop: "쇼핑",
+  play: "놀거리",
+  sport: "운동",
+  exp: "체험",
 };
 
 export const VIBE_REASON: Record<VibeQuery, string> = {
@@ -90,6 +93,9 @@ export const VIBE_REASON: Record<VibeQuery, string> = {
   walk: "걷기 좋아요",
   culture: "볼거리가 있어요",
   shop: "쇼핑하기 좋아요",
+  play: "",
+  sport: "",
+  exp: "",
 };
 
 /** Station name aliases users type → graph keys. */
@@ -117,6 +123,9 @@ export const PLAN_SLOTS: Record<VibeQuery, SlotKind[]> = {
   walk: [K("공원", "산책"), C("CE7", "카페"), C("FD6", "식사")],
   culture: [C("CT1", "전시"), C("CE7", "카페"), C("FD6", "식사")],
   shop: [K("편집숍", "쇼핑"), C("CE7", "카페"), C("FD6", "식사")],
+  play: [C("FD6", "식사"), K("방탈출", "놀거리"), C("CE7", "카페")],
+  sport: [C("FD6", "식사"), K("볼링장", "놀거리"), C("CE7", "카페")],
+  exp: [C("FD6", "식사"), K("공방", "놀거리"), C("CE7", "카페")],
 };
 export const EVENT_CAN_REPLACE: VibeQuery[] = ["any", "date", "culture", "shop"];
 

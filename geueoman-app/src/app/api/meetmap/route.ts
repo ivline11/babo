@@ -1,3 +1,4 @@
+import { VIBE_QUERIES } from "@/engine/types";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { bad } from "@/lib/http";
@@ -5,7 +6,7 @@ import { meetMapService } from "@/services/meetmap";
 
 const Q = z.object({
   range: z.enum(["week", "month", "all"]).default("week"),
-  vibe: z.enum(["any", "date", "drink", "cafe", "food", "walk", "culture", "shop"]).default("any"),
+  vibe: z.enum(VIBE_QUERIES).default("any"),
 });
 
 export async function GET(req: Request) {

@@ -204,6 +204,12 @@ export function tabForVibe(v: VibeQuery | undefined): AreaTabId {
       return "shop";
     case "culture":
       return "culture";
+    case "play":
+      return "indoor";
+    case "sport":
+      return "sport";
+    case "exp":
+      return "exp";
     default:
       return "food";
   }
@@ -367,6 +373,9 @@ export const ROUTE_TEMPLATE: Record<VibeQuery, AreaTabId[]> = {
   walk: ["outdoor", "cafe", "food"],
   culture: ["culture", "cafe", "food"],
   shop: ["shop", "cafe", "food"],
+  play: ["food", "indoor", "cafe"],
+  sport: ["food", "sport", "cafe"],
+  exp: ["food", "exp", "cafe"],
 };
 
 /** "다른 걸로" variant: swap the activity stage for something else to do. */
