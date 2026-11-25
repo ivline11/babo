@@ -1,50 +1,103 @@
-import { CONFIG } from "./config";
-import type { Hotspot } from "./types";
-
-type Point = { lat: number; lng: number };
-export type MeetRow = { origin_district: string; hotspot_id: string; count: number };
-export type MeetEdge = { from: string; to: string; label: string; count: number; fromPoint: Point | null; toPoint: Point | null };
-export type MeetAggregate = {
-  edges: MeetEdge[];
-  topPlaces: { hotspotId: string; label: string; district: string; count: number }[];
-  insights: { district: string; hotspotId: string; label: string; count: number }[];
+/**
+ * Meet Map v4 (checklist V4): what shared meetups say about where people meet. Pure, testable.
+ *
+ * Counting (V4-1): every share is one meetup at one place (a 번화가 strip counts as one place), no matter how many
+ * districts its people came from, and a device counts once per place per period — re-sharing the same result,
+ * or one person sharing many times, doesn't inflate anything.
+ * Publishing (V4-3): a place (or a district's list) shows only when at least `k` different devices are behind it.
+ */
+export type MeetShare = {
+  /** ISO time of the share. */
+  at: string;
+  hotspotId: string;
+  /** 구/시 of the people's departure stations. */
+  districts: string[];
+  /** Salted client hash, else the anonymous device id, else the share id. Never shown. */
+  device: string;
+  vibe: string;
 };
 
-/** Aggregate weekly rows into public Meet Map data. Pairs seen fewer than k times are dropped (k-anonymity). */
-export function aggregateMeet(
-  rows: MeetRow[],
-  hotspotById: Map<string, Hotspot>,
-  centroids: Map<string, Point>,
-  k: number = CONFIG.meetMapMinCount,
-): MeetAggregate {
-  const sum = new Map<string, number>();
+export type MeetPlace = { key: string; label: string; district: string; lat: number | null; lng: number | null; hotspotId: string };
+
+export type RankedPlace = MeetPlace & {
+  devices: number;
+  /** Same place in the previous period (null when there is no previous period, e.g. "전체"). */
+  prevDevices: number | null;
+  rank: number;
+  prevRank: number | null;
+};
+
+export type MeetMapView = {
+  /** Different devices that shared a meetup in the period. */
+  devices: number;
+  trending: RankedPlace[];
+  /** "○○ 사람들은 여기서 만나요" for the chosen district. */
+  forDistrict: { district: string; places: RankedPlace[] } | null;
+  /** Districts with enough devices to have their own list. */
+  districts: string[];
+};
+
+const DAY = 864e5;
+
+function rank(rows: MeetShare[], resolve: (id: string) => MeetPlace | null, k: number): Map<string, { place: MeetPlace; devices: number }> {
+  const seen = new Map<string, { place: MeetPlace; devs: Set<string> }>();
   for (const r of rows) {
-    const key = `${r.origin_district}|${r.hotspot_id}`;
-    sum.set(key, (sum.get(key) ?? 0) + r.count);
+    const p = resolve(r.hotspotId);
+    if (!p) continue;
+    const e = seen.get(p.key) ?? { place: p, devs: new Set<string>() };
+    e.devs.add(r.device);
+    seen.set(p.key, e);
   }
-  const edges: MeetEdge[] = [];
-  for (const [key, count] of sum) {
-    if (count < k) continue;
-    const [from, to] = key.split("|");
-    const h = hotspotById.get(to);
-    if (!h) continue;
-    edges.push({ from, to, label: h.label, count, fromPoint: centroids.get(from) ?? null, toPoint: h.lat != null && h.lng != null ? { lat: h.lat, lng: h.lng } : null });
-  }
-  edges.sort((a, b) => b.count - a.count || a.from.localeCompare(b.from));
+  const out = new Map<string, { place: MeetPlace; devices: number }>();
+  for (const [key, e] of seen) if (e.devs.size >= k) out.set(key, { place: e.place, devices: e.devs.size });
+  return out;
+}
 
-  const placeSum = new Map<string, number>();
-  for (const e of edges) placeSum.set(e.to, (placeSum.get(e.to) ?? 0) + e.count);
-  const topPlaces = [...placeSum]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 10)
-    .map(([id, count]) => ({ hotspotId: id, label: hotspotById.get(id)!.label, district: hotspotById.get(id)!.district, count }));
+function toRanked(cur: Map<string, { place: MeetPlace; devices: number }>, prev: Map<string, { place: MeetPlace; devices: number }> | null, limit: number): RankedPlace[] {
+  const order = (m: Map<string, { place: MeetPlace; devices: number }>) =>
+    [...m.values()].sort((a, b) => b.devices - a.devices || a.place.label.localeCompare(b.place.label));
+  const prevRank = new Map(prev ? order(prev).map((x, i) => [x.place.key, i + 1]) : []);
+  return order(cur)
+    .slice(0, limit)
+    .map((x, i) => ({ ...x.place, devices: x.devices, rank: i + 1, prevDevices: prev ? (prev.get(x.place.key)?.devices ?? 0) : null, prevRank: prev ? (prevRank.get(x.place.key) ?? null) : null }));
+}
 
-  const best = new Map<string, MeetEdge>();
-  for (const e of edges) if (!best.has(e.from) || best.get(e.from)!.count < e.count) best.set(e.from, e);
-  const insights = [...best.values()]
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 6)
-    .map((e) => ({ district: e.from, hotspotId: e.to, label: e.label, count: e.count }));
+export function aggregateMeetups(
+  shares: MeetShare[],
+  resolve: (hotspotId: string) => MeetPlace | null,
+  opts: { now: Date; rangeDays: number | null; k: number; vibe?: string; district?: string | null; limit?: number },
+): MeetMapView {
+  const limit = opts.limit ?? 10;
+  const now = opts.now.getTime();
+  const rows = shares.filter((s) => !opts.vibe || opts.vibe === "any" || s.vibe === opts.vibe);
+  const inRange = (s: MeetShare, from: number, to: number) => {
+    const t = Date.parse(s.at);
+    return t >= from && t < to;
+  };
+  const cur = opts.rangeDays == null ? rows : rows.filter((s) => inRange(s, now - opts.rangeDays! * DAY, now + 1));
+  const prev = opts.rangeDays == null ? null : rows.filter((s) => inRange(s, now - 2 * opts.rangeDays! * DAY, now - opts.rangeDays! * DAY));
 
-  return { edges: edges.slice(0, 200), topPlaces, insights };
+  const trending = toRanked(rank(cur, resolve, opts.k), prev ? rank(prev, resolve, opts.k) : null, limit);
+
+  // Districts that have enough different devices of their own.
+  const byDistrict = new Map<string, Set<string>>();
+  for (const s of cur) for (const d of new Set(s.districts)) byDistrict.set(d, (byDistrict.get(d) ?? new Set()).add(s.device));
+  const districts = [...byDistrict.entries()]
+    .filter(([, devs]) => devs.size >= opts.k)
+    .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))
+    .map(([d]) => d);
+
+  const forDistrict =
+    opts.district && districts.includes(opts.district)
+      ? {
+          district: opts.district,
+          places: toRanked(
+            rank(cur.filter((s) => s.districts.includes(opts.district!)), resolve, opts.k),
+            prev ? rank(prev.filter((s) => s.districts.includes(opts.district!)), resolve, opts.k) : null,
+            5,
+          ),
+        }
+      : null;
+
+  return { devices: new Set(cur.map((s) => s.device)).size, trending, forDistrict, districts };
 }

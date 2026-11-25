@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import edges from "../../data/subway/edges.json";
 import { curatedHotspots, hotspots as allHotspots } from "@/lib/data";
 import {
-  aggregateMeet,
+  aggregateMeetups,
+  type MeetPlace,
+  type MeetShare,
   buildGraph,
   buildPlan,
   dart,
@@ -226,27 +228,38 @@ describe("plan", () => {
 });
 
 
-describe("meet map", () => {
-  const byId = new Map(hotspots.map((h) => [h.id, h]));
-  const [a, b] = hotspots.filter((h) => h.region === "seoul");
-  it("drops district→place pairs seen fewer than 3 times", () => {
-    const agg = aggregateMeet(
-      [
-        { origin_district: "마포구", hotspot_id: a.id, count: 2 },
-        { origin_district: "마포구", hotspot_id: a.id, count: 1 }, // another week → 3 total
-        { origin_district: "송파구", hotspot_id: b.id, count: 2 },
-      ],
-      byId,
-      new Map(),
+describe("meet map v4 (checklist V4)", () => {
+  const place = (key: string): MeetPlace => ({ key, hotspotId: key, label: key, district: "x", lat: null, lng: null });
+  const resolve = (id: string) => (id === "nope" ? null : place(id === "seongsu-b" ? "seongsu" : id));
+  const now = new Date("2026-12-10T12:00:00Z");
+  const day = (n: number) => new Date(now.getTime() - n * 864e5).toISOString();
+  const s = (hotspotId: string, device: string, ago: number, districts = ["마포구"], vibe = "any"): MeetShare => ({ at: day(ago), hotspotId, device, districts, vibe });
+
+  it("counts a device once per place, and a share once whatever districts it spans", () => {
+    const v = aggregateMeetups(
+      [s("A", "d1", 1, ["마포구", "송파구"]), s("A", "d1", 2), s("A", "d2", 1), s("A", "d3", 3), s("B", "d1", 1), s("B", "d1", 2), s("B", "d1", 3)],
+      resolve,
+      { now, rangeDays: 7, k: 3 },
     );
-    expect(agg.edges.map((e) => `${e.from}>${e.to}`)).toEqual([`마포구>${a.id}`]);
-    expect(agg.topPlaces).toEqual([{ hotspotId: a.id, label: a.label, district: a.district, count: 3 }]);
-    expect(agg.insights[0]).toMatchObject({ district: "마포구", hotspotId: a.id });
+    expect(v.trending.map((p) => [p.key, p.devices])).toEqual([["A", 3]]); // B: one device three times → hidden
   });
-  it("ignores unknown hotspots", () => {
-    expect(aggregateMeet([{ origin_district: "x", hotspot_id: "nope", count: 9 }], byId, new Map()).edges).toEqual([]);
+
+  it("merges a strip's places and compares with the previous period", () => {
+    const rows = [s("seongsu", "d1", 1), s("seongsu-b", "d2", 2), s("seongsu", "d3", 3), s("C", "d1", 9), s("C", "d2", 10), s("C", "d3", 11)];
+    const v = aggregateMeetups(rows, resolve, { now, rangeDays: 7, k: 3 });
+    expect(v.trending[0]).toMatchObject({ key: "seongsu", devices: 3, prevDevices: 0, prevRank: null });
+    expect(aggregateMeetups(rows, resolve, { now, rangeDays: null, k: 3 }).trending.map((p) => p.key).sort()).toEqual(["C", "seongsu"]);
+  });
+
+  it("lists a district only when enough of its own devices shared, and filters by vibe", () => {
+    const rows = [s("A", "d1", 1, ["마포구"], "drink"), s("A", "d2", 1, ["마포구"], "drink"), s("A", "d3", 1, ["송파구"], "drink"), s("nope", "d4", 1)];
+    const v = aggregateMeetups(rows, resolve, { now, rangeDays: 7, k: 2, district: "마포구" });
+    expect(v.districts).toEqual(["마포구"]);
+    expect(v.forDistrict?.places.map((p) => [p.key, p.devices])).toEqual([["A", 2]]);
+    expect(aggregateMeetups(rows, resolve, { now, rangeDays: 7, k: 2, vibe: "cafe" }).trending).toEqual([]);
   });
 });
+
 
 
 describe("events normalisation", () => {

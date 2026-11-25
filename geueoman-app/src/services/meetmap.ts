@@ -1,42 +1,55 @@
 import "server-only";
-import { aggregateMeet, type MeetAggregate, type MeetRow } from "@/engine";
-import { areaById, hotspotById, stations } from "@/lib/data";
+import { aggregateMeetups, CONFIG, type MeetMapView, type MeetPlace, type MeetShare } from "@/engine";
+import { areaById, districtOf, hotspotById, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
-import { weekStart } from "./share";
 
-export type { MeetEdge } from "@/engine";
 export type MeetRange = "week" | "month" | "all";
-export type MeetMap = MeetAggregate & { available: boolean };
+export type MeetMap = MeetMapView & { available: boolean };
 
-/** District centroid from station coordinates (computed, empty until stations.json exists). */
-const centroids = (() => {
-  const acc = new Map<string, { lat: number; lng: number; n: number }>();
-  for (const s of stations) {
-    const a = acc.get(s.district) ?? { lat: 0, lng: 0, n: 0 };
-    acc.set(s.district, { lat: a.lat + s.lat, lng: a.lng + s.lng, n: a.n + 1 });
-  }
-  return new Map([...acc].map(([d, a]) => [d, { lat: a.lat / a.n, lng: a.lng / a.n }]));
-})();
+const RANGE_DAYS: Record<MeetRange, number | null> = { week: 7, month: 30, all: null };
+const EMPTY: MeetMap = { available: false, devices: 0, trending: [], forDistrict: null, districts: [] };
 
-const EMPTY: MeetMap = { available: false, edges: [], topPlaces: [], insights: [] };
+/** A shared place → the place people actually meet at: its 번화가 strip when it has one (V3-5). */
+function resolve(hotspotId: string): MeetPlace | null {
+  const h = areaById(hotspotId);
+  if (!h) return null;
+  const leader = (h.stripId && hotspotById.get(h.stripId)) || h;
+  const d = districtOf(leader.id);
+  return { key: leader.id, hotspotId: leader.id, label: leader.label, district: leader.district, lat: d?.lat ?? leader.lat, lng: d?.lng ?? leader.lng };
+}
 
-export async function meetMapService(range: MeetRange, vibe: string | null): Promise<MeetMap> {
+/** Station → 구/시, so the page can default to "우리 동네" from the device's last departure stations. */
+export const stationDistricts: Record<string, string> = Object.fromEntries(stations.map((s) => [s.name, s.district]));
+
+/**
+ * Meet Map v4 (checklist V4): counts come from the shares themselves (one per device per place per period),
+ * so nothing depends on the old per-district increments. Shares hold station names only; districts are derived.
+ */
+export async function meetMapService(range: MeetRange, vibe: string | null, district?: string | null): Promise<MeetMap> {
   const client = db();
   if (!client) return EMPTY;
-  let q = client.from("meet_edges").select("origin_district,hotspot_id,count");
-  if (range !== "all")
-    q = q.gte("week", weekStart(new Date(Date.now() - (range === "week" ? 0 : 28) * 864e5)));
-  if (vibe && vibe !== "any") q = q.eq("vibe", vibe);
-  const { data, error } = await q.limit(20000);
+  const days = RANGE_DAYS[range];
+  let q = client.from("shares").select("id,created_at,decided_hotspot,origin_districts,client_hash,anon_id,query").order("created_at", { ascending: false }).limit(20000);
+  // Two periods back, to show the rise against the previous one.
+  if (days != null) q = q.gte("created_at", new Date(Date.now() - 2 * days * 864e5).toISOString());
+  let res: { data: unknown[] | null; error: { message: string } | null } = await q;
+  if (res.error && /client_hash/.test(res.error.message)) {
+    // Migration 0002 not applied: fall back to the device id.
+    res = await client.from("shares").select("id,created_at,decided_hotspot,origin_districts,anon_id,query").limit(20000);
+  }
+  const { data, error } = res;
   if (error || !data) return EMPTY;
-  // Shares can point at station areas ("역-천안"); resolve those too.
-  const lookup = new Map(hotspotById);
-  for (const r of data as MeetRow[])
-    if (!lookup.has(r.hotspot_id)) {
-      const a = areaById(r.hotspot_id);
-      if (a) lookup.set(a.id, a);
-    }
-  return { available: true, ...aggregateMeet(data as MeetRow[], lookup, centroids) };
+  type Row = { id: string; created_at: string; decided_hotspot: string | null; origin_districts: string[] | null; client_hash?: string | null; anon_id: string | null; query: { v?: string } | null };
+  const shares: MeetShare[] = (data as Row[])
+    .filter((r) => r.decided_hotspot)
+    .map((r) => ({
+      at: r.created_at,
+      hotspotId: r.decided_hotspot!,
+      districts: r.origin_districts ?? [],
+      device: r.client_hash || r.anon_id || r.id,
+      vibe: r.query?.v ?? "any",
+    }));
+  return { available: true, ...aggregateMeetups(shares, resolve, { now: new Date(), rangeDays: days, k: CONFIG.meetMapMinCount, vibe: vibe ?? "any", district }) };
 }
 
 export type PopularArea = { hotspotId: string; label: string; district: string };
