@@ -297,7 +297,7 @@ type Query = {
   origins: Origin[];                  // 1..8
   when: "now" | "weekday_day" | "weekday_eve" | "weekend_day" | "weekend_eve" | "custom"; // resolved by engine/time.ts
   at?: string;                        // "YYYY-MM-DDTHH:mm" KST when when = "custom"
-  vibe: "any" | "date" | "drink" | "cafe" | "food" | "walk" | "culture" | "shop" | "play" | "sport" | "exp"; // play/sport/exp score as any until V6-6
+  vibe: "any" | "date" | "drink" | "cafe" | "food" | "walk" | "culture" | "shop" | "play" | "sport" | "exp"; // play/sport/exp score as any until V6-6 counts exist
   budget: "any" | 2 | 3 | 4 | 5;      // per person: 2~5만, 5~10만, 10~20만, 20만+ (1 = old ≤2만 links, read as 2)
   age?: "10" | "20" | "30" | "40+";
   exclude?: string[];                 // hotspot ids (e.g. "늘 가던 곳")
@@ -526,6 +526,8 @@ Finished work: `git log` and §12. Open work, in order: `checklist.md`. Every it
 | 2026-11-26 | 번화가 nicknames from chain branch names + blog check (신불당 먹자골목, 가로수길) | Admin-dong names ("불당동 · …") are not what locals say; branch names follow local usage and are cheap to count |
 | 2026-11-26 | V8: one dark button per screen; the area map draws the first suggested route on arrival (numbered stops + line); route rows grouped by kind and drawn as small line maps; "예약 필요" on book-ahead kinds; routes load in two rounds (asked-for rows ~1 s, then all) | Self-review: every button was black, the map opened empty, titles repeated, 방탈출 suggested without a booking hint, cold areas took up to 7 s |
 | 2026-11-26 | Owner phone test: wide 담기 pill and Kakao link only on the selected row; add from a map pin card; mouse/touch drag sensors split; place search (3 km, any Kakao place, tab from its category; share check widened to the same 3 km); 숙박 tab on the map only, never in routes; route order mixed (~40 % start with 식사); route share card drawn as a line map | Mis-taps opened Kakao Map; decided places were missing from the lists; the shared link preview was empty text; every route began with 식사 |
+| 2026-11-26 | KakaoTalk share = scrap message (page OG) instead of a feed card with buttons | PC KakaoTalk showed "모바일에서 확인해 주세요" for the feed card |
+| 2026-11-26 | V6-6 scoring code in (content counts rank 놀거리·운동·체험 and picked chips; cards state counts), **data deferred**: counts must follow each 번화가's real boundary (big roads), wider than 1 km, refresh nightly in rotation, card numbers live | 놀거리 + 방탈출 put 서울숲 first; raw Kakao totals were loose; a 1 km circle is too small and mixes neighbours; shops open and close |
 
 ---
 
@@ -540,7 +542,7 @@ Finished work: `git log` and §12. Open work, in order: `checklist.md`. Every it
 What changed after v1, in the order a user meets it. `checklist.md` has the reasons per item, `HOW-IT-WORKS.md` the numbers.
 
 ### 14.1 Two ways in (`src/components/MainForm.tsx`)
-- Shared options (V6-1): **뭐할까** = 6 big buttons 아무거나 · 데이트 · 맛집·카페 · 술 · 놀거리 · 더보기 (쇼핑 · 문화 · 운동 · 체험 · 야외), optional detail chips under the chosen one (`k=indoor.escape,…`, up to 3, `src/components/MainOptions.tsx`); **언제 · 예산 · 나잇대** folded into one line that opens a bottom sheet. Budget bands start at 2~5만 (old `b=1` → 2). 놀거리·운동·체험 score as 아무거나 in the recommendation until V6-6 data exists.
+- Shared options (V6-1): **뭐할까** = 6 big buttons 아무거나 · 데이트 · 맛집·카페 · 술 · 놀거리 · 더보기 (쇼핑 · 문화 · 운동 · 체험 · 야외), optional detail chips under the chosen one (`k=indoor.escape,…`, up to 3, `src/components/MainOptions.tsx`); **언제 · 예산 · 나잇대** folded into one line that opens a bottom sheet. Budget bands start at 2~5만 (old `b=1` → 2). 놀거리·운동·체험 score as 아무거나 until V6-6 fills `data/content-counts.json` (the scoring code is in and switches on with the data).
 - **어디서 만날까**: stations → 3 places (fairness gate + destination score, §7.2) + 각자 출발점. Card button **"추천 동선 보기"** opens the area screen.
 - **만날 곳 정했어**: one search (`/api/areas`) over 📍 curated places, 🏙 번화가 away from stations (`data/hubs.json`) and 🚉 every station; departure stations optional.
 

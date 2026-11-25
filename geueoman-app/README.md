@@ -92,7 +92,7 @@ pnpm dev                     # http://localhost:3000
 | `pnpm typecheck` · `pnpm lint` | 타입 검사 · 린트 |
 | `pnpm eval` | 추천 평가 세트 30개 실행 → `tests/golden/results.md` |
 | `pnpm check:apis` | 외부 API 키가 실제로 응답하는지 확인 |
-| `pnpm data:*` | 역·동네 데이터 다시 만들기 (`scripts/`, 보통은 필요 없음) |
+| `pnpm data:*` | 역·동네 데이터 다시 만들기 (`scripts/`, 보통은 필요 없음). `data:content`는 V6-6에서 기준을 고칠 때까지 쓰지 않음 |
 | `pnpm data:refresh` | **분기마다 한 번**: 번화가 중심·묶음·역에서 먼 번화가와 그 이름(동네 별명 "신불당" 포함)을 새 상권 데이터로 다시 계산 (공공데이터 약 2,000회, 카카오 약 3,000회, 네이버 수십 회). 끝나면 `pnpm eval`로 추천 결과를 확인하고, `data/hubs.json` 이름 바뀐 것을 훑어본 뒤 커밋. 이상한 이름은 `data/hub-names.json`에 `{ "hub-번호": "이름" }` |
 
 ## 문서
