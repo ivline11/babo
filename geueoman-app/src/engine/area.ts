@@ -320,8 +320,6 @@ export type RouteStop = {
   pinned?: boolean;
 };
 
-/** A ready-made route offered under the map (checklist E2). */
-export type SuggestedRoute = { kind: "basic" | "hot" | "event" | "near" | "swap"; title: string; stops: RouteStop[] };
 export type RouteLeg = RouteStop & { walkMin: number };
 
 /** Usual order of a meetup: eat, coffee, do something, then drinks. */

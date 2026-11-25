@@ -2,51 +2,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CalendarClock, ChevronDown, Map, Plus } from "lucide-react";
-import { ChipRow } from "./Chip";
+import { Map, Plus } from "lucide-react";
 import { StationInput } from "./StationInput";
 import { StationNode } from "./Line";
 import { resolveStation } from "@/lib/lines";
 import { formToParams, lastOrigins, paramsToForm, track, type FormState } from "@/lib/client";
-import type { AgeGroup } from "@/engine/types";
-import { resolveTarget } from "@/engine/time";
-import { HOLIDAYS, holidayName } from "@/lib/holidays";
-import { formatClock, formatTarget, kstNow, useKstNow } from "@/lib/when";
 import { cn } from "@/lib/utils";
-import { Chip } from "./Chip";
+import { SettingsLine, VibePicker } from "./MainOptions";
 import { AreaPicker, type PickedArea } from "./AreaPicker";
-
-const WHEN = [
-  { value: "weekday_day", label: "평일 낮" },
-  { value: "weekday_eve", label: "평일 저녁" },
-  { value: "weekend_day", label: "주말 낮" },
-  { value: "weekend_eve", label: "주말 저녁" },
-] as const;
-const VIBE = [
-  { value: "any", label: "아무거나" },
-  { value: "date", label: "데이트" },
-  { value: "drink", label: "술" },
-  { value: "cafe", label: "카페" },
-  { value: "food", label: "맛집" },
-  { value: "walk", label: "산책" },
-  { value: "culture", label: "전시" },
-  { value: "shop", label: "쇼핑" },
-] as const;
-const BUDGET = [
-  { value: "any", label: "상관없음" },
-  { value: 1, label: "2만 이하" },
-  { value: 2, label: "2~5만" },
-  { value: 3, label: "5~10만" },
-  { value: 4, label: "10~20만" },
-  { value: 5, label: "20만 이상" },
-] as const;
-const AGE = [
-  { value: "", label: "상관없음" },
-  { value: "10", label: "10대" },
-  { value: "20", label: "20대" },
-  { value: "30", label: "30대" },
-  { value: "40+", label: "40대+" },
-] as const;
 
 export function MainForm({ search }: { search: string }) {
   const router = useRouter();
@@ -326,37 +289,8 @@ export function MainForm({ search }: { search: string }) {
           </>
         )}
 
-        <section className="space-y-3.5">
-          <WhenPicker f={f} set={set} />
-          <ChipRow
-            label="뭐할까"
-            options={f.age === "10" ? VIBE.filter((v) => v.value !== "drink") : [...VIBE]}
-            value={f.vibe}
-            onChange={(vibe) => set({ vibe })}
-          />
-          {mode === "find" && (
-            <ChipRow
-              label="예산"
-              sub="인당"
-              options={[...BUDGET]}
-              value={f.budget}
-              onChange={(budget) => set({ budget })}
-            />
-          )}
-          {mode === "find" && (
-            <ChipRow
-              label="나잇대"
-              options={[...AGE]}
-              value={f.age ?? ""}
-              onChange={(a) =>
-                set({
-                  age: (a || undefined) as AgeGroup | undefined,
-                  ...(a === "10" && f.vibe === "drink" ? { vibe: "any" } : {}),
-                })
-              }
-            />
-          )}
-        </section>
+        <VibePicker f={f} set={set} />
+        <SettingsLine f={f} set={set} />
 
         {msg && (
           <p
@@ -403,108 +337,5 @@ function RouteMark() {
       <circle cx="7" cy="8" r="5" fill="var(--card)" stroke="currentColor" strokeWidth="3" />
       <circle cx="23" cy="8" r="5" fill="var(--signal)" stroke="currentColor" strokeWidth="3" />
     </svg>
-  );
-}
-
-/**
- * 언제: 지금 (with a live clock) or a preset slot; a collapsible detail row sets an exact date and time.
- * Presets show the concrete date they resolve to, so "평일 저녁" is never ambiguous.
- */
-function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormState>) => void }) {
-  const now = useKstNow();
-  const [open, setOpen] = useState(f.when === "custom");
-  const preset = f.when !== "now" && f.when !== "custom" ? f.when : null;
-  const resolved = now && f.when !== "now" ? resolveTarget(f.when, f.at, now, HOLIDAYS) : null;
-  const base = now ?? kstNow();
-  const date = f.when === "custom" && f.at ? f.at.slice(0, 10) : base.date;
-  const time =
-    f.when === "custom" && f.at
-      ? f.at.slice(11, 16)
-      : `${String(Math.min(23, base.hour + 1)).padStart(2, "0")}:00`;
-  const setCustom = (d: string, t: string) => d && t && set({ when: "custom", at: `${d}T${t}` });
-
-  return (
-    <div className="flex items-start gap-3">
-      <span className="w-[3.25rem] shrink-0 pt-2 text-sm font-semibold text-muted-foreground">
-        언제
-      </span>
-      <div className="min-w-0 flex-1 space-y-2">
-        <div className="flex flex-wrap gap-1.5">
-          <Chip
-            active={f.when === "now"}
-            onClick={() => set({ when: "now", at: undefined })}
-            ariaLabel="지금"
-          >
-            지금
-            {f.when === "now" && now && (
-              <span
-                className="ml-1.5 border-l border-background/30 pl-1.5 text-[13px] font-semibold tabular-nums"
-                aria-live="polite"
-              >
-                {formatClock(now.hour, now.minute)}
-              </span>
-            )}
-          </Chip>
-          {WHEN.map((w) => (
-            <Chip
-              key={w.value}
-              active={preset === w.value}
-              onClick={() => set({ when: w.value, at: undefined })}
-            >
-              {w.label}
-            </Chip>
-          ))}
-        </div>
-        {resolved && (
-          <p className="pl-0.5 text-[13px] font-medium text-foreground/75">
-            {formatTarget(resolved)} 기준
-            {resolved.holiday && ` · ${holidayName(resolved.date) ?? "공휴일"}`}
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          className="flex items-center gap-1 pl-0.5 text-[13px] font-medium text-muted-foreground"
-        >
-          <CalendarClock className="size-3.5" /> 날짜·시간 직접 고르기
-          <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
-        </button>
-        {open && (
-          <div
-            className={cn(
-              "flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2.5",
-              f.when === "custom" ? "border-foreground" : "border-border",
-            )}
-          >
-            <input
-              type="date"
-              aria-label="날짜"
-              value={date}
-              min={base.date}
-              onChange={(e) => setCustom(e.target.value, time)}
-              className="h-10 rounded-lg bg-muted px-2.5 text-[15px] font-semibold tabular-nums"
-            />
-            <input
-              type="time"
-              aria-label="시각"
-              step={600}
-              value={time}
-              onChange={(e) => setCustom(date, e.target.value)}
-              className="h-10 rounded-lg bg-muted px-2.5 text-[15px] font-semibold tabular-nums"
-            />
-            {f.when !== "custom" && (
-              <button
-                type="button"
-                onClick={() => setCustom(date, time)}
-                className="h-10 rounded-lg bg-foreground px-3 text-[14px] font-semibold text-background"
-              >
-                이 시간으로
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
   );
 }

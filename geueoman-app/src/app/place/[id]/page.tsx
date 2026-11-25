@@ -78,6 +78,9 @@ export default async function PlacePage({ params, searchParams }: Props) {
       vibe={form.vibe}
       budget={form.budget}
       age={form.age}
+      picks={form.picks ?? []}
+      when={form.when}
+      at={form.at}
       date={target.date}
       origins={form.origins}
     />

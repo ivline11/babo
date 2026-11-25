@@ -8,3 +8,4 @@ export * from "./plan";
 export * from "./meetmap";
 export * from "./time";
 export * from "./area";
+export * from "./contentRoutes";

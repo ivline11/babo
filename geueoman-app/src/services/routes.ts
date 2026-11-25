@@ -1,62 +1,86 @@
 import "server-only";
-import { ACTIVITY_SWAP, eventsNear, planAround, ROUTE_TEMPLATE, type AreaPlace, type AreaTabId, type Hotspot, type Query, type RouteStop, type SuggestedRoute } from "@/engine";
+import {
+  CONTENT_GROUPS,
+  contentRoutes,
+  contentRoutesAround,
+  eventsNear,
+  hashSeed,
+  resolveTarget,
+  type AgeGroup,
+  type AreaPlace,
+  type AreaTabId,
+  type Budget,
+  type ContentRoute,
+  type Hotspot,
+  type Query,
+  type RouteStop,
+  type VibeQuery,
+} from "@/engine";
 import { areaService } from "./area";
 import { hotspotPoint } from "./plan";
 import { listEvents } from "./events";
-import { districtOf } from "@/lib/data";
+import { districtOf, kstClock } from "@/lib/data";
+import { HOLIDAYS } from "@/lib/holidays";
+
+export type RouteAsk = { vibe: VibeQuery; picks: string[]; age?: AgeGroup; budget: Budget; when: Query["when"]; at?: string };
+
+/** The meeting time: its date (events) and whether it is an evening (V6-3). */
+function target(a: RouteAsk) {
+  const t = resolveTarget(a.when, a.at, kstClock(), HOLIDAYS);
+  return { date: t.date, evening: t.hour >= 17 };
+}
+
+const TABS: AreaTabId[] = ["food", "cafe", ...CONTENT_GROUPS.map((g) => g.tab)];
 
 /**
- * Ready-made routes for an area (checklist E2), built from the same cached tab lists the area screen uses (no
- * separate course search, so it answers fast): 기본 (nearest place per stage), 핫플 (🔥 first) and 행사 (when
- * something is on near the area that day). Empty ones are left out.
+ * Every tab's cached list for the area (the same rows the area screen shows), plus each picked chip's own list so
+ * a 5th-chip pick like 오락실 is there too.
  */
-export async function suggestedRoutes(h: Hotspot, vibe: Query["vibe"], _budget: Query["budget"], date: string): Promise<SuggestedRoute[]> {
-  const template = ROUTE_TEMPLATE[vibe];
-  const lists = await Promise.all(template.map((t) => areaService(h, t, undefined, undefined, "light").catch(() => null)));
-  const pool: Partial<Record<AreaTabId, AreaPlace[]>> = Object.fromEntries(template.map((t, i) => [t, lists[i]?.places ?? []]));
-  const out: SuggestedRoute[] = [];
-  const basic = planAround([], template, pool, { hotWeight: 0 });
-  if (basic.length >= 2) out.push({ kind: "basic", title: "기본 동선", stops: basic });
-  if (Object.values(pool).some((l) => l?.some((p) => p.hot))) {
-    const hot = planAround([], template, pool, { hotWeight: 500 });
-    if (hot.length >= 2 && hot.map((x) => x.id).join() !== basic.map((x) => x.id).join()) out.push({ kind: "hot", title: "핫플 동선", stops: hot });
+async function poolFor(h: Hotspot, picks: string[], around?: { lat: number; lng: number }, radiusM?: number) {
+  const tabs = await Promise.all(TABS.map((t) => areaService(h, t, undefined, around, "light", radiusM).catch(() => null)));
+  const pool: Partial<Record<AreaTabId, AreaPlace[]>> = Object.fromEntries(TABS.map((t, i) => [t, tabs[i]?.places ?? []]));
+  const chips = await Promise.all(
+    picks.map((k) => {
+      const [tab, sub] = k.split(".") as [AreaTabId, string];
+      return areaService(h, tab, sub, around, "full", radiusM).catch(() => null);
+    }),
+  );
+  for (const c of chips) {
+    if (!c) continue;
+    const have = new Set((pool[c.tab] ?? []).map((p) => p.id));
+    pool[c.tab] = [...(pool[c.tab] ?? []), ...c.places.filter((p) => !have.has(p.id))];
   }
+  return pool;
+}
+
+/**
+ * Ready-made routes for an area (checklist V6-2/3): one short row per content (picks first, then what the area has),
+ * plus 행사 동선 when something is on near the area that day.
+ */
+export async function suggestedRoutes(h: Hotspot, a: RouteAsk): Promise<ContentRoute[]> {
+  const { date, evening } = target(a);
+  const pool = await poolFor(h, a.picks);
+  const out = contentRoutes(pool, { vibe: a.vibe, picks: a.picks, age: a.age, budget: a.budget, evening, seed: hashSeed(`${h.id}|${date}`) });
   const center = districtOf(h.id) ?? (await hotspotPoint(h));
   const e = center ? eventsNear(await listEvents(date).catch(() => []), center.lat, center.lng, date)[0] : undefined;
   if (e) {
     const ev: RouteStop = { id: `event:${e.id}`, name: e.title, lat: e.lat, lng: e.lng, url: e.url, tab: "culture", sub: null, event: true };
-    out.push({ kind: "event", title: "행사 동선", stops: [...basic.filter((x) => x.tab === "food" || x.tab === "cafe").slice(0, 2), ev] });
+    const food = (pool.food ?? [])[0];
+    const cafe = (pool.cafe ?? [])[0];
+    const stops = [food, ev, cafe].filter(Boolean).map((p) => ("event" in p ? p : { id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub })) as RouteStop[];
+    // After the rows from the main-screen picks.
+    out.splice(Math.min(out.filter((r) => r.picked).length || 2, out.length), 0, { key: "event", title: "행사 동선", flow: stops.map((s) => (s.event ? "행사" : s.tab === "food" ? "식사" : "카페")), stops });
   }
-  return out;
+  return out.slice(0, 10);
 }
 
-export type AroundRoute = { kind: "near" | "hot" | "swap"; title: string; stops: RouteStop[] };
-
-/**
- * Routes built around the places the group already picked (checklist v2 G, the core feature): the remaining
- * stages are filled with places on the way between the picks. Three takes: least walking, 🔥 first, and a different
- * activity. Identical takes are dropped.
- */
-export async function routesAround(h: Hotspot, anchors: RouteStop[], vibe: Query["vibe"]): Promise<AroundRoute[]> {
+/** V6-5: routes around the places the group pinned, in the same row format. */
+export async function routesAround(h: Hotspot, anchors: RouteStop[], a: RouteAsk): Promise<ContentRoute[]> {
   if (!anchors.length) return [];
-  const template = ROUTE_TEMPLATE[vibe];
+  const { evening } = target(a);
   // Rounded to ~100 m so nearby picks share the cached candidate lists.
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
-  const centroid = { lat: r3(anchors.reduce((a, b) => a + b.lat, 0) / anchors.length), lng: r3(anchors.reduce((a, b) => a + b.lng, 0) / anchors.length) };
-  const tabs = [...new Set([...template, ...template.map((t) => ACTIVITY_SWAP[t]).filter((t): t is AreaTabId => !!t)])];
-  const lists = await Promise.all(tabs.map((t) => areaService(h, t, undefined, centroid, "light", 1200).catch(() => null)));
-  const pool: Partial<Record<AreaTabId, AreaPlace[]>> = Object.fromEntries(tabs.map((t, i) => [t, lists[i]?.places ?? []]));
-  const anyHot = Object.values(pool).some((l) => l?.some((p) => p.hot));
-  const takes: AroundRoute[] = [
-    { kind: "near", title: "가까운 순", stops: planAround(anchors, template, pool, { hotWeight: 0 }) },
-    ...(anyHot ? [{ kind: "hot" as const, title: "핫플 위주", stops: planAround(anchors, template, pool, { hotWeight: 500 }) }] : []),
-    { kind: "swap", title: "다른 거 하기", stops: planAround(anchors, template, pool, { hotWeight: 150, swap: ACTIVITY_SWAP }) },
-  ];
-  const seen = new Set<string>();
-  return takes.filter((t) => {
-    const key = t.stops.map((s) => s.id).join(",");
-    if (t.stops.length <= anchors.length || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const centroid = { lat: r3(anchors.reduce((s, b) => s + b.lat, 0) / anchors.length), lng: r3(anchors.reduce((s, b) => s + b.lng, 0) / anchors.length) };
+  const pool = await poolFor(h, [], centroid, 1200);
+  return contentRoutesAround(anchors, pool, { vibe: a.vibe, age: a.age, budget: a.budget, evening });
 }

@@ -25,6 +25,10 @@ const B = z.object({
     )
     .min(1)
     .max(3),
+  budget: z.enum(["any", "1", "2", "3", "4", "5"]).default("any"),
+  age: z.enum(["10", "20", "30", "40+"]).optional(),
+  w: z.enum(["now", "weekday_day", "weekday_eve", "weekend_day", "weekend_eve", "custom"]).default("now"),
+  t: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
 });
 
 export async function POST(req: Request) {
@@ -33,7 +37,14 @@ export async function POST(req: Request) {
   const h = areaById(p.data.hotspotId);
   if (!h) return bad("장소를 찾을 수 없어요", 404);
   try {
-    return NextResponse.json(await routesAround(h, p.data.anchors, p.data.vibe));
+    return NextResponse.json(await routesAround(h, p.data.anchors, {
+        vibe: p.data.vibe,
+        picks: [],
+        age: p.data.age,
+        budget: p.data.budget === "any" ? "any" : (Number(p.data.budget) as 1 | 2 | 3 | 4 | 5),
+        when: p.data.w,
+        at: p.data.t,
+      }));
   } catch (e) {
     return handleError(e);
   }

@@ -10,8 +10,8 @@ import {
   type AreaPlace,
   type AreaTabId,
   type RouteStop,
-  type SuggestedRoute,
 } from "@/engine/area";
+import type { ContentRoute } from "@/engine/contentRoutes";
 import type { Query, Recommendation } from "@/engine/types";
 import { read, track, write } from "@/lib/client";
 import { addList, loadBook, saveBook, type RouteBook } from "@/lib/routeStore";
@@ -58,6 +58,10 @@ export type AreaViewProps = {
   vibe: Query["vibe"];
   budget: Query["budget"];
   age?: Query["age"];
+  /** Detail chips from the main screen ("indoor.escape"): their routes come first (V6-2). */
+  picks: string[];
+  when: Query["when"];
+  at?: string;
   date: string;
   origins: string[];
 };
@@ -186,9 +190,12 @@ export function AreaView(props: AreaViewProps) {
   const [book, setBook] = useState<RouteBook | null>(null);
   const current = book?.lists.find((l) => l.id === book.current) ?? book?.lists[0];
   const route = useMemo(() => current?.stops ?? [], [current]);
-  const [suggested, setSuggested] = useState<SuggestedRoute[] | null>(null);
+  const [suggested, setSuggested] = useState<ContentRoute[] | null>(null);
   /** Routes built around what the group already picked (checklist v2 G). */
-  const [around2, setAround2] = useState<{ key: string; routes: SuggestedRoute[] } | null>(null);
+  const [around2, setAround2] = useState<{ key: string; routes: ContentRoute[] } | null>(null);
+  /** A suggested route shown on the map before it is taken (V6-2: tap a row). */
+  const [preview, setPreview] = useState<ContentRoute | null>(null);
+  useEffect(() => setPreview(null), [tab]);
   const suggestRef = useRef<HTMLElement>(null);
   const [routeOpen, setRouteOpen] = useState(false);
   const [sheet, setSheet] = useState<ShareSheetData | null>(null);
@@ -208,14 +215,17 @@ export function AreaView(props: AreaViewProps) {
       hotspotId: hotspot.id,
       vibe: props.vibe,
       budget: String(props.budget),
-      date: props.date,
+      w: props.when,
+      ...(props.at ? { t: props.at } : {}),
+      ...(props.picks.length ? { k: props.picks.join(",") } : {}),
       ...(props.age ? { age: props.age } : {}),
     });
     fetch(`/api/area/routes?${p}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setSuggested)
       .catch(() => setSuggested([]));
-  }, [hotspot.id, props.vibe, props.budget, props.age, props.date]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hotspot.id, props.vibe, props.budget, props.age, props.when, props.at, props.picks.join()]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), toast.undo ? 4000 : 2200);
@@ -280,10 +290,18 @@ export function AreaView(props: AreaViewProps) {
       fetch("/api/area/around", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ hotspotId: hotspot.id, vibe: props.vibe, anchors }),
+        body: JSON.stringify({
+          hotspotId: hotspot.id,
+          vibe: props.vibe,
+          anchors,
+          budget: String(props.budget),
+          w: props.when,
+          ...(props.at ? { t: props.at } : {}),
+          ...(props.age ? { age: props.age } : {}),
+        }),
       })
         .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((routes: SuggestedRoute[]) => setAround2({ key: anchorKey, routes }))
+        .then((routes: ContentRoute[]) => setAround2({ key: anchorKey, routes }))
         .catch(() => setAround2({ key: anchorKey, routes: [] }));
     }, 400);
     return () => clearTimeout(t);
@@ -292,9 +310,10 @@ export function AreaView(props: AreaViewProps) {
   const anchorIds = useMemo(() => new Set(anchorKey ? anchorKey.split(",") : []), [anchorKey]);
   const cards = route.length ? (around2?.key === anchorKey ? around2.routes : null) : suggested;
 
-  const takeSuggested = (r: SuggestedRoute) => {
+  const takeSuggested = (r: ContentRoute) => {
     const before = route;
-    track("route_add", { tab: r.kind, hotspot: hotspot.id, suggested: true });
+    setPreview(null);
+    track("route_add", { tab: r.key, hotspot: hotspot.id, suggested: true });
     saveRoute(r.stops);
     setToast({
       text: "담았어요",
@@ -368,8 +387,20 @@ export function AreaView(props: AreaViewProps) {
         color: TAB_COLOR[r.tab],
         inRoute: true,
       }));
-    return [...list, ...extra];
-  }, [places, route, inRoute]);
+    const shown = new Set([...listed, ...extra.map((e) => e.id)]);
+    // The route row tapped last, until it is taken or another tab is opened.
+    const pv = (preview?.stops ?? [])
+      .filter((r) => !shown.has(r.id))
+      .map((r) => ({
+        id: r.id,
+        lat: r.lat,
+        lng: r.lng,
+        icon: stopIconRef(r),
+        color: TAB_COLOR[r.tab],
+        inRoute: true,
+      }));
+    return [...list, ...extra, ...pv];
+  }, [places, route, inRoute, preview]);
   const tabDef = tab ? TAB_BY_ID.get(tab)! : null;
 
   const pickFromMap = (id: string) => {
@@ -468,6 +499,11 @@ export function AreaView(props: AreaViewProps) {
             anchors={anchors}
             anchorIds={anchorIds}
             cards={cards}
+            previewKey={preview?.key ?? null}
+            onPreview={(r) => {
+              setPreview(r);
+              setSelected(r.stops[0]?.id ?? null);
+            }}
             onTake={takeSuggested}
           />
         )}
