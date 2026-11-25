@@ -91,6 +91,10 @@ describe("v2 follow-ups (checklist E)", () => {
     expect(classify(food, "음식점 > 일식 > 돈까스,우동")).toBe("katsu");
     expect(classify(food, "음식점 > 뷔페 > 한식뷔페")).toBe("buffet");
     expect(classify(food, "음식점 > 한식 > 한정식")).toBe("korean");
+    // Found by the broad 한식 chip, but it is a 고깃집 / 국밥집: the specific chip wins.
+    expect(classify(food, "음식점 > 한식 > 육류,고기 > 삼겹살", "korean")).toBe("meat");
+    expect(classify(food, "음식점 > 한식 > 국밥", "korean")).toBe("soup");
+    expect(classify(food, "음식점 > 한식 > 한정식", "korean")).toBe("korean");
     const sport = TAB_BY_ID.get("sport")!;
     expect(classify(sport, "스포츠,레저 > 스포츠시설 > 헬스클럽")).toBe("gym");
     expect(classify(TAB_BY_ID.get("cafe")!, "음식점 > 카페 > 테마카페 > 고양이카페")).toBe("theme");

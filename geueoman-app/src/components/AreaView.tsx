@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, RotateCw } from "lucide-react";
 import {
@@ -34,6 +34,7 @@ export type AreaResult = {
   places: AreaPlace[];
   counts: Record<string, number>;
   hotSource: "naver" | "none";
+  partial?: boolean;
 };
 
 export type AreaViewProps = {
@@ -104,11 +105,15 @@ export function AreaView(props: AreaViewProps) {
   const subData = subKey ? cache[subKey] : undefined;
 
   const inflight = useRef(new Set<string>());
-  useEffect(() => {
-    const want = [...(tabKey ? [tabKey] : []), ...(subKey ? [subKey] : [])].filter(
-      (k) => !cache[k] && !inflight.current.has(k),
-    );
-    for (const k of want) {
+  const cacheRef = useRef(cache);
+  cacheRef.current = cache;
+  /**
+   * Load one "tab:chip:around" list. A list sent before its 🔥 marks were ready (`partial`) is asked for again
+   * 2 s later, quietly; `prefetch` warms chips nobody has tapped yet.
+   */
+  const load = useCallback(
+    (k: string, again = false) => {
+      if (!again && (cacheRef.current[k] || inflight.current.has(k))) return;
       inflight.current.add(k);
       const [t, sb] = k.split(":");
       const p = new URLSearchParams({
@@ -120,11 +125,43 @@ export function AreaView(props: AreaViewProps) {
       });
       fetch(`/api/area?${p}`)
         .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((d: AreaResult) => setCache((c) => ({ ...c, [k]: d })))
-        .catch(() => setCache((c) => ({ ...c, [k]: "error" })))
+        .then((d: AreaResult) => {
+          setCache((c) => ({ ...c, [k]: d }));
+          if (d.partial && !again) setTimeout(() => load(k, true), 2000);
+        })
+        .catch(() => {
+          if (!again) setCache((c) => ({ ...c, [k]: "error" }));
+        })
         .finally(() => inflight.current.delete(k));
-    }
-  }, [tabKey, subKey, cache, hotspot.id, around]);
+    },
+    [hotspot.id, around],
+  );
+  useEffect(() => {
+    if (tabKey) load(tabKey);
+    if (subKey) load(subKey);
+  }, [tabKey, subKey, load]);
+  // Before any tap: warm the tab that matches the chosen vibe (and its first chips) so the first tap is instant.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      load(`${props.initialTab}::${aKey}`);
+      TAB_BY_ID.get(props.initialTab)!
+        .subs.slice(0, 4)
+        .forEach((s, i) =>
+          setTimeout(() => load(`${props.initialTab}:${s.id}:${aKey}`), 300 + i * 250),
+        );
+    }, 600);
+    return () => clearTimeout(t);
+  }, [props.initialTab, aKey, load]);
+  // Once a tab's list is in, warm its first chips in the background so the first chip tap is instant.
+  const tabReady = !!(tabKey && cache[tabKey] && cache[tabKey] !== "error");
+  useEffect(() => {
+    if (!tab || !tabReady) return;
+    const subs = TAB_BY_ID.get(tab)!.subs.slice(0, 4);
+    const timers = subs.map((s, i) =>
+      setTimeout(() => load(`${tab}:${s.id}:${aKey}`), 400 + i * 250),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [tab, tabReady, aKey, load]);
 
   const ready = (d: AreaResult | "error" | undefined): d is AreaResult => !!d && d !== "error";
   const places = useMemo(() => {
@@ -165,9 +202,8 @@ export function AreaView(props: AreaViewProps) {
     saveBook(hotspot.id, b);
   };
   // Ready-made routes load when asked for (self-review #6: the screen starts empty, nothing searched up front).
-  const [wantSuggested, setWantSuggested] = useState(false);
+  // Loaded right away so the screen isn't empty before the first tap (the map itself stays empty).
   useEffect(() => {
-    if (!wantSuggested) return;
     const p = new URLSearchParams({
       hotspotId: hotspot.id,
       vibe: props.vibe,
@@ -179,7 +215,7 @@ export function AreaView(props: AreaViewProps) {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setSuggested)
       .catch(() => setSuggested([]));
-  }, [wantSuggested, hotspot.id, props.vibe, props.budget, props.age, props.date]);
+  }, [hotspot.id, props.vibe, props.budget, props.age, props.date]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), toast.undo ? 4000 : 2200);
@@ -425,19 +461,7 @@ export function AreaView(props: AreaViewProps) {
 
       {/* List column. */}
       <div className="lg:py-6">
-        {!route.length && !wantSuggested && (
-          <div className="px-5 pt-4 lg:px-0">
-            <button
-              type="button"
-              onClick={() => setWantSuggested(true)}
-              className="flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl border border-border bg-card text-[15px] font-bold"
-            >
-              ✨ 추천 동선 보기
-            </button>
-          </div>
-        )}
-        {((route.length > 0 && (route.length < 3 || !cards || cards.length > 0)) ||
-          (!route.length && cards && cards.length > 0)) && (
+        {(route.length === 0 || route.length < 3 || !cards || cards.length > 0) && (
           <AreaSuggestions
             ref={suggestRef}
             routeLength={route.length}
@@ -455,6 +479,7 @@ export function AreaView(props: AreaViewProps) {
           hotOnly={hotOnly}
           showHot={ready(data) && data.hotSource === "naver"}
           aroundName={around?.name}
+          loadingSub={sub && !subData ? sub : null}
           onTab={(id) => {
             setSub(null);
             setSelected(null);
@@ -477,7 +502,7 @@ export function AreaView(props: AreaViewProps) {
               👆 뭐 할지 골라보세요
             </p>
           )}
-          {tab && !data && (
+          {tab && (!data || (sub && !subData && !places.length)) && (
             <div className="space-y-2" aria-busy="true">
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="h-[4.5rem] animate-pulse rounded-2xl bg-muted" />

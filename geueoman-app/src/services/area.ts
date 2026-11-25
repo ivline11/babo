@@ -4,7 +4,7 @@ import { searchArea, type RawPlace } from "@/adapters/kakaoLocal";
 import { blogCount } from "@/adapters/naverBlog";
 import { hotspotPoint } from "./plan";
 import { districtOf, stationByName } from "@/lib/data";
-import { cached, HOUR, MIN } from "@/adapters/cache";
+import { cached, HOUR } from "@/adapters/cache";
 
 /** Search radius around the station (m): a 10–15 minute walk. */
 /** Search radii the area screen offers (checklist V3-2: wider than the old 1 km). */
@@ -13,7 +13,7 @@ export const DEFAULT_RADIUS = 2000;
 /** Places checked against Naver per list (nearest first); keeps the 25k/day budget safe. */
 const BLOG_CHECKS = 30;
 /** Longest a list waits for Naver before showing without the missing 🔥 marks. */
-const BLOG_WAIT_MS = 1200;
+const BLOG_WAIT_MS = 300;
 
 export type AreaResult = {
   center: { lat: number; lng: number } | null;
@@ -23,7 +23,7 @@ export type AreaResult = {
   /** Places per sub chip in this list (chips with 0 still show; they search on tap). */
   counts: Record<string, number>;
   hotSource: "naver" | "none";
-  /** Some 🔥 counts were still on their way: keep this result only briefly. */
+  /** Some 🔥 counts were still on their way: not cached; the client asks again shortly for the full marks. */
   partial?: boolean;
 };
 
@@ -44,12 +44,12 @@ export async function areaService(
   radiusM: number = DEFAULT_RADIUS,
 ): Promise<AreaResult> {
   const a = around ? `${around.lat.toFixed(3)},${around.lng.toFixed(3)}` : "";
-  const key = `area:v3:${h.id}:${tabId}:${subId ?? ""}:${a}:${mode}:${radiusM}`;
+  const key = `area:v4:${h.id}:${tabId}:${subId ?? ""}:${a}:${mode}:${radiusM}`;
   const r = await cached(key, 20 * HOUR, async () => {
     const res = await areaUncached(h, tabId, subId, around, mode, radiusM);
     if (!res.places.length) throw Object.assign(new Error("empty"), { res });
     return res;
-  }, { shared: true, ttlFor: (v) => (v.partial ? 3 * MIN : 20 * HOUR) }).catch((e: Error & { res?: AreaResult }) => {
+  }, { shared: true, ttlFor: (v) => (v.partial ? 0 : 20 * HOUR) }).catch((e: Error & { res?: AreaResult }) => {
     if (e.res) return e.res;
     throw e;
   });
@@ -119,7 +119,7 @@ async function areaUncached(
   // 🔥: blog posts for the nearest places ("성수 ○○식당"). Without a Naver key the list is just by distance.
   const area = h.label.split(/[·\s(]/)[0];
   const nearest = [...places].sort((a, b) => a.distM - b.distM).slice(0, BLOG_CHECKS);
-  // At most ~1.2 s for 🔥: late answers are dropped here but still land in the cache for the next request.
+  // At most 0.3 s for 🔥 so the list shows fast; late answers land in the blog cache and the client re-asks.
   const got = new Map<number, number | null>();
   const calls = nearest.map((p, i) => blogCount(`${area} ${p.name}`).then((n) => void got.set(i, n)));
   await Promise.race([Promise.all(calls), new Promise((r) => setTimeout(r, BLOG_WAIT_MS))]);

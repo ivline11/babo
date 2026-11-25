@@ -60,7 +60,9 @@ export async function cached<T>(
     }
   }
   const v = await load();
-  const exp = Date.now() + (opts.ttlFor?.(v) ?? ttlMs);
+  const life = opts.ttlFor?.(v) ?? ttlMs;
+  if (life <= 0) return v; // not worth keeping (e.g. 🔥 counts still on their way)
+  const exp = Date.now() + life;
   remember(key, v, exp);
   if (opts.shared) await writeShared(key, v, exp);
   return v;

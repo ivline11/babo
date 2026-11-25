@@ -108,10 +108,9 @@ export async function searchArea(q: AreaQuery, lat: number, lng: number, radius:
       const r = await getJson("kakao-area", u.toString(), SearchResp, { headers: headers() });
       return { places: r.documents.map((d) => ({ id: d.id, name: d.place_name, path: d.category_name, lat: Number(d.y), lng: Number(d.x), url: d.place_url, addr: d.road_address_name || d.address_name })), end: r.meta?.is_end !== false };
     };
-    // Page 1 first; when there is more, pages 2..n together (checklist F4: one round trip instead of two).
-    const first = await one(1);
-    if (first.end || pages <= 1) return first.places;
-    const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => one(i + 2).catch(() => ({ places: [], end: true }))));
-    return [...first.places, ...rest.flatMap((r) => r.places)];
+    // All pages at once (one round trip; a page past the end just comes back empty or repeats, deduped below).
+    const all = await Promise.all(Array.from({ length: pages }, (_, i) => (i === 0 ? one(1) : one(i + 1).catch(() => ({ places: [], end: true })))));
+    const seen = new Set<string>();
+    return all.flatMap((r) => r.places).filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
   }).catch(() => []);
 }

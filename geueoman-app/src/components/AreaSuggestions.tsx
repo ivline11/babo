@@ -31,16 +31,23 @@ export function AreaSuggestions({
           📌 {anchors.map((r) => r.name).join(", ")} 기준으로 근처에서 채웠어요
         </p>
       )}
-      {routeLength > 0 && !cards && (
+      {!cards && (
         <div className="mt-2 flex gap-2.5 px-5 lg:px-0" aria-busy="true">
           {[0, 1].map((i) => (
-            <div key={i} className="h-40 w-64 shrink-0 animate-pulse rounded-2xl bg-muted" />
+            <div
+              key={i}
+              className="grid h-40 w-64 shrink-0 animate-pulse place-items-center rounded-2xl bg-muted text-sm text-muted-foreground"
+            >
+              {i === 0 ? "동선 짜는 중…" : ""}
+            </div>
           ))}
         </div>
       )}
-      {cards && routeLength > 0 && routeLength < 3 && !cards.length && (
+      {cards && !cards.length && (routeLength === 0 || routeLength < 3) && (
         <p className="mx-5 mt-2 rounded-2xl bg-muted p-4 text-sm lg:mx-0">
-          근처에 더 없어요. 직접 골라주세요
+          {routeLength
+            ? "근처에 더 없어요. 직접 골라주세요"
+            : "추천할 동선을 못 찾았어요. 아래에서 골라 담아보세요"}
         </p>
       )}
       <div className="mt-2 flex gap-2.5 overflow-x-auto px-5 pb-1 lg:px-0">

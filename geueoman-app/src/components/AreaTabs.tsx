@@ -11,6 +11,7 @@ export function AreaTabs({
   hotOnly,
   showHot,
   aroundName,
+  loadingSub,
   onTab,
   onSub,
   onHotOnly,
@@ -20,6 +21,8 @@ export function AreaTabs({
   hotOnly: boolean;
   showHot: boolean;
   aroundName?: string;
+  /** The chip whose list is still on its way (shows a spinner on it). */
+  loadingSub?: string | null;
   onTab: (id: AreaTabId) => void;
   onSub: (id: string) => void;
   onHotOnly: () => void;
@@ -71,7 +74,14 @@ export function AreaTabs({
               sub === s.id ? "bg-signal font-bold text-foreground" : "bg-muted text-foreground/80",
             )}
           >
-            <PlaceIcon icon={placeIconRef(tabDef.id, s.id)} size={18} />
+            {loadingSub === s.id ? (
+              <span
+                className="size-4 animate-spin rounded-full border-2 border-foreground/30 border-t-foreground"
+                aria-label="불러오는 중"
+              />
+            ) : (
+              <PlaceIcon icon={placeIconRef(tabDef.id, s.id)} size={18} />
+            )}
             {s.label}
           </button>
         ))}

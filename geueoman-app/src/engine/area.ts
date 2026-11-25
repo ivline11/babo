@@ -216,6 +216,10 @@ export function tabForVibe(v: VibeQuery | undefined): AreaTabId {
  */
 export function classify(tab: AreaTab, path: string, foundBy?: string): string | null | undefined {
   const by = foundBy ? tab.subs.find((s) => s.id === foundBy) : undefined;
+  // Found by a broad chip (한식) but a specific one fits (고기, 국밥, 회): the specific one wins, so the 한식
+  // chip doesn't fill up with 고깃집.
+  const specific = tab.subs.find((s) => !s.generic && s.match.test(path));
+  if (by && by.generic && specific) return specific.id;
   if (by && by.match.test(path)) return by.id;
   // Specific chips first; broad ones (한식, 카페 …) only when nothing specific fits.
   const hit = (tab.subs.find((s) => !s.generic && s.match.test(path)) ?? tab.subs.find((s) => s.generic && s.match.test(path)))?.id;

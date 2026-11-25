@@ -1,36 +1,31 @@
 import "server-only";
-import { ACTIVITY_SWAP, planAround, ROUTE_TEMPLATE, tabForPlanSlot, type AreaPlace, type AreaTabId, type Hotspot, type Query, type RouteStop, type SuggestedRoute } from "@/engine";
+import { ACTIVITY_SWAP, eventsNear, planAround, ROUTE_TEMPLATE, type AreaPlace, type AreaTabId, type Hotspot, type Query, type RouteStop, type SuggestedRoute } from "@/engine";
 import { areaService } from "./area";
-import { planService } from "./plan";
-
-/** Third stop of the 🔥 route by what the group wants to do. */
-function thirdTab(vibe: Query["vibe"]): AreaTabId {
-  return vibe === "drink" ? "drink" : vibe === "culture" ? "culture" : vibe === "shop" ? "shop" : vibe === "walk" ? "outdoor" : "indoor";
-}
+import { hotspotPoint } from "./plan";
+import { listEvents } from "./events";
+import { districtOf } from "@/lib/data";
 
 /**
- * Ready-made routes under the area map (checklist E2): the suggested course, a 🔥 route built from the most
- * written-about places, and an events route when something is on near the station that day. Empty ones are left out.
+ * Ready-made routes for an area (checklist E2), built from the same cached tab lists the area screen uses (no
+ * separate course search, so it answers fast): 기본 (nearest place per stage), 핫플 (🔥 first) and 행사 (when
+ * something is on near the area that day). Empty ones are left out.
  */
-export async function suggestedRoutes(h: Hotspot, vibe: Query["vibe"], budget: Query["budget"], date: string, age?: Query["age"]): Promise<SuggestedRoute[]> {
-  const plan = await planService(h, vibe, budget, date, age);
-  const basic: RouteStop[] = plan.stops
-    .filter((s) => s.place)
-    .map((s) => ({ id: s.place!.id, name: s.place!.name, lat: s.place!.lat, lng: s.place!.lng, url: s.place!.url, tab: tabForPlanSlot(s.label), sub: null }));
+export async function suggestedRoutes(h: Hotspot, vibe: Query["vibe"], _budget: Query["budget"], date: string): Promise<SuggestedRoute[]> {
+  const template = ROUTE_TEMPLATE[vibe];
+  const lists = await Promise.all(template.map((t) => areaService(h, t, undefined, undefined, "light").catch(() => null)));
+  const pool: Partial<Record<AreaTabId, AreaPlace[]>> = Object.fromEntries(template.map((t, i) => [t, lists[i]?.places ?? []]));
   const out: SuggestedRoute[] = [];
+  const basic = planAround([], template, pool, { hotWeight: 0 });
   if (basic.length >= 2) out.push({ kind: "basic", title: "기본 동선", stops: basic });
-
-  const lists = await Promise.all((["food", "cafe", thirdTab(vibe)] as const).map((t) => areaService(h, t).catch(() => null)));
-  const hot = lists
-    .map((l) => l?.places.find((p) => p.hot))
-    .filter((p) => !!p)
-    .map((p): RouteStop => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub }));
-  if (hot.length >= 2) out.push({ kind: "hot", title: "핫플 동선", stops: hot });
-
-  const e = plan.events[0];
+  if (Object.values(pool).some((l) => l?.some((p) => p.hot))) {
+    const hot = planAround([], template, pool, { hotWeight: 500 });
+    if (hot.length >= 2 && hot.map((x) => x.id).join() !== basic.map((x) => x.id).join()) out.push({ kind: "hot", title: "핫플 동선", stops: hot });
+  }
+  const center = districtOf(h.id) ?? (await hotspotPoint(h));
+  const e = center ? eventsNear(await listEvents(date).catch(() => []), center.lat, center.lng, date)[0] : undefined;
   if (e) {
     const ev: RouteStop = { id: `event:${e.id}`, name: e.title, lat: e.lat, lng: e.lng, url: e.url, tab: "culture", sub: null, event: true };
-    out.push({ kind: "event", title: "행사 동선", stops: [...basic.filter((s) => s.tab === "food" || s.tab === "cafe").slice(0, 2), ev] });
+    out.push({ kind: "event", title: "행사 동선", stops: [...basic.filter((x) => x.tab === "food" || x.tab === "cafe").slice(0, 2), ev] });
   }
   return out;
 }
