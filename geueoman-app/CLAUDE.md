@@ -54,18 +54,18 @@ Goal: a product real people use and that can later be sold. Monetisation path: *
 | ID | Feature | Why it is core |
 |---|---|---|
 | **F1** | **Place recommendation** — 3 places for the group | The decision users hate making. Fair travel time is an *input constraint*, not the product. |
-| **F2** | **Content plan per place** — restaurant → cafe → activity, walking order | Users said "even after picking an area we still have to search". |
+| **F2** | **Area screen + routes** — map and lists of what is there, suggested routes per content ("식사 → 방탈출 → 카페"), the group's own route (§14) | Users said "even after picking an area we still have to search". |
 | **F3** | **Today's events** — festivals, pop-ups, exhibitions, performances near each place | Gives a *reason* to go somewhere new ("늘 같은 곳" pain). Differentiator vs. midpoint apps. |
 | **F4** | **Pick & share** — select candidates, share card/link, friends open it with no install | Viral loop. The output is visual and social by nature. |
 | **F5** | **Meet Map** — public anonymised map of where neighbourhoods meet | Content that brings people back and makes the product feel alive. Data asset for ads later. |
 | **F6** | **Dart** — "그냥 정해줘": random pick among the good options, with animation | Fun, shareable, matches "fewer choices". |
 
-**Won't:** login, in-app booking/payment (outbound reservation links are allowed, checklist M2), KTX routing, nationwide coverage, crowd forecasts, native app, group chat rooms, ratings/reviews (we have no licensed source — never invent them).
-**Allowed since 2026-11-23:** a lightweight vote on a share link (no accounts, one vote per device/IP hash) — checklist V1.
+**Won't:** login, in-app booking/payment (outbound reservation links are allowed later, checklist "나중에 · 수익"), KTX routing, nationwide coverage, crowd forecasts, native app, group chat rooms, ratings/reviews (we have no licensed source — never invent them).
+**Allowed since 2026-11-23:** a lightweight vote on a share link (no accounts, one vote per device/IP hash) — checklist "나중에".
 
 ### 3.1 Release plan
 
-v1 and v1.1 are shipped (deployed at https://babo-six.vercel.app). The order from here is in `checklist.md`: **R** recommendation redesign → **L** launch → **V** vote link / friends add origins → **S** year-end season → **K** retention → **M** monetisation.
+Shipped: v1 → v2–V6 (§14). What is left, in order, lives in `checklist.md` (open work only; finished work is in `git log` and §12). Launch and promotion come after the feature/design pass.
 
 ---
 
@@ -91,20 +91,17 @@ The UI must be **simple and obvious**. No problem/solution copy like "약속 장
 ```
 ┌──────────────────────────────┐
 │ 그어만                    🗺 │  ← Meet Map icon (only nav)
-│                              │
+│ [어디서 만날까][만날 곳 정했어] │
 │ 출발                         │
 │ [● 신촌        ][📍]         │  ← station autocomplete; 📍 = use my GPS
-│ [● 잠실        ]             │
-│ [+ 추가]                     │
-│                              │
-│ 언제   [지금 오후 7:38][평일 낮][평일 저녁][주말 낮][주말 저녁] + 시간 세부 설정 │
-│ 뭐 해  [아무거나][데이트][술][카페]│
-│        [맛집][산책][전시][쇼핑]│
-│ 예산(인당) [상관없음][2만 이하][2~5만][5~10만][10~20만][20만 이상]│
-│ 나잇대 [상관없음][10대][20대][30대][40대+]│
-│                              │
+│ [● 잠실        ]  [+ 추가]   │
+│ 뭐할까                        │
+│ [아무거나][데이트][맛집·카페]  │  ← big buttons (V6-1)
+│ [술]    [놀거리][더보기 ▾]    │  ← 더보기: 쇼핑·문화·운동·체험·야외
+│ (방탈출)(보드게임)(노래방)…   │  ← optional detail chips, up to 3
+│ [지금 · 예산 상관없음 · 누구나 ›]│  ← one line → bottom sheet (언제·예산·나잇대)
 │ ┌──────────────────────────┐ │
-│ │       장소 추천           │ │  ← fixed bottom primary button
+│ │       만날 곳 찾기        │ │  ← fixed bottom primary button
 │ └──────────────────────────┘ │
 └──────────────────────────────┘
 ```
@@ -114,8 +111,8 @@ The UI must be **simple and obvious**. No problem/solution copy like "약속 장
 - Top: 3 place cards in a vertical list (not a carousel — easier to compare).
   - Place name + area photo/illustration, crowd badge, **per-person travel bars**, 1-line reason, up to 2 tags (`오늘 행사`, `덜 붐빔`).
   - Checkbox on each card → selects it for sharing.
-- Travel minutes must match between the card and the plan sheet: both use the **subway-only** basis (graph minutes). ODsay routes in the sheet are filtered to subway paths; bus-inclusive routes come in checklist stage 27.
-- *(v1; replaced in v2 by the full-screen area screen, §14.2)* Tap a card → **Plan sheet** (bottom sheet): map with numbered stops, stop list (restaurant → cafe → activity) with walking minutes, "다른 곳" swap per stop, today's events nearby, transit route per person (top place only).
+- Card button **"추천 동선 보기"** opens the area screen (§14.2). Card minutes and the area screen's 가는 길 use the same subway-only basis.
+- Below the 3 cards: **각자 출발점** (a 1등급 place at someone's own station) and "다른 동네 직접 고르기".
 - Bottom bar: **[다트 던지기]** (secondary) and **[공유하기 (n)]** (primary, n = selected cards; if none selected, shares the top card).
 
 ### 4.4 Shared page (`/s/[shareId]`)
@@ -300,8 +297,8 @@ type Query = {
   origins: Origin[];                  // 1..8
   when: "now" | "weekday_day" | "weekday_eve" | "weekend_day" | "weekend_eve" | "custom"; // resolved by engine/time.ts
   at?: string;                        // "YYYY-MM-DDTHH:mm" KST when when = "custom"
-  vibe: "any" | "date" | "drink" | "cafe" | "food" | "walk" | "culture" | "shop";
-  budget: "any" | 1 | 2 | 3 | 4 | 5;  // per person: ≤2만, 2~5만, 5~10만, 10~20만, 20만+ (→ area price level 1,2,3,3,3)
+  vibe: "any" | "date" | "drink" | "cafe" | "food" | "walk" | "culture" | "shop" | "play" | "sport" | "exp"; // play/sport/exp score as any until V6-6
+  budget: "any" | 2 | 3 | 4 | 5;      // per person: 2~5만, 5~10만, 10~20만, 20만+ (1 = old ≤2만 links, read as 2)
   age?: "10" | "20" | "30" | "40+";
   exclude?: string[];                 // hotspot ids (e.g. "늘 가던 곳")
   seed?: number;                      // dart reproducibility
@@ -335,24 +332,9 @@ Since 2026-11-23 (checklist R): **fairness is a gate, the destination decides th
 
 Golden set: `tests/golden/queries.json` (30 queries), `pnpm eval` → `results.md`; `tests/engine/golden.test.ts` locks the rules above.
 
-### 7.3 Content plan (`src/engine/plan.ts`)
+### 7.3 Routes
 
-> v2: this automatic plan now only seeds "기본 동선" on the area screen; routes are built by the group (§14.3).
-
-Slots by vibe:
-
-| Vibe | Slot 1 | Slot 2 | Slot 3 |
-|---|---|---|---|
-| any | FD6 | CE7 | AT4/CT1 or event (a food alley / 먹자골목 in the 구경 slot is acceptable) |
-| date | FD6 | CE7 | AT4/CT1 or event |
-| drink | FD6 | keyword "술집" | keyword "바" |
-| cafe | CE7 | AT4 | CE7 (dessert keyword) |
-| food | FD6 | CE7 | — |
-| walk | AT4 (parks) | CE7 | FD6 |
-| culture | CT1 or event | CE7 | FD6 |
-| shop | keyword "편집숍" / event (pop-up) | CE7 | FD6 |
-
-Candidate scoring per slot: distance from the station, distance from previous stop (walking order), Kakao accuracy rank, budget keyword filters, chain penalty. **Today's event can replace slot 3** when it fits the vibe. Each slot shows 1 pick + 2 spares ("다른 곳"). Output: `Plan = { stops: { slot, place, walkMin }[], totalWalkMin, events: Event[] }`.
+Replaced by the area screen's suggested routes (`src/engine/contentRoutes.ts`, §14.3). The v1 slot plan (`src/engine/plan.ts`, `/api/plan`) is legacy and not shown in the UI.
 
 ### 7.4 Output
 
@@ -481,16 +463,7 @@ Dashboards (`/admin` behind `CRON_SECRET`-style key):
 
 ## 10. Build plan
 
-Done (details in git history and §12):
-- **v1 / v1.1**: scaffold, data (640 stations, 522 places), engine, adapters, all screens, share + OG + Kakao share, Meet Map, events job, sponsored slot, `/admin`, PWA, E2E.
-- **Metro stages 15–27**: one data.go.kr key, every station as a candidate, time/opening-hours/holiday fit, last trains (392 stations), price 1..5 and age from 상권정보, non-Seoul events, weather, bus toggle, API daily budgets, IP-hash dedupe.
-
-**Next work lives in `checklist.md`** (stages R → L → V → S → K → M, every item with its reason). Exit criteria there are binding: do not start the next stage before the current one passes.
-
-Product hypotheses to validate after launch:
-- "At least 30% of users who get a recommendation will share a result."
-- "At least 20% of share opens will tap '나도 장소 추천받기'."
-- "At least 40% of people who open a vote link will vote." (after V1)
+Finished work: `git log` and §12. Open work, in order: `checklist.md`. Every item there has its reason; finished items are deleted from it.
 
 ---
 
@@ -556,10 +529,8 @@ Product hypotheses to validate after launch:
 
 ## 13. Open questions
 
-- ~~Brand/visual direction~~ → subway-signage look (§12).
 - Domain name and app name in stores (그어만 / Geueoman)?
 - Who issues each API key (must be the owner's accounts) and billing card for Anthropic/search provider.
-- ~~Web search provider for the events job~~ → Claude web search (§12). Revisit if Korean result quality is poor.
 - Legal: privacy policy text and location-information terms before public launch (위치정보법 — GPS is processed and discarded, but get the notice right).
 
 ## 14. Product v2–V6 (2026-11-24 → 26)
