@@ -37,6 +37,7 @@ pnpm dev                     # http://localhost:3000
 | `DATA_GO_KR_KEY` | 권장 | [공공데이터포털](https://www.data.go.kr) 일반 인증키 (계정당 하나). 아래 데이터셋마다 **활용 신청**을 해야 그 키로 열림 | 행사·날씨·공휴일·상권 |
 | `NAVER_CLIENT_ID` | 선택 | [네이버 개발자](https://developers.naver.com) → Application 등록 → 사용 API **검색**, WEB 설정에 두 주소 등록 | 동네 목록 🔥 (블로그 글 수) |
 | `NAVER_CLIENT_SECRET` | 선택 | 같은 앱의 Client Secret | 〃 |
+| `HOT_MARKS` | 선택 | `on`이면 동네 목록의 🔥를 켬. **기본은 꺼짐** (2026-11-26: 네이버 하루 한도 초과로 일단 끔, 기능은 남아 있음) | 🔥 표시, 핫플만 칩, 핫플 동선 |
 | `ODSAY_API_KEY` | 선택 | [ODsay LAB](https://lab.odsay.com) → **Web 키** (도메인 등록) | 동네 화면 "가는 길" 실제 경로·요금 |
 | `ODSAY_PROXY_URL` | 선택 | 고정 IP 프록시를 쓸 때만 (Server 키는 IP 등록이 필요해 Vercel과 안 맞음) | 〃 |
 | `ANTHROPIC_API_KEY` | 선택 | [Anthropic Console](https://console.anthropic.com) | 매일 행사 수집 중 웹 팝업 정리 |

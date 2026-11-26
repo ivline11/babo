@@ -9,6 +9,11 @@ export const env = {
   /** Naver search API (blog post counts for 🔥). */
   naverClientId: e.NAVER_CLIENT_ID || undefined,
   naverClientSecret: e.NAVER_CLIENT_SECRET || undefined,
+  /**
+   * 🔥 marks on the area lists (Naver blog counts). Off unless HOT_MARKS=on (owner 2026-11-26: switched off for now —
+   * the daily Naver budget ran out and the marks are a rough signal). The code stays; set HOT_MARKS=on to bring them back.
+   */
+  hotMarks: e.HOT_MARKS === "on",
   odsayKey: e.ODSAY_API_KEY || undefined,
   /** One 공공데이터포털 key for every data.go.kr dataset. TOUR_API_KEY is the legacy name, still accepted. */
   dataGoKrKey: e.DATA_GO_KR_KEY || e.TOUR_API_KEY || undefined,

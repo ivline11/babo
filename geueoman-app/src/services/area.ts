@@ -5,6 +5,7 @@ import { blogCount } from "@/adapters/naverBlog";
 import { hotspotPoint } from "./plan";
 import { districtOf, stationByName } from "@/lib/data";
 import { cached, HOUR } from "@/adapters/cache";
+import { env } from "@/lib/env";
 
 /** Search radius around the station (m): a 10–15 minute walk. */
 /** Search radii the area screen offers (checklist V3-2: wider than the old 1 km). */
@@ -53,7 +54,8 @@ export async function areaService(
     if (e.res) return e.res;
     throw e;
   });
-  return r;
+  // 🔥 switched off: lists cached while it was on lose their marks too (and the distance order comes back).
+  return env.hotMarks ? r : withoutHot(r);
 }
 
 async function areaUncached(
@@ -116,6 +118,8 @@ async function areaUncached(
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     .map(({ keep, ...p }) => p);
 
+  // 🔥 off (env.hotMarks): no Naver calls at all, the list is by distance.
+  if (!env.hotMarks) return withoutHot({ center: station, tab: tabId, sub: sub?.id ?? null, places, counts: countSubs(places), hotSource: "none" });
   // 🔥: blog posts for the nearest places ("성수 ○○식당"). Without a Naver key the list is just by distance.
   const area = h.label.split(/[·\s(]/)[0];
   const nearest = [...places].sort((a, b) => a.distM - b.distM).slice(0, BLOG_CHECKS);
@@ -129,7 +133,18 @@ async function areaUncached(
   const hotSource = counts.some((c) => c != null) ? "naver" : "none";
   places = sortPlaces(markHot(places.map((p) => ({ ...p, blog: blogById.get(p.id) ?? null }))));
 
-  const subCounts: Record<string, number> = {};
-  for (const p of places) if (p.sub) subCounts[p.sub] = (subCounts[p.sub] ?? 0) + 1;
-  return { center: station, tab: tabId, sub: sub?.id ?? null, places, counts: subCounts, hotSource, ...(partial ? { partial } : {}) };
+  return { center: station, tab: tabId, sub: sub?.id ?? null, places, counts: countSubs(places), hotSource, ...(partial ? { partial } : {}) };
+}
+
+function countSubs(places: AreaPlace[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const p of places) if (p.sub) out[p.sub] = (out[p.sub] ?? 0) + 1;
+  return out;
+}
+
+/** A list with no 🔥: no blog counts, no marks, nothing "partial" to ask again for, in the usual order (near first). */
+function withoutHot(r: AreaResult): AreaResult {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { partial, ...rest } = r;
+  return { ...rest, hotSource: "none", places: sortPlaces(r.places.map((p) => ({ ...p, blog: null, hot: false }))) };
 }
