@@ -56,3 +56,18 @@ describe("origin tokens (V5-1)", () => {
     expect(both.minutes).toBeLessThanOrEqual(Math.min(walk.minutes, 20 + (area.walkIn ?? 0)));
   });
 });
+
+import { resolveOrigins, type Query } from "@/engine";
+import { getGraph } from "@/lib/data";
+
+describe("near origins are checked (security review 2026-11-26)", () => {
+  const ctx = { graph: getGraph(), hotspots, stations: [], clock: { hour: 14, weekday: 3 }, target: { hour: 14, weekday: 3 }, weeklyTop: [] };
+  const q = (stops: { station: string; walk: number }[]): Query => ({ origins: [{ kind: "near", stops }], when: "now", vibe: "any", budget: "any" });
+  it("refuses a near origin with a made-up station instead of carrying it along", () => {
+    expect(() => resolveOrigins(ctx as never, q([{ station: "신촌", walk: 5 }, { station: "<script>", walk: 3 }]))).toThrow();
+    expect(resolveOrigins(ctx as never, q([{ station: "신촌", walk: 5 }, { station: "이대", walk: 9 }]))[0].sources).toHaveLength(2);
+  });
+  it("never echoes an unparsable token as a label", () => {
+    expect(originLabel("<b>hi</b>+9999")).toBe("출발지");
+  });
+});

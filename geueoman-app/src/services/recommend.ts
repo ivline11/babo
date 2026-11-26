@@ -13,8 +13,7 @@ import {
   type EngineContext,
   type Query,
   type EventItem,
-  type Recommendation,
-} from "@/engine";
+  type Recommendation, resolveStationName } from "@/engine";
 import { fetchCrowdMany } from "@/adapters/seoulCitydata";
 import { forecastAt, type Weather } from "@/adapters/weather";
 import { withLastTrains } from "./lastTrains";
@@ -30,7 +29,7 @@ import { withBusTimes } from "./busTimes";
 async function busCapped(ranked: ReturnType<typeof scoreAll>, ids: string[]) {
   return Promise.race([withBusTimes(ranked, ids).catch(() => ranked), new Promise<typeof ranked>((r) => setTimeout(() => r(ranked), 4500))]);
 }
-import { formatOrigin, fromEngineOrigin, toEngineOrigin } from "@/lib/origin";
+import { formatOrigin, fromEngineOrigin, parseOrigin, toEngineOrigin } from "@/lib/origin";
 
 /**
  * V5-1: a point (GPS, a searched address) → token of the closest stations within a walk, nearest first
@@ -83,12 +82,24 @@ async function weeklyTop(): Promise<string[]> {
   return [...sum.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
 }
 
-/** GPS origins → closest stations with walking minutes (raw coordinates are dropped here). */
+/**
+ * What a query keeps when it is signed, shared or stored: graph station names only (resolved, never the raw input),
+ * and for a start near home/work/GPS just the closest station with the walk rounded up to 5 minutes. Several
+ * stations with exact minutes would let someone triangulate where a person lives (security review 2026-11-26);
+ * the exact stops stay in that person's own URL on their own phone.
+ */
 export function toStoredQuery(q: Query): StoredQuery {
+  const g = getGraph();
+  const coarse = (token: string) => {
+    const stops = parseOrigin(token, (n) => resolveStationName(g, n));
+    if (!stops) throw new EngineError("unknown_station", "출발역을 확인해 주세요");
+    const first = stops[0];
+    return formatOrigin([{ station: first.station, walk: first.walk > 0 ? Math.min(30, Math.ceil(first.walk / 5) * 5) : 0 }]);
+  };
   const s = q.origins.map((o) => {
-    if (o.kind !== "gps") return fromEngineOrigin(o)!;
+    if (o.kind !== "gps") return coarse(fromEngineOrigin(o)!);
     if (!stations.length) throw new EngineError("gps_unavailable", "현재 위치로 역을 찾을 수 없어요. 역 이름을 입력해 주세요");
-    return nearToken(o.lat, o.lng);
+    return coarse(nearToken(o.lat, o.lng));
   });
   return { s, w: q.when, ...(q.when === "custom" && q.at ? { t: q.at } : {}), v: q.vibe, b: q.budget, ...(q.age ? { a: q.age } : {}), ...(q.picks?.length ? { k: q.picks } : {}) };
 }

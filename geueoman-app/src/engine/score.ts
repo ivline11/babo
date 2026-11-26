@@ -38,10 +38,10 @@ export function resolveOrigins(ctx: EngineContext, q: Query): ResolvedOrigin[] {
       return { label: st, sources: [{ station: st, cost: 0 }], source: "graph" as const };
     }
     if (o.kind === "near") {
-      const sources = o.stops
-        .map((st) => ({ station: resolveStationName(ctx.graph, st.station), cost: st.walk }))
-        .filter((x): x is { station: string; cost: number } => !!x.station);
-      if (!sources.length) throw new EngineError("unknown_station", `'${o.stops[0]?.station ?? ""}' 역을 찾을 수 없어요`);
+      // Every stop must be a real station: an unknown name is refused, never carried into the signed query.
+      const bad = o.stops.find((st) => !resolveStationName(ctx.graph, st.station));
+      if (bad) throw new EngineError("unknown_station", `'${bad.station}' 역을 찾을 수 없어요`);
+      const sources = o.stops.map((st) => ({ station: resolveStationName(ctx.graph, st.station)!, cost: st.walk }));
       return { label: `${sources[0].station} 근처`, sources, source: "graph" as const };
     }
     if (!ctx.stations.length) throw new EngineError("gps_unavailable", "현재 위치로 역을 찾을 수 없어요. 역 이름을 입력해 주세요");

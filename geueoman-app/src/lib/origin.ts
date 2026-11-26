@@ -54,7 +54,8 @@ export function originStation(token: string): string | null {
 /** What people see: "신촌" or "신촌 근처". */
 export function originLabel(token: string): string {
   const stops = parseOrigin(token);
-  if (!stops) return token;
+  // Never echo an unparsed token (it could be any text): a neutral label instead.
+  if (!stops) return "출발지";
   return stops.length === 1 && stops[0].walk === 0 ? stops[0].station : `${stops[0].station} 근처`;
 }
 
