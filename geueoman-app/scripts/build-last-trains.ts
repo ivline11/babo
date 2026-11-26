@@ -34,7 +34,7 @@ const RENAMED: Record<string, string> = { 당고개: "불암산", 뚝섬유원�
 const read = <T>(p: string) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8")) as T;
 const edges = read<Record<string, string>>("data/subway/edges.json");
 const stationLines = new Map<string, Set<string>>();
-for (const [line, list] of Object.entries(edges))
+for (const [line, list] of Object.entries(edges).filter(([l]) => l !== "도보환승"))
   for (const it of list.split(";")) for (const st of it.split(",").slice(0, 2)) (stationLines.get(st) ?? stationLines.set(st, new Set()).get(st)!).add(line);
 
 const outPath = path.join(root, "data/last-trains.json");

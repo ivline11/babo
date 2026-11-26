@@ -17,7 +17,8 @@ if (!KEY) {
 
 const edges = JSON.parse(fs.readFileSync(path.join(root, "data/subway/edges.json"), "utf8")) as Record<string, string>;
 const lines = new Map<string, Set<string>>();
-for (const [line, list] of Object.entries(edges)) {
+// 도보환승 = walking links (N3), not a line; 부산·대구·광주·대전 come from build-metro-cities.ts.
+for (const [line, list] of Object.entries(edges).filter(([l]) => l !== "도보환승")) {
   for (const it of list.split(";")) {
     for (const st of it.split(",").slice(0, 2)) {
       if (!lines.has(st)) lines.set(st, new Set());

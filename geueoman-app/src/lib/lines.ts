@@ -1,6 +1,7 @@
 import edges from "../../data/subway/edges.json";
 import popularList from "../../data/subway/popular-stations.json";
 import { STATION_ALIAS } from "@/engine/config";
+import { WALK_TRANSFER } from "@/engine/graph";
 
 /** Official-style line colours (ported from the landing page). */
 export const LINE_COLORS: Record<string, string> = {
@@ -10,6 +11,11 @@ export const LINE_COLORS: Record<string, string> = {
   신분당선: "#D4003B", 경춘선: "#0C8E72", 경강선: "#003DA5", "GTX-A": "#9C6E35",
   서해선: "#8FC31F", 신림선: "#6789CA", 우이신설선: "#B0CE18", 의정부경전철: "#FDA600",
   인천1호선: "#759CCE", 인천2호선: "#F5A200", 용인경전철: "#439CC0", 김포골드라인: "#A17300",
+  // N3: 부산·대구·광주·대전 (operators' line colours)
+  부산1호선: "#F06A00", 부산2호선: "#81BF48", 부산3호선: "#BB8C00", 부산4호선: "#217DCB",
+  동해선: "#0054A6", 부산김해경전철: "#8652A1",
+  대구1호선: "#D93F5C", 대구2호선: "#00AA80", 대구3호선: "#FFB100",
+  광주1호선: "#009088", 대전1호선: "#007448",
 };
 
 /** Short badge text, as printed on station signs. */
@@ -19,6 +25,8 @@ export const LINE_SHORT: Record<string, string> = {
   신분당선: "신분당", 경춘선: "경춘", 경강선: "경강", "GTX-A": "GTX-A", 서해선: "서해", 신림선: "신림",
   우이신설선: "우이신설", 의정부경전철: "의정부", 인천1호선: "인천1", 인천2호선: "인천2", 용인경전철: "에버라인",
   김포골드라인: "김포골드",
+  부산1호선: "부산1", 부산2호선: "부산2", 부산3호선: "부산3", 부산4호선: "부산4", 동해선: "동해", 부산김해경전철: "김해",
+  대구1호선: "대구1", 대구2호선: "대구2", 대구3호선: "대구3", 광주1호선: "광주1", 대전1호선: "대전1",
 };
 
 const ORDER = Object.keys(LINE_COLORS);
@@ -28,6 +36,7 @@ const NEUTRAL = "#9AA0A9";
 export const STATION_LINES: Map<string, string[]> = (() => {
   const m = new Map<string, string[]>();
   for (const [line, list] of Object.entries(edges as Record<string, string>)) {
+    if (line === WALK_TRANSFER) continue; // walking links between stations, not a line
     for (const item of list.split(";")) {
       for (const st of item.split(",").slice(0, 2)) {
         const ls = m.get(st) ?? [];
@@ -143,6 +152,10 @@ export function lineFromTransitName(name: string | undefined): string | null {
   const compact = name.replace(/\s+/g, "");
   if (/^인천1/.test(compact)) return "인천1호선"; // check before stripping the region prefix
   if (/^인천2/.test(compact)) return "인천2호선";
+  // ODsay names the other cities' lines "부산 1호선", "대구 2호선", "부산-김해경전철", "동해선".
+  const city = compact.match(/^(부산|대구|광주|대전)(\d)호선/);
+  if (city) return `${city[1]}${city[2]}호선`;
+  if (/김해/.test(compact)) return "부산김해경전철";
   const n = name.replace(/^(수도권|서울|경기)\s*/, "").replace(/\s+/g, "");
   if (LINE_COLORS[n]) return n;
   return Object.keys(LINE_COLORS).find((k) => n.startsWith(k.replace(/선$/, ""))) ?? null;

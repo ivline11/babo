@@ -29,7 +29,8 @@
     "data:last-trains": "tsx scripts/build-last-trains.ts",
     "eval": "tsx scripts/eval.ts",
     "icons:list": "tsx scripts/icon-list.ts",
-    "data:content": "tsx scripts/build-content.ts"
+    "data:content": "tsx scripts/build-content.ts",
+    "data:metro-cities": "tsx scripts/build-metro-cities.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

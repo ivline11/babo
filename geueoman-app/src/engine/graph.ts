@@ -1,6 +1,9 @@
 import { CONFIG, STATION_ALIAS } from "./config";
 import type { Station } from "./types";
 
+/** edges.json key for walking transfers between differently named stations ("A,B,minutes;…"). */
+export const WALK_TRANSFER = "도보환승";
+
 /** Node key = "station|line". */
 export type Graph = {
   adj: Map<string, [string, number][]>;
@@ -16,6 +19,7 @@ export function buildGraph(edges: Record<string, string>, transferMin: number = 
     return a;
   };
   for (const [line, list] of Object.entries(edges)) {
+    if (line === WALK_TRANSFER) continue;
     for (const item of list.split(";")) {
       const [a, b, t] = item.split(",");
       if (a === b) continue; // landing data has a few self-loops
@@ -32,6 +36,16 @@ export function buildGraph(edges: Record<string, string>, transferMin: number = 
   }
   for (const [st, ls] of lines) {
     for (const x of ls) for (const y of ls) if (x !== y) node(`${st}|${x}`).push([`${st}|${y}`, transferMin]);
+  }
+  // Two stations with different names joined on foot (부산 동래: 동해선 ↔ 1·4호선): every line at one reaches every
+  // line at the other in the walking minutes given (they already include the wait).
+  for (const item of (edges[WALK_TRANSFER] ?? "").split(";").filter(Boolean)) {
+    const [a, b, t] = item.split(",");
+    const m = Number(t);
+    for (const x of lines.get(a) ?? []) for (const y of lines.get(b) ?? []) {
+      node(`${a}|${x}`).push([`${b}|${y}`, m]);
+      node(`${b}|${y}`).push([`${a}|${x}`, m]);
+    }
   }
   return { adj, lines };
 }

@@ -44,8 +44,17 @@ const q = (stations: string[], over: Partial<Query> = {}): Query => ({
 });
 
 describe("data", () => {
-  it("graph has 640 stations", () => {
-    expect(graph.lines.size).toBe(640);
+  it("graph has the 640 capital-area stations plus 부산·대구·광주·대전 (N3)", () => {
+    expect(graph.lines.size).toBe(640 + 279);
+    // Different cities never meet: no train path from 서면 (부산) to 강남 (서울) — that would be KTX.
+    expect(graph.lines.get("시청")).toEqual(expect.arrayContaining(["1호선", "2호선"]));
+    expect(graph.lines.get("시청(부산)")).toEqual(["부산1호선"]);
+  });
+  it("same-name stations far apart stay apart; walk transfers connect 동래", () => {
+    expect(graph.lines.get("좌천")).toEqual(["부산1호선"]);
+    expect(graph.lines.get("좌천(동해선)")).toEqual(["동해선"]);
+    expect(graph.lines.get("도보환승")).toBeUndefined();
+    expect(graph.adj.get("동래(동해선)|동해선")?.some(([to]) => to.startsWith("동래|"))).toBe(true);
   });
   it("every hotspot station exists in graph", () => {
     const missing = hotspots.flatMap((h) => h.stations.filter((s) => !graph.lines.has(s)).map((s) => `${h.id}:${s}`));
