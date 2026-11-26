@@ -135,7 +135,7 @@ export function MainForm({ search }: { search: string }) {
   return (
     <form onSubmit={submit} className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-5 pt-5 pb-2">
-        <h1 className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight">
+        <h1 className="flex items-center gap-2 text-[20px] font-extrabold tracking-tight">
           <RouteMark />
           그어만
         </h1>
@@ -175,7 +175,7 @@ export function MainForm({ search }: { search: string }) {
                 setMsg(null);
               }}
               className={cn(
-                "h-11 rounded-xl text-[15px] font-bold",
+                "h-11 rounded-xl text-[14px] font-bold",
                 mode === m ? "bg-card shadow-sm" : "text-muted-foreground",
               )}
             >
@@ -186,7 +186,7 @@ export function MainForm({ search }: { search: string }) {
 
         {mode === "find" ? (
           <section aria-labelledby="origins-h">
-            <h2 id="origins-h" className="mb-2.5 text-[13px] font-semibold text-muted-foreground">
+            <h2 id="origins-h" className="mb-2.5 text-[12px] font-semibold text-muted-foreground">
               출발
             </h2>
             {/* Route-map stack: each origin is a station node on one vertical track. */}
@@ -228,7 +228,7 @@ export function MainForm({ search }: { search: string }) {
                 <button
                   type="button"
                   onClick={() => set({ origins: [...f.origins, ""] })}
-                  className="relative z-10 mt-2 flex h-11 items-center gap-3 rounded-xl pr-3 text-[15px] font-semibold text-muted-foreground active:bg-muted"
+                  className="relative z-10 mt-2 flex h-11 items-center gap-3 rounded-xl pr-3 text-[14px] font-semibold text-muted-foreground active:bg-muted"
                 >
                   <span className="grid size-[23px] place-items-center rounded-full border-[2.5px] border-dashed border-foreground/30 bg-background">
                     <Plus className="size-3" strokeWidth={3} />
@@ -241,7 +241,7 @@ export function MainForm({ search }: { search: string }) {
         ) : (
           <>
             <section aria-labelledby="area-h">
-              <h2 id="area-h" className="mb-2.5 text-[13px] font-semibold text-muted-foreground">
+              <h2 id="area-h" className="mb-2.5 text-[12px] font-semibold text-muted-foreground">
                 만날 동네
               </h2>
               <AreaPicker value={area} onChange={setArea} autoFocus={!area} />
@@ -250,7 +250,7 @@ export function MainForm({ search }: { search: string }) {
               <section aria-labelledby="origins-h">
                 <h2
                   id="origins-h"
-                  className="mb-2.5 text-[13px] font-semibold text-muted-foreground"
+                  className="mb-2.5 text-[12px] font-semibold text-muted-foreground"
                 >
                   각자 출발역{" "}
                   <span className="font-normal">(이동시간·막차 표시)</span>
@@ -294,7 +294,7 @@ export function MainForm({ search }: { search: string }) {
                     <button
                       type="button"
                       onClick={() => set({ origins: [...f.origins, ""] })}
-                      className="relative z-10 mt-2 flex h-11 items-center gap-3 rounded-xl pr-3 text-[15px] font-semibold text-muted-foreground active:bg-muted"
+                      className="relative z-10 mt-2 flex h-11 items-center gap-3 rounded-xl pr-3 text-[14px] font-semibold text-muted-foreground active:bg-muted"
                     >
                       <span className="grid size-[23px] place-items-center rounded-full border-[2.5px] border-dashed border-foreground/30 bg-background">
                         <Plus className="size-3" strokeWidth={3} />
@@ -308,7 +308,7 @@ export function MainForm({ search }: { search: string }) {
               <button
                 type="button"
                 onClick={() => setFriends(true)}
-                className="flex h-11 items-center gap-2 text-[15px] font-semibold text-muted-foreground"
+                className="flex h-11 items-center gap-2 text-[14px] font-semibold text-muted-foreground"
               >
                 <Plus className="size-4" /> 출발역 추가{" "}
                 <span className="font-normal">(선택)</span>
@@ -340,7 +340,7 @@ export function MainForm({ search }: { search: string }) {
       <footer className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full max-w-md bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <button
           type="submit"
-          className="h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground active:scale-[.99] disabled:opacity-30"
+          className="h-14 w-full rounded-2xl bg-primary text-[16px] font-bold text-primary-foreground active:scale-[.99] disabled:opacity-30"
           disabled={mixed || (mode === "find" ? !filled.length : !area)}
         >
           {mixed ? "같은 지역의 출발지를 골라주세요" : mode === "find" ? "만날 곳 찾기" : area ? `${area.label} 둘러보기` : "동네 보기"}

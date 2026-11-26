@@ -52,7 +52,7 @@ export default async function SharePage({ params }: Props) {
     <div className="min-h-dvh px-5 pt-8 pb-32">
       <ShareOpenTracker id={shareId} />
       <p className="text-sm font-semibold text-primary">{s.viaDart ? "🎯 다트로 뽑았어요" : route ? "그어만 동선" : "그어만 추천"}</p>
-      <h1 className="mt-1 text-[26px] leading-tight font-extrabold">{route ? `${s.items[0].label}에서 이렇게 놀자` : "우리 여기서 볼까?"}</h1>
+      <h1 className="mt-1 text-[24px] leading-tight font-extrabold">{route ? `${s.items[0].label}에서 이렇게 놀자` : "우리 여기서 볼까?"}</h1>
       {s.query.s.length > 0 && (
         <p className="mt-1 text-sm text-muted-foreground">
           {s.query.s.map(originLabel).join(" · ")} 출발{route ? "" : ` · ${VIBE_LABEL[s.query.v]}`}
@@ -64,10 +64,10 @@ export default async function SharePage({ params }: Props) {
           <li key={it.hotspotId} className="rounded-2xl bg-card p-4">
             <div className="flex items-center gap-3">
               {!route && (
-                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-foreground text-[17px] font-extrabold text-background">{i + 1}</span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-foreground text-[16px] font-extrabold text-background">{i + 1}</span>
               )}
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-[19px] font-bold">{it.label}</h2>
+                <h2 className="truncate text-[18px] font-bold">{it.label}</h2>
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1 font-medium text-foreground/80">
                     {it.station.endsWith("역") ? it.station : `${it.station}역`} <LineBadges station={it.station} size="xs" max={3} />

@@ -498,7 +498,7 @@ export function AreaView(props: AreaViewProps) {
             <ArrowLeft className="size-5" />
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate text-[22px] leading-tight font-extrabold">{hotspot.label}</h1>
+            <h1 className="truncate text-[20px] leading-tight font-extrabold">{hotspot.label}</h1>
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               {hotspot.stationNote ? (
                 <span>{hotspot.stationNote}</span>
@@ -537,7 +537,7 @@ export function AreaView(props: AreaViewProps) {
                   <PlaceIcon icon={placeIconRef(pickedPlace.tab, pickedPlace.sub)} size={24} />
                 </span>
                 <a href={pickedPlace.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-bold">{pickedPlace.name}</span>
+                  <span className="block truncate text-[14px] font-bold">{pickedPlace.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">{pickedPlace.category} · 카카오맵 ›</span>
                 </a>
                 <button
@@ -715,7 +715,7 @@ export function AreaView(props: AreaViewProps) {
             </p>
           )}
           {!tab && !search && !savedView && (
-            <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
+            <p className="rounded-2xl bg-muted p-5 text-center text-[14px]">
               👆 뭐 할지 골라보세요
             </p>
           )}
@@ -727,12 +727,12 @@ export function AreaView(props: AreaViewProps) {
             </div>
           )}
           {!search && !savedView && data === "error" && (
-            <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
+            <p className="rounded-2xl bg-muted p-5 text-center text-[14px]">
               못 불러왔어요. 다시 눌러주세요
             </p>
           )}
           {!search && !savedView && ready(data) && !places.length && (!sub || ready(subData) || subData === "error") && (
-            <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
+            <p className="rounded-2xl bg-muted p-5 text-center text-[14px]">
               {hotOnly
                 ? "여긴 핫플이 없어요"
                 : `${radius / 1000}km 안에 ${sub ? tabDef?.subs.find((s) => s.id === sub)?.label : tabDef?.label} 없어요`}
@@ -775,7 +775,7 @@ export function AreaView(props: AreaViewProps) {
           {!travel && !hotspot.stationNote && (
             <Link
               href={props.startHref}
-              className="mt-6 grid h-12 place-items-center rounded-2xl border border-foreground/15 text-[15px] font-semibold"
+              className="mt-6 grid h-12 place-items-center rounded-2xl border border-foreground/15 text-[14px] font-semibold"
             >
               출발역 넣고 이동시간 보기
             </Link>

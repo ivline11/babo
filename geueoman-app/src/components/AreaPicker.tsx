@@ -57,7 +57,7 @@ export function AreaPicker({
     return (
       <div className="flex h-[52px] items-center gap-2.5 rounded-2xl border-2 border-foreground bg-card px-4">
         <MapPin className="size-5 shrink-0" />
-        <span className="flex-1 truncate text-[17px] font-bold">{value.label}</span>
+        <span className="flex-1 truncate text-[16px] font-bold">{value.label}</span>
         <button
           type="button"
           onClick={() => onChange(null)}
@@ -80,7 +80,7 @@ export function AreaPicker({
           placeholder="성수, 연남동, 천안역…"
           aria-label="만날 동네"
           autoFocus={autoFocus}
-          className="h-full min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-muted-foreground"
+          className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground"
         />
       </label>
       {hits.length > 0 && (
@@ -161,7 +161,7 @@ export function AreaPicker({
                     type="button"
                     aria-pressed={city === c.city}
                     onClick={() => setCity(city === c.city ? null : c.city)}
-                    className={`h-8 rounded-full px-3 text-[13px] font-medium ${city === c.city ? "bg-signal font-bold" : "bg-muted"}`}
+                    className={`h-8 rounded-full px-3 text-[12px] font-medium ${city === c.city ? "bg-signal font-bold" : "bg-muted"}`}
                   >
                     {c.city}
                     <span className="ml-1 text-xs text-muted-foreground">{c.items.length}</span>

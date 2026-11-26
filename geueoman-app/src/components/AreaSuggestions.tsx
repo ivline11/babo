@@ -38,7 +38,7 @@ function FlowLine({ r }: { r: ContentRoute }) {
             {i > 0 && <span aria-hidden className="mx-1 h-[2px] w-3 shrink-0 rounded-full bg-foreground/25" />}
             <span className="flex shrink-0 items-center gap-1">
               <span aria-hidden className="size-2.5 rounded-full border-2 bg-card" style={{ borderColor: color }} />
-              <span className="text-[15px] font-bold whitespace-nowrap">{label}</span>
+              <span className="text-[14px] font-bold whitespace-nowrap">{label}</span>
               {s && needsBooking(s) && <span className="text-[11px] font-semibold text-muted-foreground">예약</span>}
             </span>
           </Fragment>
@@ -105,7 +105,7 @@ export function AreaSuggestions({
       )}
       {groups.map((g) => (
         <div key={g.name} className="mt-3 px-5 lg:px-0">
-          <h3 className="text-[13px] font-semibold text-muted-foreground">{g.name}</h3>
+          <h3 className="text-[12px] font-semibold text-muted-foreground">{g.name}</h3>
           <ul className="mt-1 space-y-1">
             {g.rows.map((r) => {
               const on = previewKey === r.key;
@@ -127,7 +127,7 @@ export function AreaSuggestions({
                     type="button"
                     onClick={() => onTake(r)}
                     className={cn(
-                      "h-8 shrink-0 rounded-lg px-3 text-[13px] font-bold",
+                      "h-8 shrink-0 rounded-lg px-3 text-[12px] font-bold",
                       on ? "bg-foreground text-background" : "border border-foreground/20 text-foreground",
                     )}
                   >

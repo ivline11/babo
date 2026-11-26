@@ -180,7 +180,7 @@ export function RouteSheet({
           <button
             type="button"
             onClick={onPlanAround}
-            className="mt-3 flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-signal text-[15px] font-bold text-foreground"
+            className="mt-3 flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-signal text-[14px] font-bold text-foreground"
           >
             <Sparkles className="size-4" /> 이 곳 기준으로 추천받기
           </button>
@@ -205,7 +205,7 @@ export function RouteSheet({
         )}
 
         {!legs.length && (
-          <p className="mt-6 rounded-2xl bg-muted p-5 text-center text-[15px]">
+          <p className="mt-6 rounded-2xl bg-muted p-5 text-center text-[14px]">
             목록에서 ＋ 눌러 담기
           </p>
         )}
@@ -249,7 +249,7 @@ export function RouteSheet({
           type="button"
           disabled={!legs.length || busy}
           onClick={onShare}
-          className="mt-4 h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground disabled:opacity-40"
+          className="mt-4 h-14 w-full rounded-2xl bg-primary text-[16px] font-bold text-primary-foreground disabled:opacity-40"
         >
           {busy ? "만드는 중…" : "공유하기"}
         </button>

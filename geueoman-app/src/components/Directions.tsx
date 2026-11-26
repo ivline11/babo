@@ -72,7 +72,7 @@ export function Directions({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-sm text-muted-foreground">{from ? `${from.label}에서` : "어디서 출발해요?"}</p>
-            <p className="truncate text-[19px] font-extrabold">{place.name}까지</p>
+            <p className="truncate text-[18px] font-extrabold">{place.name}까지</p>
           </div>
           <button type="button" onClick={onClose} aria-label="닫기" className="grid size-9 place-items-center rounded-full active:bg-muted">
             <X className="size-5" />
@@ -84,7 +84,7 @@ export function Directions({
             type="button"
             onClick={useGps}
             disabled={busy}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-foreground text-[15px] font-bold text-background disabled:opacity-50"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-foreground text-[14px] font-bold text-background disabled:opacity-50"
           >
             <LocateFixed className="size-4" /> {busy ? "위치 찾는 중…" : "내 위치에서 찾기"}
           </button>
@@ -93,7 +93,7 @@ export function Directions({
         {from && route === "none" && <p className="mt-4 rounded-2xl bg-muted p-4 text-sm">경로를 못 찾았어요. 카카오맵 길찾기를 써 주세요</p>}
         {from && route && route !== "none" && (
           <div className="mt-4 rounded-2xl bg-card p-4">
-            <p className="text-[22px] font-extrabold tabular-nums">
+            <p className="text-[20px] font-extrabold tabular-nums">
               {route.totalMin}분
               <span className="ml-2 text-sm font-semibold text-muted-foreground">
                 {route.transfers > 0 ? `환승 ${route.transfers}번` : "갈아타지 않아요"}
@@ -127,7 +127,7 @@ export function Directions({
           href={kakao}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-foreground/15 text-[15px] font-semibold"
+          className="mt-3 flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-foreground/15 text-[14px] font-semibold"
         >
           카카오맵 길찾기 <ExternalLink className="size-4" />
         </a>

@@ -48,7 +48,7 @@ export function DistrictPicker({ current, options, stationDistricts }: { current
       value={current ?? ""}
       onChange={(e) => e.target.value && go(e.target.value)}
       aria-label="동네 고르기"
-      className="h-10 rounded-xl border border-border bg-card px-3 text-[15px] font-bold"
+      className="h-10 rounded-xl border border-border bg-card px-3 text-[14px] font-bold"
     >
       {!current && <option value="">동네 고르기</option>}
       {options.map((d) => (

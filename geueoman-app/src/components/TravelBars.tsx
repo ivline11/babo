@@ -9,7 +9,7 @@ export function TravelBars({ travel, compact }: { travel: Pick<TravelLeg, "origi
   return (
     <ul className="space-y-2">
       {travel.map((t, i) => (
-        <li key={i} className="flex items-center gap-2.5 text-[15px]">
+        <li key={i} className="flex items-center gap-2.5 text-[14px]">
           <StationNode station={t.originLabel.replace(/ 근처$/, "")} size={14} />
           <span className="w-[5.5rem] shrink-0 truncate font-medium text-foreground/80">{t.originLabel}</span>
           <span className="relative h-2 flex-1 rounded-full bg-muted">

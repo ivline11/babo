@@ -66,7 +66,7 @@ export function VibePicker({ f, set }: { f: FormState; set: Set }) {
       onClick={() => choose(b)}
       className={cn(
         "rounded-2xl font-bold transition-colors",
-        small ? "h-11 text-[15px]" : "h-14 text-[16px]",
+        small ? "h-11 text-[14px]" : "h-14 text-[15px]",
         on ? "bg-foreground text-background" : "bg-card text-foreground active:bg-muted",
       )}
     >
@@ -76,7 +76,7 @@ export function VibePicker({ f, set }: { f: FormState; set: Set }) {
 
   return (
     <section aria-labelledby="vibe-h">
-      <h2 id="vibe-h" className="mb-2.5 text-[13px] font-semibold text-muted-foreground">
+      <h2 id="vibe-h" className="mb-2.5 text-[12px] font-semibold text-muted-foreground">
         뭐할까
       </h2>
       <div className="grid grid-cols-3 gap-2">
@@ -86,7 +86,7 @@ export function VibePicker({ f, set }: { f: FormState; set: Set }) {
           aria-expanded={more}
           onClick={() => setMore((m) => !m)}
           className={cn(
-            "flex h-14 items-center justify-center gap-1 rounded-2xl text-[16px] font-bold",
+            "flex h-14 items-center justify-center gap-1 rounded-2xl text-[15px] font-bold",
             MORE.some((b) => b.id === big.id) && !more ? "bg-foreground text-background" : "bg-card active:bg-muted",
           )}
         >
@@ -156,7 +156,7 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex h-12 w-full items-center justify-between rounded-2xl bg-card px-4 text-left text-[15px] font-semibold active:bg-muted"
+        className="flex h-12 w-full items-center justify-between rounded-2xl bg-card px-4 text-left text-[14px] font-semibold active:bg-muted"
       >
         <span className="truncate">{parts.join(" · ")}</span>
         <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -179,7 +179,7 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
                 })
               }
             />
-            <button type="button" onClick={() => setOpen(false)} className="h-12 w-full rounded-2xl bg-foreground text-[16px] font-bold text-background">
+            <button type="button" onClick={() => setOpen(false)} className="h-12 w-full rounded-2xl bg-foreground text-[15px] font-bold text-background">
               확인
             </button>
           </div>
@@ -211,7 +211,7 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
           <Chip active={f.when === "now"} onClick={() => set({ when: "now", at: undefined })} ariaLabel="지금">
             지금
             {f.when === "now" && now && (
-              <span className="ml-1.5 border-l border-background/30 pl-1.5 text-[13px] font-semibold tabular-nums" aria-live="polite">
+              <span className="ml-1.5 border-l border-background/30 pl-1.5 text-[12px] font-semibold tabular-nums" aria-live="polite">
                 {formatClock(now.hour, now.minute)}
               </span>
             )}
@@ -223,7 +223,7 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
           ))}
         </div>
         {resolved && (
-          <p className="pl-0.5 text-[13px] font-medium text-foreground/75">
+          <p className="pl-0.5 text-[12px] font-medium text-foreground/75">
             {formatTarget(resolved)} 기준
             {resolved.holiday && ` · ${holidayName(resolved.date) ?? "공휴일"}`}
           </p>
@@ -232,7 +232,7 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="flex items-center gap-1 pl-0.5 text-[13px] font-medium text-muted-foreground"
+          className="flex items-center gap-1 pl-0.5 text-[12px] font-medium text-muted-foreground"
         >
           <CalendarClock className="size-3.5" /> 날짜·시간 직접 고르기
           <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
@@ -245,7 +245,7 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
               value={date}
               min={base.date}
               onChange={(e) => setCustom(e.target.value, time)}
-              className="h-10 rounded-lg bg-muted px-2.5 text-[15px] font-semibold tabular-nums"
+              className="h-10 rounded-lg bg-muted px-2.5 text-[14px] font-semibold tabular-nums"
             />
             <input
               type="time"
@@ -253,10 +253,10 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
               step={600}
               value={time}
               onChange={(e) => setCustom(date, e.target.value)}
-              className="h-10 rounded-lg bg-muted px-2.5 text-[15px] font-semibold tabular-nums"
+              className="h-10 rounded-lg bg-muted px-2.5 text-[14px] font-semibold tabular-nums"
             />
             {f.when !== "custom" && (
-              <button type="button" onClick={() => setCustom(date, time)} className="h-10 rounded-lg bg-foreground px-3 text-[14px] font-semibold text-background">
+              <button type="button" onClick={() => setCustom(date, time)} className="h-10 rounded-lg bg-foreground px-3 text-[13px] font-semibold text-background">
                 이 시간으로
               </button>
             )}

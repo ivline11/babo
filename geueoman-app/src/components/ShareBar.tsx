@@ -31,12 +31,12 @@ export function ShareSheet({ data, onClose, onToast }: { data: ShareSheetData; o
   const id = data.url.split("/s/")[1] ?? "";
   const origin = data.url.split("/s/")[0];
   const cta = `${origin}/?${new URLSearchParams({ o: data.origins.join(","), add: "1", from: "share", ...(data.vibe !== "any" ? { v: data.vibe } : {}) })}`;
-  const btn = "flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[13px] font-semibold";
+  const btn = "flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[12px] font-semibold";
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="공유하기">
       <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="animate-sheet-up absolute inset-x-0 bottom-0 mx-auto w-full max-w-md rounded-t-3xl bg-background p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <p className="text-[17px] font-bold">공유하기</p>
+        <p className="text-[16px] font-bold">공유하기</p>
         {/* What the chat will show (the link card), instead of a line of text. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -102,7 +102,7 @@ export function ShareSheet({ data, onClose, onToast }: { data: ShareSheetData; o
           value={data.url}
           aria-label="공유 링크"
           onFocus={(e) => e.currentTarget.select()}
-          className="mt-3 h-11 w-full rounded-xl border border-border bg-card px-3 text-[13px] text-muted-foreground"
+          className="mt-3 h-11 w-full rounded-xl border border-border bg-card px-3 text-[12px] text-muted-foreground"
         />
       </div>
     </div>
@@ -113,7 +113,7 @@ export function ShareBar({ count, onDart, onShare }: { count: number; onDart: ()
   const [busy, setBusy] = useState(false);
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 mx-auto grid w-full max-w-md grid-cols-[1fr_1.6fr] gap-2 bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <button type="button" onClick={onDart} className="h-14 rounded-2xl border border-border bg-card text-[16px] font-bold active:bg-muted">
+      <button type="button" onClick={onDart} className="h-14 rounded-2xl border border-border bg-card text-[15px] font-bold active:bg-muted">
         🎯 다트 던지기
       </button>
       <button
@@ -123,7 +123,7 @@ export function ShareBar({ count, onDart, onShare }: { count: number; onDart: ()
           setBusy(true);
           await onShare().finally(() => setBusy(false));
         }}
-        className="h-14 rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground disabled:opacity-60"
+        className="h-14 rounded-2xl bg-primary text-[16px] font-bold text-primary-foreground disabled:opacity-60"
       >
         {busy ? "만드는 중…" : `공유하기${count ? ` (${count})` : ""}`}
       </button>

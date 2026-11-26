@@ -44,7 +44,7 @@ export function AreaTabs({
           aria-pressed={savedActive}
           onClick={onSaved}
           className={cn(
-            "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold",
+            "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[14px] font-semibold",
             savedActive ? "border-foreground bg-foreground text-background" : "border-border bg-card",
           )}
         >
@@ -57,7 +57,7 @@ export function AreaTabs({
             aria-pressed={tab === t.id}
             onClick={() => onTab(t.id)}
             className={cn(
-              "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold",
+              "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[14px] font-semibold",
               tab === t.id
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-card",

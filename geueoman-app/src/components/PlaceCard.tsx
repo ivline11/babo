@@ -51,9 +51,9 @@ export function PlaceCard({
         className="block w-full p-5 text-left"
         aria-label={`${rec.hotspot.label} 자세히 보기`}
       >
-        <p className="text-[13px] font-semibold text-muted-foreground">{kindLabel(rec)}</p>
+        <p className="text-[12px] font-semibold text-muted-foreground">{kindLabel(rec)}</p>
         <div className="mt-0.5 flex items-center gap-1 pr-12">
-          <h3 className="truncate text-[23px] leading-tight font-extrabold">{rec.hotspot.label}</h3>
+          <h3 className="truncate text-[21px] leading-tight font-extrabold">{rec.hotspot.label}</h3>
           <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
         </div>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
@@ -77,7 +77,7 @@ export function PlaceCard({
             </span>
           ))}
           {rec.reasons.length > 0 && (
-            <span className="text-[15px] text-foreground/80">{rec.reasons.join(", ")}</span>
+            <span className="text-[14px] text-foreground/80">{rec.reasons.join(", ")}</span>
           )}
         </div>
         {rec.alternative && (
@@ -108,7 +108,7 @@ export function PlaceCard({
           type="button"
           onClick={onOpen}
           className={cn(
-            "flex h-11 flex-1 items-center justify-center gap-1 rounded-xl text-[15px] font-bold active:opacity-90",
+            "flex h-11 flex-1 items-center justify-center gap-1 rounded-xl text-[14px] font-bold active:opacity-90",
             primary ? "bg-foreground text-background" : "border border-foreground/20 text-foreground",
           )}
         >

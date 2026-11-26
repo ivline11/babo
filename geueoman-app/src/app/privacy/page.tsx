@@ -14,7 +14,7 @@ export default function Privacy() {
         </Link>
         <h1 className="text-lg font-extrabold">개인정보 안내</h1>
       </header>
-      <div className="space-y-6 text-[15px] leading-relaxed">
+      <div className="space-y-6 text-[14px] leading-relaxed">
         <Section title="회원가입 없이 써요">
           이름, 전화번호, 이메일을 받지 않아요. 기기마다 무작위 번호를 하나 만들어 이 기기 안에만 저장하고, 사용 통계를 셀 때만 써요.
         </Section>

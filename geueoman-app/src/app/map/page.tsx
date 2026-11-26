@@ -98,7 +98,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
       <main className="space-y-8 px-5 pt-6">
         {data.trending.length > 0 ? (
           <section>
-            <h2 className="mb-3 text-[17px] font-bold">{rangeLabel} 뜨는 동네</h2>
+            <h2 className="mb-3 text-[16px] font-bold">{rangeLabel} 뜨는 동네</h2>
             <PlaceList places={data.trending} />
           </section>
         ) : (
@@ -112,7 +112,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
             </div>
             {popular.length > 0 && (
               <div className="mt-6">
-                <h2 className="mb-3 text-[17px] font-bold">이번 주 많이 본 동네</h2>
+                <h2 className="mb-3 text-[16px] font-bold">이번 주 많이 본 동네</h2>
                 <ul className="space-y-2">
                   {popular.map((p) => (
                     <li key={p.hotspotId}>
@@ -135,7 +135,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
           <section>
             <div className="mb-3 flex items-center gap-2">
               <DistrictPicker current={data.forDistrict?.district ?? null} options={data.districts} stationDistricts={stationDistricts} />
-              <h2 className="text-[17px] font-bold">사람들은 여기서 만나요</h2>
+              <h2 className="text-[16px] font-bold">사람들은 여기서 만나요</h2>
             </div>
             {data.forDistrict && data.forDistrict.places.length > 0 ? (
               <PlaceList places={data.forDistrict.places} />

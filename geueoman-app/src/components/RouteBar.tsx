@@ -59,7 +59,7 @@ export function RouteBar({
           </>
         ) : (
           <>
-            <span className="text-[15px] font-bold">{title}</span>
+            <span className="text-[14px] font-bold">{title}</span>
             <span className="truncate pl-3 text-sm text-muted-foreground">담기를 누르면 여기 모여요</span>
           </>
         )}
@@ -69,7 +69,7 @@ export function RouteBar({
           type="button"
           disabled={busy}
           onClick={onShare}
-          className="h-14 rounded-2xl bg-primary px-5 text-[17px] font-bold text-primary-foreground disabled:opacity-40"
+          className="h-14 rounded-2xl bg-primary px-5 text-[16px] font-bold text-primary-foreground disabled:opacity-40"
         >
           {busy ? "만드는 중…" : "공유"}
         </button>

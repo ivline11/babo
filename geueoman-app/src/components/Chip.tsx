@@ -9,7 +9,7 @@ export function Chip({ active, onClick, children, ariaLabel }: { active: boolean
       aria-label={ariaLabel}
       onClick={onClick}
       className={cn(
-        "h-9 shrink-0 rounded-full border px-3.5 text-[15px] font-medium transition-colors",
+        "h-9 shrink-0 rounded-full border px-3.5 text-[14px] font-medium transition-colors",
         active ? "border-foreground bg-foreground text-background" : "border-border bg-card text-foreground active:bg-muted",
       )}
     >

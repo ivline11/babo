@@ -26,7 +26,7 @@ export function ImportRoute({ areaId, stops }: { areaId: string; stops: SharedSt
         track("route_add", { hotspot: areaId, imported: true });
         router.push(`/place/${encodeURIComponent(areaId)}`);
       }}
-      className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-foreground text-[15px] font-bold text-background"
+      className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-foreground text-[14px] font-bold text-background"
     >
       <Download className="size-4" /> 내 동선으로 가져오기
     </button>

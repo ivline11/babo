@@ -165,8 +165,8 @@ export function StationInput({
               className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left"
             >
               <MapPin className="size-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 truncate text-[16px] font-semibold">{placeName ?? `${near[0].station} 근처`}</span>
-              <span className="shrink-0 text-[13px] text-muted-foreground">
+              <span className="min-w-0 truncate text-[15px] font-semibold">{placeName ?? `${near[0].station} 근처`}</span>
+              <span className="shrink-0 text-[12px] text-muted-foreground">
                 {placeName ? `${near[0].station}역 ` : ""}걸어서 {near[0].walk}분
               </span>
             </button>
@@ -202,7 +202,7 @@ export function StationInput({
               if (resolved && resolved !== value) onChange(resolved);
             }}
             onKeyDown={onKeyDown}
-            className="h-full min-w-0 flex-1 bg-transparent text-[17px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/50 focus-visible:outline-none"
+            className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/50 focus-visible:outline-none"
           />
           )}
           {(resolved || near) && <LineBadges station={resolved ?? near![0].station} />}
@@ -227,7 +227,7 @@ export function StationInput({
       {show && (
         <div className="absolute inset-x-0 top-[58px] z-30 overflow-hidden rounded-xl border border-border bg-card shadow-[0_12px_32px_-12px_rgba(23,25,29,.35)]">
           {!typing && (
-            <div className="flex h-10 items-center gap-1.5 border-b border-border px-2 text-[13px] font-semibold text-muted-foreground">
+            <div className="flex h-10 items-center gap-1.5 border-b border-border px-2 text-[12px] font-semibold text-muted-foreground">
               {browseLine ? (
                 <button
                   type="button"
@@ -271,7 +271,7 @@ export function StationInput({
                 {r.kind === "find" ? (
                   <>
                     <MapPin className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="flex-1 text-[15px]">
+                    <span className="flex-1 text-[14px]">
                       <b className="font-semibold">‘{r.q}’</b> 장소·주소로 찾기
                     </span>
                     <ChevronRight className="size-4 text-muted-foreground" />
@@ -280,7 +280,7 @@ export function StationInput({
                   <>
                     <MapPin className="size-4 shrink-0 text-muted-foreground" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-semibold">{r.item.name}</span>
+                      <span className="block truncate text-[14px] font-semibold">{r.item.name}</span>
                       <span className="block truncate text-xs text-muted-foreground">{r.item.address}</span>
                     </span>
                     <span className="shrink-0 text-right text-xs text-muted-foreground">
@@ -297,14 +297,14 @@ export function StationInput({
                     >
                       {LINE_SHORT[r.line] ?? r.line}
                     </span>
-                    <span className="flex-1 text-[16px]">{r.line}</span>
+                    <span className="flex-1 text-[15px]">{r.line}</span>
                     <span className="text-xs text-muted-foreground tabular-nums">{LINE_STATIONS.get(r.line)?.length}개 역</span>
                     <ChevronRight className="size-4 text-muted-foreground" />
                   </>
                 ) : (
                   <>
                     {browseLine ? <RouteDot color={lineColor(browseLine)} first={i === 0} last={i === rows.length - 1} /> : <StationNode station={r.name} size={14} />}
-                    <span className="flex-1 text-[16px]">
+                    <span className="flex-1 text-[15px]">
                       <Highlight text={r.name} match={r.match} />
                     </span>
                     <LineBadges station={r.name} size="xs" />

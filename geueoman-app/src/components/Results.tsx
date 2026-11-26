@@ -181,7 +181,7 @@ export function Results({ search }: { search: string }) {
             <ArrowLeft className="size-5" />
           </Link>
           <div className="min-w-0">
-            <p className="truncate text-[17px] font-bold">{form.origins.map(originLabel).join(" · ")}</p>
+            <p className="truncate text-[16px] font-bold">{form.origins.map(originLabel).join(" · ")}</p>
             <p className="text-sm text-muted-foreground">
               {summary}
               {data?.weather && <WeatherText w={data.weather} />}
@@ -270,7 +270,7 @@ export function Results({ search }: { search: string }) {
         {data && data.recommendations.length > 0 && (
           <Link
             href={`/?m=area&${formToParams(form)}`}
-            className="flex h-12 items-center justify-center rounded-2xl border border-dashed border-border text-[15px] font-semibold text-muted-foreground"
+            className="flex h-12 items-center justify-center rounded-2xl border border-dashed border-border text-[14px] font-semibold text-muted-foreground"
           >
             다른 동네 직접 고르기
           </Link>

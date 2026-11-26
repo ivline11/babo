@@ -23,11 +23,11 @@ export function SavedList() {
         <Link href="/" aria-label="뒤로" className="grid size-10 place-items-center rounded-full active:bg-muted">
           <ArrowLeft className="size-5" />
         </Link>
-        <h1 className="text-[22px] font-extrabold">찜</h1>
+        <h1 className="text-[20px] font-extrabold">찜</h1>
         <span className="text-sm text-muted-foreground">{list.length}곳</span>
       </header>
       {!list.length && (
-        <p className="mx-5 mt-4 rounded-2xl bg-muted p-5 text-center text-[15px]">
+        <p className="mx-5 mt-4 rounded-2xl bg-muted p-5 text-center text-[14px]">
           아직 찜한 곳이 없어요.
           <br />
           동네 화면 목록에서 ♡를 눌러 모아보세요
