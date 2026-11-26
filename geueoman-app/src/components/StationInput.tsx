@@ -2,7 +2,7 @@
 import { rememberSpot } from "@/lib/here";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LocateFixed, MapPin, X } from "lucide-react";
-import { LINE_COLORS, LINE_SHORT, LINE_STATIONS, lineColor, resolveStation, searchStations } from "@/lib/lines";
+import { LINE_COLORS, LINE_SHORT, LINE_STATIONS, lineColor, REGION_LABEL, regionOfLine, regionOfStation, resolveStation, searchStations, type MetroRegion } from "@/lib/lines";
 import { cn } from "@/lib/utils";
 import { LineBadges, StationNode } from "./Line";
 import { isNearToken, parseOrigin } from "@/lib/origin";
@@ -32,6 +32,7 @@ export function StationInput({
   gpsBusy,
   autoFocus,
   invalid,
+  region,
 }: {
   index: number;
   value: string;
@@ -41,6 +42,11 @@ export function StationInput({
   gpsBusy?: boolean;
   autoFocus?: boolean;
   invalid?: boolean;
+  /**
+   * 지역 of the other departures (수도권 · 부산 · 대구 · 광주 · 대전): only that network's stations, lines and places are
+   * offered, since separate subway networks can't meet by train. null = anything.
+   */
+  region?: MetroRegion | null;
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -54,18 +60,25 @@ export function StationInput({
   const near = isNearToken(value) ? parseOrigin(value) : null;
   const resolved = near ? null : resolveStation(value);
   const typing = value.trim().length > 0 && !near;
+  const inRegion = (name: string) => !region || regionOfStation(name) === region;
   const rows: Row[] = useMemo(() => {
-    if (found && found.q === value.trim() && found.items) return found.items.map((item) => ({ kind: "place" as const, item }));
+    if (found && found.q === value.trim() && found.items)
+      return found.items.filter((item) => inRegion(item.token)).map((item) => ({ kind: "place" as const, item }));
     if (typing) {
-      const hits = searchStations(value).map((h) => ({ kind: "station" as const, name: h.name, match: h.match }));
+      const hits = searchStations(value, 60)
+        .filter((h) => inRegion(h.name))
+        .map((h) => ({ kind: "station" as const, name: h.name, match: h.match }));
       const q = value.trim();
       const find = q.length >= 2 ? [{ kind: "find" as const, q }] : [];
       // Nothing matches as a station → the place search comes first.
       return hits.length ? [...hits.slice(0, 12), ...find] : find;
     }
     if (browseLine) return (LINE_STATIONS.get(browseLine) ?? []).map((name) => ({ kind: "station" as const, name, match: null }));
-    return Object.keys(LINE_COLORS).filter((l) => LINE_STATIONS.has(l)).map((line) => ({ kind: "line" as const, line }));
-  }, [value, typing, browseLine, found]);
+    return Object.keys(LINE_COLORS)
+      .filter((l) => LINE_STATIONS.has(l) && (!region || regionOfLine(l) === region))
+      .map((line) => ({ kind: "line" as const, line }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, typing, browseLine, found, region]);
   const show = open && rows.length > 0;
 
   useEffect(() => setActive(0), [value, browseLine]);
@@ -233,6 +246,11 @@ export function StationInput({
                 <span className="px-1.5">호선에서 고르기</span>
               )}
             </div>
+          )}
+          {region && (
+            <p className="border-b border-border bg-muted/60 px-3.5 py-2 text-[12px] text-muted-foreground">
+              {REGION_LABEL[region]} 역만 보여요 · 다른 지역끼리는 같이 찾을 수 없어요
+            </p>
           )}
           <ul ref={listRef} id={listId} role="listbox" className="max-h-[min(22rem,55dvh)] overflow-y-auto overscroll-contain py-1">
             {rows.map((r, i) => (

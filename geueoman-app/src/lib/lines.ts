@@ -160,3 +160,36 @@ export function lineFromTransitName(name: string | undefined): string | null {
   if (LINE_COLORS[n]) return n;
   return Object.keys(LINE_COLORS).find((k) => n.startsWith(k.replace(/선$/, ""))) ?? null;
 }
+
+/* ---------- 지역 (subway networks that never meet by train, like the city tabs of a subway map) ---------- */
+
+export type MetroRegion = "capital" | "busan" | "daegu" | "gwangju" | "daejeon";
+export const REGION_LABEL: Record<MetroRegion, string> = { capital: "수도권", busan: "부산", daegu: "대구", gwangju: "광주", daejeon: "대전" };
+
+/** 부산 lines include 동해선 (to 울산) and 부산김해경전철; everything else is the capital-area network. */
+export function regionOfLine(line: string): MetroRegion {
+  if (/^부산|^동해선$/.test(line)) return "busan";
+  if (/^대구/.test(line)) return "daegu";
+  if (/^광주/.test(line)) return "gwangju";
+  if (/^대전/.test(line)) return "daejeon";
+  return "capital";
+}
+
+/** Region of a station name or origin token ("신촌", "오목교+5/목동+15"); null when unknown. */
+export function regionOfStation(input: string | null | undefined): MetroRegion | null {
+  if (!input) return null;
+  const first = input.split("/")[0].replace(/\+\d+$/, "").trim();
+  const st = resolveStation(first);
+  const line = st ? STATION_LINES.get(st)?.[0] : undefined;
+  return line ? regionOfLine(line) : null;
+}
+
+/** Distinct regions of filled origins, in the order they first appear. */
+export function regionsOf(origins: string[]): MetroRegion[] {
+  const out: MetroRegion[] = [];
+  for (const o of origins) {
+    const r = regionOfStation(o);
+    if (r && !out.includes(r)) out.push(r);
+  }
+  return out;
+}

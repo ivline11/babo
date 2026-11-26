@@ -7,6 +7,8 @@ import { Map, Plus, Heart } from "lucide-react";
 import { StationInput } from "./StationInput";
 import { StationNode } from "./Line";
 import { canonicalOrigin, originStation } from "@/lib/origin";
+import { REGION_LABEL, regionOfStation, regionsOf } from "@/lib/lines";
+import { josa } from "@/engine/score";
 import { formToParams, lastOrigins, paramsToForm, track, type FormState } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import { SettingsLine, VibePicker } from "./MainOptions";
@@ -86,10 +88,24 @@ export function MainForm({ search }: { search: string }) {
     );
   }
 
+  // 지역 (수도권 · 부산 · 대구 · 광주 · 대전): separate subway networks, like a subway map's city tabs. Each field only
+  // offers the region the other departures are in; mixing them never reaches the search.
+  const used = mode === "find" || friends ? f.origins : [];
+  const regions = regionsOf(used);
+  const mixed = regions.length > 1;
+  const regionFor = (i: number) => regionsOf(used.filter((_, j) => j !== i))[0] ?? null;
+  const mixedMsg = mixed
+    ? (() => {
+        const names = regions.map((r) => REGION_LABEL[r]).join("·");
+        return `${names}${josa(names, "은", "는")} 지하철로 이어져 있지 않아요. 같은 지역의 출발지를 골라주세요`;
+      })()
+    : null;
+
   function submit(e?: React.FormEvent) {
     e?.preventDefault();
     if (mode === "area") return openArea();
     if (!filled.length) return setMsg("출발역을 입력해 주세요");
+    if (mixed) return setInvalid(used.map((o, i) => (o.trim() && regionOfStation(o) !== regions[0] ? i : -1)).filter((i) => i >= 0));
     const bad = f.origins
       .map((o, i) => (o.trim() && !canonicalOrigin(o) ? i : -1))
       .filter((i) => i >= 0);
@@ -190,6 +206,7 @@ export function MainForm({ search }: { search: string }) {
                         index={i}
                         value={o}
                         invalid={invalid.includes(i)}
+                        region={regionFor(i)}
                         onChange={(v) => {
                           setOrigin(i, v);
                           if (invalid.includes(i)) setInvalid(invalid.filter((x) => x !== i));
@@ -255,6 +272,7 @@ export function MainForm({ search }: { search: string }) {
                             index={i}
                             value={o}
                             invalid={invalid.includes(i)}
+                        region={regionFor(i)}
                             onChange={(v) => {
                               setOrigin(i, v);
                               if (invalid.includes(i)) setInvalid(invalid.filter((x) => x !== i));
@@ -302,6 +320,12 @@ export function MainForm({ search }: { search: string }) {
         <VibePicker f={f} set={set} />
         <SettingsLine f={f} set={set} />
 
+        {mixedMsg && (
+          <p role="status" className="flex items-start gap-2 rounded-xl bg-card px-4 py-3 text-sm">
+            <span aria-hidden>🚇</span>
+            {mixedMsg}
+          </p>
+        )}
         {msg && (
           <p
             role="alert"
@@ -317,9 +341,9 @@ export function MainForm({ search }: { search: string }) {
         <button
           type="submit"
           className="h-14 w-full rounded-2xl bg-primary text-[17px] font-bold text-primary-foreground active:scale-[.99] disabled:opacity-30"
-          disabled={mode === "find" ? !filled.length : !area}
+          disabled={mixed || (mode === "find" ? !filled.length : !area)}
         >
-          {mode === "find" ? "만날 곳 찾기" : area ? `${area.label} 둘러보기` : "동네 보기"}
+          {mixed ? "같은 지역의 출발지를 골라주세요" : mode === "find" ? "만날 곳 찾기" : area ? `${area.label} 둘러보기` : "동네 보기"}
         </button>
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
           <Link href="/privacy" className="underline-offset-2 hover:underline">

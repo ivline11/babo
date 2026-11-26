@@ -10,6 +10,7 @@ import { scoreForHotspots, toStoredQuery } from "@/services/recommend";
 import { withLastTrains } from "@/services/lastTrains";
 import { hotspotPoint } from "@/services/plan";
 import { AreaView } from "@/components/AreaView";
+import { REGION_LABEL, regionOfStation } from "@/lib/lines";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -40,8 +41,12 @@ export default async function PlacePage({ params, searchParams }: Props) {
   // A 번화가 far from any station (V4 hub): no subway time or routes, just how far the nearest station is.
   const hubDist = h.id.startsWith("hub-") ? (districtOf(h.id)?.fromStationM ?? 0) : 0;
   const offRail = hubDist > 1500;
-  const stationNote = offRail ? (hubDist <= 10_000 ? `가까운 역 ${h.stations[0]} · ${(hubDist / 1000).toFixed(1)}km` : "지하철로는 멀어요") : undefined;
-  if (form.origins.length && !offRail) {
+  const stationNote0 = offRail ? (hubDist <= 10_000 ? `가까운 역 ${h.stations[0]} · ${(hubDist / 1000).toFixed(1)}km` : "지하철로는 멀어요") : undefined;
+  // 지역: departures from another subway network can't get here by train (서울 ↔ 부산 is KTX) — no bars, a short note.
+  const areaRegion = regionOfStation(h.stations[0]);
+  const otherRegion = form.origins.some((o) => regionOfStation(o) && regionOfStation(o) !== areaRegion);
+  const stationNote = otherRegion && areaRegion ? `${REGION_LABEL[areaRegion]} 밖 출발지는 이동시간을 보여줄 수 없어요` : stationNote0;
+  if (form.origins.length && !offRail && !otherRegion) {
     try {
       const q = formToQuery(form);
       const [row] = scoreForHotspots(q, [h.id]);

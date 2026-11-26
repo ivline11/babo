@@ -652,7 +652,7 @@ describe("subway cities (checklist N3)", () => {
   const ctxN3 = { graph, hotspots, stations: [], clock: { hour: 14, weekday: 3 }, target: { hour: 14, weekday: 3 }, weeklyTop: [] };
   const q = (a: string, b: string) => ({ origins: [{ kind: "station" as const, station: a }, { kind: "station" as const, station: b }], when: "now" as const, vibe: "any" as const, budget: "any" as const });
   it("says the stations are in different cities instead of returning nothing", () => {
-    expect(() => scoreRowsN3(ctxN3 as never, q("서면", "강남"))).toThrow("서면과 강남은 다른 도시예요");
+    expect(() => scoreRowsN3(ctxN3 as never, q("서면", "강남"))).toThrow("서면과 강남은 지하철로 이어져 있지 않아요");
   });
   it("finds places inside one city", () => {
     const { rows } = scoreRowsN3(ctxN3 as never, q("서면", "해운대"));
