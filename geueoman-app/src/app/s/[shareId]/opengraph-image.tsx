@@ -4,6 +4,7 @@ import { stationColor } from "@/lib/lines";
 import { OG_SIZE, ogFont } from "@/lib/og";
 import { shownMinutes } from "@/engine/minutes";
 import { RouteCard } from "@/lib/ogRouteCard";
+import { originLabel } from "@/lib/origin";
 export const runtime = "nodejs";
 export const size = OG_SIZE;
 export const contentType = "image/png";
@@ -29,7 +30,7 @@ export default async function Image({ params }: { params: Promise<{ shareId: str
           </div>
           </div>
         </div>
-        <div style={{ fontSize: 28, color: "#5f656e", marginTop: 8, display: "flex" }}>{s ? (s.query.s.length ? `${s.query.s.join(" · ")} 출발` : `${s.items[0]?.label ?? ""}에서 이렇게 놀자`) : ""}</div>
+        <div style={{ fontSize: 28, color: "#5f656e", marginTop: 8, display: "flex" }}>{s ? (s.query.s.length ? `${s.query.s.map(originLabel).join(" · ")} 출발` : `${s.items[0]?.label ?? ""}에서 이렇게 놀자`) : ""}</div>
         <div style={{ display: "flex", gap: 24, marginTop: 40, flex: 1 }}>
           {items.map((it, i) => (
             <div key={it.hotspotId} style={{ flex: 1, display: "flex", flexDirection: "column", background: "#fff", borderRadius: 28, padding: 28, border: "2px solid #d9dce2" }}>

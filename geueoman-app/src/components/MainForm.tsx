@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Map, Plus } from "lucide-react";
 import { StationInput } from "./StationInput";
 import { StationNode } from "./Line";
-import { resolveStation } from "@/lib/lines";
+import { canonicalOrigin, originStation } from "@/lib/origin";
 import { formToParams, lastOrigins, paramsToForm, track, type FormState } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import { SettingsLine, VibePicker } from "./MainOptions";
@@ -65,7 +65,7 @@ export function MainForm({ search }: { search: string }) {
           });
           const d = await r.json();
           if (!r.ok) setMsg(d.error);
-          else setOrigin(0, d.station);
+          else setOrigin(0, d.token ?? d.station);
         } catch {
           setMsg("위치를 확인할 수 없어요");
         } finally {
@@ -86,11 +86,11 @@ export function MainForm({ search }: { search: string }) {
     if (mode === "area") return openArea();
     if (!filled.length) return setMsg("출발역을 입력해 주세요");
     const bad = f.origins
-      .map((o, i) => (o.trim() && !resolveStation(o) ? i : -1))
+      .map((o, i) => (o.trim() && !canonicalOrigin(o) ? i : -1))
       .filter((i) => i >= 0);
     setInvalid(bad);
     if (bad.length) return;
-    const origins = filled.map((o) => resolveStation(o)!);
+    const origins = filled.map((o) => canonicalOrigin(o)!);
     lastOrigins.set(origins);
     router.push(`/r?${formToParams({ ...f, origins })}`);
   }
@@ -98,13 +98,13 @@ export function MainForm({ search }: { search: string }) {
   function openArea() {
     if (!area) return setMsg("만날 동네를 골라 주세요");
     const list = friends ? f.origins : [];
-    const bad = list.map((o, i) => (o.trim() && !resolveStation(o) ? i : -1)).filter((i) => i >= 0);
+    const bad = list.map((o, i) => (o.trim() && !canonicalOrigin(o) ? i : -1)).filter((i) => i >= 0);
     setInvalid(bad);
     if (bad.length) return;
     const origins = list
       .map((o) => o.trim())
       .filter(Boolean)
-      .map((o) => resolveStation(o)!);
+      .map((o) => canonicalOrigin(o)!);
     if (origins.length) lastOrigins.set(origins);
     const qs = new URLSearchParams(formToParams({ ...f, origins }));
     if (!origins.length) qs.delete("o");
@@ -173,7 +173,7 @@ export function MainForm({ search }: { search: string }) {
                 {f.origins.map((o, i) => (
                   <li key={i} className="relative flex items-start gap-3">
                     <span className="relative z-10 flex h-[52px] w-[23px] shrink-0 items-center justify-center">
-                      <StationNode station={resolveStation(o)} size={i === 0 ? 23 : 19} />
+                      <StationNode station={originStation(o)} size={i === 0 ? 23 : 19} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <StationInput
@@ -238,7 +238,7 @@ export function MainForm({ search }: { search: string }) {
                     {f.origins.map((o, i) => (
                       <li key={i} className="relative flex items-start gap-3">
                         <span className="relative z-10 flex h-[52px] w-[23px] shrink-0 items-center justify-center">
-                          <StationNode station={resolveStation(o)} size={i === 0 ? 23 : 19} />
+                          <StationNode station={originStation(o)} size={i === 0 ? 23 : 19} />
                         </span>
                         <div className="min-w-0 flex-1">
                           <StationInput

@@ -10,6 +10,7 @@ import { CrowdBadge } from "./CrowdBadge";
 import type { Target } from "@/engine/time";
 import { formatTarget } from "@/lib/when";
 import { formToParams, formToQuery, paramsToForm, track } from "@/lib/client";
+import { originLabel } from "@/lib/origin";
 import { DartOverlay, type DartOption } from "./DartOverlay";
 import { PlaceCard } from "./PlaceCard";
 import { createShareLink, ShareBar, ShareSheet, type ShareSheetData } from "./ShareBar";
@@ -30,7 +31,8 @@ function mergeFull(fast: Resp, full: Resp, touched: boolean): Resp {
     crowdSource: full.crowdSource,
     recommendations: fast.recommendations.map((r) => {
       const f = byId.get(r.hotspot.id);
-      return f ? { ...r, crowd: f.crowd, reasons: f.reasons, tags: f.tags, alternative: f.alternative } : r;
+      // Travel too: V5-2 bus times arrive with the full phase.
+      return f ? { ...r, travel: f.travel, crowd: f.crowd, reasons: f.reasons, tags: f.tags, alternative: f.alternative } : r;
     }),
   };
 }
@@ -106,7 +108,7 @@ export function Results({ search }: { search: string }) {
       .filter(Boolean);
     const out = await createShareLink({ queryId: data.queryId, ids, viaDart });
     if ("error" in out) return setToast(out.error);
-    setSheet({ url: out.url, title: "우리 여기서 볼까?", description: `${data.origins.join(" · ")} → ${labels.join(", ")}`, origins: data.origins, vibe: form.vibe });
+    setSheet({ url: out.url, title: "우리 여기서 볼까?", description: `${data.origins.join(" · ")} → ${labels.join(", ")}`, origins: form.origins, vibe: form.vibe });
   };
 
 
@@ -168,7 +170,7 @@ export function Results({ search }: { search: string }) {
             <ArrowLeft className="size-5" />
           </Link>
           <div className="min-w-0">
-            <p className="truncate text-[17px] font-bold">{form.origins.join(" · ")}</p>
+            <p className="truncate text-[17px] font-bold">{form.origins.map(originLabel).join(" · ")}</p>
             <p className="text-sm text-muted-foreground">
               {summary}
               {data?.weather && <WeatherText w={data.weather} />}

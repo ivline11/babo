@@ -1,17 +1,26 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, LocateFixed, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LocateFixed, MapPin, X } from "lucide-react";
 import { LINE_COLORS, LINE_SHORT, LINE_STATIONS, lineColor, resolveStation, searchStations } from "@/lib/lines";
 import { cn } from "@/lib/utils";
 import { LineBadges, StationNode } from "./Line";
+import { isNearToken, parseOrigin } from "@/lib/origin";
 
-type Row = { kind: "station"; name: string; match: [number, number] | null } | { kind: "line"; line: string };
+type Found = { name: string; address: string; token: string; label: string; walkMin: number };
+type Row =
+  | { kind: "station"; name: string; match: [number, number] | null }
+  | { kind: "line"; line: string }
+  /** V5-1: look the typed text up as a place or address (apartment, office, school). */
+  | { kind: "find"; q: string }
+  | { kind: "place"; item: Found };
 
 /**
  * Station combobox, searched locally over the 640-station index.
  * - Empty field: browse by line (호선 → that line's stations in route order).
  * - Typing: prefix, contains, alias (홍대 → 홍대입구) and 초성 (ㅅㅊ → 신촌); the list stays open even on an exact name.
  * - Keyboard ↑ ↓ Enter Esc; IME-safe; touch-safe (selection on pointerdown keeps focus).
+ * - V5-1: "장소·주소로 찾기" turns home/work into the closest stations + walking minutes ("신촌+6/이대+11").
+ *   Only that token is kept; the place name stays on screen in this component and is never sent anywhere else.
  */
 export function StationInput({
   index,
@@ -39,13 +48,23 @@ export function StationInput({
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
 
-  const resolved = resolveStation(value);
-  const typing = value.trim().length > 0;
+  const [found, setFound] = useState<{ q: string; items: Found[] | null; error?: string } | null>(null);
+  const [placeName, setPlaceName] = useState<string | null>(null);
+  const near = isNearToken(value) ? parseOrigin(value) : null;
+  const resolved = near ? null : resolveStation(value);
+  const typing = value.trim().length > 0 && !near;
   const rows: Row[] = useMemo(() => {
-    if (typing) return searchStations(value).map((h) => ({ kind: "station" as const, name: h.name, match: h.match }));
+    if (found && found.q === value.trim() && found.items) return found.items.map((item) => ({ kind: "place" as const, item }));
+    if (typing) {
+      const hits = searchStations(value).map((h) => ({ kind: "station" as const, name: h.name, match: h.match }));
+      const q = value.trim();
+      const find = q.length >= 2 ? [{ kind: "find" as const, q }] : [];
+      // Nothing matches as a station → the place search comes first.
+      return hits.length ? [...hits.slice(0, 12), ...find] : find;
+    }
     if (browseLine) return (LINE_STATIONS.get(browseLine) ?? []).map((name) => ({ kind: "station" as const, name, match: null }));
     return Object.keys(LINE_COLORS).filter((l) => LINE_STATIONS.has(l)).map((line) => ({ kind: "line" as const, line }));
-  }, [value, typing, browseLine]);
+  }, [value, typing, browseLine, found]);
   const show = open && rows.length > 0;
 
   useEffect(() => setActive(0), [value, browseLine]);
@@ -57,13 +76,35 @@ export function StationInput({
     listRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
+  const lookup = async (q: string) => {
+    setFound({ q, items: null });
+    try {
+      const res = await fetch(`/api/start?q=${encodeURIComponent(q)}`);
+      const d = (await res.json()) as { items?: Found[]; error?: string };
+      if (!res.ok) return setFound({ q, items: null, error: d.error ?? "찾을 수 없어요" });
+      setFound({ q, items: d.items ?? [], ...(d.items?.length ? {} : { error: "근처에 지하철역이 있는 곳을 못 찾았어요" }) });
+      setOpen(true);
+    } catch {
+      setFound({ q, items: null, error: "지금은 찾을 수 없어요. 역 이름을 입력해 주세요" });
+    }
+  };
+
   const choose = (r: Row) => {
+    if (r.kind === "find") return void lookup(r.q);
+    if (r.kind === "place") {
+      onChange(r.item.token);
+      setPlaceName(r.item.name);
+      setFound(null);
+      setOpen(false);
+      return;
+    }
     if (r.kind === "line") {
       setBrowseLine(r.line);
       listRef.current?.scrollTo({ top: 0 });
       return;
     }
     onChange(r.name);
+    setPlaceName(null);
     setOpen(false);
     setBrowseLine(null);
   };
@@ -97,6 +138,24 @@ export function StationInput({
             invalid ? "border-destructive" : "border-border",
           )}
         >
+          {near ? (
+            <button
+              type="button"
+              onClick={() => {
+                onChange("");
+                setPlaceName(null);
+                setOpen(true);
+              }}
+              aria-label={`출발지 ${index + 1}: ${near[0].station} 근처, 걸어서 ${near[0].walk}분. 눌러서 바꾸기`}
+              className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left"
+            >
+              <MapPin className="size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 truncate text-[16px] font-semibold">{placeName ?? `${near[0].station} 근처`}</span>
+              <span className="shrink-0 text-[13px] text-muted-foreground">
+                {placeName ? `${near[0].station}역 ` : ""}걸어서 {near[0].walk}분
+              </span>
+            </button>
+          ) : (
           <input
             value={value}
             autoFocus={autoFocus}
@@ -106,7 +165,7 @@ export function StationInput({
             aria-controls={show ? listId : undefined}
             aria-activedescendant={show ? `${listId}-${active}` : undefined}
             aria-invalid={invalid || undefined}
-            aria-label={`출발역 ${index + 1}`}
+            aria-label={`출발지 ${index + 1} (역·장소·주소)`}
             placeholder={index === 0 ? "신촌" : index === 1 ? "잠실" : "출발역"}
             autoComplete="off"
             autoCorrect="off"
@@ -114,6 +173,7 @@ export function StationInput({
             enterKeyHint="done"
             onChange={(e) => {
               onChange(e.target.value);
+              setFound(null);
               setOpen(true);
             }}
             onCompositionStart={() => setComposing(true)}
@@ -129,7 +189,8 @@ export function StationInput({
             onKeyDown={onKeyDown}
             className="h-full min-w-0 flex-1 bg-transparent text-[17px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/50 focus-visible:outline-none"
           />
-          {resolved && <LineBadges station={resolved} />}
+          )}
+          {(resolved || near) && <LineBadges station={resolved ?? near![0].station} />}
           {onRemove && (
             <button type="button" onClick={onRemove} aria-label="출발역 삭제" className="grid size-8 place-items-center rounded-full text-muted-foreground active:bg-muted">
               <X className="size-4" />
@@ -174,7 +235,7 @@ export function StationInput({
           <ul ref={listRef} id={listId} role="listbox" className="max-h-[min(22rem,55dvh)] overflow-y-auto overscroll-contain py-1">
             {rows.map((r, i) => (
               <li
-                key={r.kind === "line" ? `L:${r.line}` : r.name}
+                key={r.kind === "line" ? `L:${r.line}` : r.kind === "station" ? r.name : r.kind === "find" ? `F:${r.q}` : `P:${i}:${r.item.name}`}
                 id={`${listId}-${i}`}
                 data-i={i}
                 role="option"
@@ -187,7 +248,28 @@ export function StationInput({
                 onPointerEnter={() => setActive(i)}
                 className={cn("flex cursor-pointer items-center gap-2.5 px-3.5 py-2.5", i === active && "bg-muted")}
               >
-                {r.kind === "line" ? (
+                {r.kind === "find" ? (
+                  <>
+                    <MapPin className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="flex-1 text-[15px]">
+                      <b className="font-semibold">‘{r.q}’</b> 장소·주소로 찾기
+                    </span>
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </>
+                ) : r.kind === "place" ? (
+                  <>
+                    <MapPin className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold">{r.item.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{r.item.address}</span>
+                    </span>
+                    <span className="shrink-0 text-right text-xs text-muted-foreground">
+                      {r.item.label.replace(/ 근처$/, "")}역
+                      <br />
+                      걸어서 {r.item.walkMin}분
+                    </span>
+                  </>
+                ) : r.kind === "line" ? (
                   <>
                     <span
                       className="inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-[12px] font-bold text-white"
@@ -213,7 +295,12 @@ export function StationInput({
           </ul>
         </div>
       )}
-      {invalid && <p className="mt-1 pl-1 text-xs font-medium text-destructive">없는 역이에요. 목록에서 골라 주세요</p>}
+      {found && (found.items === null || found.error) && (
+        <p className="mt-1 pl-1 text-xs font-medium text-muted-foreground" role="status">
+          {found.items === null && !found.error ? "찾는 중…" : found.error}
+        </p>
+      )}
+      {invalid && <p className="mt-1 pl-1 text-xs font-medium text-destructive">역이나 장소를 목록에서 골라 주세요</p>}
     </div>
   );
 }

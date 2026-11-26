@@ -1,4 +1,5 @@
 import "server-only";
+import { originStation } from "@/lib/origin";
 import { customAlphabet } from "nanoid";
 import { CONFIG, type Query } from "@/engine";
 import { areaById, districtOf, kstClock, stationByName } from "@/lib/data";
@@ -93,7 +94,7 @@ export async function createShare(input: { queryId?: string; hotspotIds: string[
   if (input.route && !route) return { error: "동선을 확인하지 못했어요. 다시 담아 주세요" } as const;
   const items = await buildItems(q, ids, !route);
   if (route) items[0].stops = route;
-  const districts = [...new Set(sq.s.map((s) => stationByName.get(s)?.district).filter((d): d is string => !!d))];
+  const districts = [...new Set(sq.s.map((s) => stationByName.get(originStation(s) ?? s)?.district).filter((d): d is string => !!d))];
   const id = newId();
   const row = { id, anon_id: input.anonId ?? null, query: sq, origin_districts: districts, items, decided_hotspot: ids[0], via_dart: input.viaDart };
   let { error } = await client.from("shares").insert({ ...row, client_hash: input.clientHash ?? null });

@@ -114,3 +114,33 @@ export async function searchArea(q: AreaQuery, lat: number, lng: number, radius:
     return all.flatMap((r) => r.places).filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
   }).catch(() => []);
 }
+
+const AddressResp = z.object({
+  documents: z.array(z.object({ address_name: z.string(), x: z.string(), y: z.string(), road_address: z.object({ building_name: z.string().optional().default("") }).nullable().optional() })),
+});
+export type FoundPlace = { name: string; address: string; lat: number; lng: number };
+
+/**
+ * V5-1 "출발지 찾기": places and addresses people type for their own start (apartment, office, school).
+ * Deliberately NOT cached: queries can be someone's home address, so they never reach the shared cache table.
+ */
+export async function lookupStart(query: string): Promise<FoundPlace[]> {
+  if (!kakaoEnabled()) return [];
+  const kw = new URL(`${BASE}/search/keyword.json`);
+  kw.searchParams.set("query", query);
+  kw.searchParams.set("size", "10");
+  const ad = new URL(`${BASE}/search/address.json`);
+  ad.searchParams.set("query", query);
+  ad.searchParams.set("size", "5");
+  if (!(await allowCalls("kakao", 2))) return [];
+  const [places, addrs] = await Promise.all([
+    getJson("kakao-keyword", kw.toString(), SearchResp, { headers: headers(), timeoutMs: 3000 }).catch(() => null),
+    getJson("kakao-address", ad.toString(), AddressResp, { headers: headers(), timeoutMs: 3000 }).catch(() => null),
+  ]);
+  const out: FoundPlace[] = [
+    ...(addrs?.documents ?? []).map((d) => ({ name: d.road_address?.building_name || d.address_name, address: d.address_name, lat: Number(d.y), lng: Number(d.x) })),
+    ...(places?.documents ?? []).map((d) => ({ name: d.place_name, address: d.road_address_name || d.address_name, lat: Number(d.y), lng: Number(d.x) })),
+  ];
+  const seen = new Set<string>();
+  return out.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && !seen.has(`${p.name}|${p.address}`) && (seen.add(`${p.name}|${p.address}`), true));
+}

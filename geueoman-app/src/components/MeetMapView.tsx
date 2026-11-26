@@ -2,6 +2,7 @@
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { lastOrigins, track } from "@/lib/client";
+import { originStation } from "@/lib/origin";
 import { KakaoMap, type MapPin } from "./KakaoMap";
 import type { RankedPlace } from "@/engine/meetmap";
 
@@ -37,7 +38,7 @@ export function DistrictPicker({ current, options, stationDistricts }: { current
   };
   useEffect(() => {
     if (current) return;
-    const mine = lastOrigins.get().map((s) => stationDistricts[s]).find((d) => d && options.includes(d));
+    const mine = lastOrigins.get().map((s) => stationDistricts[originStation(s) ?? s]).find((d) => d && options.includes(d));
     if (mine) go(mine);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

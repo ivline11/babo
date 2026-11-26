@@ -14,7 +14,7 @@ import { blendCurated } from "./commerceTags";
 import { deriveTags, makeRanker, vibeStrength, type Profile } from "./stationTags";
 import stationsJson from "../../data/subway/stations.json";
 import { HOLIDAYS } from "./holidays";
-import { buildGraph, walkMinutes, type Graph, type Hotspot, type Station } from "@/engine";
+import { buildGraph, CONFIG, haversineM, walkMinutes, type Graph, type Hotspot, type Station } from "@/engine";
 
 let graph: Graph | null = null;
 
@@ -188,9 +188,47 @@ function stationArea(name: string): Hotspot | null {
   };
 }
 
+/**
+ * Checklist V5-3: 번화가 away from the subway (data/hubs.json) as recommendation candidates.
+ * Only those within reach of a station: the last stretch is a walk when short, else a bus estimate
+ * (wait + ride), and V5-2 replaces it with a real ODsay route when the place makes the final three.
+ * They count as generated places (tier 3, at most one in a result) and carry only what the data says:
+ * a food/café street (≥ 100 shops by construction), the price level and age lean of the nearest station.
+ */
+export function hubAccessMinutes(meters: number): number {
+  const H = CONFIG.hubs;
+  const walk = walkMinutes(meters);
+  return Math.round(meters <= H.walkMaxM ? walk : Math.min(walk, H.busWait + meters / H.busMetersPerMin));
+}
+/** Centres of the existing candidates (their point and their 번화가 centre), to keep the same street from appearing twice. */
+const takenCentres = hotspots.flatMap((h) => [
+  ...(districts[h.id] ? [districts[h.id]] : []),
+  ...(h.lat != null && h.lng != null ? [{ lat: h.lat, lng: h.lng }] : []),
+]);
+function hubCandidate(h: Hub): Hotspot | null {
+  if (h.stationM > CONFIG.hubs.maxStationM || !getGraph().lines.has(h.station)) return null;
+  if (takenCentres.some((c) => haversineM(c.lat, c.lng, h.lat, h.lng) < CONFIG.hubs.sameAsM)) return null;
+  const base = hubArea(h.id)!;
+  const c = prices[h.station];
+  const access = h.stationM > 150 ? hubAccessMinutes(h.stationM) : 0;
+  return {
+    ...base,
+    vibes: ["food", "cafe"],
+    ...(c?.priceLevel ? { priceLevel: c.priceLevel as Hotspot["priceLevel"] } : {}),
+    ...(c ? { ageBias: c.ageBias } : {}),
+    destTier: 3,
+    auto: true,
+    ...(access ? { walkIn: access } : {}),
+  };
+}
+
+/** Everything the "어디서 만날까" engine may pick: curated + generated station areas + reachable 번화가 (V5-3). */
+export const candidates: Hotspot[] = [...hotspots, ...hubs.map(hubCandidate).filter((h): h is Hotspot => !!h)];
+export const candidateById = new Map(candidates.map((h) => [h.id, h]));
+
 /** Hotspot by id, or a station area for "역-{name}" ids. */
 export function areaById(id: string): Hotspot | null {
-  const h = hotspotById.get(id);
+  const h = hotspotById.get(id) ?? candidateById.get(id);
   if (h) return h;
   if (id.startsWith("hub-")) return hubArea(id);
   return id.startsWith(STATION_AREA_PREFIX) ? stationArea(id.slice(STATION_AREA_PREFIX.length)) : null;

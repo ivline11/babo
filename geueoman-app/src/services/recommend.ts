@@ -19,11 +19,28 @@ import { fetchCrowdMany } from "@/adapters/seoulCitydata";
 import { forecastAt, type Weather } from "@/adapters/weather";
 import { withLastTrains } from "./lastTrains";
 import { HOLIDAYS } from "@/lib/holidays";
-import { areaById, getGraph, hotspotById, hotspots, kstClock, stationByName, stations } from "@/lib/data";
+import { areaById, candidates, getGraph, hotspotById, kstClock, stationByName, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { encodeQuery, type StoredQuery } from "@/lib/schemas";
 import { eventsNear, normalizeWhen, resolveTarget, type Target } from "@/engine";
 import { listEvents } from "./events";
+import { withBusTimes } from "./busTimes";
+
+/** Bus check with a time cap: the full phase never waits more than this for ODsay. */
+async function busCapped(ranked: ReturnType<typeof scoreAll>, ids: string[]) {
+  return Promise.race([withBusTimes(ranked, ids).catch(() => ranked), new Promise<typeof ranked>((r) => setTimeout(() => r(ranked), 4500))]);
+}
+import { formatOrigin, fromEngineOrigin, toEngineOrigin } from "@/lib/origin";
+
+/**
+ * V5-1: a point (GPS, a searched address) → token of the closest stations within a walk, nearest first
+ * ("신촌+6/이대+11"). Only names and minutes leave this function.
+ */
+export function nearToken(lat: number, lng: number): string {
+  const near = nearestStations(stations, lat, lng, CONFIG.near.stations);
+  const keep = near.filter((n, i) => i === 0 || n.meters <= CONFIG.near.maxMeters);
+  return formatOrigin(keep.map((n) => ({ station: n.station, walk: Math.round(n.cost) })));
+}
 
 export type DartOption = { hotspotId: string; label: string; worst: number };
 export type RecommendResult = {
@@ -66,18 +83,18 @@ async function weeklyTop(): Promise<string[]> {
   return [...sum.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
 }
 
-/** GPS origins → nearest station name (raw coordinates are dropped here). */
+/** GPS origins → closest stations with walking minutes (raw coordinates are dropped here). */
 export function toStoredQuery(q: Query): StoredQuery {
   const s = q.origins.map((o) => {
-    if (o.kind === "station") return o.station;
+    if (o.kind !== "gps") return fromEngineOrigin(o)!;
     if (!stations.length) throw new EngineError("gps_unavailable", "현재 위치로 역을 찾을 수 없어요. 역 이름을 입력해 주세요");
-    return nearestStations(stations, o.lat, o.lng, 1)[0].station;
+    return nearToken(o.lat, o.lng);
   });
   return { s, w: q.when, ...(q.when === "custom" && q.at ? { t: q.at } : {}), v: q.vibe, b: q.budget, ...(q.age ? { a: q.age } : {}), ...(q.picks?.length ? { k: q.picks } : {}) };
 }
 
 export function fromStoredQuery(sq: StoredQuery): Query {
-  return { origins: sq.s.map((station) => ({ kind: "station" as const, station })), when: normalizeWhen(sq.w), at: sq.t, vibe: sq.v, budget: sq.b, age: sq.a, ...(sq.k?.length ? { picks: sq.k } : {}) };
+  return { origins: sq.s.map((t) => toEngineOrigin(t)), when: normalizeWhen(sq.w), at: sq.t, vibe: sq.v, budget: sq.b, age: sq.a, ...(sq.k?.length ? { picks: sq.k } : {}) };
 }
 
 /**
@@ -89,7 +106,7 @@ export async function recommendService(q: Query, phase: "fast" | "full" = "full"
   const clock = kstClock();
   const target: Target = resolveTarget(q.when, q.at, clock, HOLIDAYS);
   const [top, events, slots] = await Promise.all([weeklyTop(), eventsOn(target.date), sponsoredSlots(clock.date)]);
-  const ctx: EngineContext = { graph: getGraph(), hotspots, stations, clock, target, weeklyTop: top };
+  const ctx: EngineContext = { graph: getGraph(), hotspots: candidates, stations, clock, target, weeklyTop: top };
 
   // Pass 1 (pure) picks who is worth asking about; events near those places then count in the score.
   const first = scoreAll(ctx, q);
@@ -111,6 +128,11 @@ export async function recommendService(q: Query, phase: "fast" | "full" = "full"
       ranked = scoreAll(scoreCtx, q);
       if (Object.keys(live).length) crowdSource = "live";
     }
+  }
+  if (phase === "full") {
+    // V5-2: bus-inclusive minutes for the three picks (same picks; only the minutes and reasons change).
+    const ids = finalize(ranked, q, eventCounts).map((r) => r.hotspot.id);
+    ranked = await busCapped(ranked, ids);
   }
   const recommendations = withLastTrains(finalize(ranked, q, eventCounts), q, target);
   const homes = withLastTrains(originPicks(scoreCtx, q, recommendations, eventCounts), q, target);
@@ -151,7 +173,8 @@ function countEvents(events: EventItem[], ids: string[], date: string): Record<s
   if (!events.length) return {};
   const out: Record<string, number> = {};
   for (const id of ids) {
-    const h = hotspotById.get(id)!;
+    const h = areaById(id);
+    if (!h) continue;
     const p = h.lat != null && h.lng != null ? { lat: h.lat, lng: h.lng } : stationByName.get(h.stations[0]);
     if (!p) continue;
     const n = eventsNear(events, p.lat, p.lng, date).length;

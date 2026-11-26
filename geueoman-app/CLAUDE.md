@@ -291,7 +291,9 @@ Verified endpoints (2026-11-21): TourAPI `KorService2/searchFestival2?lDongRegnC
 ```ts
 type Origin =
   | { kind: "station"; station: string }
-  | { kind: "gps"; lat: number; lng: number };
+  | { kind: "gps"; lat: number; lng: number }
+  | { kind: "near"; stops: { station: string; walk: number }[] }; // V5-1: home/work/GPS → up to 3 stations + walk minutes
+// URL/share/stored token per origin: "신촌" | "신촌+6/이대+11" (src/lib/origin.ts). Never coordinates or the typed address.
 
 type Query = {
   origins: Origin[];                  // 1..8
@@ -528,6 +530,10 @@ Finished work: `git log` and §12. Open work, in order: `checklist.md`. Every it
 | 2026-11-26 | Owner phone test: wide 담기 pill and Kakao link only on the selected row; add from a map pin card; mouse/touch drag sensors split; place search (3 km, any Kakao place, tab from its category; share check widened to the same 3 km); 숙박 tab on the map only, never in routes; route order mixed (~40 % start with 식사); route share card drawn as a line map | Mis-taps opened Kakao Map; decided places were missing from the lists; the shared link preview was empty text; every route began with 식사 |
 | 2026-11-26 | KakaoTalk share = scrap message (page OG) instead of a feed card with buttons | PC KakaoTalk showed "모바일에서 확인해 주세요" for the feed card |
 | 2026-11-26 | V6-6 scoring code in (content counts rank 놀거리·운동·체험 and picked chips; cards state counts), **data deferred**: counts must follow each 번화가's real boundary (big roads), wider than 1 km, refresh nightly in rotation, card numbers live | 놀거리 + 방탈출 put 서울숲 first; raw Kakao totals were loose; a 1 km circle is too small and mixes neighbours; shops open and close |
+| 2026-11-26 | V6-6 data paused by the owner (boundary rule unclear); V5 done instead |  |
+| 2026-11-26 | V5-1: start from a place or address. Kakao keyword + address search (`/api/start`, not cached: it can be a home address) → the closest stations within 1.5 km (max 3) with walking minutes as the origin token `신촌+6/이대+11`; GPS uses the same token. Only station names and minutes reach URLs, shares and the DB | People start from home or work; keeping names + minutes keeps the "no coordinates stored" rule |
+| 2026-11-26 | V5-2: in the full phase only, the three picks get ODsay bus-inclusive routes for legs where the 번화가 is ≥ 6 min from its station or the rail trip is ≥ 30 min (max 12 calls, 4.5 s cap, 6 h cache, daily budget). Replace only when ≥ 4 min faster than the shown time; shown as "버스 N분" without the +4 access minutes. Order and scores unchanged | ODsay quota is 1,000/day, so the gate and ranking stay on the graph; buses only correct what people see |
+| 2026-11-26 | V5-3: 번화가 away from stations (`hubs.json`) join the candidates (`candidates` in `src/lib/data.ts`) when the nearest station is ≤ 2.5 km and no existing candidate centre is within 700 m (68). Tier 3 + `auto` (≤ 1 per result), vibes food/cafe only, price/age from the nearest station; last stretch = walk up to 1 km, else min(walk, 7 min wait + 220 m/min bus estimate) | A fair comparison needs some bus time; the estimate gates and V5-2 corrects the picks with real routes |
 
 ---
 

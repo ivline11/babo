@@ -37,6 +37,13 @@ export function resolveOrigins(ctx: EngineContext, q: Query): ResolvedOrigin[] {
       if (!st) throw new EngineError("unknown_station", `'${o.station}' 역을 찾을 수 없어요`);
       return { label: st, sources: [{ station: st, cost: 0 }], source: "graph" as const };
     }
+    if (o.kind === "near") {
+      const sources = o.stops
+        .map((st) => ({ station: resolveStationName(ctx.graph, st.station), cost: st.walk }))
+        .filter((x): x is { station: string; cost: number } => !!x.station);
+      if (!sources.length) throw new EngineError("unknown_station", `'${o.stops[0]?.station ?? ""}' 역을 찾을 수 없어요`);
+      return { label: `${sources[0].station} 근처`, sources, source: "graph" as const };
+    }
     if (!ctx.stations.length) throw new EngineError("gps_unavailable", "현재 위치로 역을 찾을 수 없어요. 역 이름을 입력해 주세요");
     const near = nearestStations(ctx.stations, o.lat, o.lng);
     return {
@@ -202,7 +209,8 @@ export function scoreRows(ctx: EngineContext, query: Query): { origins: Resolved
         const d = tables[i].get(s) ?? Infinity;
         if (d < best) [best, station] = [d, s];
       }
-      return { originLabel: o.label, station, minutes: Math.round(best), source: o.source };
+      const start = o.sources.reduce((a, b) => (b.cost < a.cost ? b : a));
+      return { originLabel: o.label, station, minutes: Math.round(best), source: o.source, from: start.station, fromWalk: Math.round(start.cost) };
     });
     // Fairness and ranking compare rail time only (generated places sit at their station and have no walk-in).
     const mins = travel.map((t) => t.minutes);

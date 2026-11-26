@@ -7,6 +7,10 @@ import { parsePicks } from "@/engine/contentRoutes";
 export const OriginSchema = z.union([
   z.object({ kind: z.literal("station"), station: z.string().trim().min(1).max(30) }),
   z.object({ kind: z.literal("gps"), lat: z.number().min(33).max(39), lng: z.number().min(124).max(132) }),
+  z.object({
+    kind: z.literal("near"),
+    stops: z.array(z.object({ station: z.string().trim().min(1).max(30), walk: z.number().int().min(0).max(30) })).min(1).max(3),
+  }),
 ]);
 
 export const QuerySchema = z.object({
@@ -22,9 +26,10 @@ export const QuerySchema = z.object({
 });
 export type QueryInput = z.infer<typeof QuerySchema>;
 
-/** Station-only query (GPS already resolved) encoded into a stateless queryId. */
+/** Station-only query (GPS and addresses already resolved to stations) encoded into a stateless queryId. */
 export const StoredQuerySchema = z.object({
-  s: z.array(z.string().min(1).max(30)).min(1).max(8),
+  /** Origin tokens (src/lib/origin.ts): "신촌" or "신촌+8/이대+11" — station names and walking minutes only. */
+  s: z.array(z.string().min(1).max(100)).min(1).max(8),
   w: z.string().max(20).transform((w) => normalizeWhen(w)),
   t: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
   v: z.enum(VIBE_QUERIES),

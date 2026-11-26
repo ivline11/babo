@@ -7,7 +7,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { getGraph, hotspots, stations } from "../src/lib/data";
+import { candidates as hotspots, getGraph, stations } from "../src/lib/data";
 import { recommend, type Clock, type EngineContext, type Query, type Recommendation } from "../src/engine";
 
 type Golden = {

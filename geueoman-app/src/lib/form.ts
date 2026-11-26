@@ -2,6 +2,7 @@
 import { VIBE_QUERIES, type AgeGroup, type Budget, type Query, type VibeQuery, type When } from "@/engine/types";
 import { normalizeWhen } from "@/engine/time";
 import { parsePicks } from "@/engine/contentRoutes";
+import { toEngineOrigin } from "./origin";
 
 export type FormState = {
   origins: string[];
@@ -42,7 +43,7 @@ export function paramsToForm(p: URLSearchParams): FormState {
 
 export function formToQuery(f: FormState): Query {
   return {
-    origins: f.origins.map((station) => ({ kind: "station" as const, station })),
+    origins: f.origins.map((t) => toEngineOrigin(t)),
     when: f.when,
     ...(f.when === "custom" && f.at ? { at: f.at } : {}),
     vibe: f.vibe,

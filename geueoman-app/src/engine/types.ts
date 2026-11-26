@@ -55,7 +55,11 @@ export type AreaProfile = { food: number; cafe: number; sight: number; culture: 
 
 export type Station = { name: string; lines: string[]; lat: number; lng: number; district: string };
 
-export type Origin = { kind: "station"; station: string } | { kind: "gps"; lat: number; lng: number };
+export type Origin =
+  | { kind: "station"; station: string }
+  | { kind: "gps"; lat: number; lng: number }
+  /** V5-1: home/work/GPS resolved to the closest stations and the walk to each (no coordinates kept). */
+  | { kind: "near"; stops: { station: string; walk: number }[] };
 
 export type Query = {
   origins: Origin[];
@@ -90,6 +94,11 @@ export type TravelLeg = {
   source: "graph" | "odsay" | "estimate";
   /** No train needed: only the walk from their own station to the 번화가 (V3-6). */
   walkOnly?: boolean;
+  /** Station this person boards at (the closest one for "근처" origins), and the walk to it. Used for bus checks. */
+  from?: string;
+  fromWalk?: number;
+  /** V5-2: the minutes come from an ODsay route with a bus in it (top picks only); shown as-is, no access minutes added. */
+  bus?: boolean;
 };
 
 export type Tag = "오늘 행사" | "덜 붐빔" | "새로운 곳";

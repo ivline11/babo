@@ -67,6 +67,18 @@ export const CONFIG = {
   /** Plan: walking speed between stops and search radius. */
   planRadiusM: 700,
   planSpares: 2,
+  /** V5-1: starting from a point (home, work, GPS) → up to this many stations within a walk (the closest always counts). */
+  near: { stations: 3, maxMeters: 1500, searchMaxMeters: 3000 },
+  /**
+   * V5-2: bus-inclusive ODsay routes for the final picks only (daily ODsay quota). A leg is checked when the area
+   * sits away from its station or the rail trip is long; the bus time replaces it only when clearly faster.
+   */
+  bus: { minWalkIn: 6, minLeg: 30, minGain: 4, maxCalls: 12 },
+  /**
+   * V5-3: 번화가 away from the subway as candidates when their nearest station is within maxStationM. Up to walkMaxM
+   * it is a walk; beyond that the shorter of the walk and a bus estimate (busWait + meters / busMetersPerMin).
+   */
+  hubs: { maxStationM: 2500, walkMaxM: 1000, busWait: 7, busMetersPerMin: 220, sameAsM: 700 },
 } as const;
 
 export const CROWD_LABEL: Record<CrowdLevel, string> = { 1: "여유", 2: "보통", 3: "약간 붐빔", 4: "붐빔" };

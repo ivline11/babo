@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import goldens from "../golden/queries.json";
-import { getGraph, hotspots } from "@/lib/data";
+import { candidates as hotspots, getGraph } from "@/lib/data";
 import { recommend, type Query } from "@/engine";
 
 /** Same fixed clocks as scripts/eval.ts. */

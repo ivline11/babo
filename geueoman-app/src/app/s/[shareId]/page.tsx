@@ -11,6 +11,7 @@ import { ImportRoute } from "@/components/ImportRoute";
 import { ReactButton, ShareCta, ShareOpenTracker } from "@/components/ShareActions";
 import { placeIconRef, TAB_COLOR } from "@/lib/placeIcons";
 import { getShare, type ShareView } from "@/services/share";
+import { originLabel } from "@/lib/origin";
 
 type Props = { params: Promise<{ shareId: string }> };
 
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = isRoute(s) ? `${s.items[0].label}에서 이렇게 놀자` : "우리 여기서 볼까?";
   const description = isRoute(s)
     ? s.items[0].stops.map((st) => `${st.label} ${st.name}`).join(" → ")
-    : `${s.query.s.length ? `${s.query.s.join(" · ")} → ` : ""}${s.items.map((i) => i.label).join(", ")}`;
+    : `${s.query.s.length ? `${s.query.s.map(originLabel).join(" · ")} → ` : ""}${s.items.map((i) => i.label).join(", ")}`;
   return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description }, robots: { index: false } };
 }
 
@@ -54,7 +55,7 @@ export default async function SharePage({ params }: Props) {
       <h1 className="mt-1 text-[26px] leading-tight font-extrabold">{route ? `${s.items[0].label}에서 이렇게 놀자` : "우리 여기서 볼까?"}</h1>
       {s.query.s.length > 0 && (
         <p className="mt-1 text-sm text-muted-foreground">
-          {s.query.s.join(" · ")} 출발{route ? "" : ` · ${VIBE_LABEL[s.query.v]}`}
+          {s.query.s.map(originLabel).join(" · ")} 출발{route ? "" : ` · ${VIBE_LABEL[s.query.v]}`}
         </p>
       )}
 

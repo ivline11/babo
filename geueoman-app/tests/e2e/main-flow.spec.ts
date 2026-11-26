@@ -6,8 +6,8 @@ test("main flow: two stations → 3 places → area screen → share link → fr
   page.on("pageerror", (e) => errors.push(e.message));
 
   await page.goto("/");
-  await page.getByLabel("출발역 1").fill("신촌");
-  await page.getByLabel("출발역 2").fill("잠실");
+  await page.getByLabel(/^출발지 1/).fill("신촌");
+  await page.getByLabel(/^출발지 2/).fill("잠실");
   await page.getByRole("button", { name: "만날 곳 찾기" }).click();
 
   await expect(page).toHaveURL(/\/r\?o=/);
@@ -41,7 +41,7 @@ test("main flow: two stations → 3 places → area screen → share link → fr
   await expect(page.locator("li h2")).toHaveCount(2);
   await page.getByRole("link", { name: "우리도 만날 곳 찾기" }).click();
   await expect(page).toHaveURL(/from=share/);
-  await expect(page.getByLabel("출발역 3")).toBeFocused();
+  await expect(page.getByLabel(/^출발지 3/)).toBeFocused();
 
   expect(errors).toEqual([]);
 });
@@ -82,7 +82,7 @@ test("area screen: empty map → tab → add a place → route built around it �
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.getByText("뭐 할지 골라보세요")).toBeVisible();
-  await page.getByRole("button", { name: /식사/ }).first().click();
+  await page.getByRole("navigation", { name: "분류" }).getByRole("button", { name: /식사/ }).first().click();
   const add = page.getByRole("button", { name: /동선에 담기$/ }).first();
   await expect(add).toBeVisible({ timeout: 15000 });
   await add.click();
