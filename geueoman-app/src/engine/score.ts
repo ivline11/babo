@@ -207,7 +207,7 @@ export function scoreRows(ctx: EngineContext, query: Query): { origins: Resolved
   if (apart > 0) {
     const a = origins[0].label;
     const b = origins[apart].label;
-    throw new EngineError("different_cities", `${a}${josa(a, "과", "와")} ${b}${josa(b, "은", "는")} 지하철로 이어져 있지 않아요. 같은 지역의 출발지를 골라주세요`);
+    throw new EngineError("different_cities", `${a}${josa(a, "과", "와")} ${b}${josa(b, "은", "는")} 같이 찾을 수 없어요. 같은 지역을 골라주세요`);
   }
   const top = new Set(ctx.weeklyTop.slice(0, CONFIG.noveltyTopN));
   const exclude = new Set(q.exclude ?? []);

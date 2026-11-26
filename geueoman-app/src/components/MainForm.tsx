@@ -97,7 +97,7 @@ export function MainForm({ search }: { search: string }) {
   const mixedMsg = mixed
     ? (() => {
         const names = regions.map((r) => REGION_LABEL[r]).join("·");
-        return `${names}${josa(names, "은", "는")} 지하철로 이어져 있지 않아요. 같은 지역의 출발지를 골라주세요`;
+        return `${names}${josa(names, "은", "는")} 같이 찾을 수 없어요`;
       })()
     : null;
 
@@ -343,7 +343,7 @@ export function MainForm({ search }: { search: string }) {
           className="h-14 w-full rounded-2xl bg-primary text-[16px] font-bold text-primary-foreground active:scale-[.99] disabled:opacity-30"
           disabled={mixed || (mode === "find" ? !filled.length : !area)}
         >
-          {mixed ? "같은 지역의 출발지를 골라주세요" : mode === "find" ? "만날 곳 찾기" : area ? `${area.label} 둘러보기` : "동네 보기"}
+          {mixed ? "같은 지역을 골라주세요" : mode === "find" ? "만날 곳 찾기" : area ? `${area.label} 둘러보기` : "동네 보기"}
         </button>
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
           <Link href="/privacy" className="underline-offset-2 hover:underline">

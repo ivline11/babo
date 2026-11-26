@@ -249,7 +249,7 @@ export function StationInput({
           )}
           {region && (
             <p className="border-b border-border bg-muted/60 px-3.5 py-2 text-[12px] text-muted-foreground">
-              {REGION_LABEL[region]} 역만 보여요 · 다른 지역끼리는 같이 찾을 수 없어요
+              {REGION_LABEL[region]} 역만 보여요
             </p>
           )}
           <ul ref={listRef} id={listId} role="listbox" className="max-h-[min(22rem,55dvh)] overflow-y-auto overscroll-contain py-1">
