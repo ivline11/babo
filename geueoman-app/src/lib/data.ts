@@ -21,7 +21,10 @@ let graph: Graph | null = null;
 /** Curated places first; generated station-area candidates (roadmap §16) fill the rest of the network. */
 export const curatedHotspots = hotspotsJson as unknown as Hotspot[];
 const profiles = profileJson as Record<string, Profile>;
-const rank = makeRanker(Object.values(profiles));
+// Percentiles against the capital-area stations only: 부산·대구·광주·대전 (N3) are measured on the same scale, and
+// adding them doesn't move any capital-area result.
+const capitalNames = new Set((stationsJson as unknown as { name: string; city?: string }[]).filter((s) => !s.city).map((s) => s.name));
+const rank = makeRanker(Object.entries(profiles).filter(([name]) => capitalNames.has(name)).map(([, p]) => p));
 const tier1 = new Set(Object.keys((tiersJson as { tier1: Record<string, string> }).tier1));
 const hours = hoursJson as Record<string, { restDays: number[]; closeHour: number | null }>;
 const prices = (priceJson as { stations: Record<string, { priceLevel: number | null; ageBias: Hotspot["ageBias"] }> }).stations;

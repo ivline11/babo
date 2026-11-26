@@ -23,7 +23,9 @@ const profiles = read<Record<string, Profile>>("data/station-profile.json");
 const stations = read<Station[]>("data/subway/stations.json");
 const curated = read<Hotspot[]>("data/hotspots.json");
 const stByName = new Map(stations.map((s) => [s.name, s]));
-const rank = makeRanker(Object.values(profiles));
+// Same reference pool as src/lib/data.ts: capital-area stations, so new cities don't move existing tags.
+const capital = new Set(read<{ name: string; city?: string }[]>("data/subway/stations.json").filter((s) => !s.city).map((s) => s.name));
+const rank = makeRanker(Object.entries(profiles).filter(([n]) => capital.has(n)).map(([, p]) => p));
 
 // 1) Re-tag the landing defaults (curated:false) from real counts.
 let retagged = 0;
@@ -84,8 +86,18 @@ for (const h of auto) {
     .map((x) => x.id);
 }
 
-fs.writeFileSync(path.join(root, "data/hotspots.json"), JSON.stringify(curated, null, 1) + "\n");
-fs.writeFileSync(path.join(root, "data/hotspots.auto.json"), JSON.stringify(auto, null, 1) + "\n");
+// --add-cities (N3): keep every existing entry exactly as committed (capital-area results don't move) and only add
+// candidates for stations outside the capital area. Without the flag the whole set is rebuilt.
+if (process.argv.includes("--add-cities")) {
+  const cityStations = new Set(read<{ name: string; city?: string }[]>("data/subway/stations.json").filter((s) => s.city).map((s) => s.name));
+  const kept = read<Hotspot[]>("data/hotspots.auto.json").filter((h) => !h.stations.some((st) => cityStations.has(st)));
+  const added = auto.filter((h) => h.stations.every((st) => cityStations.has(st)));
+  fs.writeFileSync(path.join(root, "data/hotspots.auto.json"), JSON.stringify([...kept, ...added], null, 1) + "\n");
+  console.log(`--add-cities: kept ${kept.length}, added ${added.length} (hotspots.json untouched)`);
+} else {
+  fs.writeFileSync(path.join(root, "data/hotspots.json"), JSON.stringify(curated, null, 1) + "\n");
+  fs.writeFileSync(path.join(root, "data/hotspots.auto.json"), JSON.stringify(auto, null, 1) + "\n");
+}
 const byRegion = auto.reduce<Record<string, number>>((m, h) => ((m[h.region] = (m[h.region] ?? 0) + 1), m), {});
 console.log(`curated=${curated.length} (retagged ${retagged}) auto=${auto.length} ${JSON.stringify(byRegion)} skippedNear=${skippedNear} total=${all.length}`);
 console.log(`stations used as destination: ${new Set(all.flatMap((h) => h.stations)).size}/${stations.length}`);
