@@ -66,8 +66,10 @@ describe("data", () => {
     for (const h of hotspots) for (const a of h.alternatives) expect(ids.has(a), `${h.id}→${a}`).toBe(true);
   });
   it("curated list stays 150–200, generated candidates cover the network", () => {
-    expect(curatedHotspots.length).toBeGreaterThanOrEqual(150);
-    expect(curatedHotspots.length).toBeLessThanOrEqual(200);
+    // The 150–200 rule is for the capital area; 부산·대구·광주·대전 (N3) add their own named places.
+    const capital = curatedHotspots.filter((h) => h.region !== "other" || !/^(부산|대구|광주|대전)-/.test(h.id));
+    expect(capital.length).toBeGreaterThanOrEqual(150);
+    expect(capital.length).toBeLessThanOrEqual(200);
     const destStations = new Set(hotspots.flatMap((h) => h.stations));
     expect(destStations.size).toBeGreaterThanOrEqual(450);
   });

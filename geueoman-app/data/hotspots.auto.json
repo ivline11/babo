@@ -9637,279 +9637,6 @@
   "auto": true
  },
  {
-  "id": "st-서면",
-  "name": "서면역 일대",
-  "label": "서면",
-  "stations": [
-   "서면"
-  ],
-  "lat": 35.157793,
-  "lng": 129.058803,
-  "region": "other",
-  "district": "부산진구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "culture",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 4,
-  "alternatives": [
-   "st-부전",
-   "st-부암",
-   "st-전포"
-  ],
-  "auto": true
- },
- {
-  "id": "st-중앙로(대구)",
-  "name": "중앙로(대구)역 일대",
-  "label": "중앙로(대구)",
-  "stations": [
-   "중앙로(대구)"
-  ],
-  "lat": 35.870855,
-  "lng": 128.593975,
-  "region": "other",
-  "district": "중구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "culture",
-   "shop",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 4,
-  "alternatives": [
-   "st-반월당",
-   "st-대구",
-   "st-서문시장"
-  ],
-  "auto": true
- },
- {
-  "id": "st-자갈치",
-  "name": "자갈치역 일대",
-  "label": "자갈치",
-  "stations": [
-   "자갈치"
-  ],
-  "lat": 35.097196,
-  "lng": 129.02607,
-  "region": "other",
-  "district": "중구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "shop",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 4,
-  "alternatives": [
-   "st-토성",
-   "st-남포",
-   "st-중앙(부산)"
-  ],
-  "auto": true
- },
- {
-  "id": "st-전포",
-  "name": "전포역 일대",
-  "label": "전포",
-  "stations": [
-   "전포"
-  ],
-  "lat": 35.153088,
-  "lng": 129.065385,
-  "region": "other",
-  "district": "부산진구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "culture",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 4,
-  "alternatives": [
-   "st-서면",
-   "st-국제금융센터·부산은행",
-   "st-범내골"
-  ],
-  "auto": true
- },
- {
-  "id": "st-반월당",
-  "name": "반월당역 일대",
-  "label": "반월당",
-  "stations": [
-   "반월당"
-  ],
-  "lat": 35.864978,
-  "lng": 128.593452,
-  "region": "other",
-  "district": "중구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "culture",
-   "shop",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 4,
-  "alternatives": [
-   "st-중앙로(대구)",
-   "st-경대병원",
-   "st-명덕"
-  ],
-  "auto": true
- },
- {
-  "id": "st-중앙로(대전)",
-  "name": "중앙로(대전)역 일대",
-  "label": "중앙로(대전)",
-  "stations": [
-   "중앙로(대전)"
-  ],
-  "lat": 36.328665,
-  "lng": 127.425828,
-  "region": "other",
-  "district": "중구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "culture",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 4,
-  "alternatives": [
-   "st-중구청",
-   "st-대전",
-   "st-서대전네거리"
-  ],
-  "auto": true
- },
- {
-  "id": "st-부산대",
-  "name": "부산대역 일대",
-  "label": "부산대",
-  "stations": [
-   "부산대"
-  ],
-  "lat": 35.229649,
-  "lng": 129.089425,
-  "region": "other",
-  "district": "금정구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "culture",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-장전",
-   "st-온천장",
-   "st-구서"
-  ],
-  "auto": true
- },
- {
-  "id": "st-경성대·부경대",
-  "name": "경성대·부경대역 일대",
-  "label": "경성대·부경대",
-  "stations": [
-   "경성대·부경대"
-  ],
-  "lat": 35.1376,
-  "lng": 129.100519,
-  "region": "other",
-  "district": "남구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "culture",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-대연",
-   "st-남천",
-   "st-못골"
-  ],
-  "auto": true
- },
- {
   "id": "st-연산",
   "name": "연산역 일대",
   "label": "연산",
@@ -9967,40 +9694,7 @@
   "alternatives": [
    "st-민락",
    "st-망미",
-   "st-광안"
-  ],
-  "auto": true
- },
- {
-  "id": "st-해운대",
-  "name": "해운대역 일대",
-  "label": "해운대",
-  "stations": [
-   "해운대"
-  ],
-  "lat": 35.163648,
-  "lng": 129.158897,
-  "region": "other",
-  "district": "해운대구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-중동(부산)",
-   "st-동백(부산)",
-   "st-장산"
+   "부산-광안리"
   ],
   "auto": true
  },
@@ -10029,8 +9723,7 @@
   },
   "baseCrowd": 3,
   "alternatives": [
-   "st-중동(부산)",
-   "st-해운대"
+   "부산-해운대"
   ],
   "auto": true
  },
@@ -10066,74 +9759,6 @@
   "auto": true
  },
  {
-  "id": "st-남포",
-  "name": "남포역 일대",
-  "label": "남포",
-  "stations": [
-   "남포"
-  ],
-  "lat": 35.097906,
-  "lng": 129.034736,
-  "region": "other",
-  "district": "중구",
-  "vibes": [
-   "food",
-   "cafe",
-   "walk",
-   "culture",
-   "shop",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-중앙(부산)",
-   "st-자갈치",
-   "st-토성"
-  ],
-  "auto": true
- },
- {
-  "id": "st-문화전당",
-  "name": "문화전당역 일대",
-  "label": "문화전당",
-  "stations": [
-   "문화전당"
-  ],
-  "lat": 35.146439,
-  "lng": 126.920016,
-  "region": "other",
-  "district": "동구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "culture",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-금남로4가",
-   "st-남광주",
-   "st-금남로5가"
-  ],
-  "auto": true
- },
- {
   "id": "st-시청(부산)",
   "name": "시청(부산)역 일대",
   "label": "시청(부산)",
@@ -10162,40 +9787,6 @@
    "st-거제해맞이",
    "st-연산",
    "st-물만골"
-  ],
-  "auto": true
- },
- {
-  "id": "st-경대병원",
-  "name": "경대병원역 일대",
-  "label": "경대병원",
-  "stations": [
-   "경대병원"
-  ],
-  "lat": 35.863145,
-  "lng": 128.602903,
-  "region": "other",
-  "district": "중구",
-  "vibes": [
-   "food",
-   "cafe",
-   "drink",
-   "walk",
-   "culture",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-반월당",
-   "st-건들바위",
-   "st-대봉교"
   ],
   "auto": true
  },
@@ -10317,74 +9908,8 @@
   "baseCrowd": 3,
   "alternatives": [
    "st-못골",
-   "st-경성대·부경대",
+   "부산-경성대부경대",
    "st-지게골"
-  ],
-  "auto": true
- },
- {
-  "id": "st-금남로4가",
-  "name": "금남로4가역 일대",
-  "label": "금남로4가",
-  "stations": [
-   "금남로4가"
-  ],
-  "lat": 35.150672,
-  "lng": 126.914607,
-  "region": "other",
-  "district": "동구",
-  "vibes": [
-   "food",
-   "cafe",
-   "walk",
-   "culture",
-   "shop",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-금남로5가",
-   "st-문화전당",
-   "st-양동시장"
-  ],
-  "auto": true
- },
- {
-  "id": "st-금련산",
-  "name": "금련산역 일대",
-  "label": "금련산",
-  "stations": [
-   "금련산"
-  ],
-  "lat": 35.149693,
-  "lng": 129.110961,
-  "region": "other",
-  "district": "수영구",
-  "vibes": [
-   "food",
-   "cafe",
-   "culture",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-남천",
-   "st-광안",
-   "st-경성대·부경대"
   ],
   "auto": true
  },
@@ -10446,39 +9971,8 @@
   },
   "baseCrowd": 3,
   "alternatives": [
-   "st-남포",
-   "st-자갈치",
+   "부산-남포동",
    "st-부산"
-  ],
-  "auto": true
- },
- {
-  "id": "st-시청(대전)",
-  "name": "시청(대전)역 일대",
-  "label": "시청(대전)",
-  "stations": [
-   "시청(대전)"
-  ],
-  "lat": 36.351524,
-  "lng": 127.386751,
-  "region": "other",
-  "district": "서구",
-  "vibes": [
-   "food",
-   "cafe"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-탄방",
-   "st-정부청사",
-   "st-갈마"
   ],
   "auto": true
  },
@@ -10606,96 +10100,6 @@
   "auto": true
  },
  {
-  "id": "st-부전",
-  "name": "부전역 일대",
-  "label": "부전",
-  "stations": [
-   "부전"
-  ],
-  "lat": 35.163296,
-  "lng": 129.061194,
-  "region": "other",
-  "district": "부산진구",
-  "vibes": [
-   "food",
-   "walk"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-서면",
-   "st-전포",
-   "st-부암"
-  ],
-  "auto": true
- },
- {
-  "id": "st-온천장",
-  "name": "온천장역 일대",
-  "label": "온천장",
-  "stations": [
-   "온천장"
-  ],
-  "lat": 35.220271,
-  "lng": 129.086435,
-  "region": "other",
-  "district": "동래구",
-  "vibes": [
-   "food",
-   "walk"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-명륜",
-   "st-부산대",
-   "st-동래"
-  ],
-  "auto": true
- },
- {
-  "id": "st-유성온천",
-  "name": "유성온천역 일대",
-  "label": "유성온천",
-  "stations": [
-   "유성온천"
-  ],
-  "lat": 36.35372,
-  "lng": 127.341446,
-  "region": "other",
-  "district": "유성구",
-  "vibes": [
-   "food",
-   "cafe"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 3,
-  "alternatives": [
-   "st-구암(대전)",
-   "st-갑천",
-   "st-월평"
-  ],
-  "auto": true
- },
- {
   "id": "st-대구",
   "name": "대구역 일대",
   "label": "대구",
@@ -10722,9 +10126,8 @@
   },
   "baseCrowd": 3,
   "alternatives": [
-   "st-중앙로(대구)",
-   "st-칠성시장",
-   "st-반월당"
+   "대구-동성로",
+   "st-칠성시장"
   ],
   "auto": true
  },
@@ -10812,7 +10215,7 @@
   "alternatives": [
    "st-시청(부산)",
    "st-거제해맞이",
-   "st-부전"
+   "부산-서면"
   ],
   "auto": true
  },
@@ -10899,8 +10302,8 @@
   },
   "baseCrowd": 3,
   "alternatives": [
-   "st-경성대·부경대",
-   "st-금련산",
+   "부산-경성대부경대",
+   "부산-광안리",
    "st-대연"
   ],
   "auto": true
@@ -10931,7 +10334,7 @@
   "baseCrowd": 2,
   "alternatives": [
    "st-서대전네거리",
-   "st-중앙로(대전)",
+   "대전-은행동",
    "st-오룡"
   ],
   "auto": true
@@ -10960,7 +10363,7 @@
   },
   "baseCrowd": 2,
   "alternatives": [
-   "st-자갈치",
+   "부산-남포동",
    "st-동대신",
    "st-서대신"
   ],
@@ -10991,36 +10394,7 @@
   "alternatives": [
    "st-서대신",
    "st-토성",
-   "st-자갈치"
-  ],
-  "auto": true
- },
- {
-  "id": "st-광안",
-  "name": "광안역 일대",
-  "label": "광안",
-  "stations": [
-   "광안"
-  ],
-  "lat": 35.157859,
-  "lng": 129.113145,
-  "region": "other",
-  "district": "수영구",
-  "vibes": [
-   "cafe"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 2,
-  "alternatives": [
-   "st-금련산",
-   "st-수영",
-   "st-민락"
+   "부산-남포동"
   ],
   "auto": true
  },
@@ -11108,7 +10482,7 @@
   "alternatives": [
    "st-중구청",
    "st-오룡",
-   "st-중앙로(대전)"
+   "대전-은행동"
   ],
   "auto": true
  },
@@ -11334,7 +10708,7 @@
   "alternatives": [
    "st-탄방",
    "st-오룡",
-   "st-시청(대전)"
+   "대전-둔산동"
   ],
   "auto": true
  },
@@ -11533,9 +10907,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [
-   "st-부산대",
-   "st-구서",
-   "st-온천장"
+   "부산-부산대",
+   "st-구서"
   ],
   "auto": true
  },
@@ -11569,37 +10942,6 @@
   "auto": true
  },
  {
-  "id": "st-센텀시티",
-  "name": "센텀시티역 일대",
-  "label": "센텀시티",
-  "stations": [
-   "센텀시티"
-  ],
-  "lat": 35.168949,
-  "lng": 129.131765,
-  "region": "other",
-  "district": "해운대구",
-  "vibes": [
-   "cafe",
-   "culture",
-   "date"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 2,
-  "alternatives": [
-   "st-벡스코",
-   "st-민락",
-   "st-센텀"
-  ],
-  "auto": true
- },
- {
   "id": "st-탄방",
   "name": "탄방역 일대",
   "label": "탄방",
@@ -11622,9 +10964,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [
-   "st-시청(대전)",
-   "st-용문(대전)",
-   "st-정부청사"
+   "대전-둔산동",
+   "st-용문(대전)"
   ],
   "auto": true
  },
@@ -11711,7 +11052,7 @@
   "alternatives": [
    "st-국제금융센터·부산은행",
    "st-범일",
-   "st-전포"
+   "부산-전포카페거리"
   ],
   "auto": true
  },
@@ -11771,7 +11112,7 @@
   "alternatives": [
    "st-청라언덕",
    "st-달성공원",
-   "st-중앙로(대구)"
+   "대구-동성로"
   ],
   "auto": true
  },
@@ -11975,7 +11316,7 @@
   },
   "baseCrowd": 2,
   "alternatives": [
-   "st-중앙로(대전)",
+   "대전-은행동",
    "st-대동",
    "st-중구청"
   ],
@@ -12006,7 +11347,7 @@
   "alternatives": [
    "st-장전",
    "st-두실",
-   "st-부산대"
+   "부산-부산대"
   ],
   "auto": true
  },
@@ -12064,36 +11405,7 @@
   "alternatives": [
    "st-수성시장",
    "st-대봉교",
-   "st-경대병원"
-  ],
-  "auto": true
- },
- {
-  "id": "st-수성못",
-  "name": "수성못역 일대",
-  "label": "수성못",
-  "stations": [
-   "수성못"
-  ],
-  "lat": 35.831356,
-  "lng": 128.623217,
-  "region": "other",
-  "district": "수성구",
-  "vibes": [
-   "walk"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 2,
-  "alternatives": [
-   "st-황금",
-   "st-지산",
-   "st-어린이세상"
+   "대구-김광석길"
   ],
   "auto": true
  },
@@ -12121,7 +11433,7 @@
   "baseCrowd": 2,
   "alternatives": [
    "st-쌍촌",
-   "st-상무",
+   "광주-상무지구",
    "st-화정(광주)"
   ],
   "auto": true
@@ -12151,7 +11463,7 @@
   "alternatives": [
    "st-갈마",
    "st-갑천",
-   "st-정부청사"
+   "대전-둔산동"
   ],
   "auto": true
  },
@@ -12185,35 +11497,6 @@
   "auto": true
  },
  {
-  "id": "st-상무",
-  "name": "상무역 일대",
-  "label": "상무",
-  "stations": [
-   "상무"
-  ],
-  "lat": 35.146662,
-  "lng": 126.84854,
-  "region": "other",
-  "district": "서구",
-  "vibes": [
-   "food"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 2,
-  "alternatives": [
-   "st-김대중컨벤션센터",
-   "st-운천",
-   "st-쌍촌"
-  ],
-  "auto": true
- },
- {
   "id": "st-명륜",
   "name": "명륜역 일대",
   "label": "명륜",
@@ -12237,7 +11520,7 @@
   "baseCrowd": 2,
   "alternatives": [
    "st-동래",
-   "st-온천장",
+   "부산-부산대",
    "st-미남"
   ],
   "auto": true
@@ -12322,8 +11605,8 @@
   "baseCrowd": 2,
   "alternatives": [
    "st-수영",
-   "st-센텀시티",
-   "st-광안"
+   "부산-센텀시티",
+   "부산-광안리"
   ],
   "auto": true
  },
@@ -12464,7 +11747,7 @@
   "alternatives": [
    "st-용지",
    "st-지산",
-   "st-수성못"
+   "대구-수성못"
   ],
   "auto": true
  },
@@ -12578,7 +11861,7 @@
   "baseCrowd": 2,
   "alternatives": [
    "st-어린이세상",
-   "st-수성못",
+   "대구-수성못",
    "st-수성구민운동장"
   ],
   "auto": true
@@ -12664,7 +11947,7 @@
   "alternatives": [
    "st-범내골",
    "st-문현",
-   "st-전포"
+   "부산-전포카페거리"
   ],
   "auto": true
  },
@@ -12841,35 +12124,6 @@
   "auto": true
  },
  {
-  "id": "st-정부청사",
-  "name": "정부청사역 일대",
-  "label": "정부청사",
-  "stations": [
-   "정부청사"
-  ],
-  "lat": 36.357471,
-  "lng": 127.381268,
-  "region": "other",
-  "district": "서구",
-  "vibes": [
-   "walk"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 2,
-  "alternatives": [
-   "st-갈마",
-   "st-시청(대전)",
-   "st-탄방"
-  ],
-  "auto": true
- },
- {
   "id": "st-못골",
   "name": "못골역 일대",
   "label": "못골",
@@ -12894,7 +12148,7 @@
   "alternatives": [
    "st-대연",
    "st-지게골",
-   "st-경성대·부경대"
+   "부산-경성대부경대"
   ],
   "auto": true
  },
@@ -13064,9 +12318,8 @@
   },
   "baseCrowd": 2,
   "alternatives": [
-   "st-금남로4가",
-   "st-양동시장",
-   "st-문화전당"
+   "광주-충장로",
+   "st-양동시장"
   ],
   "auto": true
  },
@@ -13212,35 +12465,6 @@
    "st-팔거",
    "st-칠곡운암",
    "st-구암(대구)"
-  ],
-  "auto": true
- },
- {
-  "id": "st-중동(부산)",
-  "name": "중동(부산)역 일대",
-  "label": "중동(부산)",
-  "stations": [
-   "중동(부산)"
-  ],
-  "lat": 35.166683,
-  "lng": 129.168762,
-  "region": "other",
-  "district": "해운대구",
-  "vibes": [
-   "food"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 2,
-  "alternatives": [
-   "st-장산",
-   "st-해운대",
-   "st-동백(부산)"
   ],
   "auto": true
  },
@@ -13411,8 +12635,7 @@
   },
   "baseCrowd": 2,
   "alternatives": [
-   "st-서면",
-   "st-부전",
+   "부산-서면",
    "st-범내골"
   ],
   "auto": true
@@ -13527,7 +12750,7 @@
   "baseCrowd": 2,
   "alternatives": [
    "st-범물",
-   "st-수성못",
+   "대구-수성못",
    "st-용지"
   ],
   "auto": true
@@ -13673,7 +12896,7 @@
   "alternatives": [
    "st-대봉교",
    "st-명덕",
-   "st-경대병원"
+   "대구-김광석길"
   ],
   "auto": true
  },
@@ -13988,7 +13211,7 @@
   "alternatives": [
    "st-대구",
    "st-신천(대구)",
-   "st-중앙로(대구)"
+   "대구-동성로"
   ],
   "auto": true
  },
@@ -14045,7 +13268,7 @@
   "baseCrowd": 1,
   "alternatives": [
    "st-재송",
-   "st-센텀시티",
+   "부산-센텀시티",
    "st-민락"
   ],
   "auto": true
@@ -14190,7 +13413,7 @@
   "baseCrowd": 1,
   "alternatives": [
    "st-대전",
-   "st-중앙로(대전)",
+   "대전-은행동",
    "st-판암"
   ],
   "auto": true
@@ -14301,9 +13524,8 @@
   },
   "baseCrowd": 1,
   "alternatives": [
-   "st-문화전당",
-   "st-학동·증심사입구",
-   "st-금남로4가"
+   "광주-충장로",
+   "st-학동·증심사입구"
   ],
   "auto": true
  },
@@ -14588,8 +13810,7 @@
   "baseCrowd": 1,
   "alternatives": [
    "st-월평",
-   "st-정부청사",
-   "st-시청(대전)"
+   "대전-둔산동"
   ],
   "auto": true
  },
@@ -14733,7 +13954,7 @@
   "alternatives": [
    "st-서문시장",
    "st-북구청",
-   "st-중앙로(대구)"
+   "대구-동성로"
   ],
   "auto": true
  },
@@ -15017,7 +14238,7 @@
   "baseCrowd": 1,
   "alternatives": [
    "st-월평",
-   "st-유성온천",
+   "대전-유성온천",
    "st-갈마"
   ],
   "auto": true
@@ -15103,7 +14324,7 @@
   },
   "baseCrowd": 1,
   "alternatives": [
-   "st-유성온천",
+   "대전-유성온천",
    "st-월드컵경기장(대전)",
    "st-갑천"
   ],
@@ -15274,7 +14495,7 @@
   },
   "baseCrowd": 1,
   "alternatives": [
-   "st-상무",
+   "광주-상무지구",
    "st-운천"
   ],
   "auto": true
@@ -15360,9 +14581,8 @@
   },
   "baseCrowd": 1,
   "alternatives": [
-   "st-해운대",
-   "st-벡스코",
-   "st-센텀시티"
+   "부산-해운대",
+   "부산-센텀시티"
   ],
   "auto": true
  },
@@ -15419,8 +14639,7 @@
   "baseCrowd": 1,
   "alternatives": [
    "st-남광주",
-   "st-문화전당",
-   "st-금남로4가"
+   "광주-충장로"
   ],
   "auto": true
  },
@@ -15449,7 +14668,7 @@
   "alternatives": [
    "st-돌고개",
    "st-금남로5가",
-   "st-금남로4가"
+   "광주-충장로"
   ],
   "auto": true
  },
@@ -15535,35 +14754,6 @@
    "st-동매",
    "st-사하",
    "st-신평"
-  ],
-  "auto": true
- },
- {
-  "id": "st-벡스코",
-  "name": "벡스코역 일대",
-  "label": "벡스코",
-  "stations": [
-   "벡스코"
-  ],
-  "lat": 35.170037,
-  "lng": 129.137787,
-  "region": "other",
-  "district": "해운대구",
-  "vibes": [
-   "culture"
-  ],
-  "priceLevel": 2,
-  "ageBias": {
-   "10": 0.5,
-   "20": 0.5,
-   "30": 0.5,
-   "40+": 0.5
-  },
-  "baseCrowd": 1,
-  "alternatives": [
-   "st-센텀시티",
-   "st-동백(부산)",
-   "st-민락"
   ],
   "auto": true
  },

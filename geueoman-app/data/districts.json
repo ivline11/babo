@@ -3218,5 +3218,1573 @@
   "radiusM": 310,
   "shops": 92,
   "fromStationM": 436
+ },
+ "st-서면": {
+  "lat": 35.154716,
+  "lng": 129.057496,
+  "radiusM": 670,
+  "shops": 736,
+  "fromStationM": 363
+ },
+ "st-중앙로(대구)": {
+  "lat": 35.86687,
+  "lng": 128.59792,
+  "radiusM": 690,
+  "shops": 540,
+  "fromStationM": 569
+ },
+ "st-자갈치": {
+  "lat": 35.099522,
+  "lng": 129.02659,
+  "radiusM": 580,
+  "shops": 731,
+  "fromStationM": 263
+ },
+ "st-전포": {
+  "lat": 35.156004,
+  "lng": 129.060359,
+  "radiusM": 580,
+  "shops": 762,
+  "fromStationM": 561
+ },
+ "st-반월당": {
+  "lat": 35.866629,
+  "lng": 128.597643,
+  "radiusM": 690,
+  "shops": 541,
+  "fromStationM": 420
+ },
+ "st-중앙로(대전)": {
+  "lat": 36.326551,
+  "lng": 127.424248,
+  "radiusM": 560,
+  "shops": 433,
+  "fromStationM": 275
+ },
+ "st-부산대": {
+  "lat": 35.231622,
+  "lng": 129.085875,
+  "radiusM": 620,
+  "shops": 481,
+  "fromStationM": 390
+ },
+ "st-경성대·부경대": {
+  "lat": 35.13641,
+  "lng": 129.101345,
+  "radiusM": 650,
+  "shops": 544,
+  "fromStationM": 152
+ },
+ "st-연산": {
+  "lat": 35.186668,
+  "lng": 129.084271,
+  "radiusM": 620,
+  "shops": 566,
+  "fromStationM": 242
+ },
+ "st-수영": {
+  "lat": 35.16772,
+  "lng": 129.116628,
+  "radiusM": 570,
+  "shops": 477,
+  "fromStationM": 203
+ },
+ "st-해운대": {
+  "lat": 35.161743,
+  "lng": 129.161365,
+  "radiusM": 560,
+  "shops": 367,
+  "fromStationM": 309
+ },
+ "st-장산": {
+  "lat": 35.172205,
+  "lng": 129.175486,
+  "radiusM": 510,
+  "shops": 511,
+  "fromStationM": 287
+ },
+ "st-덕천": {
+  "lat": 35.209968,
+  "lng": 129.007288,
+  "radiusM": 480,
+  "shops": 488,
+  "fromStationM": 158
+ },
+ "st-남포": {
+  "lat": 35.098302,
+  "lng": 129.029447,
+  "radiusM": 620,
+  "shops": 531,
+  "fromStationM": 484
+ },
+ "st-문화전당": {
+  "lat": 35.149772,
+  "lng": 126.923839,
+  "radiusM": 730,
+  "shops": 376,
+  "fromStationM": 509
+ },
+ "st-시청(부산)": {
+  "lat": 35.182696,
+  "lng": 129.074081,
+  "radiusM": 710,
+  "shops": 372,
+  "fromStationM": 405
+ },
+ "st-경대병원": {
+  "lat": 35.866587,
+  "lng": 128.597973,
+  "radiusM": 700,
+  "shops": 518,
+  "fromStationM": 587
+ },
+ "st-동래": {
+  "lat": 35.205575,
+  "lng": 129.080709,
+  "radiusM": 650,
+  "shops": 428,
+  "fromStationM": 260
+ },
+ "st-범일": {
+  "lat": 35.138646,
+  "lng": 129.060309,
+  "radiusM": 580,
+  "shops": 354,
+  "fromStationM": 255
+ },
+ "st-사상": {
+  "lat": 35.164137,
+  "lng": 128.984541,
+  "radiusM": 590,
+  "shops": 428,
+  "fromStationM": 191
+ },
+ "st-대연": {
+  "lat": 35.135373,
+  "lng": 129.091348,
+  "radiusM": 700,
+  "shops": 276,
+  "fromStationM": 75
+ },
+ "st-금남로4가": {
+  "lat": 35.146663,
+  "lng": 126.917077,
+  "radiusM": 750,
+  "shops": 261,
+  "fromStationM": 500
+ },
+ "st-금련산": {
+  "lat": 35.145964,
+  "lng": 129.111723,
+  "radiusM": 690,
+  "shops": 284,
+  "fromStationM": 421
+ },
+ "st-수안": {
+  "lat": 35.205557,
+  "lng": 129.080868,
+  "radiusM": 650,
+  "shops": 441,
+  "fromStationM": 504
+ },
+ "st-중앙(부산)": {
+  "lat": 35.099172,
+  "lng": 129.035388,
+  "radiusM": 780,
+  "shops": 308,
+  "fromStationM": 515
+ },
+ "st-시청(대전)": {
+  "lat": 36.351209,
+  "lng": 127.388453,
+  "radiusM": 780,
+  "shops": 384,
+  "fromStationM": 157
+ },
+ "st-부산": {
+  "lat": 35.119187,
+  "lng": 129.03981,
+  "radiusM": 540,
+  "shops": 347,
+  "fromStationM": 519
+ },
+ "st-하단": {
+  "lat": 35.107259,
+  "lng": 128.966124,
+  "radiusM": 600,
+  "shops": 373,
+  "fromStationM": 129
+ },
+ "st-초량": {
+  "lat": 35.119039,
+  "lng": 129.039845,
+  "radiusM": 540,
+  "shops": 365,
+  "fromStationM": 305
+ },
+ "st-화명": {
+  "lat": 35.234848,
+  "lng": 129.011025,
+  "radiusM": 420,
+  "shops": 385,
+  "fromStationM": 279
+ },
+ "st-부전": {
+  "lat": 35.15925,
+  "lng": 129.057203,
+  "radiusM": 660,
+  "shops": 651,
+  "fromStationM": 579
+ },
+ "st-온천장": {
+  "lat": 35.219656,
+  "lng": 129.08175,
+  "radiusM": 500,
+  "shops": 365,
+  "fromStationM": 432
+ },
+ "st-유성온천": {
+  "lat": 36.357924,
+  "lng": 127.345161,
+  "radiusM": 660,
+  "shops": 350,
+  "fromStationM": 574
+ },
+ "st-대구": {
+  "lat": 35.872004,
+  "lng": 128.597624,
+  "radiusM": 680,
+  "shops": 462,
+  "fromStationM": 484
+ },
+ "st-수성구청": {
+  "lat": 35.857648,
+  "lng": 128.634659,
+  "radiusM": 570,
+  "shops": 212,
+  "fromStationM": 156
+ },
+ "st-감삼": {
+  "lat": 35.854933,
+  "lng": 128.552746,
+  "radiusM": 680,
+  "shops": 237,
+  "fromStationM": 423
+ },
+ "st-양정(부산)": {
+  "lat": 35.172003,
+  "lng": 129.069806,
+  "radiusM": 640,
+  "shops": 256,
+  "fromStationM": 147
+ },
+ "st-동대구": {
+  "lat": 35.873373,
+  "lng": 128.628507,
+  "radiusM": 630,
+  "shops": 273,
+  "fromStationM": 468
+ },
+ "st-당리": {
+  "lat": 35.105985,
+  "lng": 128.968431,
+  "radiusM": 660,
+  "shops": 387,
+  "fromStationM": 550
+ },
+ "st-남천": {
+  "lat": 35.137386,
+  "lng": 129.103304,
+  "radiusM": 590,
+  "shops": 415,
+  "fromStationM": 660
+ },
+ "st-중구청": {
+  "lat": 36.326402,
+  "lng": 127.424409,
+  "radiusM": 550,
+  "shops": 427,
+  "fromStationM": 470
+ },
+ "st-토성": {
+  "lat": 35.099722,
+  "lng": 129.026151,
+  "radiusM": 560,
+  "shops": 673,
+  "fromStationM": 592
+ },
+ "st-동대신": {
+  "lat": 35.111225,
+  "lng": 129.018885,
+  "radiusM": 630,
+  "shops": 167,
+  "fromStationM": 145
+ },
+ "st-광안": {
+  "lat": 35.154674,
+  "lng": 129.118506,
+  "radiusM": 690,
+  "shops": 203,
+  "fromStationM": 603
+ },
+ "st-사직": {
+  "lat": 35.197287,
+  "lng": 129.059667,
+  "radiusM": 500,
+  "shops": 366,
+  "fromStationM": 524
+ },
+ "st-안락": {
+  "lat": 35.200361,
+  "lng": 129.099288,
+  "radiusM": 680,
+  "shops": 277,
+  "fromStationM": 491
+ },
+ "st-서대전네거리": {
+  "lat": 36.322531,
+  "lng": 127.409588,
+  "radiusM": 570,
+  "shops": 202,
+  "fromStationM": 268
+ },
+ "st-죽전(대구)": {
+  "lat": 35.849899,
+  "lng": 128.535106,
+  "radiusM": 730,
+  "shops": 192,
+  "fromStationM": 230
+ },
+ "st-범어": {
+  "lat": 35.859598,
+  "lng": 128.623828,
+  "radiusM": 740,
+  "shops": 245,
+  "fromStationM": 276
+ },
+ "st-장신대": {
+  "lat": 35.261711,
+  "lng": 128.870523,
+  "radiusM": 340,
+  "shops": 418,
+  "fromStationM": 388
+ },
+ "st-개금": {
+  "lat": 35.151895,
+  "lng": 129.02425,
+  "radiusM": 620,
+  "shops": 234,
+  "fromStationM": 367
+ },
+ "st-북구청": {
+  "lat": 35.884158,
+  "lng": 128.585142,
+  "radiusM": 660,
+  "shops": 179,
+  "fromStationM": 338
+ },
+ "st-기장": {
+  "lat": 35.243269,
+  "lng": 129.215161,
+  "radiusM": 490,
+  "shops": 266,
+  "fromStationM": 366
+ },
+ "st-두류": {
+  "lat": 35.854942,
+  "lng": 128.552707,
+  "radiusM": 680,
+  "shops": 238,
+  "fromStationM": 369
+ },
+ "st-용문(대전)": {
+  "lat": 36.339731,
+  "lng": 127.3893,
+  "radiusM": 720,
+  "shops": 301,
+  "fromStationM": 408
+ },
+ "st-진천": {
+  "lat": 35.813456,
+  "lng": 128.525861,
+  "radiusM": 700,
+  "shops": 179,
+  "fromStationM": 255
+ },
+ "st-상인": {
+  "lat": 35.817601,
+  "lng": 128.538082,
+  "radiusM": 740,
+  "shops": 240,
+  "fromStationM": 150
+ },
+ "st-부산진": {
+  "lat": 35.129208,
+  "lng": 129.047261,
+  "radiusM": 410,
+  "shops": 300,
+  "fromStationM": 166
+ },
+ "st-노은": {
+  "lat": 36.373966,
+  "lng": 127.319411,
+  "radiusM": 300,
+  "shops": 270,
+  "fromStationM": 138
+ },
+ "st-부원": {
+  "lat": 35.229318,
+  "lng": 128.882369,
+  "radiusM": 540,
+  "shops": 301,
+  "fromStationM": 345
+ },
+ "st-양산": {
+  "lat": 35.337512,
+  "lng": 129.028132,
+  "radiusM": 460,
+  "shops": 304,
+  "fromStationM": 206
+ },
+ "st-장전": {
+  "lat": 35.232351,
+  "lng": 129.086112,
+  "radiusM": 560,
+  "shops": 373,
+  "fromStationM": 663
+ },
+ "st-신매": {
+  "lat": 35.839654,
+  "lng": 128.706768,
+  "radiusM": 610,
+  "shops": 183,
+  "fromStationM": 196
+ },
+ "st-센텀시티": {
+  "lat": 35.167085,
+  "lng": 129.132479,
+  "radiusM": 660,
+  "shops": 78,
+  "fromStationM": 217
+ },
+ "st-탄방": {
+  "lat": 36.349997,
+  "lng": 127.388386,
+  "radiusM": 750,
+  "shops": 320,
+  "fromStationM": 602
+ },
+ "st-팔거": {
+  "lat": 35.942909,
+  "lng": 128.561461,
+  "radiusM": 760,
+  "shops": 295,
+  "fromStationM": 309
+ },
+ "st-숙등": {
+  "lat": 35.20997,
+  "lng": 129.007941,
+  "radiusM": 490,
+  "shops": 443,
+  "fromStationM": 532
+ },
+ "st-범내골": {
+  "lat": 35.153166,
+  "lng": 129.05864,
+  "radiusM": 720,
+  "shops": 412,
+  "fromStationM": 654
+ },
+ "st-월배": {
+  "lat": 35.813287,
+  "lng": 128.52575,
+  "radiusM": 710,
+  "shops": 169,
+  "fromStationM": 529
+ },
+ "st-서문시장": {
+  "lat": 35.86923,
+  "lng": 128.5801,
+  "radiusM": 800,
+  "shops": 193,
+  "fromStationM": 200
+ },
+ "st-모라": {
+  "lat": 35.187296,
+  "lng": 128.98915,
+  "radiusM": 560,
+  "shops": 153,
+  "fromStationM": 256
+ },
+ "st-서부정류장": {
+  "lat": 35.835758,
+  "lng": 128.556627,
+  "radiusM": 710,
+  "shops": 173,
+  "fromStationM": 167
+ },
+ "st-거제해맞이": {
+  "lat": 35.182636,
+  "lng": 129.074105,
+  "radiusM": 710,
+  "shops": 369,
+  "fromStationM": 490
+ },
+ "st-괴정": {
+  "lat": 35.09865,
+  "lng": 128.992775,
+  "radiusM": 480,
+  "shops": 303,
+  "fromStationM": 146
+ },
+ "st-성서산업단지": {
+  "lat": 35.853775,
+  "lng": 128.504675,
+  "radiusM": 610,
+  "shops": 236,
+  "fromStationM": 311
+ },
+ "st-남산(대구)": {
+  "lat": 35.856193,
+  "lng": 128.583024,
+  "radiusM": 680,
+  "shops": 162,
+  "fromStationM": 69
+ },
+ "st-대전": {
+  "lat": 36.330193,
+  "lng": 127.431516,
+  "radiusM": 730,
+  "shops": 281,
+  "fromStationM": 243
+ },
+ "st-구서": {
+  "lat": 35.245934,
+  "lng": 129.089614,
+  "radiusM": 560,
+  "shops": 232,
+  "fromStationM": 214
+ },
+ "st-문현": {
+  "lat": 35.138787,
+  "lng": 129.060957,
+  "radiusM": 600,
+  "shops": 389,
+  "fromStationM": 587
+ },
+ "st-대구은행": {
+  "lat": 35.864325,
+  "lng": 128.617941,
+  "radiusM": 750,
+  "shops": 179,
+  "fromStationM": 614
+ },
+ "st-수성못": {
+  "lat": 35.826122,
+  "lng": 128.623657,
+  "radiusM": 710,
+  "shops": 175,
+  "fromStationM": 584
+ },
+ "st-운천": {
+  "lat": 35.153726,
+  "lng": 126.853348,
+  "radiusM": 680,
+  "shops": 246,
+  "fromStationM": 606
+ },
+ "st-월평": {
+  "lat": 36.356062,
+  "lng": 127.3637,
+  "radiusM": 580,
+  "shops": 267,
+  "fromStationM": 258
+ },
+ "st-충렬사": {
+  "lat": 35.200257,
+  "lng": 129.099373,
+  "radiusM": 680,
+  "shops": 275,
+  "fromStationM": 136
+ },
+ "st-상무": {
+  "lat": 35.149919,
+  "lng": 126.850148,
+  "radiusM": 650,
+  "shops": 240,
+  "fromStationM": 391
+ },
+ "st-명륜": {
+  "lat": 35.218385,
+  "lng": 129.081001,
+  "radiusM": 590,
+  "shops": 271,
+  "fromStationM": 657
+ },
+ "st-영남대": {
+  "lat": 35.837883,
+  "lng": 128.753335,
+  "radiusM": 500,
+  "shops": 259,
+  "fromStationM": 193
+ },
+ "st-안지랑": {
+  "lat": 35.838957,
+  "lng": 128.57628,
+  "radiusM": 580,
+  "shops": 166,
+  "fromStationM": 232
+ },
+ "st-민락": {
+  "lat": 35.167617,
+  "lng": 129.116904,
+  "radiusM": 580,
+  "shops": 448,
+  "fromStationM": 477
+ },
+ "st-명덕": {
+  "lat": 35.855958,
+  "lng": 128.58899,
+  "radiusM": 670,
+  "shops": 145,
+  "fromStationM": 214
+ },
+ "st-팔달시장": {
+  "lat": 35.88763,
+  "lng": 128.564011,
+  "radiusM": 740,
+  "shops": 175,
+  "fromStationM": 374
+ },
+ "st-하양": {
+  "lat": 35.911398,
+  "lng": 128.816554,
+  "radiusM": 570,
+  "shops": 154,
+  "fromStationM": 236
+ },
+ "st-구암(대구)": {
+  "lat": 35.926177,
+  "lng": 128.545639,
+  "radiusM": 640,
+  "shops": 140,
+  "fromStationM": 427
+ },
+ "st-범물": {
+  "lat": 35.822779,
+  "lng": 128.638693,
+  "radiusM": 670,
+  "shops": 163,
+  "fromStationM": 251
+ },
+ "st-대실": {
+  "lat": 35.85823,
+  "lng": 128.464472,
+  "radiusM": 470,
+  "shops": 213,
+  "fromStationM": 99
+ },
+ "st-수성구민운동장": {
+  "lat": 35.858099,
+  "lng": 128.623535,
+  "radiusM": 750,
+  "shops": 156,
+  "fromStationM": 649
+ },
+ "st-수성시장": {
+  "lat": 35.85543,
+  "lng": 128.615338,
+  "radiusM": 790,
+  "shops": 133,
+  "fromStationM": 138
+ },
+ "st-황금": {
+  "lat": 35.840062,
+  "lng": 128.62189,
+  "radiusM": 730,
+  "shops": 196,
+  "fromStationM": 213
+ },
+ "st-다대포항": {
+  "lat": 35.055773,
+  "lng": 128.970573,
+  "radiusM": 370,
+  "shops": 201,
+  "fromStationM": 222
+ },
+ "st-덕포": {
+  "lat": 35.170422,
+  "lng": 128.981348,
+  "radiusM": 730,
+  "shops": 243,
+  "fromStationM": 393
+ },
+ "st-국제금융센터·부산은행": {
+  "lat": 35.142877,
+  "lng": 129.06158,
+  "radiusM": 590,
+  "shops": 227,
+  "fromStationM": 579
+ },
+ "st-서동": {
+  "lat": 35.21474,
+  "lng": 129.105703,
+  "radiusM": 430,
+  "shops": 286,
+  "fromStationM": 241
+ },
+ "st-망미": {
+  "lat": 35.168258,
+  "lng": 129.114154,
+  "radiusM": 590,
+  "shops": 231,
+  "fromStationM": 642
+ },
+ "st-송현": {
+  "lat": 35.833352,
+  "lng": 128.553249,
+  "radiusM": 640,
+  "shops": 157,
+  "fromStationM": 292
+ },
+ "st-영대병원": {
+  "lat": 35.844985,
+  "lng": 128.587874,
+  "radiusM": 760,
+  "shops": 156,
+  "fromStationM": 93
+ },
+ "st-증산(부산)": {
+  "lat": 35.310557,
+  "lng": 129.007253,
+  "radiusM": 590,
+  "shops": 270,
+  "fromStationM": 376
+ },
+ "st-미남": {
+  "lat": 35.204661,
+  "lng": 129.06745,
+  "radiusM": 720,
+  "shops": 147,
+  "fromStationM": 189
+ },
+ "st-정부청사": {
+  "lat": 36.353826,
+  "lng": 127.378517,
+  "radiusM": 760,
+  "shops": 286,
+  "fromStationM": 475
+ },
+ "st-못골": {
+  "lat": 35.1352,
+  "lng": 129.087737,
+  "radiusM": 550,
+  "shops": 202,
+  "fromStationM": 310
+ },
+ "st-거제": {
+  "lat": 35.183168,
+  "lng": 129.074508,
+  "radiusM": 700,
+  "shops": 299,
+  "fromStationM": 653
+ },
+ "st-광주송정": {
+  "lat": 35.137326,
+  "lng": 126.793349,
+  "radiusM": 600,
+  "shops": 194,
+  "fromStationM": 166
+ },
+ "st-냉정": {
+  "lat": 35.14981,
+  "lng": 129.012368,
+  "radiusM": 730,
+  "shops": 167,
+  "fromStationM": 163
+ },
+ "st-서대신": {
+  "lat": 35.110567,
+  "lng": 129.017291,
+  "radiusM": 610,
+  "shops": 228,
+  "fromStationM": 471
+ },
+ "st-정평": {
+  "lat": 35.830919,
+  "lng": 128.73003,
+  "radiusM": 670,
+  "shops": 93,
+  "fromStationM": 369
+ },
+ "st-금남로5가": {
+  "lat": 35.154465,
+  "lng": 126.91513,
+  "radiusM": 740,
+  "shops": 234,
+  "fromStationM": 530
+ },
+ "st-내당": {
+  "lat": 35.859641,
+  "lng": 128.562383,
+  "radiusM": 750,
+  "shops": 142,
+  "fromStationM": 211
+ },
+ "st-물만골": {
+  "lat": 35.175763,
+  "lng": 129.085273,
+  "radiusM": 730,
+  "shops": 122,
+  "fromStationM": 122
+ },
+ "st-교대(대구)": {
+  "lat": 35.845319,
+  "lng": 128.588704,
+  "radiusM": 780,
+  "shops": 192,
+  "fromStationM": 617
+ },
+ "st-원대": {
+  "lat": 35.888626,
+  "lng": 128.569398,
+  "radiusM": 610,
+  "shops": 117,
+  "fromStationM": 456
+ },
+ "st-동천(대구)": {
+  "lat": 35.942861,
+  "lng": 128.561087,
+  "radiusM": 760,
+  "shops": 258,
+  "fromStationM": 697
+ },
+ "st-중동(부산)": {
+  "lat": 35.162846,
+  "lng": 129.163257,
+  "radiusM": 600,
+  "shops": 215,
+  "fromStationM": 658
+ },
+ "st-수로왕릉": {
+  "lat": 35.233623,
+  "lng": 128.866451,
+  "radiusM": 620,
+  "shops": 350,
+  "fromStationM": 527
+ },
+ "st-만평": {
+  "lat": 35.887666,
+  "lng": 128.563825,
+  "radiusM": 730,
+  "shops": 182,
+  "fromStationM": 347
+ },
+ "st-반석": {
+  "lat": 36.391767,
+  "lng": 127.313041,
+  "radiusM": 600,
+  "shops": 169,
+  "fromStationM": 143
+ },
+ "st-재송": {
+  "lat": 35.186825,
+  "lng": 129.124859,
+  "radiusM": 490,
+  "shops": 231,
+  "fromStationM": 456
+ },
+ "st-주례": {
+  "lat": 35.14981,
+  "lng": 129.003733,
+  "radiusM": 750,
+  "shops": 116,
+  "fromStationM": 109
+ },
+ "st-부암": {
+  "lat": 35.155871,
+  "lng": 129.056784,
+  "radiusM": 580,
+  "shops": 630,
+  "fromStationM": 624
+ },
+ "st-화원": {
+  "lat": 35.804634,
+  "lng": 128.496254,
+  "radiusM": 610,
+  "shops": 112,
+  "fromStationM": 404
+ },
+ "st-명장": {
+  "lat": 35.200669,
+  "lng": 129.099356,
+  "radiusM": 660,
+  "shops": 258,
+  "fromStationM": 575
+ },
+ "st-칠곡운암": {
+  "lat": 35.936197,
+  "lng": 128.557895,
+  "radiusM": 800,
+  "shops": 130,
+  "fromStationM": 608
+ },
+ "st-지산": {
+  "lat": 35.823013,
+  "lng": 128.638565,
+  "radiusM": 650,
+  "shops": 156,
+  "fromStationM": 643
+ },
+ "st-대봉교": {
+  "lat": 35.855673,
+  "lng": 128.604567,
+  "radiusM": 750,
+  "shops": 121,
+  "fromStationM": 179
+ },
+ "st-만촌": {
+  "lat": 35.858342,
+  "lng": 128.639066,
+  "radiusM": 580,
+  "shops": 151,
+  "fromStationM": 516
+ },
+ "st-반고개": {
+  "lat": 35.862595,
+  "lng": 128.571385,
+  "radiusM": 740,
+  "shops": 115,
+  "fromStationM": 126
+ },
+ "st-청라언덕": {
+  "lat": 35.869329,
+  "lng": 128.580207,
+  "radiusM": 800,
+  "shops": 186,
+  "fromStationM": 568
+ },
+ "st-건들바위": {
+  "lat": 35.856739,
+  "lng": 128.601671,
+  "radiusM": 740,
+  "shops": 116,
+  "fromStationM": 233
+ },
+ "st-농성": {
+  "lat": 35.147804,
+  "lng": 126.885299,
+  "radiusM": 730,
+  "shops": 116,
+  "fromStationM": 627
+ },
+ "st-신천(대구)": {
+  "lat": 35.873482,
+  "lng": 128.619391,
+  "radiusM": 830,
+  "shops": 103,
+  "fromStationM": 193
+ },
+ "st-각산": {
+  "lat": 35.866455,
+  "lng": 128.724625,
+  "radiusM": 670,
+  "shops": 127,
+  "fromStationM": 175
+ },
+ "st-계명대": {
+  "lat": 35.855464,
+  "lng": 128.493905,
+  "radiusM": 550,
+  "shops": 272,
+  "fromStationM": 477
+ },
+ "st-동구청": {
+  "lat": 35.886093,
+  "lng": 128.633665,
+  "radiusM": 710,
+  "shops": 158,
+  "fromStationM": 277
+ },
+ "st-구명": {
+  "lat": 35.207533,
+  "lng": 129.003735,
+  "radiusM": 530,
+  "shops": 299,
+  "fromStationM": 649
+ },
+ "st-만덕": {
+  "lat": 35.209282,
+  "lng": 129.037185,
+  "radiusM": 610,
+  "shops": 154,
+  "fromStationM": 423
+ },
+ "st-종합운동장(부산)": {
+  "lat": 35.1967,
+  "lng": 129.065163,
+  "radiusM": 630,
+  "shops": 106,
+  "fromStationM": 609
+ },
+ "st-봉황": {
+  "lat": 35.228737,
+  "lng": 128.881206,
+  "radiusM": 580,
+  "shops": 241,
+  "fromStationM": 650
+ },
+ "st-칠성시장": {
+  "lat": 35.872014,
+  "lng": 128.598939,
+  "radiusM": 690,
+  "shops": 294,
+  "fromStationM": 721
+ },
+ "st-방촌": {
+  "lat": 35.881617,
+  "lng": 128.665054,
+  "radiusM": 520,
+  "shops": 157,
+  "fromStationM": 512
+ },
+ "st-센텀": {
+  "lat": 35.175929,
+  "lng": 129.125621,
+  "radiusM": 770,
+  "shops": 147,
+  "fromStationM": 413
+ },
+ "st-남산(부산)": {
+  "lat": 35.267574,
+  "lng": 129.090364,
+  "radiusM": 610,
+  "shops": 148,
+  "fromStationM": 323
+ },
+ "st-현충로": {
+  "lat": 35.838817,
+  "lng": 128.576242,
+  "radiusM": 580,
+  "shops": 157,
+  "fromStationM": 528
+ },
+ "st-괘법르네시떼": {
+  "lat": 35.164499,
+  "lng": 128.983883,
+  "radiusM": 570,
+  "shops": 505,
+  "fromStationM": 583
+ },
+ "st-두실": {
+  "lat": 35.259133,
+  "lng": 129.088859,
+  "radiusM": 670,
+  "shops": 124,
+  "fromStationM": 328
+ },
+ "st-대동": {
+  "lat": 36.333973,
+  "lng": 127.445781,
+  "radiusM": 710,
+  "shops": 143,
+  "fromStationM": 555
+ },
+ "st-신평": {
+  "lat": 35.097824,
+  "lng": 128.958744,
+  "radiusM": 660,
+  "shops": 164,
+  "fromStationM": 336
+ },
+ "st-동의대": {
+  "lat": 35.150974,
+  "lng": 129.028282,
+  "radiusM": 680,
+  "shops": 119,
+  "fromStationM": 522
+ },
+ "st-일광": {
+  "lat": 35.265889,
+  "lng": 129.234658,
+  "radiusM": 730,
+  "shops": 82,
+  "fromStationM": 236
+ },
+ "st-남광주": {
+  "lat": 35.139964,
+  "lng": 126.921143,
+  "radiusM": 720,
+  "shops": 86,
+  "fromStationM": 183
+ },
+ "st-대명": {
+  "lat": 35.838587,
+  "lng": 128.559384,
+  "radiusM": 720,
+  "shops": 112,
+  "fromStationM": 598
+ },
+ "st-어린이세상": {
+  "lat": 35.83995,
+  "lng": 128.622272,
+  "radiusM": 720,
+  "shops": 185,
+  "fromStationM": 614
+ },
+ "st-화정(광주)": {
+  "lat": 35.153158,
+  "lng": 126.880491,
+  "radiusM": 750,
+  "shops": 92,
+  "fromStationM": 376
+ },
+ "st-신기": {
+  "lat": 35.863167,
+  "lng": 128.696158,
+  "radiusM": 660,
+  "shops": 152,
+  "fromStationM": 648
+ },
+ "st-월촌": {
+  "lat": 35.823484,
+  "lng": 128.547354,
+  "radiusM": 750,
+  "shops": 94,
+  "fromStationM": 171
+ },
+ "st-다대포해수욕장": {
+  "lat": 35.04902,
+  "lng": 128.965096,
+  "radiusM": 710,
+  "shops": 96,
+  "fromStationM": 114
+ },
+ "st-고산": {
+  "lat": 35.840481,
+  "lng": 128.692457,
+  "radiusM": 630,
+  "shops": 94,
+  "fromStationM": 283
+ },
+ "st-동매": {
+  "lat": 35.090906,
+  "lng": 128.976575,
+  "radiusM": 300,
+  "shops": 162,
+  "fromStationM": 306
+ },
+ "st-교대(부산)": {
+  "lat": 35.188876,
+  "lng": 129.08191,
+  "radiusM": 630,
+  "shops": 212,
+  "fromStationM": 682
+ },
+ "st-갈마": {
+  "lat": 36.353871,
+  "lng": 127.378344,
+  "radiusM": 750,
+  "shops": 266,
+  "fromStationM": 646
+ },
+ "st-지게골": {
+  "lat": 35.137197,
+  "lng": 129.070725,
+  "radiusM": 810,
+  "shops": 165,
+  "fromStationM": 383
+ },
+ "st-김해시청": {
+  "lat": 35.228748,
+  "lng": 128.883856,
+  "radiusM": 610,
+  "shops": 271,
+  "fromStationM": 621
+ },
+ "st-범어사": {
+  "lat": 35.267961,
+  "lng": 129.090333,
+  "radiusM": 630,
+  "shops": 145,
+  "fromStationM": 605
+ },
+ "st-배산": {
+  "lat": 35.173862,
+  "lng": 129.094044,
+  "radiusM": 740,
+  "shops": 103,
+  "fromStationM": 146
+ },
+ "st-오룡": {
+  "lat": 36.326855,
+  "lng": 127.406184,
+  "radiusM": 690,
+  "shops": 83,
+  "fromStationM": 233
+ },
+ "st-윗반송": {
+  "lat": 35.231325,
+  "lng": 129.155763,
+  "radiusM": 670,
+  "shops": 138,
+  "fromStationM": 218
+ },
+ "st-태전": {
+  "lat": 35.923087,
+  "lng": 128.545034,
+  "radiusM": 690,
+  "shops": 97,
+  "fromStationM": 439
+ },
+ "st-남산정": {
+  "lat": 35.211254,
+  "lng": 129.029385,
+  "radiusM": 750,
+  "shops": 108,
+  "fromStationM": 562
+ },
+ "st-영산대": {
+  "lat": 35.225151,
+  "lng": 129.149151,
+  "radiusM": 460,
+  "shops": 124,
+  "fromStationM": 280
+ },
+ "st-용산(대구)": {
+  "lat": 35.849671,
+  "lng": 128.535138,
+  "radiusM": 740,
+  "shops": 205,
+  "fromStationM": 575
+ },
+ "st-사하": {
+  "lat": 35.098495,
+  "lng": 128.990804,
+  "radiusM": 480,
+  "shops": 164,
+  "fromStationM": 690
+ },
+ "st-구남": {
+  "lat": 35.197336,
+  "lng": 128.995466,
+  "radiusM": 710,
+  "shops": 83,
+  "fromStationM": 91
+ },
+ "st-율하": {
+  "lat": 35.87015,
+  "lng": 128.698929,
+  "radiusM": 790,
+  "shops": 134,
+  "fromStationM": 562
+ },
+ "st-갑천": {
+  "lat": 36.355842,
+  "lng": 127.361666,
+  "radiusM": 750,
+  "shops": 186,
+  "fromStationM": 637
+ },
+ "st-수정": {
+  "lat": 35.22443,
+  "lng": 129.008555,
+  "radiusM": 680,
+  "shops": 90,
+  "fromStationM": 148
+ },
+ "st-돌고개": {
+  "lat": 35.151099,
+  "lng": 126.894404,
+  "radiusM": 770,
+  "shops": 97,
+  "fromStationM": 79
+ },
+ "st-구암(대전)": {
+  "lat": 36.354306,
+  "lng": 127.335967,
+  "radiusM": 720,
+  "shops": 232,
+  "fromStationM": 539
+ },
+ "st-아양교": {
+  "lat": 35.885955,
+  "lng": 128.633619,
+  "radiusM": 700,
+  "shops": 162,
+  "fromStationM": 585
+ },
+ "st-도산": {
+  "lat": 35.12931,
+  "lng": 126.791172,
+  "radiusM": 730,
+  "shops": 133,
+  "fromStationM": 415
+ },
+ "st-용지": {
+  "lat": 35.816904,
+  "lng": 128.645129,
+  "radiusM": 730,
+  "shops": 97,
+  "fromStationM": 198
+ },
+ "st-동촌": {
+  "lat": 35.880704,
+  "lng": 128.651985,
+  "radiusM": 700,
+  "shops": 110,
+  "fromStationM": 617
+ },
+ "st-낙민": {
+  "lat": 35.20288,
+  "lng": 129.085359,
+  "radiusM": 580,
+  "shops": 301,
+  "fromStationM": 575
+ },
+ "st-김대중컨벤션센터": {
+  "lat": 35.145674,
+  "lng": 126.844181,
+  "radiusM": 750,
+  "shops": 97,
+  "fromStationM": 359
+ },
+ "st-사월": {
+  "lat": 35.838614,
+  "lng": 128.708878,
+  "radiusM": 630,
+  "shops": 153,
+  "fromStationM": 606
+ },
+ "st-쌍촌": {
+  "lat": 35.14674,
+  "lng": 126.865385,
+  "radiusM": 770,
+  "shops": 127,
+  "fromStationM": 660
+ },
+ "st-동백(부산)": {
+  "lat": 35.156405,
+  "lng": 129.1462,
+  "radiusM": 550,
+  "shops": 180,
+  "fromStationM": 573
+ },
+ "st-대곡(대구)": {
+  "lat": 35.808487,
+  "lng": 128.511469,
+  "radiusM": 760,
+  "shops": 55,
+  "fromStationM": 168
+ },
+ "st-학동·증심사입구": {
+  "lat": 35.132087,
+  "lng": 126.930383,
+  "radiusM": 550,
+  "shops": 83,
+  "fromStationM": 194
+ },
+ "st-양동시장": {
+  "lat": 35.153162,
+  "lng": 126.903018,
+  "radiusM": 800,
+  "shops": 87,
+  "fromStationM": 205
+ },
+ "st-판암": {
+  "lat": 36.317001,
+  "lng": 127.46001,
+  "radiusM": 620,
+  "shops": 79,
+  "fromStationM": 142
+ },
+ "st-대티": {
+  "lat": 35.099626,
+  "lng": 128.994293,
+  "radiusM": 470,
+  "shops": 198,
+  "fromStationM": 648
+ },
+ "st-장림": {
+  "lat": 35.080835,
+  "lng": 128.970217,
+  "radiusM": 480,
+  "shops": 153,
+  "fromStationM": 662
+ },
+ "st-벡스코": {
+  "lat": 35.167085,
+  "lng": 129.132479,
+  "radiusM": 660,
+  "shops": 78,
+  "fromStationM": 584
+ },
+ "st-감전": {
+  "lat": 35.156717,
+  "lng": 128.985089,
+  "radiusM": 770,
+  "shops": 155,
+  "fromStationM": 601
+ },
+ "st-매천": {
+  "lat": 35.913455,
+  "lng": 128.547719,
+  "radiusM": 690,
+  "shops": 79,
+  "fromStationM": 398
+ },
+ "st-지족": {
+  "lat": 36.387073,
+  "lng": 127.317076,
+  "radiusM": 720,
+  "shops": 68,
+  "fromStationM": 395
+ },
+ "st-인제대": {
+  "lat": 35.229767,
+  "lng": 128.899487,
+  "radiusM": 670,
+  "shops": 76,
+  "fromStationM": 271
+ },
+ "st-담티": {
+  "lat": 35.856038,
+  "lng": 128.649918,
+  "radiusM": 680,
+  "shops": 105,
+  "fromStationM": 392
+ },
+ "st-월드컵경기장(대전)": {
+  "lat": 36.373113,
+  "lng": 127.319101,
+  "radiusM": 340,
+  "shops": 155,
+  "fromStationM": 705
+ },
+ "st-남양산": {
+  "lat": 35.328651,
+  "lng": 129.013634,
+  "radiusM": 430,
+  "shops": 182,
+  "fromStationM": 635
+ },
+ "st-해안": {
+  "lat": 35.881509,
+  "lng": 128.664938,
+  "radiusM": 520,
+  "shops": 158,
+  "fromStationM": 531
+ },
+ "st-강창": {
+  "lat": 35.850883,
+  "lng": 128.484926,
+  "radiusM": 760,
+  "shops": 131,
+  "fromStationM": 627
+ },
+ "부산-서면": {
+  "lat": 35.159775,
+  "lng": 129.058242,
+  "radiusM": 680,
+  "shops": 598,
+  "fromStationM": 226
+ },
+ "부산-전포카페거리": {
+  "lat": 35.155833,
+  "lng": 129.060728,
+  "radiusM": 580,
+  "shops": 773,
+  "fromStationM": 523
+ },
+ "부산-해운대": {
+  "lat": 35.1614,
+  "lng": 129.1608,
+  "radiusM": 540,
+  "shops": 319,
+  "fromStationM": 304
+ },
+ "부산-광안리": {
+  "lat": 35.155928,
+  "lng": 129.120853,
+  "radiusM": 630,
+  "shops": 305,
+  "fromStationM": 734
+ },
+ "부산-남포동": {
+  "lat": 35.099978,
+  "lng": 129.026336,
+  "radiusM": 590,
+  "shops": 704,
+  "fromStationM": 799
+ },
+ "부산-부산대": {
+  "lat": 35.23124,
+  "lng": 129.085976,
+  "radiusM": 650,
+  "shops": 542,
+  "fromStationM": 360
+ },
+ "부산-경성대부경대": {
+  "lat": 35.136252,
+  "lng": 129.100193,
+  "radiusM": 690,
+  "shops": 390,
+  "fromStationM": 153
+ },
+ "부산-센텀시티": {
+  "lat": 35.168808,
+  "lng": 129.13049,
+  "radiusM": 780,
+  "shops": 141,
+  "fromStationM": 117
+ },
+ "대구-동성로": {
+  "lat": 35.872142,
+  "lng": 128.597356,
+  "radiusM": 690,
+  "shops": 446,
+  "fromStationM": 337
+ },
+ "대구-수성못": {
+  "lat": 35.826065,
+  "lng": 128.623435,
+  "radiusM": 720,
+  "shops": 168,
+  "fromStationM": 589
+ },
+ "대구-김광석길": {
+  "lat": 35.861901,
+  "lng": 128.605663,
+  "radiusM": 740,
+  "shops": 223,
+  "fromStationM": 285
+ },
+ "광주-충장로": {
+  "lat": 35.146183,
+  "lng": 126.917106,
+  "radiusM": 750,
+  "shops": 225,
+  "fromStationM": 266
+ },
+ "광주-상무지구": {
+  "lat": 35.149014,
+  "lng": 126.84936,
+  "radiusM": 710,
+  "shops": 189,
+  "fromStationM": 272
+ },
+ "대전-둔산동": {
+  "lat": 36.351252,
+  "lng": 127.375581,
+  "radiusM": 630,
+  "shops": 369,
+  "fromStationM": 1002
+ },
+ "대전-은행동": {
+  "lat": 36.326714,
+  "lng": 127.425196,
+  "radiusM": 580,
+  "shops": 477,
+  "fromStationM": 224
  }
 }

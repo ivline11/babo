@@ -5947,5 +5947,448 @@
    "북촌한옥마을"
   ],
   "curated": true
+ },
+ {
+  "id": "부산-서면",
+  "name": "서면",
+  "label": "서면",
+  "stations": [
+   "서면",
+   "부전"
+  ],
+  "lat": 35.157793,
+  "lng": 129.058803,
+  "region": "other",
+  "district": "부산진구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "부산-전포카페거리",
+  "name": "전포카페거리",
+  "label": "전포카페거리",
+  "stations": [
+   "전포",
+   "서면"
+  ],
+  "lat": 35.153088,
+  "lng": 129.065385,
+  "region": "other",
+  "district": "부산진구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "부산-해운대",
+  "name": "해운대해수욕장",
+  "label": "해운대",
+  "stations": [
+   "해운대",
+   "중동(부산)"
+  ],
+  "lat": 35.163648,
+  "lng": 129.158897,
+  "region": "other",
+  "district": "해운대구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "부산-광안리",
+  "name": "광안리해수욕장",
+  "label": "광안리",
+  "stations": [
+   "광안",
+   "금련산"
+  ],
+  "lat": 35.157859,
+  "lng": 129.113145,
+  "region": "other",
+  "district": "수영구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "부산-남포동",
+  "name": "남포동",
+  "label": "남포동",
+  "stations": [
+   "남포",
+   "자갈치"
+  ],
+  "lat": 35.097906,
+  "lng": 129.034736,
+  "region": "other",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "부산-부산대",
+  "name": "부산대학교 정문",
+  "label": "부산대 앞",
+  "stations": [
+   "부산대",
+   "온천장"
+  ],
+  "lat": 35.229649,
+  "lng": 129.089425,
+  "region": "other",
+  "district": "금정구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "부산-경성대부경대",
+  "name": "경성대학교",
+  "label": "경성대·부경대",
+  "stations": [
+   "경성대·부경대"
+  ],
+  "lat": 35.1376,
+  "lng": 129.100519,
+  "region": "other",
+  "district": "남구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "부산-센텀시티",
+  "name": "센텀시티",
+  "label": "센텀시티",
+  "stations": [
+   "센텀시티",
+   "벡스코"
+  ],
+  "lat": 35.168949,
+  "lng": 129.131765,
+  "region": "other",
+  "district": "해운대구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "대구-동성로",
+  "name": "동성로",
+  "label": "동성로",
+  "stations": [
+   "중앙로(대구)",
+   "반월당"
+  ],
+  "lat": 35.870855,
+  "lng": 128.593975,
+  "region": "other",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "대구-수성못",
+  "name": "수성못",
+  "label": "수성못",
+  "stations": [
+   "수성못"
+  ],
+  "lat": 35.831356,
+  "lng": 128.623217,
+  "region": "other",
+  "district": "수성구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "대구-김광석길",
+  "name": "김광석다시그리기길",
+  "label": "김광석길",
+  "stations": [
+   "경대병원",
+   "반월당"
+  ],
+  "lat": 35.863145,
+  "lng": 128.602903,
+  "region": "other",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "광주-충장로",
+  "name": "충장로",
+  "label": "충장로·동명동",
+  "stations": [
+   "문화전당",
+   "금남로4가"
+  ],
+  "lat": 35.146439,
+  "lng": 126.920016,
+  "region": "other",
+  "district": "동구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "광주-상무지구",
+  "name": "상무지구",
+  "label": "상무지구",
+  "stations": [
+   "상무"
+  ],
+  "lat": 35.146662,
+  "lng": 126.84854,
+  "region": "other",
+  "district": "서구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "대전-둔산동",
+  "name": "둔산동",
+  "label": "둔산동",
+  "stations": [
+   "시청(대전)",
+   "정부청사"
+  ],
+  "lat": 36.351524,
+  "lng": 127.386751,
+  "region": "other",
+  "district": "서구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "대전-은행동",
+  "name": "으능정이문화의거리",
+  "label": "은행동·으능정이",
+  "stations": [
+   "중앙로(대전)"
+  ],
+  "lat": 36.328665,
+  "lng": 127.425828,
+  "region": "other",
+  "district": "중구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
+ },
+ {
+  "id": "대전-유성온천",
+  "name": "유성온천",
+  "label": "유성온천",
+  "stations": [
+   "유성온천"
+  ],
+  "lat": 36.35372,
+  "lng": 127.341446,
+  "region": "other",
+  "district": "유성구",
+  "vibes": [
+   "food",
+   "cafe"
+  ],
+  "priceLevel": 2,
+  "ageBias": {
+   "10": 0.5,
+   "20": 0.5,
+   "30": 0.5,
+   "40+": 0.5
+  },
+  "baseCrowd": 3,
+  "alternatives": [],
+  "curated": true,
+  "tagSource": "profile"
  }
 ]

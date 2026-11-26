@@ -26,7 +26,7 @@ const Extracted = z.object({
   ),
 });
 
-const SYSTEM = `You collect real, dated events in Seoul-area neighbourhoods for a meetup app.
+const SYSTEM = `You collect real, dated events in Korean city neighbourhoods (Seoul area, Busan, Daegu, Gwangju, Daejeon) for a meetup app.
 Search the web, then return only events that:
 - take place in or right next to the given neighbourhood,
 - have explicit start and end dates (YYYY-MM-DD) overlapping the given date range,

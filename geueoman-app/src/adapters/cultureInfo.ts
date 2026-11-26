@@ -10,7 +10,8 @@ import { keywordSearch } from "./kakaoLocal";
  * The list has no link; `detail2` gives `url`. Items without a link or a place we can locate are dropped.
  */
 const BASE = "https://apis.data.go.kr/B553457/cultureinfo";
-const METRO = new Set(["서울", "경기", "인천"]);
+// Capital area + the subway cities (N3). 광주 may come as "광주" or under the merged 전남광주 name.
+const METRO = new Set(["서울", "경기", "인천", "부산", "대구", "대전", "광주", "전남광주통합특별시", "전남광주"]);
 const MAX_DETAIL = 250; // detail calls per run (quota)
 
 const tag = (xml: string, t: string) => xml.match(new RegExp(`<${t}>([\\s\\S]*?)</${t}>`))?.[1]?.trim() ?? "";

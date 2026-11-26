@@ -21,7 +21,14 @@ if (!KEY) {
 }
 
 /** 서울 · 경기 · 인천 · 충남(천안·아산) · 강원(춘천): where the app's subway graph reaches. */
-const SIDO = ["11", "41", "28", "44", "51"];
+const SIDO = ["11", "41", "28", "44", "51", "26", "27", "30", "12"];
+/**
+ * N3 (2026-11-26): 부산 26, 대구 27, 대전 30, and 12 = 전남광주통합특별시 (광주 merged with 전남; 광주광역시 29 no longer
+ * answers). For these only 상권 within NEW_MAX_STATION_M of a subway station are kept — the app works where trains go,
+ * and code 12 also covers 목포·여수·순천 with no subway.
+ */
+const NEW_SIDO = new Set(["26", "27", "30", "12"]);
+const NEW_MAX_STATION_M = 5000;
 const MIN_SHOPS = 100;
 /** 상권 this close to a bigger one are the same 번화가. */
 const MERGE_M = 400;
@@ -89,12 +96,14 @@ const ODD = /주민센터|행정복지센터|초등학교|중학교|고등학교
 const cleanName = (n: string) => n.replace(/\s*\d+번\s*출구$/, "").replace(/\s*(정류장|교차로)$/, "").trim();
 
 async function main() {
-  const zones: Zone[] = [];
+  const zones: (Zone & { newCity?: boolean })[] = [];
   for (const code of SIDO) {
     const d = await api<{ body: { items: Zone[] } }>(
       `https://apis.data.go.kr/B553077/api/open/sdsc2/storeZoneInAdmi?divId=ctprvnCd&key=${code}&type=json&numOfRows=1000&pageNo=1&serviceKey=${KEY}`,
     );
-    zones.push(...(d.body.items ?? []));
+    // New cities: only zones near a subway station are worth counting (saves the daily quota too).
+    const items = (d.body.items ?? []).map((z) => ({ ...z, newCity: NEW_SIDO.has(code) }));
+    zones.push(...items.filter((z) => !z.newCity || stations.some((st) => dist(st, centroid(z.coords)) <= NEW_MAX_STATION_M)));
   }
   console.log(`zones=${zones.length} cached=${Object.keys(cache).length}`);
   let n = 0;

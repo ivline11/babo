@@ -34,7 +34,8 @@ const overridePath = path.join(root, "data/hub-names.json");
 const hubs = JSON.parse(fs.readFileSync(hubsPath, "utf8")) as Hub[];
 const cache: Record<string, Named> = fs.existsSync(cachePath) && !process.argv.includes("--fresh") ? JSON.parse(fs.readFileSync(cachePath, "utf8")) : {};
 const nickPath = path.join(root, "data/.hub-nick-cache.json");
-const nickCache: Record<string, { tokens: [string, number][] }> =
+/** `nick` = the decision (a nickname or null) once it could be made; missing = not decided yet (Naver was down). */
+const nickCache: Record<string, { tokens: [string, number][]; nick?: string | null }> =
   fs.existsSync(nickPath) && !process.argv.includes("--fresh") ? JSON.parse(fs.readFileSync(nickPath, "utf8")) : {};
 const NAVER = { id: process.env.NAVER_CLIENT_ID, secret: process.env.NAVER_CLIENT_SECRET };
 const overrides: Record<string, string> = fs.existsSync(overridePath) ? JSON.parse(fs.readFileSync(overridePath, "utf8")) : {};
@@ -55,7 +56,7 @@ const near = (h: Hub, extra: Record<string, string>) =>
   new URLSearchParams({ x: String(h.lng), y: String(h.lat), radius: "400", size: "15", sort: "distance", ...extra });
 
 const STREET_CAT = /테마거리|먹자골목|카페거리|번화가|문화거리|맛집거리|패션거리/;
-const ODD = /주민센터|행정복지센터|초등학교|중학교|고등학교|우체국|병원|의원|아파트|정류장|교회|은행|파출소|보건소|빌딩|주차장|출구|센터$|안전센터|체육센터|승강장/;
+const ODD = /주민센터|행정복지센터|초등학교|초교$|뷰앞$|뷰$|리더스|중학교|고등학교|우체국|병원|의원|아파트|정류장|교회|은행|파출소|보건소|빌딩|주차장|출구|센터$|안전센터|체육센터|승강장/;
 
 /** "아주대대학로 골목형상점가" → "아주대대학로", "송우리시외버스터미널 택시승강장" → "송우리시외버스터미널", "A.B" → "A". */
 function tidy(name: string): string {
@@ -96,7 +97,8 @@ async function landmark(h: Hub): Promise<string | null> {
   for (const t of tries) {
     const d = await kakao(`https://dapi.kakao.com/v2/local/search/${t.url}`);
     const hit = d.documents.find((x) => t.ok(x) && !ODD.test(x.place_name));
-    if (hit) return tidy(hit.place_name.replace(/\s*\d+호선$/, ""));
+    // "수성못역 대구3호선", "서면역 부산1호선", "부전역 동해선" → the station alone.
+    if (hit) return tidy(hit.place_name.replace(/\s*((부산|대구|광주|대전|인천)?\d+호선|동해선|[가-힣]+경전철)$/, ""));
     await sleep(60);
   }
   return null;
@@ -122,12 +124,13 @@ async function road(h: Hub): Promise<string | null> {
 /** Apartment, building and institution names show up in branch names too; they are not what people call an area. */
 const NOT_AREA = /지웰|아이파크|호반|아리스타|자이|푸르지오|래미안|편한세상|힐스테이트|캐슬|센트레빌|더샵|파크|프라자|플라자|타워|빌딩|센터|시청|구청|역$|터미널|병원|대학|학교|호$|DT|\d|CGV|롯데|이마트|홈플러스|중앙$|사거리/;
 
-async function blogTotal(q: string): Promise<number> {
-  if (!NAVER.id || !NAVER.secret) return 0;
+/** Blog posts for a query; null when Naver can't answer (no key, quota spent): then nothing is decided. */
+async function blogTotal(q: string): Promise<number | null> {
+  if (!NAVER.id || !NAVER.secret) return null;
   const r = await fetch(`https://naverapihub.apigw.ntruss.com/search/v1/blog?query=${encodeURIComponent(q)}&display=1&start=1&format=json`, {
     headers: { "X-NCP-APIGW-API-KEY-ID": NAVER.id, "X-NCP-APIGW-API-KEY": NAVER.secret },
   });
-  if (!r.ok) return 0;
+  if (!r.ok) return null;
   return ((await r.json()) as { total?: number }).total ?? 0;
 }
 
@@ -162,13 +165,15 @@ async function branchTokens(h: Hub): Promise<[string, number][]> {
  * The nickname among the branch-name tokens: a 동 with 신/구 in front (신불당 for 불당동) or a named 길
  * (송리단길, 가로수길) — city prefixes ("분당서현", "인천용현") are not nicknames. Frequent there and in blogs.
  */
-async function chooseNick(tokens: [string, number][], dong: string): Promise<string | null> {
+async function chooseNick(tokens: [string, number][], dong: string): Promise<string | null | undefined> {
   const total = tokens.reduce((a, [, n]) => a + n, 0);
   const root = dong.replace(/동$/, "");
   const isNick = (t: string) => (!!root && (t === `신${root}` || t === `구${root}`)) || (/^[가-힣]{2,4}길$/.test(t) && !t.startsWith(root));
   for (const [t, n] of tokens) {
     if (n < 5 || n / total < 0.25 || !isNick(t)) continue;
-    if ((await blogTotal(`${t} 맛집`)) >= 5000) return t;
+    const posts = await blogTotal(`${t} 맛집`);
+    if (posts === null) return undefined; // can't tell today: decide on a later run
+    if (posts >= 5000) return t;
   }
   return null;
 }
@@ -238,11 +243,17 @@ async function main() {
   const nickOf = new Map<string, string>();
   for (const h of hubs) {
     const dong = (h.ldong || h.dong || "").replace(/제?\d+동$/, "동");
-    const nick = nickCache[h.id] ? await chooseNick(nickCache[h.id].tokens, dong) : null;
+    const c = nickCache[h.id];
+    let nick: string | null | undefined = c && "nick" in c ? c.nick : undefined;
+    if (c && nick === undefined) {
+      nick = await chooseNick(c.tokens, dong);
+      if (nick !== undefined) c.nick = nick;
+    }
     if (nick) nickOf.set(h.id, nick);
   }
   // A 번화가 next to one with a nickname (same 동, ≤ 1 km) shares it when its own shops use it at all
   // (신불당's smaller corner has only 2 branch names saying so).
+  fs.writeFileSync(nickPath, JSON.stringify(nickCache));
   for (const h of hubs) {
     if (nickOf.has(h.id)) continue;
     const nb = hubs.find((o) => o !== h && nickOf.has(o.id) && (o.ldong || o.dong) === (h.ldong || h.dong) && distM(o, h) <= 1000);
