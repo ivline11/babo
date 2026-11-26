@@ -1,43 +1,49 @@
 import { NextResponse } from "next/server";
 import stationsJson from "../../../../../data/subway/stations.json";
-import { hotspots, hubs } from "@/lib/data";
+import tiersJson from "../../../../../data/dest-tiers.json";
+import { areaIdForStation, hotspots, hubs } from "@/lib/data";
+import { LINE_STATIONS, regionOfLine, regionOfStation, REGION_LABEL, type MetroRegion } from "@/lib/lines";
 
-type Item = { id: string; label: string; kind: "place" | "hub" };
-export type AreaTree = { sido: string; cities: { city: string; items: Item[] }[] }[];
+type Item = { id: string; label: string; kind: "place" | "hub" | "station"; hint?: string };
+export type AreaBrowse = {
+  region: MetroRegion;
+  label: string;
+  /** 1등급: the places people meet at most (홍대·성수 / 서면·해운대 …). */
+  top: Item[];
+  /** Every other named 번화가 (curated places and 번화가 away from stations), by 구/시. */
+  areas: { city: string; items: Item[] }[];
+  /** Every station, by line in route order. */
+  lines: { line: string; stations: Item[] }[];
+}[];
 
-// Station addresses say "부산", the 상권 data "부산광역시": one name per region. 광주 is under 전남광주통합특별시 (2026).
-const SIDO: Record<string, string> = {
-  서울: "서울특별시", 경기: "경기도", 인천: "인천광역시", 충남: "충청남도", 강원: "강원특별자치도", 강원특별자치도: "강원특별자치도",
-  부산: "부산광역시", 대구: "대구광역시", 대전: "대전광역시", 광주: "전남광주통합특별시", 경남: "경상남도", 경북: "경상북도", 울산: "울산광역시",
-};
-const ORDER = ["서울특별시", "경기도", "인천광역시", "부산광역시", "대구광역시", "전남광주통합특별시", "대전광역시", "충청남도", "강원특별자치도", "경상남도", "경상북도", "울산광역시"];
-const stationAddr = new Map((stationsJson as { name: string; address?: string }[]).map((s) => [s.name, s.address ?? ""]));
+const REGIONS: MetroRegion[] = ["capital", "busan", "daegu", "gwangju", "daejeon"];
+const cityOf = new Map((stationsJson as { name: string; district?: string }[]).map((s) => [s.name, s.district ?? ""]));
 const ko = (a: string, b: string) => a.localeCompare(b, "ko");
+/** 1등급 in the order the tier list names them (most famous first: 홍대, 연남동, 성수 …). */
+const tierOrder = new Map(Object.keys((tiersJson as { tier1: Record<string, string> }).tier1).map((id, i) => [id, i]));
 
 /**
- * "만날 곳 정했어" browse (no typing): 도/광역시 → 시 (도) or 구 (광역시) → curated places and 번화가, 가나다순.
- * Generated "○○역 일대" areas are left out (search finds every station).
+ * "만날 곳 정했어" without typing (owner 2026-11-26: "역을 비롯해서 번화가 목록 쫙 다"): per 지역, the 1등급 번화가,
+ * then every other 번화가 by 구/시, then every station by line. Generated "○○역 일대" areas show up as their station.
  */
-function build(): AreaTree {
-  const tree = new Map<string, Map<string, Item[]>>();
-  const add = (sido: string, city: string, item: Item) => {
-    if (!sido || !city) return;
-    const c = tree.get(sido) ?? new Map<string, Item[]>();
-    c.set(city, [...(c.get(city) ?? []), item]);
-    tree.set(sido, c);
-  };
-  for (const h of hotspots) {
-    if (h.auto) continue;
-    const [sido, city] = (stationAddr.get(h.stations[0]) ?? "").split(" ");
-    add(SIDO[sido] ?? sido, city, { id: h.id, label: h.label, kind: "place" });
-  }
-  for (const h of hubs) add(SIDO[h.sido] ?? h.sido, h.sigungu.split(" ")[0], { id: h.id, label: h.label, kind: "hub" });
-  return [...tree.entries()]
-    .sort((a, b) => (ORDER.indexOf(a[0]) + 99) % 99 - (ORDER.indexOf(b[0]) + 99) % 99 || ko(a[0], b[0]))
-    .map(([sido, cities]) => ({
-      sido,
-      cities: [...cities.entries()].sort((a, b) => ko(a[0], b[0])).map(([city, items]) => ({ city, items: items.sort((a, b) => ko(a.label, b.label)) })),
-    }));
+function build(): AreaBrowse {
+  return REGIONS.map((region) => {
+    const inRegion = (station: string) => regionOfStation(station) === region;
+    const named = hotspots.filter((h) => !h.auto && inRegion(h.stations[0]));
+    const top = named
+      .filter((h) => h.destTier === 1)
+      .sort((a, b) => (tierOrder.get(a.id) ?? 999) - (tierOrder.get(b.id) ?? 999) || ko(a.label, b.label))
+      .map((h) => ({ id: h.id, label: h.label, kind: "place" as const, hint: h.district }));
+    const byCity = new Map<string, Item[]>();
+    const add = (city: string, item: Item) => city && byCity.set(city, [...(byCity.get(city) ?? []), item]);
+    for (const h of named) if (h.destTier !== 1) add(h.district, { id: h.id, label: h.label, kind: "place" });
+    for (const h of hubs) if (inRegion(h.station)) add(h.sigungu.split(" ").slice(-1)[0], { id: h.id, label: h.label, kind: "hub" });
+    const areas = [...byCity.entries()].sort((a, b) => ko(a[0], b[0])).map(([city, items]) => ({ city, items: items.sort((a, b) => ko(a.label, b.label)) }));
+    const lines = [...LINE_STATIONS.entries()]
+      .filter(([line]) => regionOfLine(line) === region)
+      .map(([line, sts]) => ({ line, stations: sts.map((s) => ({ id: areaIdForStation(s), label: s, kind: "station" as const, hint: cityOf.get(s) })) }));
+    return { region, label: REGION_LABEL[region], top, areas, lines };
+  }).filter((r) => r.top.length || r.areas.length || r.lines.length);
 }
 
 const TREE = build();

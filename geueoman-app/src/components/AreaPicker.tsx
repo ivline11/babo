@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { MapPin, Search, X } from "lucide-react";
 import { read } from "@/lib/client";
+import type { AreaBrowse } from "@/app/api/areas/browse/route";
+import { lineColor, LINE_SHORT } from "@/lib/lines";
+import { cn } from "@/lib/utils";
 
 export type PickedArea = { id: string; label: string };
 type Hit = PickedArea & { hint: string; kind?: "place" | "hub" | "station" };
@@ -24,20 +27,16 @@ export function AreaPicker({
   const [hits, setHits] = useState<Hit[]>([]);
   const [recent, setRecent] = useState<PickedArea[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Browse without typing: 도/광역시 → 시/구 → places (가나다순).
-  const [tree, setTree] = useState<
-    | {
-        sido: string;
-        cities: { city: string; items: (PickedArea & { kind: "place" | "hub" })[] }[];
-      }[]
-    | null
-  >(null);
-  const [sido, setSido] = useState<string | null>(null);
-  const [city, setCity] = useState<string | null>(null);
+  // Browse without typing (owner 2026-11-26): 지역 → 인기 번화가 / 번화가 / 지하철역, every one listed.
+  const [tree, setTree] = useState<AreaBrowse | null>(null);
+  const [region, setRegion] = useState<string>("capital");
+  const [view, setView] = useState<"top" | "areas" | "stations">("top");
+  const [line, setLine] = useState<string | null>(null);
   useEffect(() => {
-    fetch("/api/areas/browse")
+    // ?v=2: phones may still hold the old shape for a day (the list is cached 24 h); check the shape anyway.
+    fetch("/api/areas/browse?v=2")
       .then((r) => (r.ok ? r.json() : []))
-      .then(setTree)
+      .then((t: AreaBrowse) => setTree(Array.isArray(t) && t.every((x) => Array.isArray(x?.top) && Array.isArray(x?.areas) && Array.isArray(x?.lines)) ? t : []))
       .catch(() => setTree([]));
   }, []);
 
@@ -132,66 +131,124 @@ export function AreaPicker({
           </div>
         </div>
       )}
-      {!q && tree && tree.length > 0 && (
-        <div className="mt-4">
-          <p className="mb-1.5 text-sm text-muted-foreground">지역에서 고르기</p>
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {tree.map((t) => (
+      {!q && tree && tree.length > 0 && <Browse tree={tree} region={region} setRegion={setRegion} view={view} setView={setView} line={line} setLine={setLine} onPick={(a) => onChange(a)} />}
+    </div>
+  );
+}
+
+type BrowseProps = {
+  tree: AreaBrowse;
+  region: string;
+  setRegion: (r: string) => void;
+  view: "top" | "areas" | "stations";
+  setView: (v: "top" | "areas" | "stations") => void;
+  line: string | null;
+  setLine: (l: string | null) => void;
+  onPick: (a: PickedArea) => void;
+};
+
+const chip = "h-9 rounded-full border border-border bg-card px-3.5 text-[13px] font-semibold active:bg-muted";
+
+/** 지역 tabs, then 인기 · 번화가 · 지하철역 — each a full list of tappable chips. */
+function Browse({ tree, region, setRegion, view, setView, line, setLine, onPick }: BrowseProps) {
+  const r = tree.find((t) => t.region === region) ?? tree[0];
+  const lineStations = line ? r.lines.find((l) => l.line === line)?.stations : null;
+  return (
+    <div className="mt-4">
+      <div className="flex gap-1.5 overflow-x-auto pb-2" role="tablist" aria-label="지역">
+        {tree.map((t) => (
+          <button
+            key={t.region}
+            type="button"
+            role="tab"
+            aria-selected={t.region === r.region}
+            onClick={() => {
+              setRegion(t.region);
+              setLine(null);
+            }}
+            className={cn("h-9 shrink-0 rounded-full px-4 text-[13px] font-bold", t.region === r.region ? "bg-foreground text-background" : "bg-muted")}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-3 rounded-xl bg-muted p-0.5 text-[13px] font-semibold" role="tablist" aria-label="무엇으로 고를까">
+        {(
+          [
+            ["top", `인기 ${r.top.length}`],
+            ["areas", `번화가 ${r.areas.reduce((a, c) => a + c.items.length, 0)}`],
+            ["stations", "지하철역"],
+          ] as const
+        ).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={cn("h-9 rounded-[10px]", view === v ? "bg-card shadow-sm" : "text-muted-foreground")}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === "top" && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {r.top.map((it) => (
+            <button key={it.id} type="button" onClick={() => onPick({ id: it.id, label: it.label })} className={chip}>
+              {it.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {view === "areas" && (
+        <div className="mt-3 space-y-3">
+          {r.areas.map((c) => (
+            <section key={c.city} aria-label={c.city}>
+              <h4 className="mb-1 text-[12px] font-semibold text-muted-foreground">{c.city}</h4>
+              <div className="flex flex-wrap gap-1.5">
+                {c.items.map((it) => (
+                  <button key={it.id} type="button" onClick={() => onPick({ id: it.id, label: it.label })} className={chip}>
+                    {it.kind === "hub" && <span className="mr-1" aria-hidden>🏙</span>}
+                    {it.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {view === "stations" && (
+        <div className="mt-3">
+          <div className="flex flex-wrap gap-1.5">
+            {r.lines.map((l) => (
               <button
-                key={t.sido}
+                key={l.line}
                 type="button"
-                aria-pressed={sido === t.sido}
-                onClick={() => {
-                  setSido(sido === t.sido ? null : t.sido);
-                  setCity(null);
-                }}
-                className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold ${sido === t.sido ? "border-foreground bg-foreground text-background" : "border-border bg-card"}`}
+                aria-pressed={line === l.line}
+                onClick={() => setLine(line === l.line ? null : l.line)}
+                className={cn("flex h-9 items-center gap-1.5 rounded-full border pr-3 pl-1.5 text-[13px] font-semibold", line === l.line ? "border-foreground bg-card" : "border-border bg-card")}
               >
-                {t.sido}
+                <span className="inline-grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[11px] font-bold text-white" style={{ background: lineColor(l.line) }}>
+                  {LINE_SHORT[l.line] ?? l.line}
+                </span>
+                {l.line.replace(/^(부산|대구|광주|대전)(?=\d)/, "")}
               </button>
             ))}
           </div>
-          {sido && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {tree
-                .find((t) => t.sido === sido)!
-                .cities.map((c) => (
-                  <button
-                    key={c.city}
-                    type="button"
-                    aria-pressed={city === c.city}
-                    onClick={() => setCity(city === c.city ? null : c.city)}
-                    className={`h-8 rounded-full px-3 text-[12px] font-medium ${city === c.city ? "bg-signal font-bold" : "bg-muted"}`}
-                  >
-                    {c.city}
-                    <span className="ml-1 text-xs text-muted-foreground">{c.items.length}</span>
-                  </button>
-                ))}
+          {lineStations ? (
+            <div className="mt-3 flex flex-wrap gap-1.5 rounded-2xl bg-card p-3" aria-label={`${line} 역`}>
+              {lineStations.map((st) => (
+                <button key={`${line}-${st.label}`} type="button" onClick={() => onPick({ id: st.id, label: st.label })} className="h-8 rounded-full bg-muted px-3 text-[13px] font-medium active:bg-foreground/10">
+                  {st.label}
+                </button>
+              ))}
             </div>
-          )}
-          {sido && city && (
-            <ul
-              className="mt-2 overflow-hidden rounded-2xl border border-border bg-card"
-              aria-label={`${city} 동네`}
-            >
-              {tree
-                .find((t) => t.sido === sido)!
-                .cities.find((c) => c.city === city)!
-                .items.map((it) => (
-                  <li key={it.id}>
-                    <button
-                      type="button"
-                      onClick={() => onChange({ id: it.id, label: it.label })}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-muted"
-                    >
-                      <span className="w-5 shrink-0 text-center" aria-hidden>
-                        {KIND[it.kind]}
-                      </span>
-                      <span className="truncate font-semibold">{it.label}</span>
-                    </button>
-                  </li>
-                ))}
-            </ul>
+          ) : (
+            <p className="mt-2 text-[12px] text-muted-foreground">노선을 누르면 역이 나와요</p>
           )}
         </div>
       )}
