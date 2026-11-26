@@ -1,4 +1,5 @@
 "use client";
+import { rememberSpot } from "@/lib/here";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -65,7 +66,11 @@ export function MainForm({ search }: { search: string }) {
           });
           const d = await r.json();
           if (!r.ok) setMsg(d.error);
-          else setOrigin(0, d.token ?? d.station);
+          else {
+            // The fix stays in this tab only, for real routes from here (N2); the field keeps the station token.
+            rememberSpot(d.token ?? d.station, pos.coords.latitude, pos.coords.longitude);
+            setOrigin(0, d.token ?? d.station);
+          }
         } catch {
           setMsg("위치를 확인할 수 없어요");
         } finally {

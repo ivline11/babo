@@ -2,7 +2,7 @@
 
 export const EVENTS = [
   "view", "recommend", "card_open", "plan_open", "stop_swap", "place_click", "event_click", "dart", "select",
-  "share_create", "share_open", "share_cta_click", "share_react", "map_open", "map_item_click", "gps_allow", "gps_deny", "skip", "area_tab", "route_add", "route_share", "area_search", "save",
+  "share_create", "share_open", "share_cta_click", "share_react", "map_open", "map_item_click", "gps_allow", "gps_deny", "skip", "area_tab", "route_add", "route_share", "area_search", "save", "directions",
 ] as const;
 export type TrackEvent = (typeof EVENTS)[number];
 

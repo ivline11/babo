@@ -4,7 +4,7 @@ import { stationColor } from "@/lib/lines";
 import { StationNode } from "./Line";
 
 /** One bar per person, drawn in the colour of their departure line; length relative to the slowest trip. */
-export function TravelBars({ travel, compact }: { travel: Pick<TravelLeg, "originLabel" | "minutes" | "source" | "walkOnly" | "bus">[]; compact?: boolean }) {
+export function TravelBars({ travel, compact }: { travel: Pick<TravelLeg, "originLabel" | "minutes" | "source" | "walkOnly" | "bus" | "door">[]; compact?: boolean }) {
   const scale = Math.max(60, ...travel.map((t) => t.minutes));
   return (
     <ul className="space-y-2">
@@ -19,8 +19,8 @@ export function TravelBars({ travel, compact }: { travel: Pick<TravelLeg, "origi
             />
           </span>
           <span className="w-[4.5rem] shrink-0 text-right font-bold tabular-nums">
-            {t.minutes > 0 && <span className="mr-0.5 text-xs font-normal text-muted-foreground">{t.walkOnly ? "도보" : t.bus ? "버스" : "약"}</span>}
-            {t.walkOnly || t.bus ? t.minutes : shownMinutes(t.minutes)}분{!compact && t.source === "estimate" && <span className="ml-0.5 text-[11px] font-normal text-muted-foreground">추정</span>}
+            {t.minutes > 0 && <span className="mr-0.5 text-xs font-normal text-muted-foreground">{t.walkOnly ? "도보" : t.door ? (t.bus ? "버스" : "실제") : t.bus ? "버스" : "약"}</span>}
+            {t.walkOnly || t.bus || t.door ? t.minutes : shownMinutes(t.minutes)}분{!compact && t.source === "estimate" && <span className="ml-0.5 text-[11px] font-normal text-muted-foreground">추정</span>}
           </span>
         </li>
       ))}

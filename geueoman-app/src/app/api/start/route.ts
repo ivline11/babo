@@ -35,7 +35,9 @@ export async function GET(req: Request) {
       const [n] = nearestStations(stations, f.lat, f.lng, 1);
       if (!n || n.meters > CONFIG.near.searchMaxMeters) return null;
       const token = nearToken(f.lat, f.lng);
-      return { name: f.name, address: f.address, token, label: originLabel(token), walkMin: Math.round(n.cost) };
+      // The spot (~100 m) goes back to the person who typed it, for real routes from there (N2). Never stored.
+      const spot = { lat: Math.round(f.lat * 1000) / 1000, lng: Math.round(f.lng * 1000) / 1000 };
+      return { name: f.name, address: f.address, token, label: originLabel(token), walkMin: Math.round(n.cost), spot };
     })
     .filter((x): x is NonNullable<typeof x> => !!x)
     .slice(0, 8);

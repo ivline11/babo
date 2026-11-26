@@ -19,7 +19,8 @@ import { addList, loadBook, saveBook, type RouteBook } from "@/lib/routeStore";
 import { placeIconRef, TAB_COLOR } from "@/lib/placeIcons";
 import { PlaceIcon } from "./PlaceIcon";
 import { useSaved } from "@/lib/saved";
-import { Heart } from "lucide-react";
+import { Heart, Navigation } from "lucide-react";
+import { Directions } from "./Directions";
 import { RECENT_AREAS_KEY, type PickedArea } from "./AreaPicker";
 import { AreaMap, type AreaPin } from "./AreaMap";
 import { LineBadges } from "./Line";
@@ -466,7 +467,16 @@ export function AreaView(props: AreaViewProps) {
     return [...list, ...extra, ...pv];
   }, [places, route, inRoute, preview, drawn]);
   const tabDef = tab ? TAB_BY_ID.get(tab)! : null;
-  const pickedPlace = selected ? (places.find((p) => p.id === selected) ?? null) : null;
+  // The map card: a listed place, or a stop of the route / previewed route (no category for those: the stop's kind).
+  const pickedPlace: (Pick<AreaPlace, "id" | "name" | "lat" | "lng" | "url" | "tab" | "sub" | "category">) | null = selected
+    ? (places.find((p) => p.id === selected) ??
+      (() => {
+        const st = [...route, ...(preview?.stops ?? [])].find((x) => x.id === selected);
+        return st && !st.event ? { ...st, category: TAB_BY_ID.get(st.tab)?.label ?? "" } : null;
+      })())
+    : null;
+  /** "여기까지 가는 길" (N2) for the place on the map card. */
+  const [directions, setDirections] = useState<{ name: string; lat: number; lng: number } | null>(null);
 
   const pickFromMap = (id: string) => {
     setSelected(id);
@@ -548,6 +558,17 @@ export function AreaView(props: AreaViewProps) {
                     {inRoute.has(pickedPlace.id) ? "담음" : "담기"}
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    track("directions", { hotspot: hotspot.id });
+                    setDirections({ name: pickedPlace.name, lat: pickedPlace.lat, lng: pickedPlace.lng });
+                  }}
+                  aria-label={`${pickedPlace.name}까지 가는 길`}
+                  className="grid size-10 shrink-0 place-items-center rounded-full active:bg-muted"
+                >
+                  <Navigation className="size-5" />
+                </button>
                 <button type="button" aria-label="닫기" onClick={() => setSelected(null)} className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-muted">
                   ✕
                 </button>
@@ -747,6 +768,7 @@ export function AreaView(props: AreaViewProps) {
                 station={hotspot.station}
                 travel={travel}
                 lastTrains={props.lastTrains}
+                origins={props.origins}
               />
             </div>
           )}
@@ -800,6 +822,7 @@ export function AreaView(props: AreaViewProps) {
           onClose={() => setRouteOpen(false)}
         />
       )}
+      {directions && <Directions place={directions} origins={props.origins} onClose={() => setDirections(null)} />}
       {sheet && (
         <ShareSheet
           data={sheet}

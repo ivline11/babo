@@ -1,4 +1,5 @@
 "use client";
+import { rememberSpot } from "@/lib/here";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LocateFixed, MapPin, X } from "lucide-react";
 import { LINE_COLORS, LINE_SHORT, LINE_STATIONS, lineColor, resolveStation, searchStations } from "@/lib/lines";
@@ -6,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { LineBadges, StationNode } from "./Line";
 import { isNearToken, parseOrigin } from "@/lib/origin";
 
-type Found = { name: string; address: string; token: string; label: string; walkMin: number };
+type Found = { name: string; address: string; token: string; label: string; walkMin: number; spot?: { lat: number; lng: number } };
 type Row =
   | { kind: "station"; name: string; match: [number, number] | null }
   | { kind: "line"; line: string }
@@ -92,6 +93,7 @@ export function StationInput({
   const choose = (r: Row) => {
     if (r.kind === "find") return void lookup(r.q);
     if (r.kind === "place") {
+      if (r.item.spot) rememberSpot(r.item.token, r.item.spot.lat, r.item.spot.lng);
       onChange(r.item.token);
       setPlaceName(r.item.name);
       setFound(null);

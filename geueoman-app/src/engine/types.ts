@@ -99,6 +99,8 @@ export type TravelLeg = {
   fromWalk?: number;
   /** V5-2: the minutes come from an ODsay route with a bus in it (top picks only); shown as-is, no access minutes added. */
   bus?: boolean;
+  /** N2: door-to-door minutes from where this person really is (ODsay, any mode); shown as-is, labelled "실제". */
+  door?: boolean;
 };
 
 export type Tag = "오늘 행사" | "덜 붐빔" | "새로운 곳";

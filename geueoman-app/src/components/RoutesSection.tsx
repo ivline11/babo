@@ -4,6 +4,7 @@ import { TrainFront } from "lucide-react";
 import type { Recommendation, TravelLeg } from "@/engine/types";
 import { LINE_SHORT, lineColor, lineFromTransitName } from "@/lib/lines";
 import { shownMinutes } from "@/engine/minutes";
+import { spotFor } from "@/lib/here";
 
 type RouteDetail = {
   origin: string;
@@ -23,23 +24,47 @@ export function RoutesSection({
   station,
   travel,
   lastTrains,
+  origins = [],
 }: {
   hotspotId: string;
   station: string;
   travel: Pick<TravelLeg, "originLabel">[];
+  /** Origin tokens in the same order as `travel`: a start with a remembered spot gets the route from there (N2). */
+  origins?: string[];
   lastTrains?: Recommendation["lastTrains"];
 }) {
   const [routes, setRoutes] = useState<RouteDetail[] | null>(null);
   const [routeMode, setRouteMode] = useState<"subway" | "all">("subway");
-  const origins = travel.map((t) => t.originLabel.replace(/ 근처$/, "")).join(",");
+  const originTokens = origins;
+  const originsParam = travel.map((t) => t.originLabel.replace(/ 근처$/, "")).join(",");
 
   useEffect(() => {
     setRoutes(null);
-    fetch(`/api/route-detail?${new URLSearchParams({ hotspotId, origins, mode: routeMode })}`)
+    fetch(`/api/route-detail?${new URLSearchParams({ hotspotId, origins: originsParam, mode: routeMode })}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => setRoutes(d.routes))
       .catch(() => setRoutes([]));
-  }, [hotspotId, origins, routeMode]);
+  }, [hotspotId, originsParam, routeMode]);
+
+  // N2: door-to-door from where they really are (GPS / address on this phone), any mode.
+  const [door, setDoor] = useState<Record<number, NonNullable<RouteDetail["route"]>>>({});
+  const tokens = originTokens.join("|");
+  useEffect(() => {
+    let stale = false;
+    setDoor({});
+    originTokens.forEach((t, i) => {
+      const from = spotFor(t);
+      if (!from) return;
+      fetch("/api/route/from", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from, to: { hotspotId } }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => !stale && d?.route && setDoor((cur) => ({ ...cur, [i]: d.route })))
+        .catch(() => {});
+    });
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hotspotId, tokens]);
 
   return (
     <section>
@@ -65,25 +90,30 @@ export function RoutesSection({
       </div>
       {!routes && <div className="h-16 animate-pulse rounded-2xl bg-muted" />}
       <ul className="space-y-1.5">
-        {routes?.map((r) => (
-          <li key={r.origin} className="rounded-xl bg-card p-3 text-sm">
+        {routes?.map((r0, idx) => {
+          const d = door[idx];
+          // With a real start: its route in both modes, labelled as from there.
+          const r = d ? { ...r0, origin: `내 위치 (${r0.origin} 근처)`, route: d } : r0;
+          const mode = d ? "all" : routeMode;
+          return (
+          <li key={r0.origin} className="rounded-xl bg-card p-3 text-sm">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-semibold">
                 <TrainFront className="size-4" />
                 {r.origin} → {station}
               </span>
               <span className="font-bold tabular-nums">
-                {routeMode === "all" && r.route
+                {mode === "all" && r.route
                   ? `${r.route.totalMin}분`
                   : Number.isFinite(r.minutes)
                     ? `약 ${shownMinutes(r.minutes)}분`
                     : "-"}
                 <span className="ml-1 text-[10px] font-normal text-muted-foreground">
-                  {routeMode === "all" && r.route ? "버스 포함" : "지하철"}
+                  {mode === "all" && r.route ? "버스 포함" : "지하철"}
                 </span>
               </span>
             </div>
-            {routeMode === "subway" &&
+            {mode === "subway" &&
               r.route &&
               Number.isFinite(r.minutes) &&
               Math.abs(r.route.totalMin - shownMinutes(r.minutes)) > 5 && (
@@ -110,7 +140,7 @@ export function RoutesSection({
                 </p>
               );
             })()}
-            {routeMode === "all" && r.route && Number.isFinite(r.minutes) && (
+            {mode === "all" && r.route && Number.isFinite(r.minutes) && (
               <p className="mt-0.5 text-[11px] text-muted-foreground">
                 카드엔 지하철만 약 {shownMinutes(r.minutes)}분, 여긴 걷는 시간까지 넣은 경로 (ODsay)
               </p>
@@ -149,7 +179,8 @@ export function RoutesSection({
               </p>
             )}
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );

@@ -7,6 +7,7 @@ import type { Recommendation } from "@/engine/types";
 import { VIBE_LABEL } from "@/engine/config";
 import { VIBE_OPTIONS } from "./MainOptions";
 import { CrowdBadge } from "./CrowdBadge";
+import { useDoorTimes } from "./useDoorTimes";
 import type { Target } from "@/engine/time";
 import { formatTarget } from "@/lib/when";
 import { formToParams, formToQuery, paramsToForm, track } from "@/lib/client";
@@ -138,7 +139,16 @@ export function Results({ search }: { search: string }) {
           tags: top[0].tags.filter((t) => top.every((x) => x.tags.includes(t))),
         }
       : undefined;
-  const card = (r: Recommendation) => (
+  // N2: for anyone who started from GPS or an address on this phone, the three picks get a real door-to-door route.
+  const door = useDoorTimes(data?.recommendations ?? [], form.origins);
+  const withDoor = (r: Recommendation): Recommendation => {
+    const d = door[r.hotspot.id];
+    if (!d) return r;
+    return { ...r, travel: r.travel.map((t, i) => (d[i] ? { ...t, minutes: d[i].minutes, bus: d[i].bus, door: true, source: "odsay" as const } : t)) };
+  };
+  const card = (r0: Recommendation) => {
+    const r = withDoor(r0);
+    return (
     <PlaceCard
       key={r.hotspot.id}
       rec={r}
@@ -155,7 +165,8 @@ export function Results({ search }: { search: string }) {
       }}
       onSkip={r.originSpot ? undefined : () => skip(r)}
     />
-  );
+    );
+  };
 
   const whenText = form.when === "now" ? "지금" : data?.target ? formatTarget(data.target) : "";
   const budgetText = form.budget === "any" ? "" : ["", "2만 이하", "2~5만", "5~10만", "10~20만", "20만 이상"][form.budget];
