@@ -1,5 +1,5 @@
 "use client";
-import { rememberSpot } from "@/lib/here";
+import { rememberSpot, spotFor } from "@/lib/here";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LocateFixed, MapPin, X } from "lucide-react";
 import { LINE_COLORS, LINE_SHORT, LINE_STATIONS, lineColor, REGION_LABEL, regionOfLine, regionOfStation, resolveStation, searchStations, type MetroRegion } from "@/lib/lines";
@@ -57,6 +57,13 @@ export function StationInput({
 
   const [found, setFound] = useState<{ q: string; items: Found[] | null; error?: string } | null>(null);
   const [placeName, setPlaceName] = useState<string | null>(null);
+  // After a reload the name comes back from this tab's storage (src/lib/here.ts); GPS starts are "내 위치".
+  useEffect(() => {
+    if (!placeName && isNearToken(value)) {
+      const s = spotFor(value);
+      if (s) setPlaceName(s.name ?? "내 위치");
+    }
+  }, [value, placeName]);
   const near = isNearToken(value) ? parseOrigin(value) : null;
   const resolved = near ? null : resolveStation(value);
   const typing = value.trim().length > 0 && !near;
@@ -79,7 +86,13 @@ export function StationInput({
       .map((line) => ({ kind: "line" as const, line }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, typing, browseLine, found, region]);
-  const show = open && rows.length > 0;
+  /** Empty field, no line opened yet: lines grouped by 지역 (only the region of the other departures when set). */
+  const lineView = !typing && !browseLine && !(found && found.q === value.trim() && found.items);
+  const lineGroups = (["capital", "busan", "daegu", "gwangju", "daejeon"] as MetroRegion[])
+    .filter((r) => !region || r === region)
+    .map((r) => ({ region: r, lines: Object.keys(LINE_COLORS).filter((l) => LINE_STATIONS.has(l) && regionOfLine(l) === r) }))
+    .filter((g) => g.lines.length);
+  const show = open && (lineView ? lineGroups.length > 0 : rows.length > 0);
 
   useEffect(() => setActive(0), [value, browseLine]);
   useEffect(() => {
@@ -106,7 +119,7 @@ export function StationInput({
   const choose = (r: Row) => {
     if (r.kind === "find") return void lookup(r.q);
     if (r.kind === "place") {
-      if (r.item.spot) rememberSpot(r.item.token, r.item.spot.lat, r.item.spot.lng);
+      if (r.item.spot) rememberSpot(r.item.token, r.item.spot.lat, r.item.spot.lng, r.item.name);
       onChange(r.item.token);
       setPlaceName(r.item.name);
       setFound(null);
@@ -165,9 +178,15 @@ export function StationInput({
               className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left"
             >
               <MapPin className="size-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 truncate text-[15px] font-semibold">{placeName ?? `${near[0].station} 근처`}</span>
-              <span className="shrink-0 text-[12px] text-muted-foreground">
-                {placeName ? `${near[0].station}역 ` : ""}걸어서 {near[0].walk}분
+              {/* The place stays readable; the station it walks to sits underneath in small type. */}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] leading-tight font-semibold">{placeName ?? `${near[0].station} 근처`}</span>
+                <span className="mt-0.5 flex items-center gap-1 text-[11px] leading-tight text-muted-foreground">
+                  <span className="truncate">
+                    {near[0].station}역 걸어서 {near[0].walk}분
+                  </span>
+                  <LineBadges station={near[0].station} size="xs" max={2} />
+                </span>
               </span>
             </button>
           ) : (
@@ -205,7 +224,7 @@ export function StationInput({
             className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/50 focus-visible:outline-none"
           />
           )}
-          {(resolved || near) && <LineBadges station={resolved ?? near![0].station} />}
+          {resolved && !near && <LineBadges station={resolved} />}
           {onRemove && (
             <button type="button" onClick={onRemove} aria-label="출발역 삭제" className="grid size-8 place-items-center rounded-full text-muted-foreground active:bg-muted">
               <X className="size-4" />
@@ -243,7 +262,7 @@ export function StationInput({
                   </span>
                 </button>
               ) : (
-                <span className="px-1.5">호선에서 고르기</span>
+                <span className="px-1.5">지하철역으로 고르기</span>
               )}
             </div>
           )}
@@ -252,6 +271,37 @@ export function StationInput({
               {REGION_LABEL[region]} 역만 보여요
             </p>
           )}
+          {lineView ? (
+            // 지역 → its lines as chips that wrap to the screen width (수도권: 1호선 2호선 …, 부산, 대구, 광주, 대전).
+            <div ref={listRef as unknown as React.Ref<HTMLDivElement>} className="max-h-[min(24rem,58dvh)] space-y-3 overflow-y-auto overscroll-contain p-3">
+              {lineGroups.map((g) => (
+                <section key={g.region} aria-label={REGION_LABEL[g.region]}>
+                  <h4 className="mb-1.5 text-[12px] font-semibold text-muted-foreground">{REGION_LABEL[g.region]}</h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {g.lines.map((line) => (
+                      <button
+                        key={line}
+                        type="button"
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          setBrowseLine(line);
+                        }}
+                        className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-background pr-3 pl-1.5 text-[13px] font-semibold active:bg-muted"
+                      >
+                        <span
+                          className="inline-grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[11px] font-bold text-white"
+                          style={{ background: lineColor(line) }}
+                        >
+                          {LINE_SHORT[line] ?? line}
+                        </span>
+                        {line.replace(/^(부산|대구|광주|대전)(?=\d)/, "")}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          ) : (
           <ul ref={listRef} id={listId} role="listbox" className="max-h-[min(22rem,55dvh)] overflow-y-auto overscroll-contain py-1">
             {rows.map((r, i) => (
               <li
@@ -313,6 +363,7 @@ export function StationInput({
               </li>
             ))}
           </ul>
+          )}
         </div>
       )}
       {found && (found.items === null || found.error) && (

@@ -3,7 +3,7 @@ import { rememberSpot } from "@/lib/here";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Map, Plus, Heart } from "lucide-react";
+import { Map, Plus, Heart, LocateFixed } from "lucide-react";
 import { StationInput } from "./StationInput";
 import { StationNode } from "./Line";
 import { canonicalOrigin, originStation } from "@/lib/origin";
@@ -11,7 +11,7 @@ import { REGION_LABEL, regionOfStation, regionsOf } from "@/lib/lines";
 import { josa } from "@/engine/score";
 import { formToParams, lastOrigins, paramsToForm, track, type FormState } from "@/lib/client";
 import { cn } from "@/lib/utils";
-import { SettingsLine, VibePicker } from "./MainOptions";
+import { SettingsLine } from "./MainOptions";
 import { AreaPicker, type PickedArea } from "./AreaPicker";
 
 export function MainForm({ search }: { search: string }) {
@@ -70,8 +70,11 @@ export function MainForm({ search }: { search: string }) {
           if (!r.ok) setMsg(d.error);
           else {
             // The fix stays in this tab only, for real routes from here (N2); the field keeps the station token.
-            rememberSpot(d.token ?? d.station, pos.coords.latitude, pos.coords.longitude);
-            setOrigin(0, d.token ?? d.station);
+            rememberSpot(d.token ?? d.station, pos.coords.latitude, pos.coords.longitude, "내 위치");
+            // The first empty departure (else the first one); in "만날 곳 정했어" the departures open too.
+            const at = Math.max(0, f.origins.findIndex((o) => !o.trim()));
+            if (mode === "area") setFriends(true);
+            setOrigin(at, d.token ?? d.station);
           }
         } catch {
           setMsg("위치를 확인할 수 없어요");
@@ -140,6 +143,16 @@ export function MainForm({ search }: { search: string }) {
           그어만
         </h1>
         <div className="flex items-center">
+          {/* GPS start lives up here (owner 2026-11-26): it fills the first departure, or the first empty one. */}
+          <button
+            type="button"
+            onClick={gps}
+            disabled={gpsBusy}
+            aria-label="내 위치에서 출발"
+            className={cn("grid size-10 place-items-center rounded-full active:bg-muted", gpsBusy && "animate-pulse")}
+          >
+            <LocateFixed className="size-5" />
+          </button>
           <Link href="/saved" aria-label="찜" className="grid size-10 place-items-center rounded-full active:bg-muted">
             <Heart className="size-5" />
           </Link>
@@ -216,8 +229,6 @@ export function MainForm({ search }: { search: string }) {
                             ? () => set({ origins: f.origins.filter((_, j) => j !== i) })
                             : undefined
                         }
-                        onGps={i === 0 ? gps : undefined}
-                        gpsBusy={gpsBusy}
                         autoFocus={params.get("add") === "1" && i === f.origins.length - 1}
                       />
                     </div>
@@ -282,8 +293,6 @@ export function MainForm({ search }: { search: string }) {
                                 ? () => set({ origins: f.origins.filter((_, j) => j !== i) })
                                 : undefined
                             }
-                            onGps={i === 0 ? gps : undefined}
-                            gpsBusy={gpsBusy}
                             autoFocus={params.get("add") === "1" && i === f.origins.length - 1}
                           />
                         </div>
@@ -317,7 +326,6 @@ export function MainForm({ search }: { search: string }) {
           </>
         )}
 
-        <VibePicker f={f} set={set} />
         <SettingsLine f={f} set={set} />
 
         {mixedMsg && (

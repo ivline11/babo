@@ -137,12 +137,18 @@ function whenText(f: FormState): string {
   return WHEN.find((w) => w.value === f.when)?.label ?? "지금";
 }
 
-/** 언제 · 예산 · 나잇대 folded into one line; tapping it opens a sheet with all three (checklist V6-1). */
+/**
+ * 뭐할까 · 언제 · 예산 · 나잇대 folded into one line; tapping it opens one sheet with all of them (owner 2026-11-26: the
+ * first screen is just the departures and this line).
+ */
 export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
   const [open, setOpen] = useState(false);
   const budget = BUDGET.find((b) => b.value === f.budget)?.label ?? "상관없음";
   const age = AGE.find((a) => a.value === (f.age ?? ""))?.label ?? "상관없음";
-  const parts = [whenText(f), f.budget === "any" ? "예산 상관없음" : `인당 ${budget}`, f.age ? age : "누구나"];
+  const vibe = VIBE_OPTIONS.find((o) => o.vibe === f.vibe || o.also?.includes(f.vibe))?.label ?? "아무거나";
+  const picks = (f.picks ?? []).map((k) => pickLabel(k).split("·")[0]);
+  const what = picks.length ? `${vibe}(${picks.join("·")})` : vibe;
+  const parts = [what, whenText(f), f.budget === "any" ? "예산 상관없음" : `인당 ${budget}`, f.age ? age : "누구나"];
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -156,15 +162,20 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex h-12 w-full items-center justify-between rounded-2xl bg-card px-4 text-left text-[14px] font-semibold active:bg-muted"
+        className="flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl bg-card px-4 py-2.5 text-left active:bg-muted"
       >
-        <span className="truncate">{parts.join(" · ")}</span>
+        <span className="min-w-0">
+          <span className="block text-[12px] text-muted-foreground">뭐할까 · 언제 · 예산 · 나잇대</span>
+          <span className="block truncate text-[14px] font-semibold">{parts.join(" · ")}</span>
+        </span>
         <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
       </button>
       {open && (
-        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="언제 · 예산 · 나잇대">
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="뭐할까 · 언제 · 예산 · 나잇대">
           <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <div className="animate-sheet-up absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <VibePicker f={f} set={set} />
+            <hr className="border-border" />
             <WhenPicker f={f} set={set} />
             <ChipRow label="예산" sub="인당" options={[...BUDGET]} value={f.budget === 1 ? 2 : f.budget} onChange={(budget: Budget) => set({ budget })} />
             <ChipRow
