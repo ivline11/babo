@@ -1,4 +1,5 @@
 "use client";
+import { Heart } from "lucide-react";
 import { AREA_TABS, TAB_BY_ID, type AreaTabId } from "@/engine/area";
 import { placeIconRef, specialIconRef } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
@@ -6,6 +7,9 @@ import { PlaceIcon } from "./PlaceIcon";
 
 /** Sticky tabs (식사·카페 …) and the open tab's chips; nothing is open at first (empty map). */
 export function AreaTabs({
+  savedCount,
+  savedActive,
+  onSaved,
   tab,
   sub,
   hotOnly,
@@ -16,6 +20,10 @@ export function AreaTabs({
   onSub,
   onHotOnly,
 }: {
+  /** 찜 (checklist N1): saved places in this area, first in the row. */
+  savedCount: number;
+  savedActive: boolean;
+  onSaved: () => void;
   tab: AreaTabId | null;
   sub: string | null;
   hotOnly: boolean;
@@ -31,6 +39,17 @@ export function AreaTabs({
   return (
     <nav className="sticky top-0 z-10 -mb-px bg-background/95 pt-3 backdrop-blur" aria-label="분류">
       <div className="flex gap-1.5 overflow-x-auto px-5 pb-2 lg:px-0">
+        <button
+          type="button"
+          aria-pressed={savedActive}
+          onClick={onSaved}
+          className={cn(
+            "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold",
+            savedActive ? "border-foreground bg-foreground text-background" : "border-border bg-card",
+          )}
+        >
+          <Heart className={cn("size-4", savedCount ? "fill-[#ff4d6d] text-[#ff4d6d]" : "")} />찜{savedCount ? ` ${savedCount}` : ""}
+        </button>
         {AREA_TABS.map((t) => (
           <button
             key={t.id}

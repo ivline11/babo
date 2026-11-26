@@ -18,6 +18,8 @@ import { read, track, write } from "@/lib/client";
 import { addList, loadBook, saveBook, type RouteBook } from "@/lib/routeStore";
 import { placeIconRef, TAB_COLOR } from "@/lib/placeIcons";
 import { PlaceIcon } from "./PlaceIcon";
+import { useSaved } from "@/lib/saved";
+import { Heart } from "lucide-react";
 import { RECENT_AREAS_KEY, type PickedArea } from "./AreaPicker";
 import { AreaMap, type AreaPin } from "./AreaMap";
 import { LineBadges } from "./Line";
@@ -172,11 +174,24 @@ export function AreaView(props: AreaViewProps) {
   const ready = (d: AreaResult | "error" | undefined): d is AreaResult => !!d && d !== "error";
   /** "내가 정한 곳 찾기": any place by name near the area, when it isn't in the lists (owner 2026-11-26). */
   const [search, setSearch] = useState<{ q: string; places: AreaPlace[] | null } | null>(null);
+  /** 찜 (checklist N1): this area's saved places as the list, opened from the "♡ 찜" tab or the 모든 찜 page. */
+  const saved = useSaved();
+  const [savedView, setSavedView] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("saved") === "1") setSavedView(true);
+  }, []);
+  const savedHere = useMemo(() => saved.list.filter((x) => x.areaId === hotspot.id), [saved.list, hotspot.id]);
+  const toggleSave = (p: Pick<AreaPlace, "id" | "name" | "lat" | "lng" | "url" | "tab" | "sub" | "category">) => {
+    const now = saved.toggle({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub, category: p.category, areaId: hotspot.id, areaLabel: hotspot.label });
+    track("save", { tab: p.tab, hotspot: hotspot.id, on: now });
+    setToast({ text: now ? "찜했어요" : "찜 풀었어요" });
+  };
   const [qText, setQText] = useState("");
   const runSearch = (q: string) => {
     const query = q.trim();
     if (!query) return setSearch(null);
     setSearch({ q: query, places: null });
+    setSavedView(false);
     setSelected(null);
     setPreview(null);
     track("area_search", { hotspot: hotspot.id });
@@ -186,6 +201,8 @@ export function AreaView(props: AreaViewProps) {
       .catch(() => setSearch((cur) => (cur?.q === query ? { q: query, places: [] } : cur)));
   };
   const places = useMemo(() => {
+    if (savedView)
+      return savedHere.map((x) => ({ ...x, path: x.category, distM: distanceM(around ?? center ?? props.view ?? x, x), blog: null, hot: false }));
     if (search) return search.places ?? [];
     if (!ready(data)) return [];
     // The chip's own fuller list once it arrives; until then, filter what the tab already has.
@@ -195,7 +212,7 @@ export function AreaView(props: AreaViewProps) {
         ? subData.places
         : data.places.filter((p) => p.sub === sub);
     return hotOnly ? base.filter((p) => p.hot) : base;
-  }, [data, subData, sub, hotOnly, search]);
+  }, [data, subData, sub, hotOnly, search, savedView, savedHere, around, center, props.view]);
   const fromLabel = around?.name
     ? `${around.name}에서`
     : around
@@ -513,6 +530,15 @@ export function AreaView(props: AreaViewProps) {
                   <span className="block truncate text-[15px] font-bold">{pickedPlace.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">{pickedPlace.category} · 카카오맵 ›</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={() => toggleSave(pickedPlace)}
+                  aria-pressed={saved.has(pickedPlace.id)}
+                  aria-label={saved.has(pickedPlace.id) ? "찜 풀기" : "찜하기"}
+                  className="grid size-10 shrink-0 place-items-center rounded-full active:bg-muted"
+                >
+                  <Heart className={saved.has(pickedPlace.id) ? "size-5 fill-[#ff4d6d] text-[#ff4d6d]" : "size-5 text-muted-foreground"} />
+                </button>
                 {!MAP_ONLY_TABS.has(pickedPlace.tab) && (
                   <button
                     type="button"
@@ -617,7 +643,17 @@ export function AreaView(props: AreaViewProps) {
           )}
         </form>
         <AreaTabs
-          tab={tab}
+          savedCount={savedHere.length}
+          savedActive={savedView}
+          onSaved={() => {
+            setSavedView((v) => !v);
+            setTab(null);
+            setSub(null);
+            setSelected(null);
+            setSearch(null);
+            setQText("");
+          }}
+          tab={savedView ? null : tab}
           sub={sub}
           hotOnly={hotOnly}
           showHot={ready(data) && data.hotSource === "naver"}
@@ -627,6 +663,7 @@ export function AreaView(props: AreaViewProps) {
             setSub(null);
             setSelected(null);
             setSearch(null);
+            setSavedView(false);
             setQText("");
             // Tap the open tab again to clear the map.
             if (tab === id) return setTab(null);
@@ -642,7 +679,12 @@ export function AreaView(props: AreaViewProps) {
         />
 
         <div className="px-5 lg:px-0">
-          {search && (
+          {savedView && (
+            <p className="pb-2 text-sm font-semibold text-muted-foreground">
+              {savedHere.length ? `찜 ${savedHere.length}곳 · 담기로 동선에 넣어요` : "아직 찜한 곳이 없어요. 목록에서 ♡를 눌러 모아보세요"}
+            </p>
+          )}
+          {!savedView && search && (
             <p className="pb-2 text-sm font-semibold text-muted-foreground">
               {search.places == null
                 ? `'${search.q}' 찾는 중…`
@@ -651,24 +693,24 @@ export function AreaView(props: AreaViewProps) {
                   : `'${search.q}'은(는) 이 근처 3km 안에 없어요`}
             </p>
           )}
-          {!tab && !search && (
+          {!tab && !search && !savedView && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
               👆 뭐 할지 골라보세요
             </p>
           )}
-          {!search && tab && (!data || (sub && !subData && !places.length)) && (
+          {!search && !savedView && tab && (!data || (sub && !subData && !places.length)) && (
             <div className="space-y-2" aria-busy="true">
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="h-[4.5rem] animate-pulse rounded-2xl bg-muted" />
               ))}
             </div>
           )}
-          {!search && data === "error" && (
+          {!search && !savedView && data === "error" && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
               못 불러왔어요. 다시 눌러주세요
             </p>
           )}
-          {!search && ready(data) && !places.length && (!sub || ready(subData) || subData === "error") && (
+          {!search && !savedView && ready(data) && !places.length && (!sub || ready(subData) || subData === "error") && (
             <p className="rounded-2xl bg-muted p-5 text-center text-[15px]">
               {hotOnly
                 ? "여긴 핫플이 없어요"
@@ -685,14 +727,16 @@ export function AreaView(props: AreaViewProps) {
                 distText={distLabel(p.distM, fromLabel)}
                 onSelect={() => setSelected(p.id)}
                 onToggle={() => toggle(p, search ? "search" : "list")}
+                saved={saved.has(p.id)}
+                onSave={() => toggleSave(p)}
                 onOpenLink={() => track("place_click", { tab, hotspot: hotspot.id })}
               />
             ))}
           </ul>
-          {(search ? places.length > 0 : ready(data) && places.length > 0) && (
+          {(search || savedView ? places.length > 0 : ready(data) && places.length > 0) && (
             <p className="pt-3 text-center text-xs text-muted-foreground">
               정보 카카오맵
-              {!search && ready(data) && data.hotSource === "naver" ? " · 🔥 블로그 언급 많음" : ""}
+              {!search && !savedView && ready(data) && data.hotSource === "naver" ? " · 🔥 블로그 언급 많음" : ""}
             </p>
           )}
 

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Map, Plus } from "lucide-react";
+import { Map, Plus, Heart } from "lucide-react";
 import { StationInput } from "./StationInput";
 import { StationNode } from "./Line";
 import { canonicalOrigin, originStation } from "@/lib/origin";
@@ -118,13 +118,18 @@ export function MainForm({ search }: { search: string }) {
           <RouteMark />
           그어만
         </h1>
-        <Link
-          href="/map"
-          aria-label="만남 지도"
-          className="grid size-10 place-items-center rounded-full active:bg-muted"
-        >
-          <Map className="size-5" />
-        </Link>
+        <div className="flex items-center">
+          <Link href="/saved" aria-label="찜" className="grid size-10 place-items-center rounded-full active:bg-muted">
+            <Heart className="size-5" />
+          </Link>
+          <Link
+            href="/map"
+            aria-label="만남 지도"
+            className="grid size-10 place-items-center rounded-full active:bg-muted"
+          >
+            <Map className="size-5" />
+          </Link>
+        </div>
       </header>
 
       <main className="flex-1 space-y-8 px-5 pt-5 pb-36">

@@ -1,5 +1,5 @@
 "use client";
-import { Check, ExternalLink, Plus } from "lucide-react";
+import { Check, ExternalLink, Heart, Plus } from "lucide-react";
 import { MAP_ONLY_TABS, type AreaPlace } from "@/engine/area";
 import { placeIconRef, specialIconRef } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,7 @@ import { PlaceIcon } from "./PlaceIcon";
  *   aiming at 담기 never lands on a link that leaves the app
  * - 담기 is a wide 44 px pill with a word on it, not a small ＋ next to another round button
  * - 숙박 (map-only) has no 담기
+ * - ♡ 찜 (checklist N1) sits left of 담기 with a gap, so the two never get mixed up
  */
 export function AreaPlaceRow({
   place: p,
@@ -20,6 +21,8 @@ export function AreaPlaceRow({
   onSelect,
   onToggle,
   onOpenLink,
+  saved,
+  onSave,
 }: {
   place: AreaPlace;
   selected: boolean;
@@ -28,6 +31,8 @@ export function AreaPlaceRow({
   onSelect: () => void;
   onToggle: () => void;
   onOpenLink: () => void;
+  saved: boolean;
+  onSave: () => void;
 }) {
   const mapOnly = MAP_ONLY_TABS.has(p.tab);
   return (
@@ -56,6 +61,15 @@ export function AreaPlaceRow({
                 {p.category} · {distText}
               </span>
             </span>
+          </button>
+          <button
+            type="button"
+            onClick={onSave}
+            aria-pressed={saved}
+            aria-label={saved ? `${p.name} 찜 풀기` : `${p.name} 찜하기`}
+            className="mr-1 grid size-11 shrink-0 place-items-center rounded-full active:bg-muted"
+          >
+            <Heart className={cn("size-5", saved ? "fill-[#ff4d6d] text-[#ff4d6d]" : "text-muted-foreground")} />
           </button>
           {!mapOnly && (
             <button
