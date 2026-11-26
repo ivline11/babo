@@ -22,11 +22,18 @@ export type EngineContext = {
 
 export class EngineError extends Error {
   constructor(
-    public code: "unknown_station" | "gps_unavailable" | "no_origins",
+    public code: "unknown_station" | "gps_unavailable" | "no_origins" | "different_cities",
     message: string,
   ) {
     super(message);
   }
+}
+
+/** Korean particle by the last syllable: 받침 → `withFinal` ("서면과", "강남은"), else `without` ("홍대와"). */
+export function josa(word: string, withFinal: string, without: string): string {
+  const c = word.trim().replace(/[^가-힣]+$/, "").slice(-1).charCodeAt(0);
+  if (!(c >= 0xac00 && c <= 0xd7a3)) return withFinal;
+  return (c - 0xac00) % 28 ? withFinal : without;
 }
 
 export function resolveOrigins(ctx: EngineContext, q: Query): ResolvedOrigin[] {
@@ -194,6 +201,14 @@ export function scoreRows(ctx: EngineContext, query: Query): { origins: Resolved
   const q = effectiveQuery(query);
   const origins = resolveOrigins(ctx, q);
   const tables = origins.map((o) => dijkstra(ctx.graph, o.sources));
+  // N3: separate subway networks (서울 · 부산 · 대구 · 광주 · 대전) never meet by train — say so instead of
+  // returning nothing (between cities is KTX, which the app doesn't do).
+  const apart = origins.findIndex((o, i) => i > 0 && !o.sources.some((s) => tables[0].has(s.station)));
+  if (apart > 0) {
+    const a = origins[0].label;
+    const b = origins[apart].label;
+    throw new EngineError("different_cities", `${a}${josa(a, "과", "와")} ${b}${josa(b, "은", "는")} 다른 도시예요. 같은 도시 안 출발지끼리만 찾을 수 있어요`);
+  }
   const top = new Set(ctx.weeklyTop.slice(0, CONFIG.noveltyTopN));
   const exclude = new Set(q.exclude ?? []);
 

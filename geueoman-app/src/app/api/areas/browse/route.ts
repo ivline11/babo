@@ -5,8 +5,12 @@ import { hotspots, hubs } from "@/lib/data";
 type Item = { id: string; label: string; kind: "place" | "hub" };
 export type AreaTree = { sido: string; cities: { city: string; items: Item[] }[] }[];
 
-const SIDO: Record<string, string> = { 서울: "서울특별시", 경기: "경기도", 인천: "인천광역시", 충남: "충청남도", 강원: "강원특별자치도", 강원특별자치도: "강원특별자치도" };
-const ORDER = ["서울특별시", "경기도", "인천광역시", "충청남도", "강원특별자치도"];
+// Station addresses say "부산", the 상권 data "부산광역시": one name per region. 광주 is under 전남광주통합특별시 (2026).
+const SIDO: Record<string, string> = {
+  서울: "서울특별시", 경기: "경기도", 인천: "인천광역시", 충남: "충청남도", 강원: "강원특별자치도", 강원특별자치도: "강원특별자치도",
+  부산: "부산광역시", 대구: "대구광역시", 대전: "대전광역시", 광주: "전남광주통합특별시", 경남: "경상남도", 경북: "경상북도", 울산: "울산광역시",
+};
+const ORDER = ["서울특별시", "경기도", "인천광역시", "부산광역시", "대구광역시", "전남광주통합특별시", "대전광역시", "충청남도", "강원특별자치도", "경상남도", "경상북도", "울산광역시"];
 const stationAddr = new Map((stationsJson as { name: string; address?: string }[]).map((s) => [s.name, s.address ?? ""]));
 const ko = (a: string, b: string) => a.localeCompare(b, "ko");
 
@@ -27,7 +31,7 @@ function build(): AreaTree {
     const [sido, city] = (stationAddr.get(h.stations[0]) ?? "").split(" ");
     add(SIDO[sido] ?? sido, city, { id: h.id, label: h.label, kind: "place" });
   }
-  for (const h of hubs) add(h.sido, h.sigungu.split(" ")[0], { id: h.id, label: h.label, kind: "hub" });
+  for (const h of hubs) add(SIDO[h.sido] ?? h.sido, h.sigungu.split(" ")[0], { id: h.id, label: h.label, kind: "hub" });
   return [...tree.entries()]
     .sort((a, b) => (ORDER.indexOf(a[0]) + 99) % 99 - (ORDER.indexOf(b[0]) + 99) % 99 || ko(a[0], b[0]))
     .map(([sido, cities]) => ({

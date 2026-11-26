@@ -646,3 +646,22 @@ describe("last train direction on branches", () => {
     expect(r).toMatchObject({ line: "4호선", dest: "사당", time: "23:36" });
   });
 });
+
+import { josa, scoreRows as scoreRowsN3 } from "@/engine/score";
+describe("subway cities (checklist N3)", () => {
+  const ctxN3 = { graph, hotspots, stations: [], clock: { hour: 14, weekday: 3 }, target: { hour: 14, weekday: 3 }, weeklyTop: [] };
+  const q = (a: string, b: string) => ({ origins: [{ kind: "station" as const, station: a }, { kind: "station" as const, station: b }], when: "now" as const, vibe: "any" as const, budget: "any" as const });
+  it("says the stations are in different cities instead of returning nothing", () => {
+    expect(() => scoreRowsN3(ctxN3 as never, q("서면", "강남"))).toThrow("서면과 강남은 다른 도시예요");
+  });
+  it("finds places inside one city", () => {
+    const { rows } = scoreRowsN3(ctxN3 as never, q("서면", "해운대"));
+    expect(rows.some((r) => r.hotspot.id === "부산-광안리")).toBe(true);
+    expect(rows.every((r) => r.hotspot.region === "other")).toBe(true);
+  });
+  it("picks the Korean particle by the last syllable", () => {
+    expect(josa("서면", "과", "와")).toBe("과");
+    expect(josa("홍대", "과", "와")).toBe("와");
+    expect(josa("시청(부산)", "은", "는")).toBe("은");
+  });
+});
