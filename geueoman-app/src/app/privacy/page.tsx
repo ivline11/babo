@@ -12,7 +12,7 @@ export default function Privacy() {
         <Link href="/" aria-label="홈" className="grid size-10 place-items-center rounded-full active:bg-muted">
           <ArrowLeft className="size-5" />
         </Link>
-        <h1 className="text-lg font-extrabold">개인정보 안내</h1>
+        <h1 className="text-lg font-bold">개인정보 안내</h1>
       </header>
       <div className="space-y-6 text-[14px] leading-relaxed">
         <Section title="회원가입 없이 써요">

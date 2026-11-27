@@ -15,19 +15,21 @@ type Set = (p: Partial<FormState>) => void;
 /** The big buttons (checklist V6-1). "맛집·카페" covers both food and cafe; 더보기 opens the rest. */
 type Big = { id: string; label: string; vibe: VibeQuery; also?: VibeQuery[]; picks: string[] };
 const c = (tab: AreaTabId, ...subs: string[]) => subs.map((s) => `${tab}.${s}`);
+// Order (owner feedback 2026-11-27: "남자가 만든 티가 난다"): what most groups pick first leads — 데이트 · 맛집·카페 ·
+// 놀거리, then 술; 더보기 opens with 쇼핑 · 문화 · 체험. Chips lead with 디저트·브런치, 와인바·칵테일, 팝업·소품샵, 전시·공방.
 const MAIN: Big[] = [
   { id: "any", label: "아무거나", vibe: "any", picks: [] },
-  { id: "date", label: "데이트", vibe: "date", picks: [...c("culture", "exhibit", "cinema"), ...c("exp", "craft", "photo"), ...c("indoor", "escape"), ...c("outdoor", "walk")] },
-  { id: "food", label: "맛집·카페", vibe: "food", also: ["cafe"], picks: [...c("food", "meat", "korean", "japanese", "western", "chinese", "seafood"), ...c("cafe", "dessert", "bakery", "theme", "large")] },
-  { id: "drink", label: "술", vibe: "drink", picks: c("drink", "izakaya", "pocha", "hof", "wine", "craft", "whisky") },
-  { id: "play", label: "놀거리", vibe: "play", picks: c("indoor", "escape", "board", "karaoke", "arcade", "claw", "comic", "vr") },
+  { id: "date", label: "데이트", vibe: "date", picks: [...c("culture", "exhibit"), ...c("exp", "craft", "photo"), ...c("shop", "popup"), ...c("culture", "cinema"), ...c("indoor", "escape"), ...c("outdoor", "walk")] },
+  { id: "food", label: "맛집·카페", vibe: "food", also: ["cafe"], picks: [...c("cafe", "dessert", "bakery", "theme"), ...c("food", "brunch", "western", "japanese", "korean", "meat", "chinese"), ...c("cafe", "large")] },
+  { id: "play", label: "놀거리", vibe: "play", picks: c("indoor", "escape", "board", "karaoke", "comic", "claw", "arcade", "vr") },
+  { id: "drink", label: "술", vibe: "drink", picks: c("drink", "wine", "izakaya", "whisky", "craft", "pocha", "hof") },
 ];
 const MORE: Big[] = [
-  { id: "shop", label: "쇼핑", vibe: "shop", picks: c("shop", "select", "vintage", "props", "popup", "gacha", "dept") },
-  { id: "culture", label: "문화", vibe: "culture", picks: c("culture", "cinema", "gallery", "exhibit", "stage") },
-  { id: "sport", label: "운동", vibe: "sport", picks: c("sport", "bowling", "screenball", "climbing", "pingpong", "billiards") },
-  { id: "exp", label: "체험", vibe: "exp", picks: c("exp", "craft", "photo", "fortune", "animal", "spa") },
-  { id: "walk", label: "야외", vibe: "walk", picks: c("outdoor", "park", "walk", "view", "market") },
+  { id: "shop", label: "쇼핑", vibe: "shop", picks: c("shop", "popup", "props", "vintage", "select", "beauty", "gacha", "dept") },
+  { id: "culture", label: "문화", vibe: "culture", picks: c("culture", "exhibit", "gallery", "cinema", "stage") },
+  { id: "exp", label: "체험", vibe: "exp", picks: c("exp", "craft", "photo", "fortune", "animal", "nail", "spa") },
+  { id: "walk", label: "야외", vibe: "walk", picks: c("outdoor", "walk", "park", "view", "market") },
+  { id: "sport", label: "운동", vibe: "sport", picks: c("sport", "climbing", "bowling", "pingpong", "screenball", "billiards") },
 ];
 const ALL = [...MAIN, ...MORE];
 /** The same options, flat (results screen header): one vocabulary everywhere. */

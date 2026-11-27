@@ -6,6 +6,23 @@ import { placeIconRef, specialIconRef } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
 import { PlaceIcon } from "./PlaceIcon";
 
+/**
+ * Chips shown first in a tab (owner feedback 2026-11-27): display order only — the order in AREA_TABS decides which
+ * chip a place is filed under, so it stays as it is.
+ */
+const CHIP_FIRST: Partial<Record<AreaTabId, string[]>> = {
+  drink: ["wine", "izakaya", "whisky", "craft", "rooftop", "pocha", "trad", "lp"],
+  shop: ["popup", "props", "vintage", "select", "beauty", "books", "stationery", "gacha", "goods"],
+  exp: ["craft", "photo", "fortune", "animal", "nail", "hanbok"],
+  sport: ["climbing", "bowling", "pingpong", "skate", "tennis"],
+  indoor: ["escape", "board", "karaoke", "comic", "claw"],
+};
+function orderedSubs<T extends { id: string }>(tab: AreaTabId, subs: T[]): T[] {
+  const first = CHIP_FIRST[tab] ?? [];
+  const rank = (id: string) => (first.includes(id) ? first.indexOf(id) : first.length + subs.findIndex((s) => s.id === id));
+  return [...subs].sort((a, b) => rank(a.id) - rank(b.id));
+}
+
 /** Sticky tabs (식사·카페 …) and the open tab's chips; nothing is open at first (empty map). */
 export function AreaTabs({
   savedCount,
@@ -83,7 +100,7 @@ export function AreaTabs({
             <PlaceIcon icon={specialIconRef("hot")} size={16} /> 핫플만
           </button>
         )}
-        {tabDef?.subs.map((s) => (
+        {(tabDef ? orderedSubs(tabDef.id, tabDef.subs) : []).map((s) => (
           <button
             key={s.id}
             type="button"
@@ -100,7 +117,7 @@ export function AreaTabs({
                 aria-label="불러오는 중"
               />
             ) : (
-              <PlaceIcon icon={placeIconRef(tabDef.id, s.id)} size={18} />
+              <PlaceIcon icon={placeIconRef(tabDef!.id, s.id)} size={18} />
             )}
             {s.label}
           </button>

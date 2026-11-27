@@ -42,17 +42,6 @@
 | `cafe_book.png` | 카페 › 북카페 | 📚 |
 | `cafe_large.png` | 카페 › 대형카페 | 🏢 |
 | `cafe_rooftop.png` | 카페 › 루프탑 | 🌤️ |
-| `tab_drink.png` | **술** 탭 (칩 그림이 없을 때 대신 씀) | 🍺 |
-| `drink_izakaya.png` | 술 › 이자카야 | 🏮 |
-| `drink_pocha.png` | 술 › 포차 | 🍶 |
-| `drink_hof.png` | 술 › 호프·요리주점 | 🍺 |
-| `drink_craft.png` | 술 › 수제맥주 | 🍻 |
-| `drink_trad.png` | 술 › 막걸리·전통주 | 🍶 |
-| `drink_wine.png` | 술 › 와인바 | 🍷 |
-| `drink_whisky.png` | 술 › 위스키·칵테일 | 🥃 |
-| `drink_rooftop.png` | 술 › 루프탑 | 🌃 |
-| `drink_lp.png` | 술 › LP바 | 💿 |
-| `drink_pub.png` | 술 › 펍 | 🍻 |
 | `tab_shop.png` | **쇼핑** 탭 (칩 그림이 없을 때 대신 씀) | 🛍️ |
 | `shop_dept.png` | 쇼핑 › 백화점 | 🏬 |
 | `shop_mall.png` | 쇼핑 › 쇼핑몰 | 🛍️ |
@@ -69,7 +58,22 @@
 | `shop_popup.png` | 쇼핑 › 팝업 | ✨ |
 | `shop_books.png` | 쇼핑 › 서점·음반 | 📖 |
 | `shop_living.png` | 쇼핑 › 생활용품 | 🧺 |
-| `tab_indoor.png` | **놀거리** 탭 (칩 그림이 없을 때 대신 씀) | 🎮 |
+| `tab_culture.png` | **문화** 탭 (칩 그림이 없을 때 대신 씀) | 🎬 |
+| `culture_cinema.png` | 문화 › 영화관 | 🎬 |
+| `culture_gallery.png` | 문화 › 미술관 | 🖼️ |
+| `culture_exhibit.png` | 문화 › 전시·박물관 | 🏛️ |
+| `culture_stage.png` | 문화 › 공연장 | 🎭 |
+| `culture_aquarium.png` | 문화 › 아쿠아리움 | 🐠 |
+| `tab_exp.png` | **체험** 탭 (칩 그림이 없을 때 대신 씀) | 🎨 |
+| `exp_craft.png` | 체험 › 공방·클래스 | 🎨 |
+| `exp_photo.png` | 체험 › 사진관 | 📸 |
+| `exp_fortune.png` | 체험 › 사주·타로 | 🔮 |
+| `exp_animal.png` | 체험 › 동물카페 | 🐱 |
+| `exp_hanbok.png` | 체험 › 한복대여 | 👘 |
+| `exp_spa.png` | 체험 › 찜질방 | ♨️ |
+| `exp_massage.png` | 체험 › 마사지 | 💆 |
+| `exp_nail.png` | 체험 › 네일 | 💅 |
+| `tab_indoor.png` | **놀거리** 탭 (칩 그림이 없을 때 대신 씀) | 🎲 |
 | `indoor_escape.png` | 놀거리 › 방탈출 | 🔐 |
 | `indoor_board.png` | 놀거리 › 보드게임 | 🎲 |
 | `indoor_karaoke.png` | 놀거리 › 노래방 | 🎤 |
@@ -79,6 +83,24 @@
 | `indoor_ps.png` | 놀거리 › 플스방 | 🎮 |
 | `indoor_pc.png` | 놀거리 › PC방 | 🖥️ |
 | `indoor_vr.png` | 놀거리 › VR | 🥽 |
+| `tab_outdoor.png` | **야외·구경** 탭 (칩 그림이 없을 때 대신 씀) | 🌳 |
+| `outdoor_park.png` | 야외·구경 › 공원 | 🌳 |
+| `outdoor_walk.png` | 야외·구경 › 산책로 | 🚶 |
+| `outdoor_view.png` | 야외·구경 › 전망 | 🌇 |
+| `outdoor_market.png` | 야외·구경 › 시장 | 🛒 |
+| `outdoor_themepark.png` | 야외·구경 › 놀이공원 | 🎢 |
+| `outdoor_sight.png` | 야외·구경 › 명소 | 🏯 |
+| `tab_drink.png` | **술** 탭 (칩 그림이 없을 때 대신 씀) | 🍷 |
+| `drink_izakaya.png` | 술 › 이자카야 | 🏮 |
+| `drink_pocha.png` | 술 › 포차 | 🍶 |
+| `drink_hof.png` | 술 › 호프·요리주점 | 🍺 |
+| `drink_craft.png` | 술 › 수제맥주 | 🍻 |
+| `drink_trad.png` | 술 › 막걸리·전통주 | 🍶 |
+| `drink_wine.png` | 술 › 와인바 | 🍷 |
+| `drink_whisky.png` | 술 › 위스키·칵테일 | 🥃 |
+| `drink_rooftop.png` | 술 › 루프탑 | 🌃 |
+| `drink_lp.png` | 술 › LP바 | 💿 |
+| `drink_pub.png` | 술 › 펍 | 🍻 |
 | `tab_sport.png` | **운동** 탭 (칩 그림이 없을 때 대신 씀) | 🏃 |
 | `sport_bowling.png` | 운동 › 볼링 | 🎳 |
 | `sport_billiards.png` | 운동 › 당구 | 🎱 |
@@ -93,28 +115,6 @@
 | `sport_skate.png` | 운동 › 스케이트·롤러 | ⛸️ |
 | `sport_shooting.png` | 운동 › 사격·양궁 | 🎯 |
 | `sport_fishing.png` | 운동 › 실내낚시 | 🎣 |
-| `tab_exp.png` | **체험** 탭 (칩 그림이 없을 때 대신 씀) | 🎨 |
-| `exp_craft.png` | 체험 › 공방·클래스 | 🎨 |
-| `exp_photo.png` | 체험 › 사진관 | 📸 |
-| `exp_fortune.png` | 체험 › 사주·타로 | 🔮 |
-| `exp_animal.png` | 체험 › 동물카페 | 🐱 |
-| `exp_hanbok.png` | 체험 › 한복대여 | 👘 |
-| `exp_spa.png` | 체험 › 찜질방 | ♨️ |
-| `exp_massage.png` | 체험 › 마사지 | 💆 |
-| `exp_nail.png` | 체험 › 네일 | 💅 |
-| `tab_outdoor.png` | **야외·구경** 탭 (칩 그림이 없을 때 대신 씀) | 🌳 |
-| `outdoor_park.png` | 야외·구경 › 공원 | 🌳 |
-| `outdoor_walk.png` | 야외·구경 › 산책로 | 🚶 |
-| `outdoor_view.png` | 야외·구경 › 전망 | 🌇 |
-| `outdoor_market.png` | 야외·구경 › 시장 | 🛒 |
-| `outdoor_themepark.png` | 야외·구경 › 놀이공원 | 🎢 |
-| `outdoor_sight.png` | 야외·구경 › 명소 | 🏯 |
-| `tab_culture.png` | **문화** 탭 (칩 그림이 없을 때 대신 씀) | 🎬 |
-| `culture_cinema.png` | 문화 › 영화관 | 🎬 |
-| `culture_gallery.png` | 문화 › 미술관 | 🖼️ |
-| `culture_exhibit.png` | 문화 › 전시·박물관 | 🏛️ |
-| `culture_stage.png` | 문화 › 공연장 | 🎭 |
-| `culture_aquarium.png` | 문화 › 아쿠아리움 | 🐠 |
 | `tab_stay.png` | **숙박** 탭 (칩 그림이 없을 때 대신 씀) | 🛏️ |
 | `stay_party.png` | 숙박 › 파티룸 | 🎉 |
 | `stay_hotel.png` | 숙박 › 호텔 | 🏨 |

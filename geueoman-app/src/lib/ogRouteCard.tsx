@@ -3,8 +3,8 @@ import { AREA_TABS } from "@/engine/area";
 import { TAB_COLOR } from "@/lib/placeIcons";
 import type { ShareStop } from "@/services/share";
 
-const INK = "#17191d";
-const MUTED = "#5f656e";
+const INK = "#2a2732";
+const MUTED = "#6b6676";
 const stopColor = (label: string) => {
   const t = AREA_TABS.find((x) => x.label === label);
   return t ? TAB_COLOR[t.id] : INK;
@@ -16,7 +16,7 @@ function Brand() {
     <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 34, fontWeight: 800 }}>
       <div style={{ width: 18, height: 18, borderRadius: 9, border: `4px solid ${INK}`, background: "#fff", display: "flex" }} />
       <div style={{ width: 20, height: 5, background: INK, marginLeft: -12, marginRight: -12, display: "flex" }} />
-      <div style={{ width: 18, height: 18, borderRadius: 9, border: `4px solid ${INK}`, background: "#ffcc00", display: "flex" }} />
+      <div style={{ width: 18, height: 18, borderRadius: 9, border: `4px solid ${INK}`, background: "#ffd65c", display: "flex" }} />
       <span style={{ marginLeft: 6 }}>그어만</span>
     </div>
   );
@@ -31,7 +31,7 @@ export function RouteCard({ item: it }: { item: { label: string; district: strin
   const walk = it.stops.reduce((a, x, i) => a + (i > 0 ? (x.walkMin ?? 0) : 0), 0);
   const nameLen = stops.length >= 5 ? 6 : stops.length === 4 ? 8 : 10;
   return (
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f1f2f4", padding: "56px 64px", fontFamily: "Pretendard", color: INK }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f6f5f8", padding: "56px 64px", fontFamily: "Pretendard", color: INK }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ fontSize: 30, color: MUTED, display: "flex" }}>{`${it.district} · ${it.station}역`}</div>
         <Brand />
@@ -42,7 +42,7 @@ export function RouteCard({ item: it }: { item: { label: string; district: strin
       </div>
       <div style={{ display: "flex", flex: 1, alignItems: "center", marginTop: 20, background: "#fff", borderRadius: 32, padding: 0, position: "relative" }}>
         {/* From the first node's centre to the last one's: each stop column is 1/n wide. */}
-        <div style={{ position: "absolute", left: `${50 / stops.length}%`, right: `${50 / stops.length}%`, top: 118, height: 8, borderRadius: 4, background: "#d9dce2", display: "flex" }} />
+        <div style={{ position: "absolute", left: `${50 / stops.length}%`, right: `${50 / stops.length}%`, top: 118, height: 8, borderRadius: 4, background: "#e2dfe8", display: "flex" }} />
         {stops.map((st, i) => (
           <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center" }}>
             <div

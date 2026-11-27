@@ -21,7 +21,7 @@ const isRoute = (s: ShareView) => s.items.length === 1 && s.items[0].stops.lengt
 /** Stop label → the tab's colour (the node ring on the shared line map). */
 function stopColor(label: string): string {
   const tab = AREA_TABS.find((t) => t.label === label);
-  return tab ? TAB_COLOR[tab.id] : "#17191d";
+  return tab ? TAB_COLOR[tab.id] : "#2e2a38";
 }
 
 /** Stop label ("식사", "놀거리", "행사" …) → icon. */
@@ -52,7 +52,7 @@ export default async function SharePage({ params }: Props) {
     <div className="min-h-dvh px-5 pt-8 pb-32">
       <ShareOpenTracker id={shareId} />
       <p className="text-sm font-semibold text-primary">{s.viaDart ? "🎯 다트로 뽑았어요" : route ? "그어만 동선" : "그어만 추천"}</p>
-      <h1 className="mt-1 text-[24px] leading-tight font-extrabold">{route ? `${s.items[0].label}에서 이렇게 놀자` : "우리 여기서 볼까?"}</h1>
+      <h1 className="mt-1 text-[24px] leading-tight font-bold">{route ? `${s.items[0].label}에서 이렇게 놀자` : "우리 여기서 볼까?"}</h1>
       {s.query.s.length > 0 && (
         <p className="mt-1 text-sm text-muted-foreground">
           {s.query.s.map(originLabel).join(" · ")} 출발{route ? "" : ` · ${VIBE_LABEL[s.query.v]}`}
@@ -64,7 +64,7 @@ export default async function SharePage({ params }: Props) {
           <li key={it.hotspotId} className="rounded-2xl bg-card p-4">
             <div className="flex items-center gap-3">
               {!route && (
-                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-foreground text-[16px] font-extrabold text-background">{i + 1}</span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-foreground text-[16px] font-bold text-background">{i + 1}</span>
               )}
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-[18px] font-bold">{it.label}</h2>

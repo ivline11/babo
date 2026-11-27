@@ -23,7 +23,7 @@ export function SavedList() {
         <Link href="/" aria-label="뒤로" className="grid size-10 place-items-center rounded-full active:bg-muted">
           <ArrowLeft className="size-5" />
         </Link>
-        <h1 className="text-[20px] font-extrabold">찜</h1>
+        <h1 className="text-[20px] font-bold">찜</h1>
         <span className="text-sm text-muted-foreground">{list.length}곳</span>
       </header>
       {!list.length && (
@@ -40,7 +40,7 @@ export function SavedList() {
               href={`/place/${encodeURIComponent(g.id)}?saved=1`}
               className="flex h-11 items-center justify-between rounded-xl active:bg-muted"
             >
-              <h2 id={`g-${g.id}`} className="text-lg font-extrabold">
+              <h2 id={`g-${g.id}`} className="text-lg font-bold">
                 {g.label} <span className="text-sm font-semibold text-muted-foreground">{g.places.length}곳</span>
               </h2>
               <span className="flex items-center gap-0.5 text-sm font-semibold text-muted-foreground">

@@ -53,7 +53,7 @@ export function PlaceCard({
       >
         <p className="text-[12px] font-semibold text-muted-foreground">{kindLabel(rec)}</p>
         <div className="mt-0.5 flex items-center gap-1 pr-12">
-          <h3 className="truncate text-[21px] leading-tight font-extrabold">{rec.hotspot.label}</h3>
+          <h3 className="truncate text-[21px] leading-tight font-bold">{rec.hotspot.label}</h3>
           <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
         </div>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">

@@ -6,7 +6,7 @@ import { TAB_COLOR } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
 
 const ROW_PX = 48;
-const EVENT_COLOR = "#17191d";
+const EVENT_COLOR = "#2e2a38";
 
 /**
  * How many rows fit next to the map (V6-2: "지도랑 사이즈 맞게"): on phones the map takes ~38 % of the screen, so
@@ -83,7 +83,7 @@ export function AreaSuggestions({
 
   return (
     <section ref={ref} aria-labelledby="suggested-h" className="scroll-mt-2 pt-4">
-      <h2 id="suggested-h" className="px-5 text-lg font-extrabold lg:px-0">
+      <h2 id="suggested-h" className="px-5 text-lg font-bold lg:px-0">
         {routeLength ? "고른 곳 기준 추천" : "추천 동선"}
       </h2>
       {routeLength > 0 && (

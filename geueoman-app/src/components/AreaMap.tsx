@@ -174,7 +174,7 @@ export function AreaMap({
     line.current = new kakao.maps.Polyline({
       path: pts,
       strokeWeight: 4,
-      strokeColor: "#17191d",
+      strokeColor: "#2e2a38",
       strokeOpacity: 0.75,
       strokeStyle: "solid",
     });

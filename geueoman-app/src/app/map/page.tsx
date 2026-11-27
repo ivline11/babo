@@ -36,7 +36,7 @@ function PlaceList({ places }: { places: RankedPlace[] }) {
     <ol className="space-y-2">
       {places.map((p) => (
         <li key={p.key} className="flex items-center gap-3 rounded-2xl bg-card p-3.5">
-          <span className="w-6 text-center text-lg font-extrabold">{p.rank}</span>
+          <span className="w-6 text-center text-lg font-bold">{p.rank}</span>
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 truncate font-bold">
               {p.label} <Change p={p} />
@@ -70,7 +70,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         <Link href="/" aria-label="홈" className="grid size-10 place-items-center rounded-full active:bg-muted">
           <ArrowLeft className="size-5" />
         </Link>
-        <h1 className="text-lg font-extrabold">만남 지도</h1>
+        <h1 className="text-lg font-bold">만남 지도</h1>
       </header>
 
       <MeetMapView places={data.trending} />

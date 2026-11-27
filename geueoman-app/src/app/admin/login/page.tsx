@@ -6,7 +6,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   return (
     <main className="mx-auto max-w-sm space-y-4 p-6">
-      <h1 className="text-xl font-extrabold">관리자</h1>
+      <h1 className="text-xl font-bold">관리자</h1>
       <form method="post" action="/api/admin/login" className="space-y-3">
         <input name="secret" type="password" autoComplete="current-password" placeholder="ADMIN_SECRET" className="h-12 w-full rounded-xl border border-border bg-card px-4" />
         <button type="submit" className="h-12 w-full rounded-xl bg-foreground font-bold text-background">

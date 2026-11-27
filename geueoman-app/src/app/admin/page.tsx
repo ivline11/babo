@@ -34,12 +34,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   ];
   return (
     <div className="px-5 py-6">
-      <h1 className="text-xl font-extrabold">지표 · 최근 {days}일</h1>
+      <h1 className="text-xl font-bold">지표 · 최근 {days}일</h1>
       <div className="mt-4 grid grid-cols-2 gap-2">
         {cards.map(([t, v, d]) => (
           <div key={t} className="rounded-2xl bg-card p-4">
             <p className="text-xs text-muted-foreground">{t}</p>
-            <p className="mt-1 text-2xl font-extrabold tabular-nums">{v}</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums">{v}</p>
             <p className="mt-1 text-[11px] text-muted-foreground">{d}</p>
           </div>
         ))}

@@ -138,7 +138,7 @@ export function MainForm({ search }: { search: string }) {
   return (
     <form onSubmit={submit} className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-5 pt-5 pb-2">
-        <h1 className="flex items-center gap-2 text-[20px] font-extrabold tracking-tight">
+        <h1 className="flex items-center gap-2 text-[20px] font-bold tracking-tight">
           <RouteMark />
           그어만
         </h1>

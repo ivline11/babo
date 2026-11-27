@@ -107,7 +107,7 @@ export function RouteSheet({
       <div className="animate-sheet-up absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-background px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:max-w-xl">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-extrabold">내 동선</h2>
+            <h2 className="text-xl font-bold">내 동선</h2>
             <p className="text-sm text-muted-foreground">
               {legs.length
                 ? `${legs.length}곳 · 도보 ${totalWalk}분 · 꾹 눌러 순서 변경`

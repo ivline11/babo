@@ -498,7 +498,7 @@ export function AreaView(props: AreaViewProps) {
             <ArrowLeft className="size-5" />
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate text-[20px] leading-tight font-extrabold">{hotspot.label}</h1>
+            <h1 className="truncate text-[20px] leading-tight font-bold">{hotspot.label}</h1>
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               {hotspot.stationNote ? (
                 <span>{hotspot.stationNote}</span>

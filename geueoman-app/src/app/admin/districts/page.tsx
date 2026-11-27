@@ -30,7 +30,7 @@ export default async function Districts({ searchParams }: { searchParams: Promis
 
   return (
     <main className="space-y-4 p-5">
-      <h1 className="text-xl font-extrabold">번화가 중심 확인 ({tier}등급 {rows.length}곳)</h1>
+      <h1 className="text-xl font-bold">번화가 중심 확인 ({tier}등급 {rows.length}곳)</h1>
       <p className="text-sm text-muted-foreground">선 = 역 → 번화가 중심. 이상한 곳은 이름을 알려주면 고칩니다.</p>
       <KakaoMap pins={pins} lines={lines} level={8} className="h-[60dvh] w-full overflow-hidden rounded-2xl bg-muted" />
       <table className="w-full text-sm">

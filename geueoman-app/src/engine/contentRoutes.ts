@@ -17,13 +17,13 @@ export { CONTENT_COUNT_CHIPS } from "./content";
 
 /** Content groups a route can be about (the middle stop). Order = default order of the rows. */
 export const CONTENT_GROUPS: { id: string; label: string; tab: AreaTabId; subs: string[] }[] = [
-  { id: "play", label: "놀거리", tab: "indoor", subs: ["escape", "board", "karaoke", "arcade", "claw", "comic", "ps", "vr"] },
-  { id: "drink", label: "술", tab: "drink", subs: ["izakaya", "pocha", "hof", "craft", "wine", "whisky", "trad", "pub", "lp", "rooftop"] },
-  { id: "shop", label: "쇼핑", tab: "shop", subs: ["select", "vintage", "props", "popup", "dept", "mall", "underground", "gacha", "goods", "books"] },
-  { id: "culture", label: "문화", tab: "culture", subs: ["cinema", "gallery", "exhibit", "stage", "aquarium"] },
+  { id: "shop", label: "쇼핑", tab: "shop", subs: ["popup", "props", "vintage", "select", "books", "gacha", "goods", "dept", "mall", "underground"] },
+  { id: "culture", label: "문화", tab: "culture", subs: ["exhibit", "gallery", "cinema", "stage", "aquarium"] },
   { id: "exp", label: "체험", tab: "exp", subs: ["craft", "photo", "fortune", "animal", "hanbok", "spa"] },
-  { id: "sport", label: "운동", tab: "sport", subs: ["bowling", "screenball", "screengolf", "climbing", "pingpong", "billiards", "skate"] },
-  { id: "outdoor", label: "야외", tab: "outdoor", subs: ["park", "walk", "view", "market", "sight"] },
+  { id: "play", label: "놀거리", tab: "indoor", subs: ["escape", "board", "karaoke", "comic", "claw", "arcade", "ps", "vr"] },
+  { id: "outdoor", label: "야외", tab: "outdoor", subs: ["walk", "park", "view", "market", "sight"] },
+  { id: "drink", label: "술", tab: "drink", subs: ["wine", "izakaya", "whisky", "craft", "pocha", "trad", "hof", "pub", "lp", "rooftop"] },
+  { id: "sport", label: "운동", tab: "sport", subs: ["climbing", "bowling", "pingpong", "screenball", "screengolf", "billiards", "skate"] },
 ];
 const GROUP_BY_TAB = new Map(CONTENT_GROUPS.map((g) => [g.tab, g]));
 

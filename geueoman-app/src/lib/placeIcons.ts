@@ -14,9 +14,9 @@ const file = (name: string) => (HAVE.has(name) ? [`${ICON_DIR}/${name}`] : []);
 export const TAB_ICON: Record<AreaTabId, string> = {
   food: "🍚",
   cafe: "☕",
-  drink: "🍺",
+  drink: "🍷",
   shop: "🛍️",
-  indoor: "🎮",
+  indoor: "🎲",
   sport: "🏃",
   exp: "🎨",
   outdoor: "🌳",

@@ -35,6 +35,7 @@ export type AreaTab = {
 const kw = (keyword: string, code?: string): AreaQuery => ({ kind: "keyword", keyword, code });
 const cat = (code: string): AreaQuery => ({ kind: "category", code });
 
+/** Tab order (owner feedback 2026-11-27): eat, café, then 쇼핑 · 문화 · 체험 · 놀거리 · 야외, then 술 · 운동; 숙박 last. */
 export const AREA_TABS: AreaTab[] = [
   {
     id: "food",
@@ -75,23 +76,6 @@ export const AREA_TABS: AreaTab[] = [
     ],
   },
   {
-    id: "drink",
-    label: "술",
-    base: [kw("술집", "FD6")],
-    subs: [
-      { id: "izakaya", label: "이자카야", query: kw("이자카야", "FD6"), match: /이자카야|일본식주점/ },
-      { id: "pocha", label: "포차", query: kw("포차", "FD6"), match: /포장마차|포차|실내포장마차/ },
-      { id: "hof", label: "호프·요리주점", query: kw("요리주점", "FD6"), match: /호프|요리주점/, generic: true },
-      { id: "craft", label: "수제맥주", query: kw("수제맥주", "FD6"), match: /수제맥주|브루|맥주/ },
-      { id: "trad", label: "막걸리·전통주", query: kw("막걸리", "FD6"), match: /전통주|막걸리|주막/ },
-      { id: "wine", label: "와인바", query: kw("와인바", "FD6"), match: /와인/ },
-      { id: "whisky", label: "위스키·칵테일", query: kw("위스키바", "FD6"), match: /칵테일|위스키|바$|BAR/i },
-      { id: "rooftop", label: "루프탑", query: kw("루프탑바"), match: /루프탑/ },
-      { id: "lp", label: "LP바", query: kw("LP바"), match: /LP|음악/i },
-      { id: "pub", label: "펍", query: kw("펍", "FD6"), match: /펍|PUB/i },
-    ],
-  },
-  {
     id: "shop",
     label: "쇼핑",
     base: [],
@@ -114,6 +98,33 @@ export const AREA_TABS: AreaTab[] = [
     ],
   },
   {
+    id: "culture",
+    label: "문화",
+    base: [cat("CT1")],
+    subs: [
+      { id: "cinema", label: "영화관", query: kw("영화관"), match: /영화/ },
+      { id: "gallery", label: "미술관", query: kw("미술관"), match: /미술관|갤러리|화랑/ },
+      { id: "exhibit", label: "전시·박물관", query: kw("전시관"), match: /전시|박물관|기념관/ },
+      { id: "stage", label: "공연장", query: kw("공연장"), match: /공연|극장|소극장|아트홀/ },
+      { id: "aquarium", label: "아쿠아리움", query: kw("아쿠아리움"), match: /아쿠아리움|수족관/ },
+    ],
+  },
+  {
+    id: "exp",
+    label: "체험",
+    base: [],
+    subs: [
+      { id: "craft", label: "공방·클래스", query: kw("공방"), match: /미술,공예|공방|도자기|클래스/ },
+      { id: "photo", label: "사진관", query: kw("셀프사진관"), match: /사진/ },
+      { id: "fortune", label: "사주·타로", query: kw("사주카페"), match: /사주|운명감정|타로/ },
+      { id: "animal", label: "동물카페", query: kw("고양이카페"), match: /애견카페|고양이카페|동물카페|라쿤|미어캣/ },
+      { id: "hanbok", label: "한복대여", query: kw("한복대여"), match: /한복/ },
+      { id: "spa", label: "찜질방", query: kw("찜질방"), match: /찜질|사우나/ },
+      { id: "massage", label: "마사지", query: kw("마사지"), match: /체형관리|마사지|스파/ },
+      { id: "nail", label: "네일", query: kw("네일"), match: /네일/ },
+    ],
+  },
+  {
     id: "indoor",
     label: "놀거리",
     base: [],
@@ -127,6 +138,36 @@ export const AREA_TABS: AreaTab[] = [
       { id: "ps", label: "플스방", query: kw("플스방"), match: /플스|멀티방/ },
       { id: "pc", label: "PC방", query: kw("PC방"), match: /PC방|피씨방/i },
       { id: "vr", label: "VR", query: kw("VR체험"), match: /VR|가상현실/i },
+    ],
+  },
+  {
+    id: "outdoor",
+    label: "야외·구경",
+    base: [cat("AT4")],
+    subs: [
+      { id: "park", label: "공원", query: kw("공원"), match: /공원/ },
+      { id: "walk", label: "산책로", query: kw("산책로"), match: /산책|둘레길|거리$/ },
+      { id: "view", label: "전망", query: kw("전망대"), match: /전망/ },
+      { id: "market", label: "시장", query: kw("시장"), match: /시장/ },
+      { id: "themepark", label: "놀이공원", query: kw("놀이공원"), match: /테마파크|놀이공원/ },
+      { id: "sight", label: "명소", query: cat("AT4"), match: /관광|명소|궁|유적/, generic: true },
+    ],
+  },
+  {
+    id: "drink",
+    label: "술",
+    base: [kw("술집", "FD6")],
+    subs: [
+      { id: "izakaya", label: "이자카야", query: kw("이자카야", "FD6"), match: /이자카야|일본식주점/ },
+      { id: "pocha", label: "포차", query: kw("포차", "FD6"), match: /포장마차|포차|실내포장마차/ },
+      { id: "hof", label: "호프·요리주점", query: kw("요리주점", "FD6"), match: /호프|요리주점/, generic: true },
+      { id: "craft", label: "수제맥주", query: kw("수제맥주", "FD6"), match: /수제맥주|브루|맥주/ },
+      { id: "trad", label: "막걸리·전통주", query: kw("막걸리", "FD6"), match: /전통주|막걸리|주막/ },
+      { id: "wine", label: "와인바", query: kw("와인바", "FD6"), match: /와인/ },
+      { id: "whisky", label: "위스키·칵테일", query: kw("위스키바", "FD6"), match: /칵테일|위스키|바$|BAR/i },
+      { id: "rooftop", label: "루프탑", query: kw("루프탑바"), match: /루프탑/ },
+      { id: "lp", label: "LP바", query: kw("LP바"), match: /LP|음악/i },
+      { id: "pub", label: "펍", query: kw("펍", "FD6"), match: /펍|PUB/i },
     ],
   },
   {
@@ -147,46 +188,6 @@ export const AREA_TABS: AreaTab[] = [
       { id: "skate", label: "스케이트·롤러", query: kw("롤러장"), match: /스케이트|롤러/ },
       { id: "shooting", label: "사격·양궁", query: kw("사격장"), match: /사격|궁도|양궁/ },
       { id: "fishing", label: "실내낚시", query: kw("실내낚시"), match: /낚시/ },
-    ],
-  },
-  {
-    id: "exp",
-    label: "체험",
-    base: [],
-    subs: [
-      { id: "craft", label: "공방·클래스", query: kw("공방"), match: /미술,공예|공방|도자기|클래스/ },
-      { id: "photo", label: "사진관", query: kw("셀프사진관"), match: /사진/ },
-      { id: "fortune", label: "사주·타로", query: kw("사주카페"), match: /사주|운명감정|타로/ },
-      { id: "animal", label: "동물카페", query: kw("고양이카페"), match: /애견카페|고양이카페|동물카페|라쿤|미어캣/ },
-      { id: "hanbok", label: "한복대여", query: kw("한복대여"), match: /한복/ },
-      { id: "spa", label: "찜질방", query: kw("찜질방"), match: /찜질|사우나/ },
-      { id: "massage", label: "마사지", query: kw("마사지"), match: /체형관리|마사지|스파/ },
-      { id: "nail", label: "네일", query: kw("네일"), match: /네일/ },
-    ],
-  },
-  {
-    id: "outdoor",
-    label: "야외·구경",
-    base: [cat("AT4")],
-    subs: [
-      { id: "park", label: "공원", query: kw("공원"), match: /공원/ },
-      { id: "walk", label: "산책로", query: kw("산책로"), match: /산책|둘레길|거리$/ },
-      { id: "view", label: "전망", query: kw("전망대"), match: /전망/ },
-      { id: "market", label: "시장", query: kw("시장"), match: /시장/ },
-      { id: "themepark", label: "놀이공원", query: kw("놀이공원"), match: /테마파크|놀이공원/ },
-      { id: "sight", label: "명소", query: cat("AT4"), match: /관광|명소|궁|유적/, generic: true },
-    ],
-  },
-  {
-    id: "culture",
-    label: "문화",
-    base: [cat("CT1")],
-    subs: [
-      { id: "cinema", label: "영화관", query: kw("영화관"), match: /영화/ },
-      { id: "gallery", label: "미술관", query: kw("미술관"), match: /미술관|갤러리|화랑/ },
-      { id: "exhibit", label: "전시·박물관", query: kw("전시관"), match: /전시|박물관|기념관/ },
-      { id: "stage", label: "공연장", query: kw("공연장"), match: /공연|극장|소극장|아트홀/ },
-      { id: "aquarium", label: "아쿠아리움", query: kw("아쿠아리움"), match: /아쿠아리움|수족관/ },
     ],
   },
   {

@@ -250,7 +250,7 @@ export function Results({ search }: { search: string }) {
         {data?.originPicks && data.originPicks.length > 0 && (
           <section aria-labelledby="origin-picks" className="space-y-3 pt-3">
             <div className="px-1">
-              <h2 id="origin-picks" className="text-lg font-extrabold">각자 출발점</h2>
+              <h2 id="origin-picks" className="text-lg font-bold">각자 출발점</h2>
             </div>
             <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">{data.originPicks.map((r) => card(r))}</div>
           </section>

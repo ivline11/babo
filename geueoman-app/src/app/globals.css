@@ -65,37 +65,38 @@
 }
 
 :root {
-  /* Geueoman: subway-signage palette. Platform grey, ink, one signal yellow; line colours carry the rest. */
-  --background: #f1f2f4;
-  --foreground: #17191d;
+  /* Geueoman: soft, neutral palette (2026-11-27: the cold grey + near-black + signal yellow read "made by a guy").
+     Warm-cool grey ground, soft charcoal ink, butter yellow for "picked"; line colours still carry the rest. */
+  --background: #f6f5f8;
+  --foreground: #2a2732;
   --card: #ffffff;
-  --card-foreground: #17191d;
+  --card-foreground: #2a2732;
   --popover: #ffffff;
-  --popover-foreground: #17191d;
-  --primary: #17191d;
+  --popover-foreground: #2a2732;
+  --primary: #2e2a38;
   --primary-foreground: #ffffff;
-  --secondary: #e6e8ec;
-  --secondary-foreground: #17191d;
-  --muted: #e8eaee;
-  --muted-foreground: #5f656e;
-  --accent: #ffcc00;
-  --accent-foreground: #17191d;
+  --secondary: #eceaf0;
+  --secondary-foreground: #2a2732;
+  --muted: #eeecf2;
+  --muted-foreground: #6b6676;
+  --accent: #ffd65c;
+  --accent-foreground: #2a2732;
   --destructive: #d92d20;
-  --border: #d9dce2;
-  --input: #d9dce2;
-  --ring: #17191d;
+  --border: #e2dfe8;
+  --input: #e2dfe8;
+  --ring: #2e2a38;
   --chart-1: #17191d;
   --chart-2: #2f4bff;
   --chart-3: #12b76a;
   --chart-4: #f5b100;
   --chart-5: #7a5af8;
-  --radius: 0.75rem;
+  --radius: 0.875rem;
   --lv1: #12b76a;
   --lv2: #f5b100;
   --lv3: #f97316;
   --lv4: #e5383b;
-  --signal: #ffcc00;
-  --sidebar: #f1f2f4;
+  --signal: #ffd65c;
+  --sidebar: #f6f5f8;
   --sidebar-foreground: #17191d;
   --sidebar-primary: #17191d;
   --sidebar-primary-foreground: #ffffff;
