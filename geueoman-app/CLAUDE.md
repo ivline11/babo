@@ -541,6 +541,7 @@ Finished work: `git log` and §12. Open work, in order: `checklist.md`. Every it
 | 2026-11-26 | 지역 = separate subway networks (수도권 · 부산 · 대구 · 광주 · 대전, `regionOfStation` in `src/lib/lines.ts`): inputs offer only the region of the other departures; mixed regions show a calm notice and lock the button ("같은 지역의 출발지를 골라주세요") | Owner: 신촌–대전 must not search; say it kindly, like a subway map's city tabs |
 | 2026-11-26 | Smaller text: Tailwind text scale and fixed px sizes one step down; spacing/tap targets unchanged; inputs 16 px on touch (iOS zoom). Next: V9 design pass (type/spacing scale, one subway-map look, region picker) | Owner: "글씨가 너무 크다" |
 | 2026-11-27 | Neutral look and order: soft palette (ground #f6f5f8, ink #2a2732, buttons #2e2a38, butter #ffd65c, radius 14 px), headings bold not extra-bold; tabs 식사·카페·쇼핑·문화·체험·놀거리·야외·술·운동·숙박; 뭐할까 술 after 놀거리, 더보기 쇼핑·문화·체험 first; chips lead with 디저트·브런치·와인바·팝업·소품샵·전시·공방; route rows 쇼핑·문화·체험 before 술·운동; 🍷 🎲 tab icons. Chip filing order (AREA_TABS subs) unchanged — display order only | Feedback: "남자가 만든 티가 난다" (near-black + signal yellow, 술·호프·당구 first) |
+| 2026-11-27 | No black buttons: main actions in soft indigo `--primary #5b5fd6`; picked chips/tabs/big buttons as pale indigo `--pick` (#eeeffd, text #3d3fa8, border #c6c8f4); butter yellow stays for 담음 · 고정 · tags; toasts and map station markers stay dark. Settings sheet: handle, headings on top, 뭐할까 → 언제 → 나잇대 → 예산(1인 기준), 확인 pinned | Feedback: the sheet looked dull, black fills felt heavy |
 
 ---
 

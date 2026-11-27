@@ -136,7 +136,7 @@ export function RouteSheet({
               role="tab"
               aria-selected={l.id === currentId}
               onClick={() => l.id !== currentId && listOps.switchTo(l.id)}
-              className={`flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-bold ${l.id === currentId ? "bg-foreground text-background" : "bg-muted"}`}
+              className={`flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-bold ${l.id === currentId ? "bg-pick text-pick-foreground" : "bg-muted"}`}
             >
               {l.name}
               <span className="font-normal opacity-70">{l.stops.length}</span>

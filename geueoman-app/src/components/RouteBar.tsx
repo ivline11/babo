@@ -34,7 +34,7 @@ export function RouteBar({
             ? "border border-dashed border-foreground/25 bg-background/90 text-foreground backdrop-blur"
             : canShare
               ? "bg-card text-foreground shadow-md"
-              : "bg-foreground text-background",
+              : "bg-primary text-primary-foreground",
         )}
       >
         {legs.length ? (

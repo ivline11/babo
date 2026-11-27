@@ -167,7 +167,7 @@ function Browse({ tree, region, setRegion, view, setView, line, setLine, onPick 
               setRegion(t.region);
               setLine(null);
             }}
-            className={cn("h-9 shrink-0 rounded-full px-4 text-[13px] font-bold", t.region === r.region ? "bg-foreground text-background" : "bg-muted")}
+            className={cn("h-9 shrink-0 rounded-full px-4 text-[13px] font-bold", t.region === r.region ? "bg-pick text-pick-foreground" : "bg-muted")}
           >
             {t.label}
           </button>

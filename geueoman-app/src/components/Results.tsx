@@ -200,7 +200,7 @@ export function Results({ search }: { search: string }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => !on && router.replace(`/r?${formToParams({ ...form, vibe: o.vibe, picks: [] })}`, { scroll: false })}
-                className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium ${on ? "border-foreground bg-foreground text-background" : "border-border bg-card"}`}
+                className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium ${on ? "border-pick-border bg-pick text-pick-foreground" : "border-border bg-card"}`}
               >
                 {o.label}
               </button>
@@ -224,7 +224,7 @@ export function Results({ search }: { search: string }) {
             <p className="mt-2 font-semibold">{error}</p>
             <div className="mt-4 flex justify-center gap-2">
               <Link href={`/?${formToParams(form)}`} className="rounded-xl bg-card px-4 py-2.5 text-sm font-semibold">다시 입력</Link>
-              <button type="button" onClick={load} className="rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background">다시 시도</button>
+              <button type="button" onClick={load} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">다시 시도</button>
             </div>
           </div>
         )}

@@ -63,7 +63,7 @@ export function AreaTabs({
           onClick={onSaved}
           className={cn(
             "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[14px] font-semibold",
-            savedActive ? "border-foreground bg-foreground text-background" : "border-border bg-card",
+            savedActive ? "border-pick-border bg-pick text-pick-foreground" : "border-border bg-card",
           )}
         >
           <Heart className={cn("size-4", savedCount ? "fill-[#ff4d6d] text-[#ff4d6d]" : "")} />찜{savedCount ? ` ${savedCount}` : ""}
@@ -77,7 +77,7 @@ export function AreaTabs({
             className={cn(
               "flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[14px] font-semibold",
               tab === t.id
-                ? "border-foreground bg-foreground text-background"
+                ? "border-pick-border bg-pick text-pick-foreground"
                 : "border-border bg-card",
             )}
           >
@@ -94,7 +94,7 @@ export function AreaTabs({
             onClick={onHotOnly}
             className={cn(
               "flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-bold",
-              hotOnly ? "bg-foreground text-background" : "bg-muted text-foreground/80",
+              hotOnly ? "bg-pick text-pick-foreground" : "bg-muted text-foreground/80",
             )}
           >
             <PlaceIcon icon={specialIconRef("hot")} size={16} /> 핫플만
@@ -108,7 +108,7 @@ export function AreaTabs({
             onClick={() => onSub(s.id)}
             className={cn(
               "flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-medium",
-              sub === s.id ? "bg-signal font-bold text-foreground" : "bg-muted text-foreground/80",
+              sub === s.id ? "bg-pick font-bold text-pick-foreground ring-1 ring-pick-border" : "bg-muted text-foreground/80",
             )}
           >
             {loadingSub === s.id ? (

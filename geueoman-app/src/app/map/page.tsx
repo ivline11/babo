@@ -81,7 +81,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
             <Link
               key={r.v}
               href={href({ range: r.v })}
-              className={cn("rounded-full border px-3 py-1.5 text-sm font-semibold", r.v === range ? "border-foreground bg-foreground text-background" : "border-border bg-card")}
+              className={cn("rounded-full border px-3 py-1.5 text-sm font-semibold", r.v === range ? "border-pick-border bg-pick text-pick-foreground" : "border-border bg-card")}
             >
               {r.t}
             </Link>
@@ -89,7 +89,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         </div>
         <HScroll className="-mx-5 flex gap-1.5 px-5 pb-1">
           {VIBES.map((v) => (
-            <Link key={v} href={href({ vibe: v })} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-sm", v === vibe ? "border-foreground bg-foreground text-background" : "border-border bg-card")}>
+            <Link key={v} href={href({ vibe: v })} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-sm", v === vibe ? "border-pick-border bg-pick text-pick-foreground" : "border-border bg-card")}>
               {VIBE_LABEL[v]}
             </Link>
           ))}

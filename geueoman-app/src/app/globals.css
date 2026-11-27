@@ -51,6 +51,9 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-pick: var(--pick);
+  --color-pick-foreground: var(--pick-foreground);
+  --color-pick-border: var(--pick-border);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -73,7 +76,7 @@
   --card-foreground: #2a2732;
   --popover: #ffffff;
   --popover-foreground: #2a2732;
-  --primary: #2e2a38;
+  --primary: #5b5fd6; /* soft indigo: the one main button per screen (2026-11-27: no more near-black buttons) */
   --primary-foreground: #ffffff;
   --secondary: #eceaf0;
   --secondary-foreground: #2a2732;
@@ -84,7 +87,11 @@
   --destructive: #d92d20;
   --border: #e2dfe8;
   --input: #e2dfe8;
-  --ring: #2e2a38;
+  --ring: #5b5fd6;
+  /* "Picked" chips, tabs and buttons: pale indigo, not a black fill. */
+  --pick: #eeeffd;
+  --pick-foreground: #3d3fa8;
+  --pick-border: #c6c8f4;
   --chart-1: #17191d;
   --chart-2: #2f4bff;
   --chart-3: #12b76a;

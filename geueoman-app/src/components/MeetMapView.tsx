@@ -19,7 +19,7 @@ export function MeetMapView({ places }: { places: RankedPlace[] }) {
 
 export function MapItemLink({ href, children, id }: { href: string; children: React.ReactNode; id: string }) {
   return (
-    <a href={href} onClick={() => track("map_item_click", { hotspot: id })} className="shrink-0 rounded-full bg-foreground px-3 py-1.5 text-xs font-bold text-background">
+    <a href={href} onClick={() => track("map_item_click", { hotspot: id })} className="shrink-0 rounded-full bg-pick px-3 py-1.5 text-xs font-bold text-pick-foreground">
       {children}
     </a>
   );

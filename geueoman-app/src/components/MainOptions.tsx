@@ -8,7 +8,7 @@ import type { FormState } from "@/lib/form";
 import { HOLIDAYS, holidayName } from "@/lib/holidays";
 import { formatClock, formatTarget, kstNow, useKstNow } from "@/lib/when";
 import { cn } from "@/lib/utils";
-import { Chip, ChipRow } from "./Chip";
+import { Chip } from "./Chip";
 
 type Set = (p: Partial<FormState>) => void;
 
@@ -69,7 +69,7 @@ export function VibePicker({ f, set }: { f: FormState; set: Set }) {
       className={cn(
         "rounded-2xl font-bold transition-colors",
         small ? "h-11 text-[14px]" : "h-14 text-[15px]",
-        on ? "bg-foreground text-background" : "bg-card text-foreground active:bg-muted",
+        on ? "bg-pick text-pick-foreground ring-1 ring-pick-border" : "bg-card text-foreground active:bg-muted",
       )}
     >
       {b.label}
@@ -78,7 +78,7 @@ export function VibePicker({ f, set }: { f: FormState; set: Set }) {
 
   return (
     <section aria-labelledby="vibe-h">
-      <h2 id="vibe-h" className="mb-2.5 text-[12px] font-semibold text-muted-foreground">
+      <h2 id="vibe-h" className="mb-2.5 text-[14px] font-bold">
         뭐할까
       </h2>
       <div className="grid grid-cols-3 gap-2">
@@ -89,7 +89,7 @@ export function VibePicker({ f, set }: { f: FormState; set: Set }) {
           onClick={() => setMore((m) => !m)}
           className={cn(
             "flex h-14 items-center justify-center gap-1 rounded-2xl text-[15px] font-bold",
-            MORE.some((b) => b.id === big.id) && !more ? "bg-foreground text-background" : "bg-card active:bg-muted",
+            MORE.some((b) => b.id === big.id) && !more ? "bg-pick text-pick-foreground ring-1 ring-pick-border" : "bg-card active:bg-muted",
           )}
         >
           {MORE.some((b) => b.id === big.id) && !more ? big.label : "더보기"}
@@ -175,30 +175,66 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
       {open && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="뭐할까 · 언제 · 예산 · 나잇대">
           <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="animate-sheet-up absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-            <VibePicker f={f} set={set} />
-            <hr className="border-border" />
-            <WhenPicker f={f} set={set} />
-            <ChipRow label="예산" sub="인당" options={[...BUDGET]} value={f.budget === 1 ? 2 : f.budget} onChange={(budget: Budget) => set({ budget })} />
-            <ChipRow
-              label="나잇대"
-              options={[...AGE]}
-              value={f.age ?? ""}
-              onChange={(a) =>
-                set({
-                  age: (a || undefined) as AgeGroup | undefined,
-                  // 10대 never get drinks: 술 becomes 아무거나.
-                  ...(a === "10" && f.vibe === "drink" ? { vibe: "any", picks: [] } : {}),
-                })
-              }
-            />
-            <button type="button" onClick={() => setOpen(false)} className="h-12 w-full rounded-2xl bg-foreground text-[15px] font-bold text-background">
-              확인
-            </button>
+          <div className="animate-sheet-up absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] w-full max-w-md flex-col rounded-t-[28px] bg-background">
+            <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-foreground/15" aria-hidden />
+            {/* 뭐할까 → 언제 → 누구랑 → 예산: what people change most first, budget (rarely changed) last. */}
+            <div className="space-y-6 overflow-y-auto px-5 pt-4 pb-4">
+              <VibePicker f={f} set={set} />
+              <Field title="언제">
+                <WhenPicker f={f} set={set} />
+              </Field>
+              <Field title="나잇대">
+                <Pills
+                  options={[...AGE]}
+                  value={f.age ?? ""}
+                  onChange={(a) =>
+                    set({
+                      age: (a || undefined) as AgeGroup | undefined,
+                      // 10대 never get drinks: 술 becomes 아무거나.
+                      ...(a === "10" && f.vibe === "drink" ? { vibe: "any", picks: [] } : {}),
+                    })
+                  }
+                />
+              </Field>
+              <Field title="예산" hint="1인 기준">
+                <Pills options={[...BUDGET]} value={f.budget === 1 ? 2 : f.budget} onChange={(budget: Budget) => set({ budget })} />
+              </Field>
+            </div>
+            <div className="shrink-0 border-t border-border bg-background px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <button type="button" onClick={() => setOpen(false)} className="h-12 w-full rounded-2xl bg-primary text-[15px] font-bold text-primary-foreground active:opacity-90">
+                확인
+              </button>
+            </div>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+/** A sheet section: its title on top (no left label column), then the choices. */
+function Field({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className="mb-2.5 text-[14px] font-bold">
+        {title}
+        {hint && <span className="ml-1.5 text-[12px] font-normal text-muted-foreground">{hint}</span>}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+/** One row of choices as pills. */
+function Pills<T extends string | number>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {options.map((o) => (
+        <Chip key={String(o.value)} active={o.value === value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </Chip>
+      ))}
+    </div>
   );
 }
 
@@ -217,14 +253,13 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
   const setCustom = (d: string, t: string) => d && t && set({ when: "custom", at: `${d}T${t}` });
 
   return (
-    <div className="flex items-start gap-3">
-      <span className="w-[3.25rem] shrink-0 pt-2 text-sm font-semibold text-muted-foreground">언제</span>
-      <div className="min-w-0 flex-1 space-y-2">
+    <div>
+      <div className="space-y-2">
         <div className="flex flex-wrap gap-1.5">
           <Chip active={f.when === "now"} onClick={() => set({ when: "now", at: undefined })} ariaLabel="지금">
             지금
             {f.when === "now" && now && (
-              <span className="ml-1.5 border-l border-background/30 pl-1.5 text-[12px] font-semibold tabular-nums" aria-live="polite">
+              <span className="ml-1.5 border-l border-current/25 pl-1.5 text-[12px] font-semibold tabular-nums" aria-live="polite">
                 {formatClock(now.hour, now.minute)}
               </span>
             )}
@@ -269,7 +304,7 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
               className="h-10 rounded-lg bg-muted px-2.5 text-[14px] font-semibold tabular-nums"
             />
             {f.when !== "custom" && (
-              <button type="button" onClick={() => setCustom(date, time)} className="h-10 rounded-lg bg-foreground px-3 text-[13px] font-semibold text-background">
+              <button type="button" onClick={() => setCustom(date, time)} className="h-10 rounded-lg bg-primary px-3 text-[13px] font-semibold text-primary-foreground">
                 이 시간으로
               </button>
             )}

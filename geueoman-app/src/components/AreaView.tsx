@@ -553,7 +553,7 @@ export function AreaView(props: AreaViewProps) {
                   <button
                     type="button"
                     onClick={() => toggle(pickedPlace, "map")}
-                    className={`h-11 shrink-0 rounded-full px-4 text-sm font-bold active:scale-95 ${inRoute.has(pickedPlace.id) ? "bg-signal" : "bg-foreground text-background"}`}
+                    className={`h-11 shrink-0 rounded-full px-4 text-sm font-bold active:scale-95 ${inRoute.has(pickedPlace.id) ? "bg-signal" : "bg-primary text-primary-foreground"}`}
                   >
                     {inRoute.has(pickedPlace.id) ? "담음" : "담기"}
                   </button>

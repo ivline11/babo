@@ -128,7 +128,7 @@ export function AreaSuggestions({
                     onClick={() => onTake(r)}
                     className={cn(
                       "h-8 shrink-0 rounded-lg px-3 text-[12px] font-bold",
-                      on ? "bg-foreground text-background" : "border border-foreground/20 text-foreground",
+                      on ? "bg-primary text-primary-foreground" : "border border-foreground/20 text-foreground",
                     )}
                   >
                     {routeLength ? "이걸로" : "담기"}

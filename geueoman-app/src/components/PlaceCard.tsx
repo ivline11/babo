@@ -109,7 +109,7 @@ export function PlaceCard({
           onClick={onOpen}
           className={cn(
             "flex h-11 flex-1 items-center justify-center gap-1 rounded-xl text-[14px] font-bold active:opacity-90",
-            primary ? "bg-foreground text-background" : "border border-foreground/20 text-foreground",
+            primary ? "bg-primary text-primary-foreground" : "border border-foreground/20 text-foreground",
           )}
         >
           추천 동선 보기 <ChevronRight className="size-4" />

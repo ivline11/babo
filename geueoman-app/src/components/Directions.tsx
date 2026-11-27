@@ -84,7 +84,7 @@ export function Directions({
             type="button"
             onClick={useGps}
             disabled={busy}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-foreground text-[14px] font-bold text-background disabled:opacity-50"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-[14px] font-bold text-primary-foreground disabled:opacity-50"
           >
             <LocateFixed className="size-4" /> {busy ? "위치 찾는 중…" : "내 위치에서 찾기"}
           </button>
