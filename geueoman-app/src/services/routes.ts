@@ -1,6 +1,7 @@
 import "server-only";
 import {
   CONTENT_GROUPS,
+  distanceM,
   VIBE_GROUP,
   contentRoutes,
   contentRoutesAround,
@@ -69,14 +70,26 @@ export async function suggestedRoutes(h: Hotspot, a: RouteAsk, phase: "fast" | "
       ? ([...new Set(["food", "cafe", ...a.picks.map((k) => k.split(".")[0]), ...CONTENT_GROUPS.filter((g) => g.id === VIBE_GROUP[a.vibe]).map((g) => g.tab)])] as AreaTabId[])
       : undefined;
   const pool = await poolFor(h, a.picks, undefined, undefined, only);
-  const out = contentRoutes(pool, { vibe: a.vibe, picks: a.picks, age: a.age, companion: a.companion, budget: a.budget, evening, seed: hashSeed(`${h.id}|${date}`) });
+  const core = districtOf(h.id) ?? (await hotspotPoint(h));
+  const out = contentRoutes(pool, {
+    vibe: a.vibe,
+    picks: a.picks,
+    age: a.age,
+    companion: a.companion,
+    budget: a.budget,
+    evening,
+    seed: hashSeed(`${h.id}|${date}`),
+    ...(core ? { center: { lat: core.lat, lng: core.lng } } : {}),
+  });
   if (phase === "fast") return out.slice(0, 10);
-  const center = districtOf(h.id) ?? (await hotspotPoint(h));
+  const center = core;
   const e = center ? eventsNear(await listEvents(date).catch(() => []), center.lat, center.lng, date)[0] : undefined;
   if (e) {
     const ev: RouteStop = { id: `event:${e.id}`, name: e.title, lat: e.lat, lng: e.lng, url: e.url, tab: "culture", sub: null, event: true };
-    const food = (pool.food ?? [])[0];
-    const cafe = (pool.cafe ?? [])[0];
+    // Food and café on the event's doorstep, not by the station.
+    const nearEv = (l: AreaPlace[] | undefined) => [...(l ?? [])].sort((x, y) => distanceM(ev, x) - distanceM(ev, y))[0];
+    const food = nearEv(pool.food);
+    const cafe = nearEv(pool.cafe);
     const stops = [food, ev, cafe].filter(Boolean).map((p) => ("event" in p ? p : { id: p.id, name: p.name, lat: p.lat, lng: p.lng, url: p.url, tab: p.tab, sub: p.sub })) as RouteStop[];
     // After the rows from the main-screen picks.
     out.splice(Math.min(out.filter((r) => r.picked).length || 2, out.length), 0, { key: "event", title: "행사 동선", flow: stops.map((s) => (s.event ? "행사" : s.tab === "food" ? "식사" : "카페")), stops });

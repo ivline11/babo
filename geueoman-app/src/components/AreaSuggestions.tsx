@@ -5,7 +5,6 @@ import type { ContentRoute } from "@/engine/contentRoutes";
 import { TAB_COLOR } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
 
-const ROW_PX = 48;
 const EVENT_COLOR = "#2e2a38";
 
 /**
@@ -15,7 +14,9 @@ const EVENT_COLOR = "#2e2a38";
 function useRowsThatFit(): number {
   const [n, setN] = useState(5);
   useEffect(() => {
-    const fit = () => setN(window.innerWidth >= 1024 ? 10 : Math.max(4, Math.min(10, Math.floor((window.innerHeight * 0.38) / ROW_PX))));
+    // Short at first (owner 2026-11-27: the section felt long): 4 rows on phones, 6 on wide screens; the rest behind
+    // "동선 N개 더 보기".
+    const fit = () => setN(window.innerWidth >= 1024 ? 6 : 4);
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
@@ -73,13 +74,6 @@ export function AreaSuggestions({
   const fit = useRowsThatFit();
   const [all, setAll] = useState(false);
   const shown = all ? (cards ?? []) : (cards ?? []).slice(0, fit);
-  // Keep the first-appearance order of the kinds (picks first), rows in their own order within a kind.
-  const groups: { name: string; rows: ContentRoute[] }[] = [];
-  for (const r of shown) {
-    const g = groups.find((x) => x.name === groupOf(r));
-    if (g) g.rows.push(r);
-    else groups.push({ name: groupOf(r), rows: [r] });
-  }
 
   return (
     <section ref={ref} aria-labelledby="suggested-h" className="scroll-mt-2 pt-4">
@@ -103,42 +97,35 @@ export function AreaSuggestions({
           {routeLength ? "근처에 더 없어요. 직접 골라주세요" : "추천할 동선을 못 찾았어요. 아래에서 골라 담아보세요"}
         </p>
       )}
-      {groups.map((g) => (
-        <div key={g.name} className="mt-3 px-5 lg:px-0">
-          <h3 className="text-[12px] font-semibold text-muted-foreground">{g.name}</h3>
-          <ul className="mt-1 space-y-1">
-            {g.rows.map((r) => {
-              const on = previewKey === r.key;
-              return (
-                <li
-                  key={r.key}
-                  className={cn("-mx-2 flex h-12 items-center gap-2 rounded-xl px-2 transition-colors", on ? "bg-card shadow-sm" : "active:bg-muted")}
+      {shown.length > 0 && (
+        <ul className="mt-2 space-y-0.5 px-5 lg:px-0">
+          {shown.map((r) => {
+            const on = previewKey === r.key;
+            return (
+              <li key={r.key} className={cn("-mx-2 flex h-11 items-center gap-2 rounded-xl px-2 transition-colors", on ? "bg-card shadow-sm" : "active:bg-muted")}>
+                <button
+                  type="button"
+                  onClick={() => onPreview(r)}
+                  aria-pressed={on}
+                  aria-label={`${r.title}: ${r.flow.join(", ")} 지도에서 보기`}
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onPreview(r)}
-                    aria-pressed={on}
-                    aria-label={`${r.title}: ${r.flow.join(", ")} 지도에서 보기`}
-                    className="flex min-w-0 flex-1 items-center text-left"
-                  >
-                    <FlowLine r={r} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onTake(r)}
-                    className={cn(
-                      "h-8 shrink-0 rounded-lg px-3 text-[12px] font-bold",
-                      on ? "bg-primary text-primary-foreground" : "border border-foreground/20 text-foreground",
-                    )}
-                  >
-                    {routeLength ? "이걸로" : "담기"}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+                  {/* The kind, small, in front of the row (no heading lines: the list stays short). */}
+                  <span className="w-11 shrink-0 truncate text-[11px] font-semibold text-muted-foreground">{groupOf(r)}</span>
+                  <FlowLine r={r} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onTake(r)}
+                  className={cn("h-8 shrink-0 rounded-lg px-3 text-[12px] font-bold", on ? "bg-primary text-primary-foreground" : "border border-foreground/20 text-foreground")}
+                >
+                  {routeLength ? "이걸로" : "담기"}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {cards && cards.length > shown.length && (
         <button type="button" onClick={() => setAll(true)} className="mx-5 mt-1 h-10 text-sm font-semibold text-muted-foreground lg:mx-0">
           동선 {cards.length - shown.length}개 더 보기

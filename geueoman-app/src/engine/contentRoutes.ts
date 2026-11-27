@@ -85,6 +85,8 @@ export type ContentRouteOpts = {
   budget?: Budget;
   /** Same area + date → same rows; another day → a slightly different order. */
   seed: number;
+  /** The area's 번화가 centre: first stops are chosen around it (else by distance from the station). */
+  center?: Pt;
   limit?: number;
 };
 
@@ -116,17 +118,28 @@ export function contentRoutes(pool: Pool, o: ContentRouteOpts): ContentRoute[] {
   /** Best place of a kind: 🔥 first, the age's chips, the budget, then near; chains last. */
   // 40대+: shorter walks between stops (V6-3) — each metre counts more against a 🔥 or a favourite kind.
   const walkW = o.age === "40+" ? 1.6 : 1;
+  // The first stop of a route is placed by the 번화가 centre, not the station (owner 2026-11-27: "신촌이면 역 앞 말고
+  // 신촌 번화가"); later stops by the stop before them.
   const score = (p: AreaPlace, near: Pt | null) =>
-    walkW * (near ? d(near, p) : p.distM) -
+    walkW * (near ? d(near, p) : o.center ? d(o.center, p) : p.distM) -
     (p.hot ? 400 : 0) -
     (p.sub && ageSubs.has(p.sub) ? 250 : 0) +
     (level != null ? Math.max(0, priceOf(p) - level) * 500 : 0) +
     (isChain(p.name) ? 600 : 0);
+  const pickRand = rng(o.seed ^ 0x5bd1e995);
   const pick = (tab: AreaTabId, near: Pt | null, filter: (p: AreaPlace) => boolean = () => true, reuse = false): AreaPlace | null => {
     const list = (pool[tab] ?? []).filter((p) => filter(p) && allowed(p.tab, p.sub));
     const fresh = list.filter((p) => !used.has(p.id));
     const from = fresh.length || !reuse ? fresh : list;
-    return [...from].sort((a, b) => score(a, near) - score(b, near) || a.id.localeCompare(b.id))[0] ?? null;
+    const sorted = [...from].sort((a, b) => score(a, near) - score(b, near) || a.id.localeCompare(b.id));
+    if (near || sorted.length < 2) return sorted[0] ?? null;
+    // A first stop: one of the best few around the centre (weights 4:3:2:1), so the rows don't all start at the same
+    // corner; same area + day → same pick.
+    const top = sorted.slice(0, 4);
+    const w = top.map((_, i) => 4 - i);
+    let r = pickRand() * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < top.length; i++) if ((r -= w[i]) < 0) return top[i];
+    return top[0];
   };
 
   const foodPick = o.picks?.find((k) => k.startsWith("food."))?.slice(5) ?? null;
