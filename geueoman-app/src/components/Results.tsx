@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { HScroll } from "./HScroll";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -189,7 +190,7 @@ export function Results({ search }: { search: string }) {
           </div>
         </div>
         {/* Change the vibe in place — no trip back to the main screen. */}
-        <div className="-mb-px flex gap-1.5 overflow-x-auto px-5 pb-2.5" role="group" aria-label="뭐할까 바꾸기">
+        <HScroll className="-mb-px flex gap-1.5 px-5 pb-2.5" role="group" aria-label="뭐할까 바꾸기">
           {/* Another kind of outing drops the detail chips picked for the old one. */}
           {VIBE_OPTIONS.filter((o) => !(form.age === "10" && o.vibe === "drink")).map((o) => {
             const on = form.vibe === o.vibe || !!o.also?.includes(form.vibe);
@@ -205,7 +206,7 @@ export function Results({ search }: { search: string }) {
               </button>
             );
           })}
-        </div>
+        </HScroll>
       </header>
 
       <main className="space-y-3 px-5 pt-2">

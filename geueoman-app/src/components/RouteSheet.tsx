@@ -1,4 +1,5 @@
 "use client";
+import { HScroll } from "./HScroll";
 import {
   DndContext,
   KeyboardSensor,
@@ -123,8 +124,8 @@ export function RouteSheet({
           </button>
         </div>
 
-        <div
-          className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1"
+        <HScroll
+          className="mt-3 flex items-center gap-1.5 pb-1"
           role="tablist"
           aria-label="내 목록"
         >
@@ -174,7 +175,7 @@ export function RouteSheet({
               <Trash2 className="size-4" />
             </button>
           )}
-        </div>
+        </HScroll>
 
         {legs.length > 0 && (
           <button

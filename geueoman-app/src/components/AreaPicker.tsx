@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { HScroll } from "./HScroll";
 import { MapPin, Search, X } from "lucide-react";
 import { read } from "@/lib/client";
 import type { AreaBrowse } from "@/app/api/areas/browse/route";
@@ -155,7 +156,7 @@ function Browse({ tree, region, setRegion, view, setView, line, setLine, onPick 
   const lineStations = line ? r.lines.find((l) => l.line === line)?.stations : null;
   return (
     <div className="mt-4">
-      <div className="flex gap-1.5 overflow-x-auto pb-2" role="tablist" aria-label="지역">
+      <HScroll className="flex gap-1.5 pb-2" role="tablist" aria-label="지역">
         {tree.map((t) => (
           <button
             key={t.region}
@@ -171,7 +172,7 @@ function Browse({ tree, region, setRegion, view, setView, line, setLine, onPick 
             {t.label}
           </button>
         ))}
-      </div>
+      </HScroll>
       <div className="grid grid-cols-3 rounded-xl bg-muted p-0.5 text-[13px] font-semibold" role="tablist" aria-label="무엇으로 고를까">
         {(
           [

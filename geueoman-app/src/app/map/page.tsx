@@ -1,4 +1,5 @@
 import { VIBE_QUERIES } from "@/engine/types";
+import { HScroll } from "@/components/HScroll";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -86,13 +87,13 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
             </Link>
           ))}
         </div>
-        <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1">
+        <HScroll className="-mx-5 flex gap-1.5 px-5 pb-1">
           {VIBES.map((v) => (
             <Link key={v} href={href({ vibe: v })} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-sm", v === vibe ? "border-foreground bg-foreground text-background" : "border-border bg-card")}>
               {VIBE_LABEL[v]}
             </Link>
           ))}
-        </div>
+        </HScroll>
       </div>
 
       <main className="space-y-8 px-5 pt-6">

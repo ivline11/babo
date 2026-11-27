@@ -1,5 +1,6 @@
 "use client";
 import { Heart } from "lucide-react";
+import { HScroll } from "./HScroll";
 import { AREA_TABS, TAB_BY_ID, type AreaTabId } from "@/engine/area";
 import { placeIconRef, specialIconRef } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,7 @@ export function AreaTabs({
   const tabDef = tab ? TAB_BY_ID.get(tab)! : null;
   return (
     <nav className="sticky top-0 z-10 -mb-px bg-background/95 pt-3 backdrop-blur" aria-label="분류">
-      <div className="flex gap-1.5 overflow-x-auto px-5 pb-2 lg:px-0">
+      <HScroll className="flex gap-1.5 px-5 pb-2 lg:px-0">
         <button
           type="button"
           aria-pressed={savedActive}
@@ -67,8 +68,8 @@ export function AreaTabs({
             {t.label}
           </button>
         ))}
-      </div>
-      <div className="flex gap-1.5 overflow-x-auto px-5 pb-3 lg:px-0">
+      </HScroll>
+      <HScroll className="flex gap-1.5 px-5 pb-3 lg:px-0">
         {showHot && (
           <button
             type="button"
@@ -104,7 +105,7 @@ export function AreaTabs({
             {s.label}
           </button>
         ))}
-      </div>
+      </HScroll>
       {aroundName && (
         <p className="px-5 pb-2 text-sm font-semibold lg:px-0">📍 {aroundName} 근처</p>
       )}
