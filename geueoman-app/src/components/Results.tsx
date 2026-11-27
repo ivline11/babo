@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Recommendation } from "@/engine/types";
 import { VIBE_LABEL } from "@/engine/config";
 import { VIBE_OPTIONS } from "./MainOptions";
+import { AGE_LABEL } from "@/lib/form";
 import { CrowdBadge } from "./CrowdBadge";
 import { useDoorTimes } from "./useDoorTimes";
 import type { Target } from "@/engine/time";
@@ -170,9 +171,10 @@ export function Results({ search }: { search: string }) {
   };
 
   const whenText = form.when === "now" ? "지금" : data?.target ? formatTarget(data.target) : "";
-  const budgetText = form.budget === "any" ? "" : ["", "2만 이하", "2~5만", "5~10만", "10~20만", "20만 이상"][form.budget];
-  const ageText = form.age ? (form.age === "40+" ? "40대+" : `${form.age}대`) : "";
-  const summary = [whenText, VIBE_LABEL[form.vibe], budgetText, ageText].filter(Boolean).join(" · ");
+  const ageText = form.age ? AGE_LABEL[form.age] : "";
+  const whoText = form.companion ? { friends: "친구", couple: "연인", work: "동료·모임", family: "가족" }[form.companion] : "";
+  const vibeText = VIBE_OPTIONS.find((o) => o.vibe === form.vibe)?.label ?? VIBE_LABEL[form.vibe];
+  const summary = [whenText, whoText, ageText, vibeText].filter(Boolean).join(" · ");
 
   return (
     <div className="wide-page min-h-dvh pb-32">

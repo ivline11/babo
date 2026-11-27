@@ -8,6 +8,7 @@ import {
   hashSeed,
   resolveTarget,
   type AgeGroup,
+  type Companion,
   type AreaPlace,
   type AreaTabId,
   type Budget,
@@ -23,7 +24,7 @@ import { listEvents } from "./events";
 import { districtOf, kstClock } from "@/lib/data";
 import { HOLIDAYS } from "@/lib/holidays";
 
-export type RouteAsk = { vibe: VibeQuery; picks: string[]; age?: AgeGroup; budget: Budget; when: Query["when"]; at?: string };
+export type RouteAsk = { vibe: VibeQuery; picks: string[]; age?: AgeGroup; companion?: Companion; budget: Budget; when: Query["when"]; at?: string };
 
 /** The meeting time: its date (events) and whether it is an evening (V6-3). */
 function target(a: RouteAsk) {
@@ -68,7 +69,7 @@ export async function suggestedRoutes(h: Hotspot, a: RouteAsk, phase: "fast" | "
       ? ([...new Set(["food", "cafe", ...a.picks.map((k) => k.split(".")[0]), ...CONTENT_GROUPS.filter((g) => g.id === VIBE_GROUP[a.vibe]).map((g) => g.tab)])] as AreaTabId[])
       : undefined;
   const pool = await poolFor(h, a.picks, undefined, undefined, only);
-  const out = contentRoutes(pool, { vibe: a.vibe, picks: a.picks, age: a.age, budget: a.budget, evening, seed: hashSeed(`${h.id}|${date}`) });
+  const out = contentRoutes(pool, { vibe: a.vibe, picks: a.picks, age: a.age, companion: a.companion, budget: a.budget, evening, seed: hashSeed(`${h.id}|${date}`) });
   if (phase === "fast") return out.slice(0, 10);
   const center = districtOf(h.id) ?? (await hotspotPoint(h));
   const e = center ? eventsNear(await listEvents(date).catch(() => []), center.lat, center.lng, date)[0] : undefined;

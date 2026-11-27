@@ -101,11 +101,11 @@ export function toStoredQuery(q: Query): StoredQuery {
     if (!stations.length) throw new EngineError("gps_unavailable", "현재 위치로 역을 찾을 수 없어요. 역 이름을 입력해 주세요");
     return coarse(nearToken(o.lat, o.lng));
   });
-  return { s, w: q.when, ...(q.when === "custom" && q.at ? { t: q.at } : {}), v: q.vibe, b: q.budget, ...(q.age ? { a: q.age } : {}), ...(q.picks?.length ? { k: q.picks } : {}) };
+  return { s, w: q.when, ...(q.when === "custom" && q.at ? { t: q.at } : {}), v: q.vibe, b: q.budget, ...(q.age ? { a: q.age } : {}), ...(q.picks?.length ? { k: q.picks } : {}), ...(q.companion ? { c: q.companion } : {}) };
 }
 
 export function fromStoredQuery(sq: StoredQuery): Query {
-  return { origins: sq.s.map((t) => toEngineOrigin(t)), when: normalizeWhen(sq.w), at: sq.t, vibe: sq.v, budget: sq.b, age: sq.a, ...(sq.k?.length ? { picks: sq.k } : {}) };
+  return { origins: sq.s.map((t) => toEngineOrigin(t)), when: normalizeWhen(sq.w), at: sq.t, vibe: sq.v, budget: sq.b, age: sq.a, ...(sq.k?.length ? { picks: sq.k } : {}), ...(sq.c ? { companion: sq.c } : {}) };
 }
 
 /**

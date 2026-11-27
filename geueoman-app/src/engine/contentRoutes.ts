@@ -12,7 +12,7 @@
 import { haversineM } from "./graph";
 import { isChain, planAround, TAB_BY_ID, type AreaPlace, type AreaTabId, type RouteStop } from "./area";
 import { rng } from "./recommend";
-import type { AgeGroup, Budget, VibeQuery } from "./types";
+import type { AgeGroup, Budget, Companion, VibeQuery } from "./types";
 export { CONTENT_COUNT_CHIPS } from "./content";
 
 /** Content groups a route can be about (the middle stop). Order = default order of the rows. */
@@ -43,6 +43,13 @@ const AGE_SUBS: Record<AgeGroup, string[]> = {
   "30": ["wine", "craft", "gallery", "stage"],
   "40+": ["korean", "trad", "gallery", "walk", "park"],
 };
+/** 누구랑 (2026-11-27): groups each kind of company looks for first. */
+const COMPANION_GROUPS: Record<Companion, string[]> = {
+  couple: ["culture", "exp", "shop"],
+  family: ["outdoor", "culture", "exp"],
+  work: ["drink", "play"],
+  friends: ["play", "shop"],
+};
 /** Which group the main screen's vibe means. */
 export const VIBE_GROUP: Partial<Record<VibeQuery, string>> = { play: "play", drink: "drink", shop: "shop", culture: "culture", exp: "exp", sport: "sport", walk: "outdoor", date: "culture" };
 
@@ -69,6 +76,8 @@ export type ContentRoute = {
 
 export type ContentRouteOpts = {
   vibe: VibeQuery;
+  /** 누구랑: which groups come first; 가족 never gets drink rows. */
+  companion?: Companion;
   /** "tab.sub" chip keys chosen on the main screen. */
   picks?: string[];
   age?: AgeGroup;
@@ -98,7 +107,7 @@ export function hashSeed(s: string): number {
 
 export function contentRoutes(pool: Pool, o: ContentRouteOpts): ContentRoute[] {
   const limit = o.limit ?? 10;
-  const teen = o.age === "10";
+  const teen = o.age === "10" || o.companion === "family";
   const level = o.budget && o.budget !== "any" ? BUDGET_LEVEL[o.budget] : null;
   const used = new Set<string>();
   const ageSubs = new Set(o.age ? AGE_SUBS[o.age] : []);
@@ -201,6 +210,8 @@ export function contentRoutes(pool: Pool, o: ContentRouteOpts): ContentRoute[] {
   const order = [...CONTENT_GROUPS].sort((a, b) => rank(a.id) - rank(b.id));
   function rank(id: string) {
     if (VIBE_GROUP[o.vibe] === id) return 0;
+    const ci = o.companion ? COMPANION_GROUPS[o.companion].indexOf(id) : -1;
+    if (ci >= 0) return 0.1 + ci * 0.1;
     const ai = o.age ? AGE_GROUPS[o.age].indexOf(id) : -1;
     if (ai >= 0) return 1 + ai;
     return 10 + CONTENT_GROUPS.findIndex((g) => g.id === id);

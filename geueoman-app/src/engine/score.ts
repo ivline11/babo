@@ -160,11 +160,29 @@ export function destScore(h: Hotspot, q: Query, crowd: CrowdInfo | undefined, ev
           ? D.vibe * strengthOf(h, v)
           : 0;
   const age = q.age ? ageFit(h, q.age, crowd).value * D.age : 0;
+  const withWho = companionFit(h, q);
   const lvl = budgetLevel(q.budget);
   const price = lvl === null ? 0 : Math.max(0, D.budgetMatch - D.budgetStep * Math.abs(h.priceLevel - lvl));
   const event = Math.min(D.eventMax, D.event * events);
   const busy = crowd?.level === 4 ? D.busy : 0;
-  return { dest: tier + size + vibe + age + price + event - busy, vibeMatch };
+  return { dest: tier + size + vibe + age + price + event + withWho - busy, vibeMatch };
+}
+
+/**
+ * 누구랑 (2026-11-27), points on top of the destination score: 연인 → how good a date spot the area is (6 × date
+ * strength), 가족 → drinking streets back (−6) and walks/culture up, 동료·모임 → big areas with food and drink. 친구 = 0.
+ */
+export function companionFit(h: Hotspot, q: Query): number {
+  switch (q.companion) {
+    case "couple":
+      return 6 * strengthOf(h, "date");
+    case "family":
+      return (isDrinkingArea(h) ? -6 : 0) + 2 * Math.max(strengthOf(h, "walk"), strengthOf(h, "culture"));
+    case "work":
+      return 2 * strengthOf(h, "food") + 2 * strengthOf(h, "drink");
+    default:
+      return 0;
+  }
 }
 
 /**

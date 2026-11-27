@@ -3,6 +3,9 @@ export type Vibe = "food" | "cafe" | "drink" | "date" | "walk" | "culture" | "sh
 export const VIBE_QUERIES = ["any", "date", "drink", "cafe", "food", "walk", "culture", "shop", "play", "sport", "exp"] as const;
 export type VibeQuery = (typeof VIBE_QUERIES)[number];
 export type AgeGroup = "10" | "20" | "30" | "40+";
+/** 누구랑 (2026-11-27): who is meeting, apart from what they want to do. 데이트 = "couple". */
+export const COMPANIONS = ["friends", "couple", "work", "family"] as const;
+export type Companion = (typeof COMPANIONS)[number];
 export type When = "now" | "weekday_day" | "weekday_eve" | "weekend_day" | "weekend_eve" | "custom";
 /** Per-person budget: 1 ≤2만, 2 2~5만, 3 5~10만, 4 10~20만, 5 20만+. */
 export type Budget = "any" | 1 | 2 | 3 | 4 | 5;
@@ -69,6 +72,8 @@ export type Query = {
   /** KST "YYYY-MM-DDTHH:mm" when `when` is "custom". */
   at?: string;
   vibe: VibeQuery;
+  /** 누구랑: couple leans to date spots, family away from drinking streets, work to big food/drink areas. */
+  companion?: Companion;
   budget: Budget;
   age?: AgeGroup;
   exclude?: string[];

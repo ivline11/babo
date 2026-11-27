@@ -11,6 +11,7 @@ import { withLastTrains } from "@/services/lastTrains";
 import { hotspotPoint } from "@/services/plan";
 import { AreaView } from "@/components/AreaView";
 import { REGION_LABEL, regionOfStation } from "@/lib/lines";
+import { ageForEngine } from "@/lib/form";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -82,7 +83,8 @@ export default async function PlacePage({ params, searchParams }: Props) {
       startHref={`/?${new URLSearchParams({ m: "area", area: h.id, al: h.label, ...(form.origins.length ? { o: form.origins.join(",") } : {}) })}`}
       vibe={form.vibe}
       budget={form.budget}
-      age={form.age}
+      age={ageForEngine(form.age)}
+      companion={form.companion}
       picks={form.picks ?? []}
       when={form.when}
       at={form.at}

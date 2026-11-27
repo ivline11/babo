@@ -63,6 +63,8 @@ export type AreaViewProps = {
   vibe: Query["vibe"];
   budget: Query["budget"];
   age?: Query["age"];
+  /** 누구랑: orders the route rows (연인 → 문화·체험·쇼핑 first, 가족 → no drink rows). */
+  companion?: Query["companion"];
   /** Detail chips from the main screen ("indoor.escape"): their routes come first (V6-2). */
   picks: string[];
   when: Query["when"];
@@ -258,6 +260,7 @@ export function AreaView(props: AreaViewProps) {
       ...(props.at ? { t: props.at } : {}),
       ...(props.picks.length ? { k: props.picks.join(",") } : {}),
       ...(props.age ? { age: props.age } : {}),
+      ...(props.companion ? { g: props.companion } : {}),
     });
     let stale = false;
     let full = false;
@@ -284,7 +287,7 @@ export function AreaView(props: AreaViewProps) {
       stale = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hotspot.id, props.vibe, props.budget, props.age, props.when, props.at, props.picks.join()]);
+  }, [hotspot.id, props.vibe, props.budget, props.age, props.companion, props.when, props.at, props.picks.join()]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), toast.undo ? 4000 : 2200);
