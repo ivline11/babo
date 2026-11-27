@@ -16,13 +16,13 @@ type Set = (p: Partial<FormState>) => void;
  * picked = 아무거나. 데이트 is no longer here: it is 누구랑 = 연인.
  */
 const WHAT: { vibe: VibeQuery; label: string; emoji: string; eg: string }[] = [
-  { vibe: "shop", label: "쇼핑", emoji: "🛍️", eg: "팝업·소품샵" },
+  { vibe: "shop", label: "쇼핑", emoji: "🛍️", eg: "백화점·쇼핑몰" },
   { vibe: "cafe", label: "카페", emoji: "☕", eg: "디저트·베이커리" },
   { vibe: "food", label: "맛집", emoji: "🍽️", eg: "브런치·한식·양식" },
-  { vibe: "culture", label: "문화", emoji: "🖼️", eg: "전시·영화·공연" },
-  { vibe: "exp", label: "체험", emoji: "🎨", eg: "공방·사진관" },
-  { vibe: "play", label: "놀거리", emoji: "🎲", eg: "방탈출·노래방" },
-  { vibe: "walk", label: "야외", emoji: "🌳", eg: "산책·공원·전망" },
+  { vibe: "culture", label: "문화", emoji: "🖼️", eg: "영화·전시·공연" },
+  { vibe: "exp", label: "체험", emoji: "🎨", eg: "사진관·공방" },
+  { vibe: "play", label: "놀거리", emoji: "🎲", eg: "노래방·방탈출" },
+  { vibe: "walk", label: "야외", emoji: "🌳", eg: "공원·산책" },
   { vibe: "drink", label: "술", emoji: "🍷", eg: "와인바·이자카야" },
   { vibe: "sport", label: "운동", emoji: "🏃", eg: "클라이밍·볼링" },
 ];

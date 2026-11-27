@@ -12,10 +12,13 @@ import { PlaceIcon } from "./PlaceIcon";
  */
 const CHIP_FIRST: Partial<Record<AreaTabId, string[]>> = {
   drink: ["wine", "izakaya", "whisky", "craft", "rooftop", "pocha", "trad", "lp"],
-  shop: ["popup", "props", "vintage", "select", "beauty", "books", "stationery", "gacha", "goods"],
-  exp: ["craft", "photo", "fortune", "animal", "nail", "hanbok"],
+  // 쇼핑 · 문화 · 체험 · 놀거리 · 야외 (owner 2026-11-27): where most people go and the biggest places first.
+  shop: ["dept", "mall", "underground", "clothes", "beauty", "living", "select", "popup", "props", "vintage", "books", "shoes", "stationery", "gacha", "goods"],
+  culture: ["cinema", "exhibit", "gallery", "stage", "aquarium"],
+  exp: ["photo", "craft", "spa", "nail", "fortune", "animal", "massage", "hanbok"],
+  outdoor: ["park", "walk", "sight", "market", "view", "themepark"],
   sport: ["climbing", "bowling", "pingpong", "skate", "tennis"],
-  indoor: ["escape", "board", "karaoke", "comic", "claw"],
+  indoor: ["karaoke", "escape", "board", "arcade", "claw", "comic", "pc", "ps", "vr"],
 };
 function orderedSubs<T extends { id: string }>(tab: AreaTabId, subs: T[]): T[] {
   const first = CHIP_FIRST[tab] ?? [];
