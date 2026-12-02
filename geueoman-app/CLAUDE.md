@@ -569,7 +569,7 @@ What changed after v1, in the order a user meets it. `checklist.md` has the reas
 - Opens with the first suggested route drawn on the map (V8); lists load when a tab is tapped. 10 tabs × ~105 chips (숙박 is map-only, `MAP_ONLY_TABS`) (`src/engine/area.ts` AREA_TABS), classified by Kakao category path; broad chips (한식·카페 …) only when no specific chip fits.
 - Search centre = the area's **번화가** (`data/districts.json`), radius 2 km; distances "역에서" (hubs: "중심에서"); in-station kiosks dropped, underground malls kept.
 - Map: tab-coloured dots, tapped place and route stops as icons; "이 지역에서 다시 검색"; 🔥 = Naver blog-count top 25 % (API HUB keys).
-- Icons: emoji until PNGs land in `public/icons/places/` (names: that folder's README; `pnpm icons:list`).
+- Icons: 108 PNGs in `public/icons/places/` (2026-12-02, one line-icon set: ink outline + butter yellow); a missing file falls back to its tab icon, then the emoji (names: that folder's README; `pnpm icons:list`).
 - Lists are cached as one row per area/tab/chip in Supabase `api_cache` for 20 h (Kakao ≤ 24 h), warmed nightly for 1등급 areas (`/api/cron/warm`).
 
 ### 14.3 Routes (`src/engine/area.ts`, `src/services/routes.ts`)
