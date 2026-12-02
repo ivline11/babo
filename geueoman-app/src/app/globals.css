@@ -178,6 +178,18 @@
   :where(input, textarea):focus, :where(input, textarea):focus-visible { outline: none; }
 }
 
+/* Mouse users (owner 2026-12-02): Tailwind v4 dropped the pointer cursor on buttons, so nothing looked clickable on a
+   PC. Pointer on every control, and the same soft fill a tap shows (active:bg-muted) while hovering. Touch screens never
+   match (hover: hover), so a tap doesn't leave a stuck highlight. */
+:where(button:not(:disabled), [role="button"], [role="option"], [role="tab"], summary, select, label[for]) {
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(button, a)[class*="active:bg-muted"]:not(:disabled):hover {
+    background-color: var(--muted);
+  }
+}
+
 /* Pages that need room on a PC (results, area screen) mark themselves with .wide-page; everything else stays phone-width. */
 @media (min-width: 1024px) {
   .app-shell:has(.wide-page) {

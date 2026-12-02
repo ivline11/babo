@@ -250,7 +250,7 @@ export function RouteSheet({
           type="button"
           disabled={!legs.length || busy}
           onClick={onShare}
-          className="mt-4 h-14 w-full rounded-2xl bg-primary text-[16px] font-bold text-primary-foreground disabled:opacity-40"
+          className="mt-4 h-14 w-full rounded-2xl bg-primary text-[16px] font-bold text-primary-foreground disabled:bg-pick-border disabled:text-white"
         >
           {busy ? "만드는 중…" : "공유하기"}
         </button>

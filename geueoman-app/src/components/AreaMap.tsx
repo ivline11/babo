@@ -90,7 +90,14 @@ export function AreaMap({
             moved.current?.({ lat: c.getLat(), lng: c.getLng() });
           };
           kakao.maps.event.addListener(mapRef.current, "dragend", report);
-          kakao.maps.event.addListener(mapRef.current, "zoom_changed", report);
+          // zoom_changed also fires when we fit a route preview (setBounds / setLevel): only a zoom the user made
+          // (wheel, pinch, double tap, zoom buttons, all just before) may offer "이 지역에서 다시 검색".
+          let touched = 0;
+          const mark = () => (touched = Date.now());
+          for (const ev of ["wheel", "touchstart", "dblclick", "pointerdown"] as const) ref.current.addEventListener(ev, mark, { passive: true });
+          kakao.maps.event.addListener(mapRef.current, "zoom_changed", () => {
+            if (Date.now() - touched < 1500) report();
+          });
           setReady(true);
         })
         .catch(() => setFailed(true)),

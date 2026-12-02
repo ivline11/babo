@@ -257,10 +257,10 @@ export function StationInput({
               {browseLine ? (
                 <button
                   type="button"
-                  onPointerDown={(e) => {
-                    e.preventDefault();
-                    setBrowseLine(null);
-                  }}
+                  // Select on click, not pointerdown: a touch that starts a scroll must not pick a row (owner 2026-12-02).
+                  // mousedown is cancelled so the input keeps focus (touch fires it too) and blur can't close the list first.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => { setBrowseLine(null); }}
                   className="flex items-center gap-1 rounded-md px-1.5 py-1 active:bg-muted"
                 >
                   <ChevronLeft className="size-4" /> 호선 목록
@@ -289,10 +289,10 @@ export function StationInput({
                       <button
                         key={line}
                         type="button"
-                        onPointerDown={(e) => {
-                          e.preventDefault();
-                          setBrowseLine(line);
-                        }}
+                        // Select on click, not pointerdown: a touch that starts a scroll must not pick a row (owner 2026-12-02).
+                        // mousedown is cancelled so the input keeps focus (touch fires it too) and blur can't close the list first.
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => { setBrowseLine(line); }}
                         className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-background pr-3 pl-1.5 text-[13px] font-semibold active:bg-muted"
                       >
                         <span
@@ -317,11 +317,10 @@ export function StationInput({
                 data-i={i}
                 role="option"
                 aria-selected={i === active}
-                // pointerdown + preventDefault keeps focus in the input on touch and mouse, so blur can't eat the tap
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  choose(r);
-                }}
+                // Select on click, not pointerdown: a touch that starts a scroll must not pick a row (owner 2026-12-02).
+                // mousedown is cancelled so the input keeps focus (touch fires it too) and blur can't close the list first.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => { choose(r); }}
                 onPointerEnter={() => setActive(i)}
                 className={cn("flex cursor-pointer items-center gap-2.5 px-3.5 py-2.5", i === active && "bg-muted")}
               >

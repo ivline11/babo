@@ -175,17 +175,19 @@ export function MainForm({ search }: { search: string }) {
             onClick={gps}
             disabled={gpsBusy}
             aria-label="내 위치에서 출발"
-            className={cn("grid size-10 place-items-center rounded-full active:bg-muted", gpsBusy && "animate-pulse")}
+            title="내 위치에서 출발"
+            className={cn("grid size-10 place-items-center rounded-full hover:bg-muted active:bg-muted", gpsBusy && "animate-pulse")}
           >
             <LocateFixed className="size-5" />
           </button>
-          <Link href="/saved" aria-label="찜" className="grid size-10 place-items-center rounded-full active:bg-muted">
+          <Link href="/saved" aria-label="찜" title="찜" className="grid size-10 place-items-center rounded-full hover:bg-muted active:bg-muted">
             <Heart className="size-5" />
           </Link>
           <Link
             href="/map"
             aria-label="만남 지도"
-            className="grid size-10 place-items-center rounded-full active:bg-muted"
+            title="만남 지도"
+            className="grid size-10 place-items-center rounded-full hover:bg-muted active:bg-muted"
           >
             <Map className="size-5" />
           </Link>
@@ -395,7 +397,7 @@ export function MainForm({ search }: { search: string }) {
       <footer className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full max-w-md bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <button
           type="submit"
-          className="h-14 w-full rounded-2xl bg-primary text-[16px] font-bold text-primary-foreground active:scale-[.99] disabled:opacity-30"
+          className="h-14 w-full rounded-2xl bg-primary text-[16px] font-bold text-primary-foreground active:scale-[.99] disabled:bg-pick-border disabled:text-white disabled:active:scale-100"
           disabled={mixed || (mode === "find" ? !filled.length : !area)}
         >
           {mixed ? "같은 지역을 골라주세요" : mode === "find" ? "만날 곳 찾기" : area ? `${area.label} 둘러보기` : "동네 보기"}

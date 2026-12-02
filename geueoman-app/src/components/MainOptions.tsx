@@ -98,8 +98,11 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
                       onClick={() => set({ companion: f.companion === w.value ? undefined : w.value })}
                       className={cell(f.companion === w.value)}
                     >
-                      <span aria-hidden>{w.emoji}</span>
-                      {w.label}
+                      {/* On 320 px phones "👥 동료·모임" broke onto two lines: the emoji steps aside there. */}
+                      <span aria-hidden className="max-[374px]:hidden">
+                        {w.emoji}
+                      </span>
+                      <span className="whitespace-nowrap">{w.label}</span>
                     </button>
                   ))}
                 </div>
@@ -201,14 +204,15 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
   const setAt = (d: string, t: string) => d && t && set({ when: "custom", at: `${d}T${t}` });
 
   return (
-    <div className="flex items-center gap-1.5">
+    // Below 375 px the date was cut ("2026. 12. 0"): it takes its own line there, time and 지금 go underneath.
+    <div className="flex flex-wrap items-center gap-1.5">
       <input
         type="date"
         aria-label="날짜"
         value={date}
         min={base.date}
         onChange={(e) => setAt(e.target.value, time)}
-        className={cn("h-11 min-w-0 flex-1 rounded-xl border bg-card px-3 text-[14px] font-semibold tabular-nums", custom ? "border-pick-border" : "border-border")}
+        className={cn("h-11 min-w-0 basis-full rounded-xl border bg-card px-3 min-[375px]:basis-0 min-[375px]:flex-1 text-[14px] font-semibold tabular-nums", custom ? "border-pick-border" : "border-border")}
       />
       <input
         type="time"
@@ -216,7 +220,7 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
         step={600}
         value={time}
         onChange={(e) => setAt(date, e.target.value)}
-        className={cn("h-11 w-[8.5rem] shrink-0 rounded-xl border bg-card px-2.5 text-[14px] font-semibold tabular-nums", custom ? "border-pick-border" : "border-border")}
+        className={cn("h-11 w-[8.5rem] shrink-0 rounded-xl max-[374px]:flex-1 border bg-card px-2.5 text-[14px] font-semibold tabular-nums", custom ? "border-pick-border" : "border-border")}
       />
       {(custom || legacy) && (
         <button

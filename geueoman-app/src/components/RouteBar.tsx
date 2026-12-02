@@ -69,7 +69,7 @@ export function RouteBar({
           type="button"
           disabled={busy}
           onClick={onShare}
-          className="h-14 rounded-2xl bg-primary px-5 text-[16px] font-bold text-primary-foreground disabled:opacity-40"
+          className="h-14 rounded-2xl bg-primary px-5 text-[16px] font-bold text-primary-foreground disabled:bg-pick-border disabled:text-white"
         >
           {busy ? "만드는 중…" : "공유"}
         </button>
