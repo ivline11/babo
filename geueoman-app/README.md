@@ -119,6 +119,7 @@ pnpm dev                     # http://localhost:3000
 | `NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET` | 없음 | [네이버 개발자](https://developers.naver.com) → 검색 API. 동네 목록 🔥(블로그 글 수), 번화가 별명 확인 스크립트 |
 | `HOT_MARKS` | 꺼짐 | `on`이면 동네 목록에 🔥 표시. 네이버 하루 한도 때문에 2026-11-26부터 꺼 둠 (기능은 남아 있음) |
 | `GSHEET_WEBHOOK_URL` · `GSHEET_TOKEN` | 없음 | 공개 지표 시트로 단계 기록 복사 ([7장](#7-공개-지표-시트-기말-검정용)) |
+| `NEXT_PUBLIC_SHEET_SCRIPT_URL` | 랜딩 때 주소 | 브라우저가 `tab_master`·`tab_event`에 쓰는 Apps Script 주소 ([7장](#7-공개-지표-시트-기말-검정용)) |
 | `DISABLE_EXTERNAL_APIS` | 비어 있음 | `1`이면 모든 외부 API를 끄고 대체 동작만 확인 (테스트용) |
 | `BUDGET_KAKAO` 등 | 코드 기본값 | 외부 API 하루 호출 상한. 넘으면 대체 동작. `BUDGET_KAKAO`(90000) · `BUDGET_NAVER`(20000) · `BUDGET_ODSAY`(900) · `BUDGET_SEOUL`(20000) · `BUDGET_KCISA`(5000). 바꿀 때만 넣는다 |
 
@@ -194,6 +195,19 @@ pnpm dev                     # http://localhost:3000
 ---
 
 ## 7. 공개 지표 시트 (기말 검정용)
+
+시트에 쓰는 길은 두 가지다.
+
+| 탭 | 누가 보내나 | 설정 |
+|---|---|---|
+| `tab_master` (방문), `tab_event` (버튼 기록) | **방문자 브라우저**가 중간발표 랜딩과 같은 방식(`?action=insert&table=…&data=…`)으로 직접 | `NEXT_PUBLIC_SHEET_SCRIPT_URL` (비우면 랜딩 때 Apps Script 주소). 로그인 없이 열리는 배포여야 함 |
+| `final_log` (검정용 단계) | **Vercel 서버**가 토큰과 함께 POST | `GSHEET_WEBHOOK_URL` · `GSHEET_TOKEN`. 웹 앱 액세스 권한이 **모든 사용자**여야 함 (서버는 구글 로그인이 없음) |
+
+- `tab_master` 칸: `id`(익명 기기 ID 앞 12자) · `landingUrl`(경로와 `?src`·`?utm`만, 공유 링크 ID는 `/s/:id`로 가림) · `ip`(**항상 빈 칸**, 앱은 IP를 모으지 않음) · `referer`(다른 사이트에서 왔을 때 그 사이트 주소만) · `time_stamp`(KST) · `utm`(`?utm` 또는 `?src`) · `device`(mobile/desktop). 첫 화면을 열 때와 공유 링크를 열 때 한 줄.
+- `tab_event` 칸: `id` · `event`(앱 이벤트 이름) · `detail`(동네 ID 등) · `time_stamp`.
+- 자동화 브라우저(E2E)와 localhost에서는 보내지 않는다.
+
+### 7.1 `final_log` (서버 → 시트)
 
 `GSHEET_WEBHOOK_URL`과 `GSHEET_TOKEN`이 있으면, 통계 중 다섯 단계만 공개 구글 시트 `final_log` 탭에 한 줄씩 복사된다. Supabase `analytics`에는 전부 남는다.
 

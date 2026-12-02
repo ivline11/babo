@@ -1,4 +1,5 @@
 "use client";
+import { sheetEvent, sheetVisit } from "./sheetLog";
 
 export const EVENTS = [
   "view", "recommend", "card_open", "plan_open", "stop_swap", "place_click", "event_click", "dart", "select",
@@ -41,9 +42,14 @@ export function source(): string {
 /** Fire-and-forget analytics (no PII: never send stations with GPS, never coordinates). */
 export function track(event: TrackEvent, props: Record<string, string | number | boolean | null> = {}) {
   try {
-    const body = JSON.stringify({ event, props: { src: source(), ...props }, anonId: anonId() });
+    const src = source();
+    const id = anonId();
+    const body = JSON.stringify({ event, props: { src, ...props }, anonId: id });
     if (navigator.sendBeacon) navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
     else fetch("/api/track", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true });
+    // Class sheet (tab_master / tab_event), straight from the browser like the mid-term landing page.
+    if (event === "view" || event === "share_open") sheetVisit(id, src);
+    sheetEvent(id, event, props);
   } catch {
     /* ignore */
   }
