@@ -245,29 +245,30 @@ Event rules: show only events whose date range includes the meet date, within ~8
 ### 6.7 Environment variables
 
 ```
-SEOUL_OPENAPI_KEY=
+NEXT_PUBLIC_SITE_URL=
 KAKAO_REST_API_KEY=
 NEXT_PUBLIC_KAKAO_JS_KEY=
-NAVER_CLIENT_ID=              # Naver search API: blog post counts for 🔥 on the area screen (optional)
-NAVER_CLIENT_SECRET=
-ODSAY_API_KEY=
-ODSAY_PROXY_URL=
-DATA_GO_KR_KEY=               # ONE 공공데이터포털 key for every data.go.kr dataset (TourAPI, 문화정보, 상권정보, 기상청, 특일 …) — apply for each dataset, same key
-ANTHROPIC_API_KEY=            # events job only
-EVENTS_LLM_MODEL=claude-sonnet-5-5  # events job model (web search + extraction)
-TOUR_API_BASE=                # optional override of the TourAPI festival endpoint
-DISABLE_EXTERNAL_APIS=        # 1 = force every fallback (testing)
 NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_SERVICE_ROLE_KEY=    # server only; the app never uses the anon key
 CRON_SECRET=
+ADMIN_SECRET=                 # /admin login (falls back to CRON_SECRET)
 QUERY_SIGNING_SECRET=         # HMAC for queryId (falls back to CRON_SECRET)
-NEXT_PUBLIC_SITE_URL=
+SEOUL_OPENAPI_KEY=
+DATA_GO_KR_KEY=               # ONE 공공데이터포털 key for every data.go.kr dataset (TourAPI, 문화정보, 상권정보, 기상청, 특일 …) — apply for each dataset, same key
+ODSAY_API_KEY=                # Web key (domain allow-list), no proxy
+ANTHROPIC_API_KEY=            # events job only
+EVENTS_LLM_MODEL=claude-sonnet-5-5
+NAVER_CLIENT_ID=              # Naver search API: blog counts for 🔥 (optional)
+NAVER_CLIENT_SECRET=
+HOT_MARKS=                    # on = show 🔥 (off by default)
+GSHEET_WEBHOOK_URL=           # final-presentation funnel sheet (optional)
+GSHEET_TOKEN=
+DISABLE_EXTERNAL_APIS=        # 1 = force every fallback (testing)
 ```
 
-Commit `.env.example` with names only.
+Commit `.env.example` with names only. Optional daily caps: `BUDGET_KAKAO|NAVER|ODSAY|SEOUL|KCISA`.
 
-No per-dataset key names (`TOUR_API_KEY`, `CULTURE_INFO_KEY`, `SEMAS_API_KEY` …): the portal issues one key per account. Code reads `DATA_GO_KR_KEY` and still accepts the legacy `TOUR_API_KEY`, so renaming in `.env.local`/Vercel is safe at any time.
+Removed 2026-12-02 (never read by the code): `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `ODSAY_PROXY_URL`, `TOUR_API_KEY` (old name of `DATA_GO_KR_KEY`), `TOUR_API_BASE`. No per-dataset key names: the portal issues one key per account.
 
 Verified endpoints (2026-11-21): TourAPI `KorService2/searchFestival2?lDongRegnCd=`, KCISA `B553457/cultureinfo/period2` (page size param `numOfrows`, XML; link only in `detail2`), SEMAS `B553077/api/open/sdsc2/storeListInRadius`, 기상청 `1360000/VilageFcstInfoService_2.0/getVilageFcst`, 특일 `B090041/openapi/service/SpcdeInfoService/getRestDeInfo`.
 

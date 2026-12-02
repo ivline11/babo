@@ -9,7 +9,7 @@ import { getJson } from "./http";
  * Korea Tourism Organization TourAPI — festival search (data.go.kr, §6.6).
  * Service path/version may change (KorService1 → KorService2): confirm with `pnpm check:apis`.
  */
-const BASE = process.env.TOUR_API_BASE ?? "https://apis.data.go.kr/B551011/KorService2/searchFestival2";
+const BASE = "https://apis.data.go.kr/B551011/KorService2/searchFestival2";
 /**
  * 법정동 시도 코드: 서울 11, 경기 41, 인천 28, and the subway cities (N3) 부산 26, 대구 27, 대전 30, 12 = 전남광주통합특별시
  * (광주 29 returns nothing since the merger). `areaCode` returns 0 rows on KorService2 (being retired). Events are

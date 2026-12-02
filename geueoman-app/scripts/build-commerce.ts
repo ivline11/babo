@@ -10,7 +10,7 @@ import path from "node:path";
 
 const root = path.resolve(__dirname, "..");
 try { process.loadEnvFile?.(path.join(root, ".env.local")); } catch { /* no .env.local */ }
-const KEY = process.env.DATA_GO_KR_KEY || process.env.TOUR_API_KEY;
+const KEY = process.env.DATA_GO_KR_KEY;
 if (!KEY) {
   console.error("DATA_GO_KR_KEY missing (.env.local)");
   process.exit(1);

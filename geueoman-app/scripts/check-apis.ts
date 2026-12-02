@@ -46,7 +46,7 @@ async function main() {
     return `${d.documents.length} cafes near 성수`;
   });
   await check("odsay", e.ODSAY_API_KEY, async () => {
-    const base = e.ODSAY_PROXY_URL || "https://api.odsay.com/v1/api";
+    const base = "https://api.odsay.com/v1/api";
     const d = await json(`${base}/searchPubTransPathT?SX=126.9369&SY=37.5552&EX=127.1&EY=37.5133&OPT=0&apiKey=${encodeURIComponent(e.ODSAY_API_KEY!)}`, {
       headers: { Referer: e.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000" },
     });
@@ -64,10 +64,10 @@ async function main() {
     if (!row) throw new Error(`unexpected: ${JSON.stringify(d).slice(0, 200)}`);
     return `fields: ${Object.keys(row).join(", ")}`;
   });
-  const DK = e.DATA_GO_KR_KEY || e.TOUR_API_KEY; // one 공공데이터포털 key (TOUR_API_KEY = legacy name)
+  const DK = e.DATA_GO_KR_KEY; // one 공공데이터포털 key for every data.go.kr dataset
   const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10).replaceAll("-", "");
   await check("tourapi festival", DK, async () => {
-    const base = e.TOUR_API_BASE || "https://apis.data.go.kr/B551011/KorService2/searchFestival2";
+    const base = "https://apis.data.go.kr/B551011/KorService2/searchFestival2";
     const counts: string[] = [];
     for (const [name, code] of [["서울", 11], ["경기", 41], ["인천", 28]] as const) {
       const d = await json(`${base}?MobileOS=ETC&MobileApp=geueoman&_type=json&numOfRows=1&pageNo=1&lDongRegnCd=${code}&eventStartDate=${today}&serviceKey=${DK}`);
