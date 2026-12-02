@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   outputFileTracingRoot: __dirname,
   // OG images read the bundled font from disk.
-  outputFileTracingIncludes: { "/**": ["./assets/fonts/**", "./data/last-trains.json"] },
+  outputFileTracingIncludes: { "/**": ["./assets/fonts/**", "./assets/og/**", "./data/last-trains.json"] },
 };
 
 export default nextConfig;
