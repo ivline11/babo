@@ -2,7 +2,7 @@
 
 친구들 출발역만 넣으면 **모두에게 공평한 만날 동네**를 골라 주고, 그 동네에서 **먹고·마시고·놀 곳과 동선**("식사 → 방탈출 → 카페")까지 짜서 **단톡방에 링크 하나로 공유**하는 모바일 웹앱.
 
-- 배포: https://babo-six.vercel.app
+- 배포: https://www.geueoman.xyz (Vercel 기본 주소 https://babo-six.vercel.app)
 - 스택: Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · pnpm · Supabase(Postgres) · Vercel
 - 지역: 수도권 · 부산 · 대구 · 광주 · 대전 지하철 (지역끼리는 섞어서 찾지 않음)
 - 로그인 없음. 기기마다 익명 ID 하나만 쓴다.
