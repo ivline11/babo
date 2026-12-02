@@ -65,7 +65,14 @@ export function StationInput({
     }
   }, [value, placeName]);
   const near = isNearToken(value) ? parseOrigin(value) : null;
-  const resolved = near ? null : resolveStation(value);
+  // In a picked 지역, a name that also exists elsewhere means this region's station ("시청" in 부산 → "시청(부산)").
+  const resolved = near
+    ? null
+    : (() => {
+        const r = resolveStation(value);
+        if (!region || !r || regionOfStation(r) === region) return r;
+        return resolveStation(`${value.trim().replace(/역$/, "")}(${REGION_LABEL[region]})`) ?? r;
+      })();
   const typing = value.trim().length > 0 && !near;
   const inRegion = (name: string) => !region || regionOfStation(name) === region;
   const rows: Row[] = useMemo(() => {

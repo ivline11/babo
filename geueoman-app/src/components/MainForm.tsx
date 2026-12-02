@@ -7,7 +7,8 @@ import { Map, Plus, Heart, LocateFixed } from "lucide-react";
 import { StationInput } from "./StationInput";
 import { StationNode } from "./Line";
 import { canonicalOrigin, originStation } from "@/lib/origin";
-import { REGION_LABEL, regionOfStation, regionsOf } from "@/lib/lines";
+import { REGION_LABEL, regionOfStation, regionsOf, type MetroRegion } from "@/lib/lines";
+import { RegionPicker } from "./RegionPicker";
 import { josa } from "@/engine/score";
 import { formToParams, lastOrigins, paramsToForm, track, type FormState } from "@/lib/client";
 import { cn } from "@/lib/utils";
@@ -94,9 +95,32 @@ export function MainForm({ search }: { search: string }) {
   // 지역 (수도권 · 부산 · 대구 · 광주 · 대전): separate subway networks, like a subway map's city tabs. Each field only
   // offers the region the other departures are in; mixing them never reaches the search.
   const used = mode === "find" || friends ? f.origins : [];
-  const regions = regionsOf(used);
-  const mixed = regions.length > 1;
-  const regionFor = (i: number) => regionsOf(used.filter((_, j) => j !== i))[0] ?? null;
+  const departureRegions = regionsOf(used);
+  const mixed0 = departureRegions.length > 1;
+  // The meetup's 지역 ("수도권 ▾"): follows the departures once there are some, else what the person picked.
+  const [region, setRegion] = useState<MetroRegion>(() => regionsOf(f.origins)[0] ?? "capital");
+  // Picked by hand → it stays, whatever is typed ("시청" alone would read as Seoul's); otherwise it follows the
+  // departures (GPS, an address, a link).
+  const [manualRegion, setManualRegion] = useState(false);
+  const filledRegion = departureRegions[0];
+  useEffect(() => {
+    if (!manualRegion && filledRegion && departureRegions.length === 1) setRegion(filledRegion);
+  }, [filledRegion, departureRegions.length, manualRegion]);
+  // A departure outside the hand-picked 지역 counts as mixed too.
+  const regions = manualRegion && departureRegions.length && !departureRegions.includes(region) ? [region, ...departureRegions] : departureRegions;
+  const mixed = mixed0 || regions.length > 1;
+  const [undo, setUndo] = useState<string[] | null>(null);
+  const changeRegion = (r: MetroRegion) => {
+    setRegion(r);
+    setManualRegion(true);
+    // Departures from another network can't meet by train: clear them, with a way back.
+    if (f.origins.some((o) => o.trim() && regionOfStation(o) !== r)) {
+      setUndo(f.origins);
+      set({ origins: ["", ""] });
+      setInvalid([]);
+    } else setUndo(null);
+  };
+  const regionFor = (i: number) => regionsOf(used.filter((_, j) => j !== i))[0] ?? region;
   const mixedMsg = mixed
     ? (() => {
         const names = regions.map((r) => REGION_LABEL[r]).join("·");
@@ -199,9 +223,30 @@ export function MainForm({ search }: { search: string }) {
 
         {mode === "find" ? (
           <section aria-labelledby="origins-h">
-            <h2 id="origins-h" className="mb-2.5 text-[12px] font-semibold text-muted-foreground">
-              출발
-            </h2>
+            <div className="mb-2.5 flex items-center justify-between">
+              <h2 id="origins-h" className="text-[12px] font-semibold text-muted-foreground">
+                출발
+              </h2>
+              <RegionPicker value={region} onChange={changeRegion} />
+            </div>
+            {undo && (
+              <p className="mb-2 flex items-center justify-between rounded-xl bg-card px-3.5 py-2 text-[13px]">
+                {REGION_LABEL[region]}
+                {josa(REGION_LABEL[region], "으로", "로")} 바꾸면서 출발지를 비웠어요
+                <button
+                  type="button"
+                  onClick={() => {
+                    set({ origins: undo });
+                    setRegion(regionsOf(undo)[0] ?? region);
+                    setManualRegion(false);
+                    setUndo(null);
+                  }}
+                  className="font-bold text-pick-foreground"
+                >
+                  되돌리기
+                </button>
+              </p>
+            )}
             {/* Route-map stack: each origin is a station node on one vertical track. */}
             <div className="relative">
               <span
@@ -255,7 +300,7 @@ export function MainForm({ search }: { search: string }) {
               <h2 id="area-h" className="mb-2.5 text-[12px] font-semibold text-muted-foreground">
                 만날 동네
               </h2>
-              <AreaPicker value={area} onChange={setArea} autoFocus={!area} />
+              <AreaPicker value={area} onChange={setArea} autoFocus={!area} region={region} />
             </section>
             {friends ? (
               <section aria-labelledby="origins-h">

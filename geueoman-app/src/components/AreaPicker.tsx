@@ -19,10 +19,13 @@ export function AreaPicker({
   value,
   onChange,
   autoFocus,
+  region: initialRegion = "capital",
 }: {
   value: PickedArea | null;
   onChange: (a: PickedArea | null) => void;
   autoFocus?: boolean;
+  /** The 지역 chosen on the first screen: the browser opens on it. */
+  region?: string;
 }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
@@ -30,7 +33,8 @@ export function AreaPicker({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Browse without typing (owner 2026-11-26): 지역 → 인기 번화가 / 번화가 / 지하철역, every one listed.
   const [tree, setTree] = useState<AreaBrowse | null>(null);
-  const [region, setRegion] = useState<string>("capital");
+  const [region, setRegion] = useState<string>(initialRegion);
+  useEffect(() => setRegion(initialRegion), [initialRegion]);
   const [view, setView] = useState<"top" | "areas" | "stations">("top");
   const [line, setLine] = useState<string | null>(null);
   useEffect(() => {
@@ -77,7 +81,7 @@ export function AreaPicker({
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="성수, 연남동, 천안역…"
+          placeholder="성수, 연남, 서면…"
           aria-label="만날 동네"
           autoFocus={autoFocus}
           className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground"
