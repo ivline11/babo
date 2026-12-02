@@ -18,7 +18,7 @@ export default async function Image() {
           그어만
         </div>
         <div style={{ fontSize: 52, marginTop: 12, display: "flex" }}>그래서 어디서 만남?</div>
-        <div style={{ fontSize: 32, marginTop: 24, color: "#6b6676", display: "flex" }}>출발역만 넣으면 만날 곳이랑 코스까지 나와요</div>
+        <div style={{ fontSize: 32, marginTop: 24, color: "#6b6676", display: "flex" }}>어디서 만날지, 가서 뭐 할지 한 번에</div>
       </div>
     ),
     { ...OG_SIZE, fonts: [{ name: "Pretendard", data: await ogFont(), weight: 700, style: "normal" }] },

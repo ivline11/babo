@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "그어만 | 그래서 어디서 만남?",
     short_name: "그어만",
-    description: "출발역만 넣으면 만날 곳이랑 코스까지 나와요",
+    description: "어디서 만날지, 가서 뭐 할지 한 번에",
     start_url: "/?from=pwa",
     display: "standalone",
     background_color: "#f6f5f8",
