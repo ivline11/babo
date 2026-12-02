@@ -22,17 +22,29 @@ export function funnelStep(event: string): string | null {
   return STEP[event] ?? null;
 }
 
+/**
+ * Values come from the public /api/track body, so anything could arrive. The sheet is public and Google Sheets runs
+ * cells that start with = + - @ as formulas (=IMPORTDATA … could leak or wreck the sheet). So: keep only id-like
+ * characters, and put ' in front of anything that could still start a formula.
+ */
+export function sheetSafe(v: unknown, max: number, fallback = ""): string {
+  if (typeof v !== "string") return fallback;
+  const kept = v.replace(/[^A-Za-z0-9가-힣_()·.\- ]/g, "").trim().slice(0, max);
+  if (!kept) return fallback;
+  return /^[=+\-@]/.test(kept) ? `'${kept}` : kept;
+}
+
 export async function sendFunnelRow(event: string, anonId: string | undefined, props: Record<string, unknown>): Promise<void> {
   const step = funnelStep(event);
   if (!step || !env.sheetWebhookUrl || !env.sheetToken || !anonId) return;
-  const src = typeof props.src === "string" ? props.src.slice(0, 20) : "direct";
+  const src = typeof props.src === "string" && /^[a-z0-9_-]{1,20}$/i.test(props.src) ? props.src : "direct";
   const detail = typeof props.hotspot === "string" ? props.hotspot : typeof props.area === "string" ? props.area : typeof props.channel === "string" ? props.channel : "";
   const row = {
     ts: new Date(Date.now() + 9 * 3600_000).toISOString().replace("T", " ").slice(0, 19), // KST
-    anon_id: anonId.slice(0, 12),
+    anon_id: sheetSafe(anonId, 12, "anon"),
     step,
-    src,
-    detail: String(detail).slice(0, 60),
+    src: sheetSafe(src, 20, "direct"),
+    detail: sheetSafe(detail, 60),
   };
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 4000);
