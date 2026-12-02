@@ -49,3 +49,15 @@ describe("funnel rows for the public sheet", () => {
     expect(f).not.toHaveBeenCalled();
   });
 });
+
+describe("class sheet ip", () => {
+  it("keeps only the first two IPv4 parts, like the mid-term rows", async () => {
+    const { maskIp } = await import("@/lib/sheetLog");
+    expect(maskIp("165.132.10.20")).toBe("165.132.*.*");
+    expect(maskIp("2001:db8:abcd:12::1")).toBe("2001:db8:abcd:*");
+    expect(maskIp("2001::abcd:ef01")).toBe("2001:0:0:*");
+    expect(maskIp("::1")).toBe("0:0:0:*");
+    expect(maskIp("1:2:3:4:5:6:7")).toBe("unknown");
+    expect(maskIp("=cmd")).toBe("unknown");
+  });
+});

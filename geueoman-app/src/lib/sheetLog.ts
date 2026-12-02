@@ -7,7 +7,8 @@
  *   tab_event : one row per action (id, event, detail, time_stamp)
  * Supabase `analytics` keeps the full record either way; this is a copy for the class dashboard.
  *
- * Privacy (the sheet is public): `ip` is always empty (the app never collects IPs); `landingUrl` keeps only the path
+ * Privacy (the sheet is shared with the owner and course staff only; the script has no read action): `ip` is the visitor's public IP masked to its first two parts (165.132.*.*), as in the mid-term rows (owner 2026-12-02; told in
+ * /privacy; asked once per tab via api.ipify.org, "unknown" if that fails within 1.5 s); `landingUrl` keeps only the path
  * (share ids masked as /s/:id) and ?src/?utm (result URLs carry station names); `referer` is the other site's origin only. Skipped for automated browsers (E2E) and localhost, so tests never write rows.
  */
 const SCRIPT =
@@ -42,7 +43,53 @@ function insert(table: "tab_master" | "tab_event", row: Record<string, string>) 
   fetch(url, { mode: "no-cors", keepalive: true }).catch(() => {});
 }
 
-export function sheetVisit(id: string, src: string) {
+/**
+ * Masked like the mid-term sheet rows ("165.132.*.*"): only the first two IPv4 parts (or three IPv6 groups) leave the
+ * browser, so the sheet never holds a full address.
+ */
+export function maskIp(ip: string): string {
+  const v4 = ip.match(/^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+  if (v4) return `${v4[1]}.${v4[2]}.*.*`;
+  // IPv6: expand "::" to the full 8 groups first, so a compressed address can't leak its later groups.
+  if (/^[0-9a-f:]{2,39}$/i.test(ip) && ip.includes(":") && ip.split("::").length <= 2) {
+    const [head, tail] = ip.split("::");
+    const h = head ? head.split(":") : [];
+    const t = tail !== undefined && tail !== "" ? tail.split(":") : [];
+    const groups = tail !== undefined ? [...h, ...Array(8 - h.length - t.length).fill("0"), ...t] : h;
+    if (groups.length === 8 && groups.every((g) => /^[0-9a-f]{1,4}$/i.test(g))) return `${groups.slice(0, 3).join(":")}:*`;
+  }
+  return "unknown";
+}
+
+/** The visitor's public IP, masked (course template: jsonip; here ipify, which answers CORS), once per tab. */
+async function publicIp(): Promise<string> {
+  try {
+    const saved = sessionStorage.getItem("gm_ip");
+    if (saved) return saved;
+  } catch {
+    /* no storage */
+  }
+  let ip = "unknown";
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 1500);
+    const r = await fetch("https://api.ipify.org?format=json", { signal: ctrl.signal });
+    clearTimeout(t);
+    const j = (await r.json()) as { ip?: unknown };
+    if (typeof j.ip === "string") ip = maskIp(j.ip);
+  } catch {
+    /* blocked or slow → unknown */
+  }
+  try {
+    sessionStorage.setItem("gm_ip", ip);
+  } catch {
+    /* no storage */
+  }
+  return ip;
+}
+
+export async function sheetVisit(id: string, src: string) {
+  if (!counted()) return;
   try {
     const q = new URLSearchParams(location.search);
     const keep = new URLSearchParams();
@@ -65,7 +112,7 @@ export function sheetVisit(id: string, src: string) {
     insert("tab_master", {
       id: cell(id, 12),
       landingUrl: cell(landingUrl, 200),
-      ip: "",
+      ip: await publicIp(),
       referer: cell(referer, 100),
       time_stamp: kstStamp(),
       utm: cell(keep.get("utm") ?? (src !== "direct" ? src : ""), 40),

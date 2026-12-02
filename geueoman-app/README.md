@@ -203,9 +203,10 @@ pnpm dev                     # http://localhost:3000
 | `tab_master` (방문), `tab_event` (버튼 기록) | **방문자 브라우저**가 중간발표 랜딩과 같은 방식(`?action=insert&table=…&data=…`)으로 직접 | `NEXT_PUBLIC_SHEET_SCRIPT_URL` (비우면 랜딩 때 Apps Script 주소). 로그인 없이 열리는 배포여야 함 |
 | `final_log` (검정용 단계) | **Vercel 서버**가 토큰과 함께 POST | `GSHEET_WEBHOOK_URL` · `GSHEET_TOKEN`. 웹 앱 액세스 권한이 **모든 사용자**여야 함 (서버는 구글 로그인이 없음) |
 
-- `tab_master` 칸: `id`(익명 기기 ID 앞 12자) · `landingUrl`(경로와 `?src`·`?utm`만, 공유 링크 ID는 `/s/:id`로 가림) · `ip`(**항상 빈 칸**, 앱은 IP를 모으지 않음) · `referer`(다른 사이트에서 왔을 때 그 사이트 주소만) · `time_stamp`(KST) · `utm`(`?utm` 또는 `?src`) · `device`(mobile/desktop). 첫 화면을 열 때와 공유 링크를 열 때 한 줄.
+- `tab_master` 칸: `id`(익명 기기 ID 앞 12자) · `landingUrl`(경로와 `?src`·`?utm`만, 공유 링크 ID는 `/s/:id`로 가림) · `ip`(방문자 공인 IP의 앞 두 자리만, `165.132.*.*`. 중간발표 기록과 같은 형식. api.ipify.org로 확인, 실패하면 `unknown`) · `referer`(다른 사이트에서 왔을 때 그 사이트 주소만) · `time_stamp`(KST) · `utm`(`?utm` 또는 `?src`) · `device`(mobile/desktop). 첫 화면을 열 때와 공유 링크를 열 때 한 줄.
 - `tab_event` 칸: `id` · `event`(앱 이벤트 이름) · `detail`(동네 ID 등) · `time_stamp`.
 - 자동화 브라우저(E2E)와 localhost에서는 보내지 않는다.
+- **시트 공유는 "제한됨"으로 둔다** (`tab_master`에 방문자 IP가 있음). 발표 때는 `final_summary`만 보여준다.
 
 ### 7.1 `final_log` (서버 → 시트)
 
