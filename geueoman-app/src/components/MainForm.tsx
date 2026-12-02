@@ -140,6 +140,7 @@ export function MainForm({ search }: { search: string }) {
     if (bad.length) return;
     const origins = filled.map((o) => canonicalOrigin(o)!);
     lastOrigins.set(origins);
+    track("find_click", { n: origins.length, vibe: f.vibe });
     router.push(`/r?${formToParams({ ...f, origins })}`);
   }
 
@@ -156,6 +157,7 @@ export function MainForm({ search }: { search: string }) {
     if (origins.length) lastOrigins.set(origins);
     const qs = new URLSearchParams(formToParams({ ...f, origins }));
     if (!origins.length) qs.delete("o");
+    track("area_browse", { area: area.id, n: origins.length });
     router.push(`/place/${encodeURIComponent(area.id)}${qs.size ? `?${qs}` : ""}`);
   }
 

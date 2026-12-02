@@ -1,0 +1,33 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+describe("funnel rows for the public sheet", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("copies only funnel steps, with no personal fields", async () => {
+    vi.stubEnv("GSHEET_WEBHOOK_URL", "https://script.example/exec");
+    vi.stubEnv("GSHEET_TOKEN", "t");
+    const calls: { url: string; body: string }[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: { body: string }) => (calls.push({ url, body: init.body }), new Response("{}")));
+    const { sendFunnelRow, funnelStep } = await import("@/lib/funnelSheet");
+    expect(funnelStep("card_open")).toBe("route");
+    expect(funnelStep("save")).toBeNull();
+    await sendFunnelRow("save", "abcdef123456789", { src: "insta" });
+    await sendFunnelRow("find_click", "abcdef123456789", { src: "insta", n: 2, vibe: "date" });
+    expect(calls).toHaveLength(1);
+    const sent = JSON.parse(calls[0].body);
+    expect(sent).toMatchObject({ token: "t", table: "final_log", row: { anon_id: "abcdef123456", step: "find", src: "insta", detail: "" } });
+    expect(Object.keys(sent.row).sort()).toEqual(["anon_id", "detail", "src", "step", "ts"]);
+  });
+
+  it("does nothing without the sheet settings", async () => {
+    const f = vi.fn();
+    vi.stubGlobal("fetch", f);
+    const { sendFunnelRow } = await import("@/lib/funnelSheet");
+    await sendFunnelRow("view", "abc", {});
+    expect(f).not.toHaveBeenCalled();
+  });
+});

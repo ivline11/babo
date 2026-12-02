@@ -29,4 +29,7 @@ export const env = {
   siteUrl: siteUrl(),
   /** Set DISABLE_EXTERNAL_APIS=1 to verify fallbacks (Day 4 exit test). */
   disableExternal: e.DISABLE_EXTERNAL_APIS === "1",
+  /** Public Google Sheet for the final-presentation funnel (Apps Script web app URL + shared token). Optional. */
+  sheetWebhookUrl: e.GSHEET_WEBHOOK_URL || undefined,
+  sheetToken: e.GSHEET_TOKEN || undefined,
 };

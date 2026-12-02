@@ -43,6 +43,8 @@ pnpm dev                     # http://localhost:3000
 | `ANTHROPIC_API_KEY` | 선택 | [Anthropic Console](https://console.anthropic.com) | 매일 행사 수집 중 웹 팝업 정리 |
 | `EVENTS_LLM_MODEL` | 선택 | 기본 `claude-sonnet-5-5` | 〃 |
 | `DISABLE_EXTERNAL_APIS` | 테스트용 | `1`이면 모든 외부 API를 끄고 대체 동작 확인 | — |
+| `GSHEET_WEBHOOK_URL` | 선택 | 기말 XyZ 검정용 공개 구글 시트의 Apps Script 웹 앱 주소 (`…/exec`) | Apps Script → 배포 → 웹 앱 |
+| `GSHEET_TOKEN` | 선택 | 위 스크립트의 스크립트 속성 `TOKEN`과 같은 아무 문자열 | 직접 정함 |
 
 `DATA_GO_KR_KEY`로 활용 신청할 데이터셋:
 - 한국관광공사 국문 관광정보 서비스 (`KorService2`)
@@ -54,6 +56,21 @@ pnpm dev                     # http://localhost:3000
 예전 이름 `TOUR_API_KEY`도 아직 읽지만 `DATA_GO_KR_KEY`로 바꾸는 걸 권장한다.
 
 하루 호출 상한(넘으면 대체 동작)은 기본값이 있다. 바꿀 때만 `BUDGET_KAKAO`(90000), `BUDGET_NAVER`(20000), `BUDGET_ODSAY`(900), `BUDGET_SEOUL`(20000), `BUDGET_KCISA`(5000)를 넣는다.
+
+## 공개 지표 시트 (기말 XyZ 검정)
+
+버튼 기록 중 다섯 단계만 공개 구글 시트 `final_log` 탭에 한 줄씩 복사된다 (Supabase `analytics`에는 전부 남음).
+
+| 시트 단계 | 앱 이벤트 | 언제 |
+|---|---|---|
+| `visit` | `view` | 첫 화면을 열 때 |
+| `find` | `find_click` | "만날 곳 찾기"를 누를 때 |
+| `browse` | `area_browse` | "만날 곳 정했어" → 둘러보기 |
+| `route` | `card_open` | 결과 카드의 "추천 동선 보기" |
+| `share` | `share_create` · `route_share` | 공유 링크를 만들 때 |
+
+칸: 시각(KST) · 익명 기기 ID 앞 12자 · 단계 · 유입 채널(`?src=` 첫 방문 값, 없으면 `direct`) · 장소 ID. 이름·출발역·좌표는 보내지 않는다.
+`final_summary` 탭이 홍보 링크(`src`가 `direct`가 아닌 기기)만 모아 정확 이항검정 p값을 수식으로 계산한다. 스크립트는 저장소 밖에서 관리 (설정: 편집기에서 `setup()` 한 번 실행, 스크립트 속성 `TOKEN` 설정, 웹 앱 배포).
 
 ## 데이터베이스 (Supabase)
 

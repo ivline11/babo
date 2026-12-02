@@ -3,6 +3,8 @@
 export const EVENTS = [
   "view", "recommend", "card_open", "plan_open", "stop_swap", "place_click", "event_click", "dart", "select",
   "share_create", "share_open", "share_cta_click", "share_react", "map_open", "map_item_click", "gps_allow", "gps_deny", "skip", "area_tab", "route_add", "route_share", "area_search", "save", "directions",
+    // Final-presentation funnel (2026-12-02): the two main buttons, recorded on the click itself.
+    "find_click", "area_browse",
 ] as const;
 export type TrackEvent = (typeof EVENTS)[number];
 
@@ -19,10 +21,27 @@ export function anonId(): string {
   }
 }
 
+/**
+ * Where this device first came from: `?src=insta` on promotion links (first touch, kept on the device).
+ * Lets the funnel be split by channel. Anything else counts as "direct".
+ */
+export function source(): string {
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get("src");
+    const saved = localStorage.getItem("gm_src");
+    if (saved) return saved;
+    const v = fromUrl && /^[a-z0-9_-]{1,20}$/i.test(fromUrl) ? fromUrl.toLowerCase() : "direct";
+    localStorage.setItem("gm_src", v);
+    return v;
+  } catch {
+    return "direct";
+  }
+}
+
 /** Fire-and-forget analytics (no PII: never send stations with GPS, never coordinates). */
 export function track(event: TrackEvent, props: Record<string, string | number | boolean | null> = {}) {
   try {
-    const body = JSON.stringify({ event, props, anonId: anonId() });
+    const body = JSON.stringify({ event, props: { src: source(), ...props }, anonId: anonId() });
     if (navigator.sendBeacon) navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
     else fetch("/api/track", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true });
   } catch {
