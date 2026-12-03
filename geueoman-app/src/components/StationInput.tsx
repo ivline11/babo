@@ -54,6 +54,8 @@ export function StationInput({
   const [browseLine, setBrowseLine] = useState<string | null>(null);
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const [found, setFound] = useState<{ q: string; items: Found[] | null; error?: string } | null>(null);
   const [placeName, setPlaceName] = useState<string | null>(null);
@@ -109,6 +111,23 @@ export function StationInput({
   useEffect(() => {
     listRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
+  // The list closes on a tap outside it, not on blur (owner 2026-12-03): on a phone, "완료" only hides the keyboard
+  // so the line list underneath can be seen; that must not close the list.
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        setBrowseLine(null);
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
+  /** On touch screens, put the keyboard away so the station list it covered can be seen. */
+  const hideKeyboard = () => {
+    if (window.matchMedia("(pointer: coarse)").matches) inputRef.current?.blur();
+  };
 
   const lookup = async (q: string) => {
     setFound({ q, items: null });
@@ -136,6 +155,7 @@ export function StationInput({
     if (r.kind === "line") {
       setBrowseLine(r.line);
       listRef.current?.scrollTo({ top: 0 });
+      hideKeyboard();
       return;
     }
     onChange(r.name);
@@ -153,9 +173,13 @@ export function StationInput({
     } else if (e.key === "ArrowUp" && rows.length) {
       e.preventDefault();
       setActive((a) => (a - 1 + rows.length) % rows.length);
-    } else if (e.key === "Enter" && show) {
+    } else if (e.key === "Enter" && show && (typing || (browseLine && !window.matchMedia("(pointer: coarse)").matches))) {
       e.preventDefault(); // pick instead of submitting the form
       choose(rows[active]);
+    } else if (e.key === "Enter") {
+      // Nothing typed: the phone's "완료" only puts the keyboard away (it used to pick 1호선).
+      e.preventDefault();
+      inputRef.current?.blur();
     } else if (e.key === "Escape") {
       if (browseLine) setBrowseLine(null);
       else setOpen(false);
@@ -165,7 +189,7 @@ export function StationInput({
   };
 
   return (
-    <div className="relative">
+    <div ref={wrapRef} className="relative">
       <div className="flex items-center gap-2">
         <div
           className={cn(
@@ -198,6 +222,7 @@ export function StationInput({
             </button>
           ) : (
           <input
+            ref={inputRef}
             value={value}
             autoFocus={autoFocus}
             role="combobox"
@@ -221,9 +246,14 @@ export function StationInput({
             onCompositionEnd={() => setComposing(false)}
             onFocus={() => setOpen(true)}
             onClick={() => setOpen(true)}
-            onBlur={() => {
-              setOpen(false);
-              setBrowseLine(null);
+            onBlur={(e) => {
+              // Focus moved to another field (Tab, the next departure) → close. Keyboard put away ("완료") or a tap
+              // inside the list → keep it; a tap outside closes it (effect above).
+              const next = e.relatedTarget as Node | null;
+              if (next && !wrapRef.current?.contains(next)) {
+                setOpen(false);
+                setBrowseLine(null);
+              }
               // Normalise aliases on blur: "홍대" → "홍대입구", "잠실역" → "잠실".
               if (resolved && resolved !== value) onChange(resolved);
             }}
@@ -292,7 +322,7 @@ export function StationInput({
                         // Select on click, not pointerdown: a touch that starts a scroll must not pick a row (owner 2026-12-02).
                         // mousedown is cancelled so the input keeps focus (touch fires it too) and blur can't close the list first.
                         onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => { setBrowseLine(line); }}
+                        onClick={() => { setBrowseLine(line); hideKeyboard(); }}
                         className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-background pr-3 pl-1.5 text-[13px] font-semibold active:bg-muted"
                       >
                         <span
