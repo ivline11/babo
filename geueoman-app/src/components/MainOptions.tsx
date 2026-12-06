@@ -106,7 +106,7 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
                     </button>
                   ))}
                 </div>
-                <p className="mt-3 mb-1.5 text-[12px] text-muted-foreground">나잇대 (선택)</p>
+                <p className="mt-3 mb-1.5 text-[12px] text-muted-foreground">연령대</p>
                 <div className="grid grid-cols-6 gap-1.5">
                   {AGE_CHOICES.map((a) => (
                     <button
@@ -128,7 +128,7 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
                 </div>
               </Field>
 
-              <Field title="뭐할까" hint="안 고르면 아무거나">
+              <Field title="뭐할까">
                 <div className="grid grid-cols-3 gap-1.5">
                   {WHAT.filter((w) => !(f.age === "10" && w.vibe === "drink")).map((w) => {
                     const on = f.vibe === w.vibe;
@@ -156,7 +156,7 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
                 </div>
               </Field>
 
-              <Field title="언제" hint="안 바꾸면 지금">
+              <Field title="언제">
                 <WhenPicker f={f} set={set} />
               </Field>
             </div>
@@ -182,6 +182,52 @@ function Field({ title, hint, children }: { title: string; hint?: string; childr
       </h3>
       {children}
     </section>
+  );
+}
+
+/**
+ * Time as hour : minute 오전/오후 (owner 2026-12-06: 오전/오후 after the time, not before it as the phone's own time
+ * field shows it). Three plain selects in one field, 10-minute steps.
+ */
+function TimeSelect({ value, picked, onChange }: { value: string; picked: boolean; onChange: (t: string) => void }) {
+  const [hh, mm] = value.split(":").map(Number);
+  const pm = hh >= 12;
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  const m10 = Math.floor(mm / 10) * 10;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const emit = (h: number, m: number, p: boolean) => onChange(`${pad((h % 12) + (p ? 12 : 0))}:${pad(m)}`);
+  const sel = "h-full appearance-none bg-transparent text-center text-[14px] font-semibold tabular-nums outline-none";
+  return (
+    <div
+      role="group"
+      aria-label="시각"
+      className={cn(
+        "flex h-11 shrink-0 items-center gap-0.5 rounded-xl border bg-card px-2 max-[374px]:flex-1 max-[374px]:justify-center",
+        picked ? "border-pick-border" : "border-border",
+      )}
+    >
+      <select aria-label="시" value={h12} onChange={(e) => emit(Number(e.target.value), m10, pm)} className={cn(sel, "w-7")}>
+        {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
+          <option key={h} value={h}>
+            {h}
+          </option>
+        ))}
+      </select>
+      <span aria-hidden className="text-[14px] font-semibold text-muted-foreground">
+        :
+      </span>
+      <select aria-label="분" value={m10} onChange={(e) => emit(h12, Number(e.target.value), pm)} className={cn(sel, "w-7")}>
+        {[0, 10, 20, 30, 40, 50].map((m) => (
+          <option key={m} value={m}>
+            {pad(m)}
+          </option>
+        ))}
+      </select>
+      <select aria-label="오전 오후" value={pm ? "pm" : "am"} onChange={(e) => emit(h12, m10, e.target.value === "pm")} className={cn(sel, "ml-1 w-10")}>
+        <option value="am">오전</option>
+        <option value="pm">오후</option>
+      </select>
+    </div>
   );
 }
 
@@ -214,14 +260,7 @@ function WhenPicker({ f, set }: { f: FormState; set: Set }) {
         onChange={(e) => setAt(e.target.value, time)}
         className={cn("h-11 min-w-0 basis-full rounded-xl border bg-card px-3 min-[375px]:basis-0 min-[375px]:flex-1 text-[14px] font-semibold tabular-nums", custom ? "border-pick-border" : "border-border")}
       />
-      <input
-        type="time"
-        aria-label="시각"
-        step={600}
-        value={time}
-        onChange={(e) => setAt(date, e.target.value)}
-        className={cn("h-11 w-[8.5rem] shrink-0 rounded-xl max-[374px]:flex-1 border bg-card px-2.5 text-[14px] font-semibold tabular-nums", custom ? "border-pick-border" : "border-border")}
-      />
+      <TimeSelect value={time} picked={custom} onChange={(t) => setAt(date, t)} />
       {(custom || legacy) && (
         <button
           type="button"
