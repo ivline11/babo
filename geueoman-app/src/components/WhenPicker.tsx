@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronsUpDown, RotateCcw } from "lucide-react";
+import { CalendarDays, ChevronsUpDown, RotateCcw } from "lucide-react";
 import { resolveTarget } from "@/engine/time";
 import type { FormState } from "@/lib/form";
 import { HOLIDAYS } from "@/lib/holidays";
-import { kstNow, useKstNow } from "@/lib/when";
+import { formatTarget, kstNow, useKstNow } from "@/lib/when";
 import { cn } from "@/lib/utils";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -31,16 +31,36 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
   const [open, setOpen] = useState(false);
 
   return (
-    // Below 375 px the date was cut ("2026. 12. 0"): it takes its own line there, the time and 지금 go underneath.
+    // Below 375 px the three don't fit side by side: the date takes its own line, the time and 지금 go underneath.
     <div className="flex flex-wrap items-center gap-1.5">
-      <input
-        type="date"
-        aria-label="날짜"
-        value={date}
-        min={base.date}
-        onChange={(e) => setAt(e.target.value, hour, minute)}
-        className={cn("h-11 min-w-0 basis-full rounded-xl border bg-card px-3 text-[14px] font-semibold tabular-nums min-[375px]:flex-1 min-[375px]:basis-0", border)}
-      />
+      {/* The date in our own type, like every other choice; the phone's date field lies over it, invisible, and opens its calendar. */}
+      <div
+        className={cn(
+          "relative flex h-11 min-w-0 basis-full items-center justify-center gap-2 rounded-xl border bg-card text-[13px] font-semibold tabular-nums focus-within:ring-2 focus-within:ring-foreground/30 min-[375px]:flex-1 min-[375px]:basis-0",
+          border,
+        )}
+      >
+        <span aria-hidden className="truncate">
+          {date.slice(0, 4) !== base.date.slice(0, 4) && `${date.slice(0, 4)}년 `}
+          {formatTarget({ date, weekday: new Date(`${date}T00:00:00Z`).getUTCDay(), hour, minute }, false)}
+        </span>
+        <CalendarDays aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+        <input
+          type="date"
+          aria-label="날짜"
+          value={date}
+          min={base.date}
+          onClick={(e) => {
+            try {
+              e.currentTarget.showPicker();
+            } catch {
+              /* browsers without showPicker open it themselves */
+            }
+          }}
+          onChange={(e) => setAt(e.target.value, hour, minute)}
+          className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+        />
+      </div>
       <button
         ref={field}
         type="button"
@@ -48,7 +68,7 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
         aria-expanded={open}
         aria-label={`시각 ${pad(hour)}:${pad(minute)}, 눌러서 바꾸기`}
         onClick={() => setOpen(true)}
-        className={cn("flex h-11 w-28 shrink-0 items-center justify-center gap-2 rounded-xl border bg-card text-[16px] font-semibold tabular-nums active:bg-muted max-[374px]:flex-1", border)}
+        className={cn("flex h-11 w-28 shrink-0 items-center justify-center gap-2 rounded-xl border bg-card text-[13px] font-semibold tabular-nums active:bg-muted max-[374px]:flex-1", border)}
       >
         {pad(hour)} : {pad(minute)}
         <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
@@ -57,7 +77,7 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
         <button
           type="button"
           onClick={() => set({ when: "now", at: undefined })}
-          className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-border bg-card px-2.5 text-[12px] font-semibold text-muted-foreground active:bg-muted"
+          className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-border bg-card px-2.5 text-[13px] font-semibold text-muted-foreground active:bg-muted"
         >
           <RotateCcw className="size-3.5" /> 지금
         </button>
@@ -141,7 +161,7 @@ function ClockPopup({
       >
         <div aria-hidden className="pointer-events-none absolute inset-x-1 top-1/2 h-[34px] -translate-y-1/2 rounded-lg bg-pick/80" />
         <Wheel label="시" values={HOURS} value={hour} onChange={onHour} autoFocus />
-        <span aria-hidden className="relative text-[16px] font-semibold text-pick-foreground">
+        <span aria-hidden className="relative text-[13px] font-semibold text-pick-foreground">
           :
         </span>
         <Wheel label="분" values={MINUTES} value={minute} onChange={onMinute} />
@@ -246,7 +266,7 @@ function Wheel({ label, values, value, onChange, autoFocus }: { label: string; v
           aria-hidden
           onClick={() => !drag.current?.moved && go(i)}
           style={{ height: ROW }}
-          className={cn("grid snap-center place-items-center tabular-nums", i === at ? "text-[16px] font-semibold text-pick-foreground" : "text-[14px] text-foreground/50")}
+          className={cn("grid snap-center place-items-center tabular-nums", i === at ? "text-[13px] font-semibold text-pick-foreground" : "text-[13px] font-semibold text-foreground/40")}
         >
           {pad(v)}
         </div>

@@ -163,7 +163,11 @@ for (const width of [390, 320]) {
     await expect(clock).toHaveCount(0);
     await expect(line).toContainText(`12월 20일 (일) ${h}:${m}`);
 
-    expect((await time.boundingBox())!.height).toBe((await date.boundingBox())!.height);
+    expect((await time.boundingBox())!.height).toBe((await date.locator("..").boundingBox())!.height);
+    // Every choice in the sheet reads the same: one font, size and weight.
+    const type = (l: ReturnType<typeof page.locator>) => l.evaluate((e) => [getComputedStyle(e).fontFamily, getComputedStyle(e).fontSize, getComputedStyle(e).fontWeight].join("|"));
+    const ref = await type(page.getByRole("button", { name: "친구" }));
+    for (const l of [page.getByRole("button", { name: "30대" }), page.getByText("쇼핑", { exact: true }), date.locator(".."), time]) expect(await type(l)).toBe(ref);
     expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBe(width);
     await page.getByRole("button", { name: "지금" }).click();
     await expect(line).toContainText("지금");

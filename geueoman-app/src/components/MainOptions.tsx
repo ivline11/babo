@@ -109,7 +109,7 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
                     </button>
                   ))}
                 </div>
-                <p className="mt-3 mb-1.5 text-[12px] text-muted-foreground">연령대</p>
+                <h3 className="mt-5 mb-2.5 text-[14px] font-bold">연령대</h3>
                 <div className="grid grid-cols-6 gap-1.5">
                   {AGE_CHOICES.map((a) => (
                     <button
