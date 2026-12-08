@@ -38,7 +38,20 @@ export function useFirstVisitTips(): boolean {
  * A small label under an icon button: on hover and keyboard focus with a mouse, on long-press with a finger (which then
  * doesn't press the button), and whenever `show` is set. The button keeps its own aria-label; this is for the eye.
  */
-export function IconTip({ label, show = false, align = "center", children }: { label: string; show?: boolean; align?: "center" | "end"; children: React.ReactNode }) {
+export function IconTip({
+  label,
+  show = false,
+  align = "center",
+  above = false,
+  children,
+}: {
+  label: string;
+  show?: boolean;
+  align?: "center" | "end";
+  /** Over the icon instead of under it, so two long labels next to each other don't overlap when all of them show. */
+  above?: boolean;
+  children: React.ReactNode;
+}) {
   const [held, setHeld] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const long = useRef(false);
@@ -77,9 +90,10 @@ export function IconTip({ label, show = false, align = "center", children }: { l
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute top-full z-20 mt-0.5 rounded-full bg-foreground px-1.5 py-1 text-[11px] leading-none font-semibold whitespace-nowrap text-background opacity-0 transition-opacity duration-150",
+          "pointer-events-none absolute z-20 rounded-full bg-foreground px-1.5 py-1 text-[11px] leading-none font-semibold whitespace-nowrap text-background opacity-0 transition-opacity duration-150",
           "group-hover:opacity-100 group-has-focus-visible:opacity-100",
           align === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
+          above ? "bottom-full -mb-1.5" : "top-full mt-0.5",
           (show || held) && "opacity-100",
         )}
       >

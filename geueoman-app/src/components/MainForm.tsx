@@ -10,6 +10,7 @@ import { canonicalOrigin, originStation } from "@/lib/origin";
 import { REGION_LABEL, regionOfStation, regionsOf, type MetroRegion } from "@/lib/lines";
 import { RegionPicker } from "./RegionPicker";
 import { josa } from "@/engine/score";
+import { INSTAGRAM_URL } from "@/lib/site";
 import { formToParams, lastOrigins, paramsToForm, track, type FormState } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import { IconTip, useFirstVisitTips } from "./IconTip";
@@ -178,7 +179,20 @@ export function MainForm({ search }: { search: string }) {
           <RouteMark />
           그어만
         </h1>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          {INSTAGRAM_URL && (
+            <IconTip label="그어만 인스타그램" show={tips} above>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="그어만 인스타그램 (새 창)"
+                className="grid size-11 place-items-center rounded-full hover:bg-muted active:bg-muted"
+              >
+                <InstagramMark />
+              </a>
+            </IconTip>
+          )}
           {/* GPS start lives up here (owner 2026-11-26): it fills the first departure, or the first empty one. */}
           <IconTip label="현재 위치로 출발" show={tips} align="end">
             <button
@@ -424,6 +438,17 @@ export function MainForm({ search }: { search: string }) {
         </div>
       )}
     </form>
+  );
+}
+
+/** Instagram's camera in our own line style: ink outline, the lens is our butter-yellow station node. */
+function InstagramMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="3" y="3" width="18" height="18" rx="5.5" />
+      <circle cx="12" cy="12" r="4.2" fill="var(--signal)" />
+      <circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
 
