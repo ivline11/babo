@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const DAYS = 14;
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
-const MINUTES = [0, 10, 20, 30, 40, 50];
+const MINUTES = Array.from({ length: 60 }, (_, i) => i);
 const pad = (n: number) => String(n).padStart(2, "0");
 
 const pickStyle = (on: boolean) => (on ? "border-pick-border bg-pick text-pick-foreground" : "border-border bg-card text-foreground active:bg-muted");
@@ -27,7 +27,6 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
   const isNow = !custom && !legacy;
   const date = custom ? f.at!.slice(0, 10) : (legacy?.date ?? base.date);
   const [hour, minute] = custom ? f.at!.slice(11, 16).split(":").map(Number) : legacy ? [legacy.hour, legacy.minute] : [base.hour, base.minute];
-  const m10 = Math.floor(minute / 10) * 10;
   const setAt = (d: string, h: number, m: number) => set({ when: "custom", at: `${d}T${pad(h)}:${pad(m)}` });
 
   const days = Array.from({ length: DAYS }, (_, i) => addDays(base.date, i));
@@ -55,7 +54,7 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
             key={label}
             type="button"
             aria-pressed={quickOn === label}
-            onClick={() => setAt(d, hour, m10)}
+            onClick={() => setAt(d, hour, minute)}
             className={cn("h-11 rounded-xl border text-[13px] font-semibold transition-colors", pickStyle(quickOn === label))}
           >
             {label}
@@ -79,7 +78,7 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
               type="button"
               aria-pressed={on}
               aria-label={`${m}월 ${day}일 ${WEEKDAY[wd]}요일`}
-              onClick={() => setAt(d, hour, m10)}
+              onClick={() => setAt(d, hour, minute)}
               className={cn("flex h-14 w-12 shrink-0 flex-col items-center justify-center rounded-xl border transition-colors [@media(pointer:fine)]:w-auto", pickStyle(on))}
             >
               <span className={cn("text-[11px]", !on && (wd === 0 || HOLIDAYS.has(d) ? "text-destructive" : "text-muted-foreground"))}>{WEEKDAY[wd]}</span>
@@ -103,7 +102,7 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
                 /* the browser opens it itself */
               }
             }}
-            onChange={(e) => e.target.value >= base.date && setAt(e.target.value, hour, m10)}
+            onChange={(e) => e.target.value >= base.date && setAt(e.target.value, hour, minute)}
             className="absolute inset-0 size-full cursor-pointer opacity-0"
           />
         </label>
@@ -111,11 +110,11 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
 
       <div role="group" aria-label="시각" className={cn("relative flex items-center justify-center gap-3 rounded-2xl border bg-card transition-colors", isNow ? "border-border" : "border-pick-border")}>
         <div aria-hidden className="pointer-events-none absolute inset-x-3 top-1/2 h-11 -translate-y-1/2 rounded-xl bg-pick" />
-        <Wheel label="시" values={HOURS} value={hour} onChange={(h) => setAt(date, h, m10)} />
+        <Wheel label="시" values={HOURS} value={hour} onChange={(h) => setAt(date, h, minute)} />
         <span aria-hidden className="relative text-xl font-bold">
           :
         </span>
-        <Wheel label="분" values={MINUTES} value={m10} onChange={(m) => setAt(date, hour, m)} />
+        <Wheel label="분" values={MINUTES} value={minute} onChange={(m) => setAt(date, hour, m)} />
       </div>
     </div>
   );
