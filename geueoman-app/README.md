@@ -48,25 +48,37 @@
 
 ## 2. 빠른 시작
 
-필요: **Node 20 이상**, **pnpm**.
+필요: **Node 22.12 이상**, **pnpm 10** (`npm install -g pnpm@10`).
+
+### 2.1 키 없이 바로 실행
 
 ```bash
 git clone https://github.com/ivline11/babo.git
 cd babo/geueoman-app
 pnpm install
-cp .env.example .env.local   # 3장을 보고 값 채우기
+cp .env.example .env.local   # 값은 비워 둬도 실행된다
 pnpm dev                     # http://localhost:3000
 ```
+
+- 키 없이 되는 것: 출발역 입력 → 추천 3곳, 다트, 동네 검색, 공유 링크
+- 키가 있어야 되는 것: 지도·가게 목록·추천 동선(카카오), 실시간 혼잡도(서울), 버스 경로(ODsay), 행사(공공데이터 + Supabase). 키가 없으면 동네 화면의 목록이 비어 있는 게 정상이다.
+- 모든 기능은 배포 주소 https://www.geueoman.xyz 에서 바로 볼 수 있다.
+
+### 2.2 모든 기능 켜기
+
+[3장](#3-환경변수)을 보고 `.env.local`을 채운 뒤 개발 서버를 다시 켠다.
 
 - `.env.example`에 있는 값을 **모두** 채워야 실제 서비스와 똑같이 동작한다 (실시간 혼잡도, 버스 포함 길찾기, 날씨, 행사, 공유 저장). 시트용 `GSHEET_…` 두 개만 로컬에서 비워 둔다.
 - 카카오 앱은 **카카오맵** 사용 설정을 켜고, 카카오 JavaScript 키와 ODsay Web 키에 `http://localhost:3000`을 등록한다.
 - Supabase는 프로젝트를 만든 뒤 [4장](#4-데이터베이스-supabase)의 SQL을 실행한다. 새 DB에는 행사가 없으니 개발 서버를 띄운 채 한 번 모은다: `curl -H "Authorization: Bearer <CRON_SECRET 값>" http://localhost:3000/api/cron/events`
-- 키를 다 넣었으면 `pnpm check:apis`로 실제로 응답하는지 확인한다. `anthropic`만 `key missing`으로 나오는 건 정상이다 (지금 안 쓰는 키).
+- 키를 다 넣었으면 `pnpm check:apis`로 실제로 응답하는지 확인한다. `anthropic`만 `key missing`으로 나오는 건 정상이다 (지금 안 쓰는 키). 이 때문에 마지막에 `ELIFECYCLE` 오류가 떠도 무시한다.
 - 같은 폴더에서 개발 서버를 두 개 띄우지 않는다 (`.next` 폴더가 꼬인다). E2E는 별도 폴더(`.next-e2e`)를 써서 괜찮다.
 
 ---
 
 ## 3. 환경변수
+
+아래 표의 "필수"는 **실제 서비스와 똑같이** 동작하는 데 필요하다는 뜻이다. 키 없이도 앱은 실행된다 ([2.1](#21-키-없이-바로-실행)).
 
 `.env.local`(로컬)과 Vercel → Settings → Environment Variables(배포) **두 곳 모두**에 넣는다.
 
@@ -306,6 +318,8 @@ geueoman-app/
 
 - **단위**(`tests/engine/`): 엔진은 순수 함수라 시계·난수를 넣어 주고 결과를 고정해서 본다. `golden.test.ts`가 추천 규칙(공평성 관문, 등급, 다양성)을 지킨다.
 - **E2E**(`tests/e2e/main-flow.spec.ts`): 메인 → 결과 → 다트 → 분위기 바꾸기 → 만날 곳 정했어 → 동네 화면 → 담기 → 동선 시트 흐름.
+  - 처음 한 번 브라우저를 설치한다: `pnpm exec playwright install chromium`
+  - `KAKAO_REST_API_KEY`가 필요하다. 없으면 가게를 동선에 담는 테스트 1개가 실패한다 (나머지 10개는 통과).
   - Supabase를 끈 채 돌아서 실제 데이터를 쓰지 않는다.
   - 개발 서버와 폴더·포트가 달라 같이 돌려도 된다.
 - 커밋 전 기본 점검: `pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e`
