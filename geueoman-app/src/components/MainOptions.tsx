@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { AreaTabId } from "@/engine/area";
 import type { Companion, VibeQuery } from "@/engine/types";
 import { resolveTarget } from "@/engine/time";
 import { AGE_CHOICES, AGE_LABEL, type AgeChoice, type FormState } from "@/lib/form";
 import { HOLIDAYS } from "@/lib/holidays";
-import { formatTarget, kstNow, useKstNow } from "@/lib/when";
+import { formatTarget, kstNow } from "@/lib/when";
 import { placeIconRef } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
 import { PlaceIcon } from "./PlaceIcon";
+import { WhenPicker } from "./WhenPicker";
 import { WhoIcon } from "./WhoIcon";
 
 type Set = (p: Partial<FormState>) => void;
@@ -182,94 +183,5 @@ function Field({ title, hint, children }: { title: string; hint?: string; childr
       </h3>
       {children}
     </section>
-  );
-}
-
-/**
- * Time as hour : minute 오전/오후 (owner 2026-12-06: 오전/오후 after the time, not before it as the phone's own time
- * field shows it). Three plain selects in one field, 10-minute steps.
- */
-function TimeSelect({ value, picked, onChange }: { value: string; picked: boolean; onChange: (t: string) => void }) {
-  const [hh, mm] = value.split(":").map(Number);
-  const pm = hh >= 12;
-  const h12 = hh % 12 === 0 ? 12 : hh % 12;
-  const m10 = Math.floor(mm / 10) * 10;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const emit = (h: number, m: number, p: boolean) => onChange(`${pad((h % 12) + (p ? 12 : 0))}:${pad(m)}`);
-  const sel = "h-full appearance-none bg-transparent text-center text-[14px] font-semibold tabular-nums outline-none";
-  return (
-    <div
-      role="group"
-      aria-label="시각"
-      className={cn(
-        "flex h-11 shrink-0 items-center gap-0.5 rounded-xl border bg-card px-2 max-[374px]:flex-1 max-[374px]:justify-center",
-        picked ? "border-pick-border" : "border-border",
-      )}
-    >
-      <select aria-label="시" value={h12} onChange={(e) => emit(Number(e.target.value), m10, pm)} className={cn(sel, "w-7")}>
-        {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
-          <option key={h} value={h}>
-            {h}
-          </option>
-        ))}
-      </select>
-      <span aria-hidden className="text-[14px] font-semibold text-muted-foreground">
-        :
-      </span>
-      <select aria-label="분" value={m10} onChange={(e) => emit(h12, Number(e.target.value), pm)} className={cn(sel, "w-7")}>
-        {[0, 10, 20, 30, 40, 50].map((m) => (
-          <option key={m} value={m}>
-            {pad(m)}
-          </option>
-        ))}
-      </select>
-      <select aria-label="오전 오후" value={pm ? "pm" : "am"} onChange={(e) => emit(h12, m10, e.target.value === "pm")} className={cn(sel, "ml-1 w-10")}>
-        <option value="am">오전</option>
-        <option value="pm">오후</option>
-      </select>
-    </div>
-  );
-}
-
-/**
- * 언제 (2026-11-27): a date and a time, nothing else — they start at now; changing either sets that moment.
- * "지금" goes back to now. Old links (평일 저녁 …) show the moment they resolve to.
- */
-function WhenPicker({ f, set }: { f: FormState; set: Set }) {
-  const now = useKstNow();
-  const base = now ?? kstNow();
-  const custom = f.when === "custom" && !!f.at;
-  const legacy = !custom && f.when !== "now" ? resolveTarget(f.when, undefined, base, HOLIDAYS) : null;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const date = custom ? f.at!.slice(0, 10) : (legacy?.date ?? base.date);
-  const time = custom
-    ? f.at!.slice(11, 16)
-    : legacy
-      ? `${pad(legacy.hour)}:${pad(legacy.minute)}`
-      : `${pad(base.hour)}:${pad(Math.floor(base.minute / 10) * 10)}`;
-  const setAt = (d: string, t: string) => d && t && set({ when: "custom", at: `${d}T${t}` });
-
-  return (
-    // Below 375 px the date was cut ("2026. 12. 0"): it takes its own line there, time and 지금 go underneath.
-    <div className="flex flex-wrap items-center gap-1.5">
-      <input
-        type="date"
-        aria-label="날짜"
-        value={date}
-        min={base.date}
-        onChange={(e) => setAt(e.target.value, time)}
-        className={cn("h-11 min-w-0 basis-full rounded-xl border bg-card px-3 min-[375px]:basis-0 min-[375px]:flex-1 text-[14px] font-semibold tabular-nums", custom ? "border-pick-border" : "border-border")}
-      />
-      <TimeSelect value={time} picked={custom} onChange={(t) => setAt(date, t)} />
-      {(custom || legacy) && (
-        <button
-          type="button"
-          onClick={() => set({ when: "now", at: undefined })}
-          className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-border bg-card px-2.5 text-[12px] font-semibold text-muted-foreground active:bg-muted"
-        >
-          <RotateCcw className="size-3.5" /> 지금
-        </button>
-      )}
-    </div>
   );
 }
