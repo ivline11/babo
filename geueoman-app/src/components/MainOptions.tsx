@@ -1,12 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ChevronRight, RotateCcw } from "lucide-react";
+import type { AreaTabId } from "@/engine/area";
 import type { Companion, VibeQuery } from "@/engine/types";
 import { resolveTarget } from "@/engine/time";
 import { AGE_CHOICES, AGE_LABEL, type AgeChoice, type FormState } from "@/lib/form";
 import { HOLIDAYS } from "@/lib/holidays";
 import { formatTarget, kstNow, useKstNow } from "@/lib/when";
+import { placeIconRef } from "@/lib/placeIcons";
 import { cn } from "@/lib/utils";
+import { PlaceIcon } from "./PlaceIcon";
+import { WhoIcon } from "./WhoIcon";
 
 type Set = (p: Partial<FormState>) => void;
 
@@ -15,22 +19,22 @@ type Set = (p: Partial<FormState>) => void;
  * aren't guesswork. Order: what most groups browse first (쇼핑 · 카페 · 맛집 · 문화 · 체험), then the rest. Nothing
  * picked = 아무거나. 데이트 is no longer here: it is 누구랑 = 연인.
  */
-const WHAT: { vibe: VibeQuery; label: string; emoji: string; eg: string }[] = [
-  { vibe: "shop", label: "쇼핑", emoji: "🛍️", eg: "백화점·쇼핑몰" },
-  { vibe: "cafe", label: "카페", emoji: "☕", eg: "디저트·베이커리" },
-  { vibe: "food", label: "맛집", emoji: "🍽️", eg: "브런치·한식·양식" },
-  { vibe: "culture", label: "문화", emoji: "🖼️", eg: "영화·전시·공연" },
-  { vibe: "exp", label: "체험", emoji: "🎨", eg: "사진관·공방" },
-  { vibe: "play", label: "놀거리", emoji: "🎲", eg: "노래방·방탈출" },
-  { vibe: "walk", label: "야외", emoji: "🌳", eg: "공원·산책" },
-  { vibe: "drink", label: "술", emoji: "🍷", eg: "와인바·이자카야" },
-  { vibe: "sport", label: "운동", emoji: "🏃", eg: "클라이밍·볼링" },
+const WHAT: { vibe: VibeQuery; label: string; tab: AreaTabId; eg: string }[] = [
+  { vibe: "shop", label: "쇼핑", tab: "shop", eg: "백화점·쇼핑몰" },
+  { vibe: "cafe", label: "카페", tab: "cafe", eg: "디저트·베이커리" },
+  { vibe: "food", label: "맛집", tab: "food", eg: "브런치·한식·양식" },
+  { vibe: "culture", label: "문화", tab: "culture", eg: "영화·전시·공연" },
+  { vibe: "exp", label: "체험", tab: "exp", eg: "사진관·공방" },
+  { vibe: "play", label: "놀거리", tab: "indoor", eg: "노래방·방탈출" },
+  { vibe: "walk", label: "야외", tab: "outdoor", eg: "공원·산책" },
+  { vibe: "drink", label: "술", tab: "drink", eg: "와인바·이자카야" },
+  { vibe: "sport", label: "운동", tab: "sport", eg: "클라이밍·볼링" },
 ];
-const WHO: { value: Companion; label: string; emoji: string }[] = [
-  { value: "friends", label: "친구", emoji: "🙌" },
-  { value: "couple", label: "연인", emoji: "💞" },
-  { value: "work", label: "동료·모임", emoji: "👥" },
-  { value: "family", label: "가족", emoji: "🏡" },
+const WHO: { value: Companion; label: string }[] = [
+  { value: "friends", label: "친구" },
+  { value: "couple", label: "연인" },
+  { value: "work", label: "동료·모임" },
+  { value: "family", label: "가족" },
 ];
 export const COMPANION_LABEL: Record<Companion, string> = { friends: "친구", couple: "연인", work: "동료·모임", family: "가족" };
 
@@ -98,10 +102,8 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
                       onClick={() => set({ companion: f.companion === w.value ? undefined : w.value })}
                       className={cell(f.companion === w.value)}
                     >
-                      {/* On 320 px phones "👥 동료·모임" broke onto two lines: the emoji steps aside there. */}
-                      <span aria-hidden className="max-[374px]:hidden">
-                        {w.emoji}
-                      </span>
+                      {/* On 320 px phones "동료·모임" with an icon broke onto two lines: the icon steps aside there. */}
+                      <WhoIcon who={w.value} size={18} className="shrink-0 max-[374px]:hidden" />
                       <span className="whitespace-nowrap">{w.label}</span>
                     </button>
                   ))}
@@ -143,10 +145,8 @@ export function SettingsLine({ f, set }: { f: FormState; set: Set }) {
                           on ? "border-pick-border bg-pick text-pick-foreground" : "border-border bg-card active:bg-muted",
                         )}
                       >
-                        <span className="text-[13px] font-semibold">
-                          <span aria-hidden className="mr-1">
-                            {w.emoji}
-                          </span>
+                        <span className="flex items-center gap-1 text-[13px] font-semibold">
+                          <PlaceIcon icon={placeIconRef(w.tab, null)} size={22} />
                           {w.label}
                         </span>
                         <span className={cn("mt-0.5 text-[11px]", on ? "text-pick-foreground/80" : "text-muted-foreground")}>{w.eg}</span>
