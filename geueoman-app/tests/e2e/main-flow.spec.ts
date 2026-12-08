@@ -118,3 +118,48 @@ test("만날 곳 정했어: a 번화가 away from stations is searchable and ope
   await expect(page).toHaveURL(/\/place\/hub-/);
   await expect(page.getByRole("navigation", { name: "분류" })).toBeVisible();
 });
+
+for (const width of [390, 320]) {
+  test(`언제: one line, date and 24-hour clock the same height, the clock turns (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const line = page.getByRole("button", { name: /누구랑 · 뭐할까 · 언제/ });
+    await line.click();
+    const hour = page.getByRole("spinbutton", { name: "시" });
+    const minute = page.getByRole("spinbutton", { name: "분" });
+    await page.getByLabel("날짜", { exact: true }).fill("2099-12-20");
+
+    // A mouse drag and the arrow keys turn it; the value lands exactly on a number.
+    const before = Number(await minute.getAttribute("aria-valuenow"));
+    const dir = before > 30 ? 1 : -1;
+    await minute.hover(); // waits until the sheet has stopped moving
+    const box = (await minute.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + dir * 70, { steps: 8 });
+    await page.mouse.up();
+    await expect(minute).toHaveAttribute("aria-valuenow", String(before - dir * 5));
+    await expect.poll(() => minute.evaluate((e) => e.scrollTop % 42)).toBe(0);
+    await hour.press("ArrowDown");
+    await hour.press("ArrowUp");
+    const h = (await hour.getAttribute("aria-valuenow"))!.padStart(2, "0");
+    const m = String(before - dir * 5).padStart(2, "0");
+    await expect(line).toContainText(`12월 20일 (일) ${h}:${m}`);
+
+    const date = (await page.getByLabel("날짜", { exact: true }).boundingBox())!;
+    const clock = (await page.getByRole("group", { name: "시각" }).boundingBox())!;
+    expect(clock.height).toBe(date.height);
+    expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBe(width);
+
+    await page.getByRole("button", { name: "지금" }).click();
+    await expect(line).toContainText("지금");
+  });
+}
+
+test("header links to our Instagram in a new tab", async ({ page }) => {
+  await page.goto("/");
+  const ig = page.getByRole("link", { name: /그어만 인스타그램/ });
+  await expect(ig).toHaveAttribute("href", "https://www.instagram.com/geueoman");
+  await expect(ig).toHaveAttribute("target", "_blank");
+});

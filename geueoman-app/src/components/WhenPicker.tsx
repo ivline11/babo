@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { RotateCcw } from "lucide-react";
+import { ChevronsUpDown, RotateCcw } from "lucide-react";
 import { resolveTarget } from "@/engine/time";
 import type { FormState } from "@/lib/form";
 import { HOLIDAYS } from "@/lib/holidays";
@@ -12,7 +12,7 @@ const MINUTES = Array.from({ length: 60 }, (_, i) => i);
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * 언제: one date field and a small 24-hour clock to drag, 1-minute steps (owner 2026-12-08). Both start at now; changing
+ * 언제: one date field and, the same height, one line of 24-hour clock to drag ("15 : 32", 1-minute steps; owner 2026-12-08). Both start at now; changing
  * either sets that moment and "지금" goes back. Old links (평일 저녁 …) show the moment they resolve to.
  */
 export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormState>) => void }) {
@@ -37,13 +37,14 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
         onChange={(e) => setAt(e.target.value, hour, minute)}
         className={cn("h-11 min-w-0 basis-full rounded-xl border bg-card px-3 text-[14px] font-semibold tabular-nums min-[375px]:flex-1 min-[375px]:basis-0", border)}
       />
-      <div role="group" aria-label="시각" className={cn("relative flex h-[86px] w-28 shrink-0 items-center justify-center gap-1 rounded-xl border bg-card max-[374px]:flex-1", border)}>
-        <div aria-hidden className="pointer-events-none absolute inset-x-1.5 top-1/2 h-7 -translate-y-1/2 rounded-lg bg-pick" />
+      <div role="group" aria-label="시각" className={cn("flex h-11 w-28 shrink-0 items-center justify-center gap-0.5 rounded-xl border bg-card max-[374px]:flex-1", border)}>
         <Wheel label="시" values={HOURS} value={hour} onChange={(h) => setAt(date, h, minute)} />
-        <span aria-hidden className="relative font-bold">
+        <span aria-hidden className="text-[14px] font-semibold text-muted-foreground">
           :
         </span>
         <Wheel label="분" values={MINUTES} value={minute} onChange={(m) => setAt(date, hour, m)} />
+        {/* Says "this turns up and down": only one number shows at a time. */}
+        <ChevronsUpDown aria-hidden className="pointer-events-none size-3.5 shrink-0 text-muted-foreground" />
       </div>
       {picked && (
         <button
@@ -58,12 +59,14 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
   );
 }
 
-/** Height of one number; three show at a time (84 px in all, so the column is still easy to grab). */
-const ROW = 28;
+/** Height of one number = the inside of the field, so exactly one shows. */
+const ROW = 42;
+/** A mouse drag turns faster than the hand moves (a finger can flick, a mouse can't). */
+const MOUSE_GAIN = 3;
 
 /**
- * One column of the clock: a snapping list the finger (native scroll) or the mouse (drag, wheel, click) turns; the row in
- * the middle is the value, reported while it turns so closing the sheet right after a flick loses nothing. Arrow keys work too.
+ * One column of the clock: a snapping list the finger (native scroll) or the mouse (drag, wheel) turns; the row
+ * that shows is the value, reported while it turns so closing the sheet right after a flick loses nothing. Arrow keys work too.
  */
 function Wheel({ label, values, value, onChange }: { label: string; values: number[]; value: number; onChange: (v: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -98,10 +101,7 @@ function Wheel({ label, values, value, onChange }: { label: string; values: numb
     if (!d || !el) return;
     el.style.scrollSnapType = "";
     if (d.moved) go(Math.round(el.scrollTop / ROW));
-    // The click that ends a drag must not pick the row under the mouse.
-    setTimeout(() => {
-      drag.current = null;
-    }, 0);
+    drag.current = null;
   };
 
   return (
@@ -135,25 +135,22 @@ function Wheel({ label, values, value, onChange }: { label: string; values: numb
           e.currentTarget.setPointerCapture(e.pointerId);
           e.currentTarget.style.scrollSnapType = "none";
         }
-        e.currentTarget.scrollTop = d.top - (e.clientY - d.y);
+        e.currentTarget.scrollTop = d.top - (e.clientY - d.y) * MOUSE_GAIN;
       }}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       className="relative h-full w-9 cursor-grab snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-xl select-none [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
     >
-      <div style={{ height: ROW }} aria-hidden />
-      {values.map((v, i) => (
+      {values.map((v) => (
         <div
           key={v}
           aria-hidden
-          onClick={() => !drag.current?.moved && go(i)}
           style={{ height: ROW }}
-          className={cn("grid snap-center place-items-center tabular-nums transition-colors", i === at ? "text-[16px] font-bold text-pick-foreground" : "text-[13px] text-muted-foreground/60")}
+          className="grid snap-center place-items-center text-[15px] font-semibold tabular-nums"
         >
           {pad(v)}
         </div>
       ))}
-      <div style={{ height: ROW }} aria-hidden />
     </div>
   );
 }

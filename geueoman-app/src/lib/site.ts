@@ -11,4 +11,4 @@ export function siteUrl(): string {
 }
 
 /** The service's own Instagram account, e.g. "https://www.instagram.com/name". Empty = no Instagram button in the header. */
-export const INSTAGRAM_URL: string = "";
+export const INSTAGRAM_URL: string = "https://www.instagram.com/geueoman";
