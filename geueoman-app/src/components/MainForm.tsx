@@ -426,8 +426,8 @@ export function MainForm({ search }: { search: string }) {
         >
           {mixed ? "같은 지역을 골라주세요" : mode === "find" ? "만날 곳 찾기" : area ? `${area.label} 둘러보기` : "동네 보기"}
         </button>
-        <p className="mt-2 text-center text-[11px] text-muted-foreground">
-          <Link href="/privacy" className="underline-offset-2 hover:underline">
+        <p className="-mb-2 text-center text-[11px] text-muted-foreground">
+          <Link href="/privacy" className="inline-block px-3 py-2 underline-offset-2 hover:underline">
             개인정보 안내
           </Link>
         </p>

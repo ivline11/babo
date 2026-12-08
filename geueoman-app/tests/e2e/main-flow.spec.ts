@@ -120,42 +120,61 @@ test("만날 곳 정했어: a 번화가 away from stations is searchable and ope
 });
 
 for (const width of [390, 320]) {
-  test(`언제: one line, date and 24-hour clock the same height, the clock turns (${width} px)`, async ({ page }) => {
+  test(`언제: tapping the time floats a clock to turn, same size as the date (${width} px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const line = page.getByRole("button", { name: /누구랑 · 뭐할까 · 언제/ });
     await line.click();
-    const hour = page.getByRole("spinbutton", { name: "시" });
-    const minute = page.getByRole("spinbutton", { name: "분" });
-    await page.getByLabel("날짜", { exact: true }).fill("2099-12-20");
+    const date = page.getByLabel("날짜", { exact: true });
+    const time = page.getByRole("button", { name: /^시각/ });
+    await date.fill("2099-12-20");
+    await time.tap();
+    const clock = page.getByRole("dialog", { name: "시각 고르기" });
+    const hour = clock.getByRole("spinbutton", { name: "시" });
+    const minute = clock.getByRole("spinbutton", { name: "분" });
 
-    // A mouse drag and the arrow keys turn it; the value lands exactly on a number.
+    // Drag 2 numbers with the mouse, one step with the keys; the value lands exactly on a number.
     const before = Number(await minute.getAttribute("aria-valuenow"));
     const dir = before > 30 ? 1 : -1;
-    await minute.hover(); // waits until the sheet has stopped moving
+    await minute.hover();
     const box = (await minute.boundingBox())!;
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    // No wider than the button it floats over.
+    const btn = (await time.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(btn.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(btn.x + btn.width);
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x, y + dir * 70, { steps: 8 });
+    await page.mouse.move(x, y + dir * 34, { steps: 8 });
     await page.mouse.up();
-    await expect(minute).toHaveAttribute("aria-valuenow", String(before - dir * 5));
-    await expect.poll(() => minute.evaluate((e) => e.scrollTop % 42)).toBe(0);
-    await hour.press("ArrowDown");
-    await hour.press("ArrowUp");
-    const h = (await hour.getAttribute("aria-valuenow"))!.padStart(2, "0");
-    const m = String(before - dir * 5).padStart(2, "0");
+    await expect(minute).toHaveAttribute("aria-valuenow", String(before - dir * 2));
+    await expect.poll(() => minute.evaluate((e) => e.scrollTop % 34)).toBe(0);
+    const h0 = Number(await hour.getAttribute("aria-valuenow"));
+    await hour.press(h0 > 12 ? "ArrowUp" : "ArrowDown");
+    const h = String(h0 > 12 ? h0 - 1 : h0 + 1).padStart(2, "0");
+    const m = String(before - dir * 2).padStart(2, "0");
+
+    // Escape and a tap outside close the clock only; the sheet stays and keeps the time.
+    await page.keyboard.press("Escape");
+    await expect(clock).toHaveCount(0);
+    await expect(time).toContainText(`${h} : ${m}`);
+    await time.tap();
+    await page.touchscreen.tap(10, 10);
+    await expect(clock).toHaveCount(0);
     await expect(line).toContainText(`12월 20일 (일) ${h}:${m}`);
 
-    const date = (await page.getByLabel("날짜", { exact: true }).boundingBox())!;
-    const clock = (await page.getByRole("group", { name: "시각" }).boundingBox())!;
-    expect(clock.height).toBe(date.height);
+    expect((await time.boundingBox())!.height).toBe((await date.boundingBox())!.height);
     expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBe(width);
-
     await page.getByRole("button", { name: "지금" }).click();
     await expect(line).toContainText("지금");
   });
 }
+
+test("가는 길: says so when bus routes can't be loaded, instead of passing subway minutes off as a bus route", async ({ page }) => {
+  await page.goto("/place/을지로3가?o=신촌,잠실");
+  await page.getByRole("button", { name: "버스 포함" }).click();
+  await expect(page.getByText("지금은 버스 경로를 불러올 수 없어서 지하철 시간을 보여드려요").first()).toBeVisible();
+});
 
 test("header links to our Instagram in a new tab", async ({ page }) => {
   await page.goto("/");

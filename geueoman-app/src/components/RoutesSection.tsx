@@ -81,7 +81,7 @@ export function RoutesSection({
               type="button"
               aria-pressed={routeMode === m}
               onClick={() => setRouteMode(m)}
-              className={`rounded-full px-2.5 py-1 ${routeMode === m ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`h-9 rounded-full px-3 ${routeMode === m ? "bg-card shadow-sm" : "text-muted-foreground"}`}
             >
               {m === "subway" ? "지하철만" : "버스 포함"}
             </button>
@@ -140,6 +140,9 @@ export function RoutesSection({
                 </p>
               );
             })()}
+            {mode === "all" && !r.route && (
+              <p className="mt-0.5 text-[11px] text-muted-foreground">지금은 버스 경로를 불러올 수 없어서 지하철 시간을 보여드려요</p>
+            )}
             {mode === "all" && r.route && Number.isFinite(r.minutes) && (
               <p className="mt-0.5 text-[11px] text-muted-foreground">
                 카드엔 지하철만 약 {shownMinutes(r.minutes)}분, 여긴 걷는 시간까지 넣은 경로 (ODsay)

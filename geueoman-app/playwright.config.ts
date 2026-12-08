@@ -12,7 +12,9 @@ export default defineConfig({
     reuseExistingServer: false,
     // Never write test shares/analytics into the real Supabase (they polluted the Meet Map once).
     // Process env wins over .env.local in Next, so empty values switch the DB off for this server only.
-    env: { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", SUPABASE_SERVICE_ROLE_KEY: "" },
+    // ODsay too: its 1,000 calls a day are shared with the live site, and with the DB off these runs escaped our daily
+    // counter. A day of test runs used the quota up and bus routes vanished from production (2026-12-08).
+    env: { NEXT_PUBLIC_SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", ODSAY_API_KEY: "" },
     timeout: 240_000,
   },
 });

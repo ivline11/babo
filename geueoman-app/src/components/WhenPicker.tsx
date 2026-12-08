@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronsUpDown, RotateCcw } from "lucide-react";
 import { resolveTarget } from "@/engine/time";
 import type { FormState } from "@/lib/form";
@@ -12,8 +13,9 @@ const MINUTES = Array.from({ length: 60 }, (_, i) => i);
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * 언제: one date field and, the same height, one line of 24-hour clock to drag ("15 : 32", 1-minute steps; owner 2026-12-08). Both start at now; changing
- * either sets that moment and "지금" goes back. Old links (평일 저녁 …) show the moment they resolve to.
+ * 언제 (owner 2026-12-08): a date field and, the same size, the time ("15 : 32", 24-hour). Tapping the time floats a
+ * see-through clock over it to drag, 1-minute steps. Both start at now; changing either sets that moment and "지금" goes
+ * back. Old links (평일 저녁 …) show the moment they resolve to.
  */
 export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormState>) => void }) {
   const now = useKstNow();
@@ -25,9 +27,11 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
   const [hour, minute] = custom ? f.at!.slice(11, 16).split(":").map(Number) : legacy ? [legacy.hour, legacy.minute] : [base.hour, base.minute];
   const setAt = (d: string, h: number, m: number) => d && set({ when: "custom", at: `${d}T${pad(h)}:${pad(m)}` });
   const border = picked ? "border-pick-border" : "border-border";
+  const field = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
 
   return (
-    // Below 375 px the date was cut ("2026. 12. 0"): it takes its own line there, the clock and 지금 go underneath.
+    // Below 375 px the date was cut ("2026. 12. 0"): it takes its own line there, the time and 지금 go underneath.
     <div className="flex flex-wrap items-center gap-1.5">
       <input
         type="date"
@@ -37,15 +41,18 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
         onChange={(e) => setAt(e.target.value, hour, minute)}
         className={cn("h-11 min-w-0 basis-full rounded-xl border bg-card px-3 text-[14px] font-semibold tabular-nums min-[375px]:flex-1 min-[375px]:basis-0", border)}
       />
-      <div role="group" aria-label="시각" className={cn("flex h-11 w-28 shrink-0 items-center justify-center gap-0.5 rounded-xl border bg-card max-[374px]:flex-1", border)}>
-        <Wheel label="시" values={HOURS} value={hour} onChange={(h) => setAt(date, h, minute)} />
-        <span aria-hidden className="text-[14px] font-semibold text-muted-foreground">
-          :
-        </span>
-        <Wheel label="분" values={MINUTES} value={minute} onChange={(m) => setAt(date, hour, m)} />
-        {/* Says "this turns up and down": only one number shows at a time. */}
-        <ChevronsUpDown aria-hidden className="pointer-events-none size-3.5 shrink-0 text-muted-foreground" />
-      </div>
+      <button
+        ref={field}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`시각 ${pad(hour)}:${pad(minute)}, 눌러서 바꾸기`}
+        onClick={() => setOpen(true)}
+        className={cn("flex h-11 w-28 shrink-0 items-center justify-center gap-2 rounded-xl border bg-card text-[16px] font-semibold tabular-nums active:bg-muted max-[374px]:flex-1", border)}
+      >
+        {pad(hour)} : {pad(minute)}
+        <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+      </button>
       {picked && (
         <button
           type="button"
@@ -55,20 +62,103 @@ export function WhenPicker({ f, set }: { f: FormState; set: (p: Partial<FormStat
           <RotateCcw className="size-3.5" /> 지금
         </button>
       )}
+      {open && (
+        <ClockPopup
+          anchor={field}
+          hour={hour}
+          minute={minute}
+          onHour={(h) => setAt(date, h, minute)}
+          onMinute={(m) => setAt(date, hour, m)}
+          onClose={() => {
+            setOpen(false);
+            field.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
     </div>
   );
 }
 
-/** Height of one number = the inside of the field, so exactly one shows. */
-const ROW = 42;
-/** A mouse drag turns faster than the hand moves (a finger can flick, a mouse can't). */
-const MOUSE_GAIN = 3;
+/** Height of one number; three show: the chosen one over the button, one above and one below it. */
+const ROW = 34;
+const POP = { h: ROW * 3, edge: 8 };
 
 /**
- * One column of the clock: a snapping list the finger (native scroll) or the mouse (drag, wheel) turns; the row
- * that shows is the value, reported while it turns so closing the sheet right after a flick loses nothing. Arrow keys work too.
+ * The clock, as wide as the time field (owner: no bigger than the button), its middle row on top of it. In a portal: the sheet scrolls and is transformed, so
+ * anything inside it would be cut off or misplaced. The value changes while turning; a tap anywhere else just closes it.
  */
-function Wheel({ label, values, value, onChange }: { label: string; values: number[]; value: number; onChange: (v: number) => void }) {
+function ClockPopup({
+  anchor,
+  hour,
+  minute,
+  onHour,
+  onMinute,
+  onClose,
+}: {
+  anchor: React.RefObject<HTMLButtonElement | null>;
+  hour: number;
+  minute: number;
+  onHour: (h: number) => void;
+  onMinute: (m: number) => void;
+  onClose: () => void;
+}) {
+  const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useLayoutEffect(() => {
+    const place = () => {
+      const r = anchor.current?.getBoundingClientRect();
+      if (!r) return;
+      setPos({
+        left: r.left,
+        width: r.width,
+        top: Math.max(POP.edge, Math.min(r.top + r.height / 2 - POP.h / 2, window.innerHeight - POP.h - POP.edge)),
+      });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [anchor]);
+  useEffect(() => {
+    // Before the sheet's own Escape handler: Escape (or Enter) closes the clock, not the whole sheet.
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" && e.key !== "Enter") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      close.current();
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, []);
+
+  if (!pos) return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="시각 고르기">
+      <button type="button" aria-label="시계 닫기" onClick={onClose} className="absolute inset-0 size-full cursor-default bg-black/10" />
+      <div
+        style={{ ...pos, height: POP.h }}
+        className="animate-pop-in absolute flex items-center justify-center overflow-hidden rounded-xl bg-card/70 shadow-[0_16px_40px_-12px_rgba(42,39,50,.45)] ring-1 ring-white/60 backdrop-blur-xl"
+      >
+        <div aria-hidden className="pointer-events-none absolute inset-x-1 top-1/2 h-[34px] -translate-y-1/2 rounded-lg bg-pick/80" />
+        <Wheel label="시" values={HOURS} value={hour} onChange={onHour} autoFocus />
+        <span aria-hidden className="relative text-[16px] font-semibold text-pick-foreground">
+          :
+        </span>
+        <Wheel label="분" values={MINUTES} value={minute} onChange={onMinute} />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** A mouse drag turns a little faster than the hand moves (a finger can flick, a mouse can't). */
+const MOUSE_GAIN = 2;
+
+/**
+ * One column of the clock: a snapping list the finger (native scroll) or the mouse (drag, wheel, click on a number) turns.
+ * The middle row is the value, reported while it turns so closing right after a flick loses nothing. Arrow keys work too.
+ */
+function Wheel({ label, values, value, onChange, autoFocus }: { label: string; values: number[]; value: number; onChange: (v: number) => void; autoFocus?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const turning = useRef(false);
   const still = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -77,12 +167,15 @@ function Wheel({ label, values, value, onChange }: { label: string; values: numb
   const latest = useRef({ at, onChange });
   latest.current = { at, onChange };
 
-  // Follow the value when it changes from outside (지금, a new minute), never while the wheel is being turned.
+  // Follow the value when it changes from outside (a new minute), never while the wheel is being turned.
   useLayoutEffect(() => {
     const el = ref.current;
     if (el && !turning.current && Math.round(el.scrollTop / ROW) !== at) el.scrollTop = at * ROW;
   }, [at]);
-  useEffect(() => () => clearTimeout(still.current), []);
+  useEffect(() => {
+    if (autoFocus) ref.current?.focus({ preventScroll: true });
+    return () => clearTimeout(still.current);
+  }, [autoFocus]);
 
   const onScroll = () => {
     const el = ref.current!;
@@ -101,7 +194,10 @@ function Wheel({ label, values, value, onChange }: { label: string; values: numb
     if (!d || !el) return;
     el.style.scrollSnapType = "";
     if (d.moved) go(Math.round(el.scrollTop / ROW));
-    drag.current = null;
+    // The click that ends a drag must not pick the number under the mouse.
+    setTimeout(() => {
+      drag.current = null;
+    }, 0);
   };
 
   return (
@@ -116,10 +212,12 @@ function Wheel({ label, values, value, onChange }: { label: string; values: numb
       aria-valuetext={`${value}${label}`}
       onScroll={onScroll}
       onKeyDown={(e) => {
-        const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 3, PageUp: -3 }[e.key];
+        const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 5, PageUp: -5 }[e.key];
         if (step) {
           e.preventDefault();
-          go(at + step, "instant");
+          const i = Math.min(values.length - 1, Math.max(0, at + step));
+          go(i, "instant");
+          onChange(values[i]); // not via the scroll event: closing right after the key must keep it
         }
       }}
       onPointerDown={(e) => {
@@ -139,18 +237,21 @@ function Wheel({ label, values, value, onChange }: { label: string; values: numb
       }}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
-      className="relative h-full w-9 cursor-grab snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-xl select-none [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+      className="relative h-full w-11 cursor-grab snap-y snap-mandatory overflow-y-auto overscroll-contain outline-none select-none [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
     >
-      {values.map((v) => (
+      <div style={{ height: ROW }} aria-hidden />
+      {values.map((v, i) => (
         <div
           key={v}
           aria-hidden
+          onClick={() => !drag.current?.moved && go(i)}
           style={{ height: ROW }}
-          className="grid snap-center place-items-center text-[15px] font-semibold tabular-nums"
+          className={cn("grid snap-center place-items-center tabular-nums", i === at ? "text-[16px] font-semibold text-pick-foreground" : "text-[14px] text-foreground/50")}
         >
           {pad(v)}
         </div>
       ))}
+      <div style={{ height: ROW }} aria-hidden />
     </div>
   );
 }

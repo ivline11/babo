@@ -31,7 +31,7 @@ export async function withBusTimes(ranked: Scored[], ids: string[]): Promise<Sco
       const d = districtOf(j.row.hotspot.id);
       const to = d ?? (j.row.hotspot.lat != null && j.row.hotspot.lng != null ? { lat: j.row.hotspot.lat, lng: j.row.hotspot.lng } : stationByName.get(j.leg.station));
       if (!from || !to) return null;
-      const route = await transitRoute({ lat: from.lat, lng: from.lng }, { lat: to.lat, lng: to.lng }, "all");
+      const route = await transitRoute({ lat: from.lat, lng: from.lng }, { lat: to.lat, lng: to.lng }, "all", true);
       if (!route || !route.legs.some((l) => l.mode === "bus")) return null;
       const minutes = route.totalMin + (j.leg.fromWalk ?? 0);
       return minutes <= shownLeg(j.leg) - B.minGain ? { j, minutes } : null;

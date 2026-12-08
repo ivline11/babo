@@ -108,7 +108,7 @@ export function AreaSuggestions({
                   onClick={() => onPreview(r)}
                   aria-pressed={on}
                   aria-label={`${r.title}: ${r.flow.join(", ")} 지도에서 보기`}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                  className="flex h-full min-w-0 flex-1 items-center gap-2 text-left"
                 >
                   {/* The kind, small, in front of the row (no heading lines: the list stays short). */}
                   <span className="w-11 shrink-0 truncate text-[11px] font-semibold text-muted-foreground">{groupOf(r)}</span>
@@ -117,7 +117,7 @@ export function AreaSuggestions({
                 <button
                   type="button"
                   onClick={() => onTake(r)}
-                  className={cn("h-8 shrink-0 rounded-lg px-3 text-[12px] font-bold", on ? "bg-primary text-primary-foreground" : "border border-foreground/20 text-foreground")}
+                  className={cn("relative h-8 shrink-0 rounded-lg px-3 after:absolute after:-inset-y-1.5 after:inset-x-0 text-[12px] font-bold", on ? "bg-primary text-primary-foreground" : "border border-foreground/20 text-foreground")}
                 >
                   {routeLength ? "이걸로" : "담기"}
                 </button>

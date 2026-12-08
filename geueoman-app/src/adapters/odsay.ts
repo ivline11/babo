@@ -31,8 +31,12 @@ export function odsayEnabled() {
 }
 
 /** Web key (domain allow-list, sent with a Referer header; §6.5). */
-/** mode "subway" = rail only (matches the card minutes); "all" = bus included (checklist stage 27). */
-export async function transitRoute(from: { lat: number; lng: number }, to: { lat: number; lng: number }, mode: "subway" | "all" = "subway"): Promise<Route | null> {
+/**
+ * mode "subway" = rail only (matches the card minutes); "all" = bus included (checklist stage 27).
+ * `shared`: station → area routes are kept 6 h for every server instance (api_cache), so the 1,000 calls a day go further.
+ * Never for a person's own start (/api/route/from): that stays in this server's memory only.
+ */
+export async function transitRoute(from: { lat: number; lng: number }, to: { lat: number; lng: number }, mode: "subway" | "all" = "subway", shared = false): Promise<Route | null> {
   if (!odsayEnabled()) return null;
   const key = `odsay:${mode}:${from.lat.toFixed(4)},${from.lng.toFixed(4)}>${to.lat.toFixed(4)},${to.lng.toFixed(4)}`;
   return cached(key, 6 * HOUR, async () => {
@@ -50,5 +54,5 @@ export async function transitRoute(from: { lat: number; lng: number }, to: { lat
         line: s.lane?.[0]?.name ?? s.lane?.[0]?.busNo,
       }));
     return { totalMin: p.info.totalTime, fare: p.info.payment, transfers: (p.info.busTransitCount ?? 0) + (p.info.subwayTransitCount ?? 0) - 1, legs };
-  }).catch(() => null);
+  }, { shared }).catch(() => null);
 }

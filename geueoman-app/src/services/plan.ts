@@ -53,7 +53,7 @@ export async function routeDetailService(h: Hotspot, origins: string[], mode: "s
     origins.map(async (o) => {
       const graphMin = Math.round(dijkstra(graph, [{ station: o, cost: 0 }]).get(h.stations[0]) ?? NaN);
       const from = await stationCoords(o);
-      const route = from && dest ? await transitRoute(from, dest, mode) : null;
+      const route = from && dest ? await transitRoute(from, dest, mode, true) : null;
       return { origin: o, minutes: graphMin, source: "graph" as const, route };
     }),
   );
