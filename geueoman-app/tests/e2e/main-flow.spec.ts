@@ -51,6 +51,15 @@ test("dart lands on a place", async ({ page }) => {
   await expect(page.getByTestId("picks").locator("article")).toHaveCount(3);
   await page.getByRole("button", { name: /다트/ }).click();
   await expect(page.getByText("여기 당첨!")).toBeVisible({ timeout: 8000 });
+  const dart = page.getByRole("dialog", { name: "다트" });
+  await expect(dart.getByRole("button", { name: "다시 던지기" })).toBeVisible();
+  await expect(dart.getByRole("button", { name: "공유하기" })).toHaveCount(0);
+  await dart.getByRole("button", { name: "닫기" }).click();
+  await expect(dart).toHaveCount(0);
+  await page.getByRole("button", { name: /다트/ }).click();
+  await expect(page.getByText("여기 당첨!")).toBeVisible({ timeout: 8000 });
+  await dart.getByRole("button", { name: "추천 동선 보기" }).click();
+  await expect(page).toHaveURL(/\/place\/.+\?o=/);
 });
 
 test("unknown station shows a Korean error", async ({ page }) => {

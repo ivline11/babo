@@ -104,12 +104,12 @@ export function Results({ search }: { search: string }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const doShare = async (ids: string[], viaDart: boolean) => {
+  const doShare = async (ids: string[]) => {
     if (!data) return;
     const labels = ids
-      .map((id) => [...data.recommendations, ...(data.originPicks ?? [])].find((r) => r.hotspot.id === id)?.hotspot.label ?? data.dartPool.find((d) => d.hotspotId === id)?.label)
+      .map((id) => [...data.recommendations, ...(data.originPicks ?? [])].find((r) => r.hotspot.id === id)?.hotspot.label)
       .filter(Boolean);
-    const out = await createShareLink({ queryId: data.queryId, ids, viaDart });
+    const out = await createShareLink({ queryId: data.queryId, ids, viaDart: false });
     if ("error" in out) return setToast(out.error);
     setSheet({ url: out.url, title: "우리 여기서 볼까?", description: `${data.origins.join(" · ")} → ${labels.join(", ")}`, origins: form.origins, vibe: form.vibe });
   };
@@ -292,7 +292,7 @@ export function Results({ search }: { search: string }) {
             track("dart");
             setDartSeed(Math.floor(Math.random() * 2 ** 31));
           }}
-          onShare={() => doShare(selected.length ? selected : [data.recommendations[0].hotspot.id], false)}
+          onShare={() => doShare(selected.length ? selected : [data.recommendations[0].hotspot.id])}
         />
       )}
 
@@ -302,10 +302,9 @@ export function Results({ search }: { search: string }) {
           seed={dartSeed}
           onRetry={() => setDartSeed(Math.floor(Math.random() * 2 ** 31))}
           onClose={() => setDartSeed(null)}
-          onOpen={(o) => router.push(`/place/${encodeURIComponent(o.hotspotId)}?${formToParams(form)}`)}
-          onPick={async (o) => {
-            setDartSeed(null);
-            await doShare([o.hotspotId], true);
+          onOpen={(o) => {
+            track("card_open", { hotspot: o.hotspotId, dart: true });
+            router.push(`/place/${encodeURIComponent(o.hotspotId)}?${formToParams(form)}`);
           }}
         />
       )}
