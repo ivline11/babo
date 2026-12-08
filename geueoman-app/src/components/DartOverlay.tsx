@@ -1,9 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { dartIndex } from "@/engine/recommend";
-import { shownMinutes } from "@/engine/minutes";
 
-export type DartOption = { hotspotId: string; label: string; worst: number };
+export type DartOption = { hotspotId: string; label: string; blurb?: string };
 
 /** "그냥 정해줘": spins through the top-10 and lands on a seeded weighted pick. */
 export function DartOverlay({
@@ -49,7 +48,7 @@ export function DartOverlay({
         <div className={`mx-auto mb-4 text-5xl ${done ? "animate-pop-in" : "animate-[dart-spin_.6s_linear_infinite]"}`}>🎯</div>
         <p className="text-sm font-semibold text-muted-foreground">{done ? "여기 당첨!" : "던지는 중…"}</p>
         <p key={cur?.hotspotId} className={`mt-1 text-3xl font-bold ${done ? "animate-pop-in text-primary" : ""}`}>{cur?.label}</p>
-        {done && <p className="mt-1 text-sm text-muted-foreground">가장 먼 사람도 약 {shownMinutes(cur.worst)}분</p>}
+        {done && cur.blurb && <p className="mt-1 text-sm text-muted-foreground">{cur.blurb}</p>}
         <div className="mt-6 grid grid-cols-2 gap-2">
           <button type="button" onClick={done ? onRetry : onClose} className="h-12 rounded-xl bg-muted font-semibold">
             {done ? "다시 던지기" : "닫기"}

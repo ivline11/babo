@@ -61,7 +61,8 @@ export function reasons(r: Scored, q: Query, eventCount = 0): string[] {
   const n = r.travel.length;
   if (n > 1) {
     // Same numbers as the bars (they include the walk into the 번화가); `r.worst` is rail-only for fairness.
-    out.push(r.range <= 10 ? `서로 ${r.range}분 차이` : `가장 먼 사람도 약 ${shownWorst(r.travel)}분`);
+    // A wide spread says nothing here: the bars show it, and "가장 먼 사람도 N분" only read as "far" (owner 2026-12-08).
+    if (r.range <= 10) out.push(`서로 ${r.range}분 차이`);
   } else {
     out.push(r.worst === 0 && !r.hotspot.walkIn ? "출발역 바로 앞" : `약 ${shownWorst(r.travel)}분 거리`);
   }
@@ -217,14 +218,13 @@ export function originPicks(ctx: EngineContext, q: Query, shown: Recommendation[
       const label = origins[origin].label;
       const ec = eventCounts[row.hotspot.id] ?? 0;
       const others = row.travel.filter((_, j) => j !== origin);
-      const far = others.reduce((a, b) => (b.minutes > a.minutes ? b : a));
       return {
         hotspot: row.hotspot,
         rank: shown.length + k + 1,
         score: Math.round(row.score * 10) / 10,
         travel: row.travel,
         crowd: row.crowd,
-        reasons: [row.travel[origin].minutes <= (row.hotspot.walkIn ?? 0) ? (row.hotspot.walkIn ? `${label}에서 걸어서 ${row.hotspot.walkIn}분` : `${label}에서 바로`) : `${label}에서 약 ${shownMinutes(row.travel[origin].minutes)}분`, others.length === 1 ? `${far.originLabel}에서 약 ${shownMinutes(far.minutes)}분` : `가장 먼 사람도 약 ${shownMinutes(far.minutes)}분`],
+        reasons: [row.travel[origin].minutes <= (row.hotspot.walkIn ?? 0) ? (row.hotspot.walkIn ? `${label}에서 걸어서 ${row.hotspot.walkIn}분` : `${label}에서 바로`) : `${label}에서 약 ${shownMinutes(row.travel[origin].minutes)}분`, ...(others.length === 1 ? [`${others[0].originLabel}에서 약 ${shownMinutes(others[0].minutes)}분`] : [])],
         tags: tags(row, ec),
         originSpot: { originLabel: label },
       };

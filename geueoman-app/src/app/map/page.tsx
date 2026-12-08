@@ -1,12 +1,9 @@
-import { VIBE_QUERIES } from "@/engine/types";
-import { HScroll } from "@/components/HScroll";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { VIBE_LABEL } from "@/engine/config";
 import { cn } from "@/lib/utils";
-import { DistrictPicker, MapItemLink, MeetMapView } from "@/components/MeetMapView";
-import { meetMapService, popularAreasThisWeek, stationDistricts, type MeetRange } from "@/services/meetmap";
+import { MapItemLink, MeetMapView } from "@/components/MeetMapView";
+import { meetMapService, popularAreasThisWeek, type MeetRange } from "@/services/meetmap";
 import type { RankedPlace } from "@/engine/meetmap";
 
 export const metadata: Metadata = {
@@ -20,7 +17,6 @@ const RANGES: { v: MeetRange; t: string }[] = [
   { v: "month", t: "이번 달" },
   { v: "all", t: "전체" },
 ];
-const VIBES = VIBE_QUERIES;
 
 /** Rank change against the previous period: NEW, ▲2, ▼1 or nothing. */
 function Change({ p }: { p: RankedPlace }) {
@@ -54,14 +50,11 @@ function PlaceList({ places }: { places: RankedPlace[] }) {
   );
 }
 
-export default async function MapPage({ searchParams }: { searchParams: Promise<{ range?: string; vibe?: string; d?: string }> }) {
+export default async function MapPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const sp = await searchParams;
   const range = (RANGES.find((r) => r.v === sp.range)?.v ?? "week") as MeetRange;
-  const vibe = VIBES.find((v) => v === sp.vibe) ?? "any";
-  const district = sp.d?.slice(0, 20) ?? null;
-  const data = await meetMapService(range, vibe, district);
+  const data = await meetMapService(range, "any");
   const popular = data.trending.length ? [] : await popularAreasThisWeek();
-  const href = (p: { range?: string; vibe?: string }) => `/map?${new URLSearchParams({ range, vibe, ...(district ? { d: district } : {}), ...p })}`;
   const rangeLabel = RANGES.find((r) => r.v === range)!.t;
 
   return (
@@ -80,20 +73,13 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
           {RANGES.map((r) => (
             <Link
               key={r.v}
-              href={href({ range: r.v })}
+              href={`/map?range=${r.v}`}
               className={cn("rounded-full border px-3 py-1.5 text-sm font-semibold", r.v === range ? "border-pick-border bg-pick text-pick-foreground" : "border-border bg-card")}
             >
               {r.t}
             </Link>
           ))}
         </div>
-        <HScroll className="-mx-5 flex gap-1.5 px-5 pb-1">
-          {VIBES.map((v) => (
-            <Link key={v} href={href({ vibe: v })} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-sm", v === vibe ? "border-pick-border bg-pick text-pick-foreground" : "border-border bg-card")}>
-              {VIBE_LABEL[v]}
-            </Link>
-          ))}
-        </HScroll>
       </div>
 
       <main className="space-y-8 px-5 pt-6">
@@ -131,22 +117,6 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
             )}
           </section>
         )}
-
-        {data.districts.length > 0 && (
-          <section>
-            <div className="mb-3 flex items-center gap-2">
-              <DistrictPicker current={data.forDistrict?.district ?? null} options={data.districts} stationDistricts={stationDistricts} />
-              <h2 className="text-[16px] font-bold">사람들은 여기서 만나요</h2>
-            </div>
-            {data.forDistrict && data.forDistrict.places.length > 0 ? (
-              <PlaceList places={data.forDistrict.places} />
-            ) : (
-              <p className="rounded-2xl bg-muted p-4 text-sm">동네를 고르면 보여요</p>
-            )}
-          </section>
-        )}
-
-        <p className="text-center text-[11px] text-muted-foreground">공유된 약속을 기기당 한 번씩만 세요. 3명 넘게 모인 곳만 보여요. 개인 위치는 저장 안 해요.</p>
       </main>
     </div>
   );

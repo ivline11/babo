@@ -12,6 +12,7 @@ import { RegionPicker } from "./RegionPicker";
 import { josa } from "@/engine/score";
 import { formToParams, lastOrigins, paramsToForm, track, type FormState } from "@/lib/client";
 import { cn } from "@/lib/utils";
+import { IconTip, useFirstVisitTips } from "./IconTip";
 import { SettingsLine } from "./MainOptions";
 import { AreaPicker, type PickedArea } from "./AreaPicker";
 
@@ -28,6 +29,13 @@ export function MainForm({ search }: { search: string }) {
   });
   const [gpsBusy, setGpsBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const tips = useFirstVisitTips();
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(t);
+  }, [toast]);
   const [invalid, setInvalid] = useState<number[]>([]);
   // Two ways in (checklist v2 D): find where to meet, or "만날 동네 정했어" → straight to that area's screen.
   const [mode, setMode] = useState<"find" | "area">(params.get("m") === "area" ? "area" : "find");
@@ -76,6 +84,8 @@ export function MainForm({ search }: { search: string }) {
             const at = Math.max(0, f.origins.findIndex((o) => !o.trim()));
             if (mode === "area") setFriends(true);
             setOrigin(at, d.token ?? d.station);
+            setMsg(null);
+            setToast("현재 위치를 출발지로 넣었어요");
           }
         } catch {
           setMsg("위치를 확인할 수 없어요");
@@ -168,29 +178,29 @@ export function MainForm({ search }: { search: string }) {
           <RouteMark />
           그어만
         </h1>
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           {/* GPS start lives up here (owner 2026-11-26): it fills the first departure, or the first empty one. */}
-          <button
-            type="button"
-            onClick={gps}
-            disabled={gpsBusy}
-            aria-label="내 위치에서 출발"
-            title="내 위치에서 출발"
-            className={cn("grid size-10 place-items-center rounded-full hover:bg-muted active:bg-muted", gpsBusy && "animate-pulse")}
-          >
-            <LocateFixed className="size-5" />
-          </button>
-          <Link href="/saved" aria-label="찜" title="찜" className="grid size-10 place-items-center rounded-full hover:bg-muted active:bg-muted">
-            <Heart className="size-5" />
-          </Link>
-          <Link
-            href="/map"
-            aria-label="만남 지도"
-            title="만남 지도"
-            className="grid size-10 place-items-center rounded-full hover:bg-muted active:bg-muted"
-          >
-            <Map className="size-5" />
-          </Link>
+          <IconTip label="현재 위치로 출발" show={tips} align="end">
+            <button
+              type="button"
+              onClick={gps}
+              disabled={gpsBusy}
+              aria-label="현재 위치로 출발"
+              className={cn("grid size-11 place-items-center rounded-full hover:bg-muted active:bg-muted", gpsBusy && "animate-pulse")}
+            >
+              <LocateFixed className="size-5" />
+            </button>
+          </IconTip>
+          <IconTip label="찜 목록" show={tips}>
+            <Link href="/saved" aria-label="찜 목록" className="grid size-11 place-items-center rounded-full hover:bg-muted active:bg-muted">
+              <Heart className="size-5" />
+            </Link>
+          </IconTip>
+          <IconTip label="만남 지도" show={tips}>
+            <Link href="/map" aria-label="만남 지도" className="grid size-11 place-items-center rounded-full hover:bg-muted active:bg-muted">
+              <Map className="size-5" />
+            </Link>
+          </IconTip>
         </div>
       </header>
 
@@ -408,6 +418,11 @@ export function MainForm({ search }: { search: string }) {
           </Link>
         </p>
       </footer>
+      {toast && (
+        <div role="status" className="animate-pop-in fixed inset-x-0 bottom-32 z-30 mx-auto w-fit rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background">
+          {toast}
+        </div>
+      )}
     </form>
   );
 }

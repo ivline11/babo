@@ -322,7 +322,7 @@ Since 2026-11-23 (checklist R): **fairness is a gate, the destination decides th
 6. **Two phases** — `phase=fast`: graph + events + novelty (no live data) for the first paint; `phase=full`: live crowd for the top 10 ("now" only) + forecast, rescored. The client swaps in the full result unless the user already acted (then only crowd/reasons/tags update).
 7. **Diversify** — MMR over the top 15 (different main stations, −6 same district, −4 near-identical vibes), **at most 1 generated place**, and **at least 1 open tier-1 place** when one passed the gate. With novelty data: the safe pick is the best *usual* spot + 2 new places.
 8. **Alternative** — if #1 is 붐빔, attach the least crowded `alternatives` entry.
-9. **Reasons & tags** — rule-based one-liners from the numbers. Generated places state counts ("카페 160곳 · 술집 50곳"), never a judgement. Card minutes = graph + 4 min ("약 N분"). Tag `덜 붐빔` only for live 여유; `새로운 곳` only when novelty is active.
+9. **Reasons & tags** — rule-based one-liners from the numbers. Generated places state counts ("카페 160곳 · 술집 50곳"), never a judgement. Separately every card has a `blurb` (one line on the area: hand-written, else from counts; `src/lib/blurbs.ts`). Card minutes = graph + 4 min ("약 N분"). Tag `덜 붐빔` only for live 여유; `새로운 곳` only when novelty is active.
 10. **Dart** — weighted random among top 10 (weight ∝ 1/rank²), seeded.
 
 Golden set: `tests/golden/queries.json` (30 queries), `pnpm eval` → `results.md`; `tests/engine/golden.test.ts` locks the rules above.
@@ -540,6 +540,7 @@ Finished work: `git log` and §12. Open work, in order: `checklist.md`. Every it
 | 2026-12-02 | Pre-launch polish: station rows pick on click (a touch that scrolls the list no longer picks); official logo = the header mark (two stops joined by a line, second one butter yellow) for the tab icon (`src/app/icon.svg`), home-screen and app icons; pointer cursor + hover fill for mouse users; disabled main buttons solid, not see-through; 320 px fixes (누구랑 row, 언제 date); "이 지역에서 다시 검색" only after the user moves the map | Owner phone test: scrolling the station list selected a station; the tab still showed the old "그" icon |
 | 2026-12-02 | Class sheet: the browser writes `tab_master` (visit) and `tab_event` (every tracked event) to the mid-term landing's Apps Script with GET insert, like the course template (`src/lib/sheetLog.ts`, `NEXT_PUBLIC_SHEET_SCRIPT_URL`). `ip` = visitor's public IP masked to `a.b.*.*` (like the mid-term rows) via api.ipify.org (owner's call 2026-12-02, matches the course template; disclosed on /privacy), landing URL without result params, skipped for webdriver/localhost. `final_log` stays server → POST + token | Owner: the class dashboard reads tab_master; the new script deployment required a Google sign-in, so server rows were refused (401) |
 | 2026-12-08 | Web pop-up search (Claude + web search) switched off by leaving `ANTHROPIC_API_KEY` unset; events come from public data only (Seoul culture, KCISA, TourAPI). Code stays in `src/adapters/webEvents.ts` | Measured: 4 searches, $0.53, 2 usable events (성수 1–2 per run, city-wide 0); about $0.6 a day at 4 areas |
+| 2026-12-08 | Feedback M1: "가장 먼 사람도 N분" removed everywhere (cards, dart, ads); each card shows one line on what the area is like (`Recommendation.blurb`, `src/lib/blurbs.ts`): 73 hand-written lines in `data/area-blurbs.json`, else built from place counts (never opening hours). Header icons get labels (`IconTip`: hover/focus, long-press, 3 s on a phone's first visit) and a toast after 📍. Meet Map: no district section, no purpose filter, no footnote | Owner used the live app: the far-person line read as "it takes long"; icons were unclear; the map page had too much text |
 
 ---
 
@@ -580,7 +581,7 @@ What changed after v1, in the order a user meets it. `checklist.md` has the reas
 - Recommendation uses them: area size = 번화가 shops; shown minutes add the station → 번화가 walk (fairness/ranking compare rail time only).
 
 ### 14.5 Meet Map v4 (`src/engine/meetmap.ts`)
-- Counted from `shares`: one meetup per share, one per device per place per period, strips merged, places/districts shown only with ≥ 3 devices. "뜨는 동네" (NEW/▲/▼ vs previous period), "○○구 사람들은 여기서 만나요" (default = device's last departure district). `meet_edges` is no longer written.
+- Counted from `shares`: one meetup per share, one per device per place per period, strips merged, places/districts shown only with ≥ 3 devices. "뜨는 동네" (NEW/▲/▼ vs previous period). The per-district section and the purpose filter were removed on 2026-12-08. `meet_edges` is no longer written.
 
 ### 14.6 Ops
 - Admin: `/admin/login` (ADMIN_SECRET, else CRON_SECRET) → HttpOnly cookie; 5 failures / 15 min lockout. Never a secret in a URL.

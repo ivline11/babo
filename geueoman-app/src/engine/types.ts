@@ -120,6 +120,8 @@ export type Recommendation = {
   travel: TravelLeg[];
   crowd: CrowdInfo;
   reasons: string[];
+  /** One line on what the area is like (src/lib/blurbs.ts). */
+  blurb?: string;
   tags: Tag[];
   sponsored?: SponsoredSlot;
   /** "각자 출발점" card: a destination right at this person's station (one person travels to the other). */

@@ -67,6 +67,7 @@ export function PlaceCard({
           <TravelBars travel={rec.travel} />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-t border-border pt-3.5">
+          {rec.blurb && <span className="w-full text-[14px] font-semibold">{rec.blurb}</span>}
           {!quiet?.crowd && <CrowdBadge crowd={rec.crowd} />}
           {rec.tags.filter((t) => !quiet?.tags.includes(t)).map((t) => (
             <span

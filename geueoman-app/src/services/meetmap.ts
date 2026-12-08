@@ -1,6 +1,6 @@
 import "server-only";
 import { aggregateMeetups, CONFIG, type MeetMapView, type MeetPlace, type MeetShare } from "@/engine";
-import { areaById, districtOf, hotspotById, stations } from "@/lib/data";
+import { areaById, districtOf, hotspotById } from "@/lib/data";
 import { db } from "@/lib/supabase";
 
 export type MeetRange = "week" | "month" | "all";
@@ -17,9 +17,6 @@ function resolve(hotspotId: string): MeetPlace | null {
   const d = districtOf(leader.id);
   return { key: leader.id, hotspotId: leader.id, label: leader.label, district: leader.district, lat: d?.lat ?? leader.lat, lng: d?.lng ?? leader.lng };
 }
-
-/** Station → 구/시, so the page can default to "우리 동네" from the device's last departure stations. */
-export const stationDistricts: Record<string, string> = Object.fromEntries(stations.map((s) => [s.name, s.district]));
 
 /**
  * Meet Map v4 (checklist V4): counts come from the shares themselves (one per device per place per period),

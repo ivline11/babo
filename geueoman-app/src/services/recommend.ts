@@ -9,7 +9,6 @@ import {
   originPicks,
   scoreAll,
   scoreRows,
-  shownWorst,
   type EngineContext,
   type Query,
   type EventItem,
@@ -18,6 +17,7 @@ import { fetchCrowdMany } from "@/adapters/seoulCitydata";
 import { forecastAt, type Weather } from "@/adapters/weather";
 import { withLastTrains } from "./lastTrains";
 import { HOLIDAYS } from "@/lib/holidays";
+import { areaBlurb } from "@/lib/blurbs";
 import { areaById, candidates, getGraph, hotspotById, kstClock, stationByName, stations } from "@/lib/data";
 import { db } from "@/lib/supabase";
 import { encodeQuery, type StoredQuery } from "@/lib/schemas";
@@ -41,7 +41,7 @@ export function nearToken(lat: number, lng: number): string {
   return formatOrigin(keep.map((n) => ({ station: n.station, walk: Math.round(n.cost) })));
 }
 
-export type DartOption = { hotspotId: string; label: string; worst: number };
+export type DartOption = { hotspotId: string; label: string; blurb?: string };
 export type RecommendResult = {
   recommendations: Recommendation[];
   /** "각자 출발점" cards under the main 3: meet at someone's own station (one person travels). */
@@ -147,14 +147,16 @@ export async function recommendService(q: Query, phase: "fast" | "full" = "full"
   }
   const recommendations = withLastTrains(finalize(ranked, q, eventCounts), q, target);
   const homes = withLastTrains(originPicks(scoreCtx, q, recommendations, eventCounts), q, target);
+  const describe = (r: Recommendation): Recommendation => ({ ...r, blurb: areaBlurb(r.hotspot) });
+  const sponsored = sponsoredCard(slots, ranked, [...recommendations, ...homes]);
   return {
     phase,
-    recommendations,
-    originPicks: homes,
-    more: withLastTrains(morePicks(ranked, q, [...recommendations, ...homes], eventCounts), q, target),
-    sponsored: sponsoredCard(slots, ranked, [...recommendations, ...homes]),
+    recommendations: recommendations.map(describe),
+    originPicks: homes.map(describe),
+    more: withLastTrains(morePicks(ranked, q, [...recommendations, ...homes], eventCounts), q, target).map(describe),
+    sponsored: sponsored && describe(sponsored),
     queryId: encodeQuery(toStoredQuery(q)),
-    dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, worst: Math.max(...r.travel.map((t) => t.minutes)) })),
+    dartPool: ranked.slice(0, CONFIG.dartTopN).map((r) => ({ hotspotId: r.hotspot.id, label: r.hotspot.label, blurb: areaBlurb(r.hotspot) })),
     origins: recommendations[0]?.travel.map((t) => t.originLabel) ?? [],
     crowdSource,
     target,
@@ -214,7 +216,7 @@ function sponsoredCard(slots: Slot[], ranked: ReturnType<typeof scoreAll>, organ
     const row = ranked.find((r) => r.hotspot.id === slot.hotspot_id);
     if (!row || shown.has(row.hotspot.id)) continue;
     const [rec] = finalize([row], { origins: [], when: "now", vibe: "any", budget: "any" });
-    return { ...rec, reasons: [`가장 먼 사람도 약 ${shownWorst(row.travel)}분`], tags: [], sponsored: { id: slot.id, label: "광고", hotspotId: row.hotspot.id } };
+    return { ...rec, reasons: [], tags: [], sponsored: { id: slot.id, label: "광고", hotspotId: row.hotspot.id } };
   }
   return null;
 }
