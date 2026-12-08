@@ -244,31 +244,23 @@ Event rules: show only events whose date range includes the meet date, within ~8
 
 ### 6.7 Environment variables
 
+In use (`.env.example` lists the same names; all are needed for the full service):
+
 ```
 NEXT_PUBLIC_SITE_URL=
 KAKAO_REST_API_KEY=
 NEXT_PUBLIC_KAKAO_JS_KEY=
 NEXT_PUBLIC_SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=    # server only; the app never uses the anon key
-CRON_SECRET=
-ADMIN_SECRET=                 # /admin login (falls back to CRON_SECRET)
-QUERY_SIGNING_SECRET=         # HMAC for queryId (falls back to CRON_SECRET)
+CRON_SECRET=                  # crons, and admin login / queryId signing while ADMIN_SECRET / QUERY_SIGNING_SECRET are unset
 SEOUL_OPENAPI_KEY=
-DATA_GO_KR_KEY=               # ONE 공공데이터포털 key for every data.go.kr dataset (TourAPI, 문화정보, 상권정보, 기상청, 특일 …) — apply for each dataset, same key
-ODSAY_API_KEY=                # Web key (domain allow-list), no proxy
-ANTHROPIC_API_KEY=            # events job only
-EVENTS_LLM_MODEL=claude-sonnet-5-5
-NAVER_CLIENT_ID=              # Naver search API: blog counts for 🔥 (optional)
-NAVER_CLIENT_SECRET=
-HOT_MARKS=                    # on = show 🔥 (off by default)
-GSHEET_WEBHOOK_URL=           # final-presentation funnel sheet (optional)
+DATA_GO_KR_KEY=               # one 공공데이터포털 key for every data.go.kr dataset (apply for each dataset)
+ODSAY_API_KEY=                # Web key (domain allow-list)
+GSHEET_WEBHOOK_URL=           # final_log sheet, Vercel only
 GSHEET_TOKEN=
-DISABLE_EXTERNAL_APIS=        # 1 = force every fallback (testing)
 ```
 
-Commit `.env.example` with names only. Optional daily caps: `BUDGET_KAKAO|NAVER|ODSAY|SEOUL|KCISA`.
-
-Removed 2026-12-02 (never read by the code): `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `ODSAY_PROXY_URL`, `TOUR_API_KEY` (old name of `DATA_GO_KR_KEY`), `TOUR_API_BASE`. No per-dataset key names: the portal issues one key per account.
+Still read by the code but not in `.env.example` (switched off, or the default is used): `ANTHROPIC_API_KEY` (web pop-up search, off since 2026-12-08), `ADMIN_SECRET`, `QUERY_SIGNING_SECRET`, `NAVER_CLIENT_ID` / `NAVER_CLIENT_SECRET` (🔥 and the quarterly `pnpm data:refresh`), `HOT_MARKS=on`, `EVENTS_LLM_MODEL`, `NEXT_PUBLIC_SHEET_SCRIPT_URL`, `DISABLE_EXTERNAL_APIS=1`, `BUDGET_KAKAO|NAVER|ODSAY|SEOUL|KCISA`.
 
 Verified endpoints (2026-11-21): TourAPI `KorService2/searchFestival2?lDongRegnCd=`, KCISA `B553457/cultureinfo/period2` (page size param `numOfrows`, XML; link only in `detail2`), SEMAS `B553077/api/open/sdsc2/storeListInRadius`, 기상청 `1360000/VilageFcstInfoService_2.0/getVilageFcst`, 특일 `B090041/openapi/service/SpcdeInfoService/getRestDeInfo`.
 
@@ -547,6 +539,7 @@ Finished work: `git log` and §12. Open work, in order: `checklist.md`. Every it
 | 2026-12-02 | Region picker "수도권 ▾" above the departures (`RegionPicker`): switching clears departures from another network (with undo); a hand-picked region stays put and reads bare names as its own station ("시청" → "시청(부산)"); 만날 동네 browser opens on it. Placeholder "성수, 연남, 서면…". Final check passed (deploy, ODsay, phone flow); no more features — promotion next (checklist L); KTX/SRT and "other-region stations in search" parked | Owner: a capital station already filled made regional input confusing; time to launch |
 | 2026-12-02 | Pre-launch polish: station rows pick on click (a touch that scrolls the list no longer picks); official logo = the header mark (two stops joined by a line, second one butter yellow) for the tab icon (`src/app/icon.svg`), home-screen and app icons; pointer cursor + hover fill for mouse users; disabled main buttons solid, not see-through; 320 px fixes (누구랑 row, 언제 date); "이 지역에서 다시 검색" only after the user moves the map | Owner phone test: scrolling the station list selected a station; the tab still showed the old "그" icon |
 | 2026-12-02 | Class sheet: the browser writes `tab_master` (visit) and `tab_event` (every tracked event) to the mid-term landing's Apps Script with GET insert, like the course template (`src/lib/sheetLog.ts`, `NEXT_PUBLIC_SHEET_SCRIPT_URL`). `ip` = visitor's public IP masked to `a.b.*.*` (like the mid-term rows) via api.ipify.org (owner's call 2026-12-02, matches the course template; disclosed on /privacy), landing URL without result params, skipped for webdriver/localhost. `final_log` stays server → POST + token | Owner: the class dashboard reads tab_master; the new script deployment required a Google sign-in, so server rows were refused (401) |
+| 2026-12-08 | Web pop-up search (Claude + web search) switched off by leaving `ANTHROPIC_API_KEY` unset; events come from public data only (Seoul culture, KCISA, TourAPI). Code stays in `src/adapters/webEvents.ts` | Measured: 4 searches, $0.53, 2 usable events (성수 1–2 per run, city-wide 0); about $0.6 a day at 4 areas |
 
 ---
 

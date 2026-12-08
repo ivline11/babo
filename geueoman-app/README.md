@@ -17,7 +17,7 @@
 4. [데이터베이스 (Supabase)](#4-데이터베이스-supabase)
 5. [배포 (Vercel)](#5-배포-vercel)
 6. [관리자 화면과 지표](#6-관리자-화면과-지표)
-7. [공개 지표 시트 (기말 검정용)](#7-공개-지표-시트-기말-검정용)
+7. [지표 시트 (기말 검정용)](#7-지표-시트-기말-검정용)
 8. [폴더 구조](#8-폴더-구조)
 9. [API 목록](#9-api-목록)
 10. [데이터 파일과 다시 만들기](#10-데이터-파일과-다시-만들기)
@@ -58,9 +58,10 @@ cp .env.example .env.local   # 3장을 보고 값 채우기
 pnpm dev                     # http://localhost:3000
 ```
 
-- 키가 하나도 없어도 앱은 뜬다. 키가 없는 기능은 꺼지거나 추정값으로 대신한다.
-  - 예: 혼잡도 → "추정", 동네 가게 목록 → 비어 있음, 공유 → 서버에 저장하지 않는 임시 링크
-- 최소한으로 제대로 쓰려면 `KAKAO_REST_API_KEY`, `NEXT_PUBLIC_KAKAO_JS_KEY`, `NEXT_PUBLIC_SITE_URL` 세 개를 넣는다.
+- `.env.example`에 있는 값을 **모두** 채워야 실제 서비스와 똑같이 동작한다 (실시간 혼잡도, 버스 포함 길찾기, 날씨, 행사, 공유 저장). 시트용 `GSHEET_…` 두 개만 로컬에서 비워 둔다.
+- 카카오 앱은 **카카오맵** 사용 설정을 켜고, 카카오 JavaScript 키와 ODsay Web 키에 `http://localhost:3000`을 등록한다.
+- Supabase는 프로젝트를 만든 뒤 [4장](#4-데이터베이스-supabase)의 SQL을 실행한다. 새 DB에는 행사가 없으니 개발 서버를 띄운 채 한 번 모은다: `curl -H "Authorization: Bearer <CRON_SECRET 값>" http://localhost:3000/api/cron/events`
+- 키를 다 넣었으면 `pnpm check:apis`로 실제로 응답하는지 확인한다. `anthropic`만 `key missing`으로 나오는 건 정상이다 (지금 안 쓰는 키).
 - 같은 폴더에서 개발 서버를 두 개 띄우지 않는다 (`.next` 폴더가 꼬인다). E2E는 별도 폴더(`.next-e2e`)를 써서 괜찮다.
 
 ---
@@ -76,33 +77,31 @@ pnpm dev                     # http://localhost:3000
 
 | 이름 | 필요도 | 어디서 받나 | 쓰는 곳 |
 |---|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | 필수 | 로컬 `http://localhost:3000`, 배포 `https://babo-six.vercel.app` (**https 포함**, 끝에 `/` 없이) | 공유 링크, 카톡 미리보기, ODsay Referer |
+| `NEXT_PUBLIC_SITE_URL` | 필수 | 로컬 `http://localhost:3000`, 배포 `https://www.geueoman.xyz` (**https 포함**, 끝에 `/` 없이) | 공유 링크, 카톡 미리보기, ODsay Referer |
 | `KAKAO_REST_API_KEY` | 필수 | [카카오 개발자](https://developers.kakao.com) → 내 애플리케이션 → 앱 키 → **REST API 키** | 가게 목록·검색, 장소·주소로 출발, 역 좌표 |
 | `NEXT_PUBLIC_KAKAO_JS_KEY` | 필수 | 같은 앱의 **JavaScript 키**. 플랫폼 → Web → 사이트 도메인에 `http://localhost:3000`과 배포 주소 등록 | 지도, 카카오톡 공유 |
-| `NEXT_PUBLIC_SUPABASE_URL` | 권장 | [Supabase](https://supabase.com) → Project Settings → API → Project URL | 공유 저장, 만남 지도, 통계, 캐시, 호출 상한 |
-| `SUPABASE_SERVICE_ROLE_KEY` | 권장 | 같은 화면의 `service_role` 키 (**서버에서만** 씀) | 〃 |
+| `NEXT_PUBLIC_SUPABASE_URL` | 필수 | [Supabase](https://supabase.com) → Project Settings → API → Project URL | 공유 저장, 만남 지도, 통계, 캐시, 호출 상한 |
+| `SUPABASE_SERVICE_ROLE_KEY` | 필수 | 같은 화면의 `service_role` 키 (**서버에서만** 씀) | 〃 |
 
 카카오톡 공유는 카카오 개발자 → 제품 링크 관리 → **웹 도메인**에도 배포 주소를 등록해야 PC 카톡에서 열린다.
 
 ### 3.2 직접 만드는 비밀값
 
-아무 긴 무작위 문자열을 쓴다. 예: `openssl rand -hex 32`.
-
 | 이름 | 필요도 | 쓰는 곳 |
 |---|---|---|
-| `CRON_SECRET` | 필수(배포) | 크론 인증. 아래 두 값이 없을 때 대신 쓰임 |
-| `ADMIN_SECRET` | 권장 | `/admin/login`에서 입력하는 관리자 비밀번호. 없으면 `CRON_SECRET` |
-| `QUERY_SIGNING_SECRET` | 권장 | 결과 ID 서명(공유·만남 지도 위조 방지), 기기 해시 소금. 없으면 `CRON_SECRET` |
+| `CRON_SECRET` | 필수 | 크론 인증, 관리자 로그인, 결과 ID 서명. 긴 무작위 문자열 (`openssl rand -hex 32`) |
 
 ### 3.3 데이터 출처
 
 | 이름 | 필요도 | 어디서 받나 | 쓰는 곳 |
 |---|---|---|---|
-| `SEOUL_OPENAPI_KEY` | 권장 | [서울 열린데이터광장](https://data.seoul.go.kr) → 인증키 신청 | 서울 실시간 혼잡도·연령 비율, 서울 문화행사, 막차 |
-| `DATA_GO_KR_KEY` | 권장 | [공공데이터포털](https://www.data.go.kr) 일반 인증키 (계정당 하나) | 행사·날씨·공휴일·상권·운영시간 |
-| `ODSAY_API_KEY` | 권장 | [ODsay LAB](https://lab.odsay.com) → **Web 키**, 사용 도메인에 배포 주소 등록 | 버스 포함 실제 경로·시간 (가는 길, 내 위치에서 출발) |
+| `SEOUL_OPENAPI_KEY` | 필수 | [서울 열린데이터광장](https://data.seoul.go.kr) → 인증키 신청 | 서울 실시간 혼잡도·연령 비율, 서울 문화행사, 막차 |
+| `DATA_GO_KR_KEY` | 필수 | [공공데이터포털](https://www.data.go.kr) 일반 인증키 (계정당 하나) | 행사·날씨·공휴일·상권·운영시간 |
+| `ODSAY_API_KEY` | 필수 | [ODsay LAB](https://lab.odsay.com) → **Web 키**, 사용 도메인에 배포 주소 등록 | 버스 포함 실제 경로·시간 (가는 길, 내 위치에서 출발) |
+
+<!-- 나중에: 웹 검색으로 팝업 찾기 (유료, 2026-12-08 꺼 둠. 코드는 src/adapters/webEvents.ts에 있고 키를 넣으면 켜진다)
 | `ANTHROPIC_API_KEY` | 선택 | [Anthropic Console](https://console.anthropic.com) | 매일 행사 수집 중 웹 팝업·행사 정리 |
-| `EVENTS_LLM_MODEL` | 선택 | 기본 `claude-sonnet-5-5` | 〃 |
+-->
 
 `DATA_GO_KR_KEY` 하나로 아래 데이터셋마다 **활용 신청**을 해야 그 키로 열린다.
 
@@ -112,27 +111,11 @@ pnpm dev                     # http://localhost:3000
 - 기상청 단기예보: 비 오면 실내 위주
 - 한국천문연구원 특일 정보: 공휴일
 
-### 3.4 선택 기능
+### 3.4 지표 시트
 
-| 이름 | 기본 | 설명 |
+| 이름 | 필요도 | 설명 |
 |---|---|---|
-| `NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET` | 없음 | [네이버 개발자](https://developers.naver.com) → 검색 API. 동네 목록 🔥(블로그 글 수), 번화가 별명 확인 스크립트 |
-| `HOT_MARKS` | 꺼짐 | `on`이면 동네 목록에 🔥 표시. 네이버 하루 한도 때문에 2026-11-26부터 꺼 둠 (기능은 남아 있음) |
-| `GSHEET_WEBHOOK_URL` · `GSHEET_TOKEN` | 없음 | 공개 지표 시트로 단계 기록 복사 ([7장](#7-공개-지표-시트-기말-검정용)) |
-| `NEXT_PUBLIC_SHEET_SCRIPT_URL` | 랜딩 때 주소 | 브라우저가 `tab_master`·`tab_event`에 쓰는 Apps Script 주소 ([7장](#7-공개-지표-시트-기말-검정용)) |
-| `DISABLE_EXTERNAL_APIS` | 비어 있음 | `1`이면 모든 외부 API를 끄고 대체 동작만 확인 (테스트용) |
-| `BUDGET_KAKAO` 등 | 코드 기본값 | 외부 API 하루 호출 상한. 넘으면 대체 동작. `BUDGET_KAKAO`(90000) · `BUDGET_NAVER`(20000) · `BUDGET_ODSAY`(900) · `BUDGET_SEOUL`(20000) · `BUDGET_KCISA`(5000). 바꿀 때만 넣는다 |
-
-### 3.5 정리된 변수 (2026-12-02)
-
-코드가 읽지 않아 지웠다. `.env.local`과 **Vercel에 남아 있으면 지워도 된다**.
-
-| 이름 | 이유 |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 앱은 서버에서 `service_role` 키로만 Supabase를 쓴다 |
-| `ODSAY_PROXY_URL` | 고정 IP 프록시 대신 Web 키를 쓰기로 함 |
-| `TOUR_API_KEY` | `DATA_GO_KR_KEY`의 옛 이름 |
-| `TOUR_API_BASE` | 축제 API 주소 덮어쓰기용. 쓰지 않음 |
+| `GSHEET_WEBHOOK_URL` · `GSHEET_TOKEN` | Vercel에만 | `final_log` 탭에 단계 기록 복사 ([7장](#7-지표-시트-기말-검정용)). 로컬에서는 비워 둔다 (테스트 기록이 섞이지 않게) |
 
 ---
 
@@ -143,7 +126,7 @@ pnpm dev                     # http://localhost:3000
 
    | 파일 | 만드는 것 |
    |---|---|
-   | `supabase/migrations/0001_init.sql` | `shares`(공유), `share_reactions`(👍), `meet_edges`, `events`(행사), `sponsored_slots`, `analytics`(통계) |
+   | `supabase/migrations/0001_init.sql` | `shares`(공유), `share_reactions`(👍), `events`(행사), `analytics`(통계) 등 |
    | `supabase/migrations/0002_abuse_guards.sql` | API 하루 호출 상한, 중복 반응 방지 |
    | `supabase/migrations/0003_api_cache.sql` | `api_cache`: 동네 가게 목록을 서버끼리 같이 쓰는 캐시 (20시간, 카카오 정책상 24시간 이내) |
 
@@ -165,12 +148,12 @@ pnpm dev                     # http://localhost:3000
    | 시각 (KST) | 주소 | 하는 일 |
    |---|---|---|
    | 매일 04:00 | `/api/cron/warm` | 1등급 동네 가게 목록 미리 채우기 (첫 방문이 빠르게) |
-   | 매일 05:00 | `/api/cron/events` | 행사 수집(공공 API + 웹), 90일 지난 통계 삭제 |
+   | 매일 05:00 | `/api/cron/events` | 행사 수집(공공데이터), 90일 지난 통계 삭제 |
 
    처음 배포한 뒤에는 행사를 손으로 한 번 모은다.
 
    ```bash
-   curl -H "Authorization: Bearer $CRON_SECRET" https://babo-six.vercel.app/api/cron/events
+   curl -H "Authorization: Bearer $CRON_SECRET" https://www.geueoman.xyz/api/cron/events
    ```
 
 6. 권장: Vercel → Firewall에서 `/api/*`를 IP당 분당 60회로 제한한다. 앱 안에도 `/api/start` 30회/분, `/api/route/from` 20회/분 제한이 있다.
@@ -178,13 +161,12 @@ pnpm dev                     # http://localhost:3000
    - `NEXT_PUBLIC_SITE_URL`
    - 카카오: JS 키 사이트 도메인, 제품 링크 관리 → 웹 도메인
    - ODsay Web 키 사용 도메인
-   - 네이버 검색 API WEB 설정 (쓰는 경우)
 
 ---
 
 ## 6. 관리자 화면과 지표
 
-- `/admin/login`에서 `ADMIN_SECRET`(없으면 `CRON_SECRET`)을 입력한다. 로그인은 HttpOnly 쿠키로 유지되고, 15분에 5번 틀리면 잠긴다. 비밀값을 주소에 넣는 방식은 쓰지 않는다.
+- `/admin/login`에서 `CRON_SECRET`을 입력한다 (`ADMIN_SECRET`을 따로 넣었다면 그 값). 로그인은 HttpOnly 쿠키로 유지되고, 15분에 5번 틀리면 잠긴다. 비밀값을 주소에 넣는 방식은 쓰지 않는다.
 - `/admin`: 첫 화면 → 찾기 → 동네 화면 → 동선 담기 → 공유 → 공유 링크 열림 → "나도 만날 곳 찾기" 흐름의 숫자, 재방문, API 사용량
 - `/admin/districts`: 번화가 중심·이름 확인용 지도
 
@@ -194,13 +176,13 @@ pnpm dev                     # http://localhost:3000
 
 ---
 
-## 7. 공개 지표 시트 (기말 검정용)
+## 7. 지표 시트 (기말 검정용)
 
 시트에 쓰는 길은 두 가지다.
 
 | 탭 | 누가 보내나 | 설정 |
 |---|---|---|
-| `tab_master` (방문), `tab_event` (버튼 기록) | **방문자 브라우저**가 중간발표 랜딩과 같은 방식(`?action=insert&table=…&data=…`)으로 직접 | `NEXT_PUBLIC_SHEET_SCRIPT_URL` (비우면 랜딩 때 Apps Script 주소). 로그인 없이 열리는 배포여야 함 |
+| `tab_master` (방문), `tab_event` (버튼 기록) | **방문자 브라우저**가 중간발표 랜딩과 같은 방식(`?action=insert&table=…&data=…`)으로 직접 | 설정 없음 (Apps Script 주소는 `src/lib/sheetLog.ts`에 있음). 로그인 없이 열리는 배포여야 함 |
 | `final_log` (검정용 단계) | **Vercel 서버**가 토큰과 함께 POST | `GSHEET_WEBHOOK_URL` · `GSHEET_TOKEN`. 웹 앱 액세스 권한이 **모든 사용자**여야 함 (서버는 구글 로그인이 없음) |
 
 - `tab_master` 칸: `id`(익명 기기 ID 앞 12자) · `landingUrl`(경로와 `?src`·`?utm`만, 공유 링크 ID는 `/s/:id`로 가림) · `ip`(방문자 공인 IP의 앞 두 자리만, `165.132.*.*`. 중간발표 기록과 같은 형식. api.ipify.org로 확인, 실패하면 `unknown`) · `referer`(다른 사이트에서 왔을 때 그 사이트 주소만) · `time_stamp`(KST) · `utm`(`?utm` 또는 `?src`) · `device`(mobile/desktop). 첫 화면을 열 때와 공유 링크를 열 때 한 줄.
@@ -210,7 +192,7 @@ pnpm dev                     # http://localhost:3000
 
 ### 7.1 `final_log` (서버 → 시트)
 
-`GSHEET_WEBHOOK_URL`과 `GSHEET_TOKEN`이 있으면, 통계 중 다섯 단계만 공개 구글 시트 `final_log` 탭에 한 줄씩 복사된다. Supabase `analytics`에는 전부 남는다.
+`GSHEET_WEBHOOK_URL`과 `GSHEET_TOKEN`이 있으면, 통계 중 다섯 단계만 구글 시트 `final_log` 탭에 한 줄씩 복사된다. Supabase `analytics`에는 전부 남는다.
 
 | 시트 단계 | 앱 이벤트 | 언제 |
 |---|---|---|
@@ -222,7 +204,7 @@ pnpm dev                     # http://localhost:3000
 
 - **칸**: 시각(KST), 익명 기기 ID 앞 12자, 단계, 유입 채널(`?src=` 첫 방문 값, 없으면 `direct`), 장소 ID
 - **보내지 않는 것**: 이름, 출발역, 좌표
-- **수식 방지**: 시트가 공개라 모든 값은 id 형식 글자만 남기고, 수식이 될 수 있는 값은 앞에 `'`를 붙여 글자로만 들어간다 (`src/lib/funnelSheet.ts`)
+- **수식 방지**: 모든 값은 id 형식 글자만 남기고, 수식이 될 수 있는 값은 앞에 `'`를 붙여 글자로만 들어간다 (`src/lib/funnelSheet.ts`)
 - **`final_summary` 탭**: 홍보 링크로 들어온 기기(`src`가 `direct`가 아닌 기기)만 모아 정확 이항검정 p값을 수식으로 계산한다
 - **Apps Script**: 저장소 밖에서 관리한다. 설정 순서:
   1. 편집기에서 `setup()`을 한 번 실행
@@ -260,7 +242,6 @@ geueoman-app/
 | 메서드 · 주소 | 하는 일 |
 |---|---|
 | `POST /api/recommend` | 출발지·조건 → 추천 3곳 + 각자 출발점 (`phase=fast` 그래프만, `full` 실시간 혼잡·버스 보정) |
-| `GET /api/stations` | 역 자동완성 (화면은 브라우저 안 목록으로 검색) |
 | `GET /api/start` | 장소·주소 검색 → 가까운 역과 걸어서 N분 (저장 안 함, 30회/분) |
 | `GET /api/nearest` | 내 위치 → 가까운 역 (좌표는 저장 안 함) |
 | `GET /api/route/from` | 실제 출발점 → 목적지 ODsay 경로 (저장 안 함, 20회/분) |
@@ -270,11 +251,8 @@ geueoman-app/
 | `GET /api/area/search` | 동네 안 가게 이름 검색 (3km) |
 | `GET /api/area/routes` | 추천 동선 줄 (`phase=fast|full`) |
 | `GET /api/area/around` | 고른 곳 기준 추천 동선 |
-| `GET /api/events` | 날짜·위치 근처 행사 |
-| `GET /api/plan` | 옛 v1 코스 (화면에서는 안 씀) |
 | `POST /api/share` · `POST /api/share/[id]/react` | 공유 링크 만들기 · 👍 |
-| `GET /api/meetmap` | 만남 지도 집계 |
-| `POST /api/track` | 통계 이벤트 (+ 공개 시트 복사) |
+| `POST /api/track` | 통계 이벤트 (+ `final_log` 시트 복사) |
 | `GET /api/cron/events` · `/api/cron/warm` | 크론 (`CRON_SECRET` 필요) |
 | `POST /api/admin/login` | 관리자 로그인 |
 
@@ -298,12 +276,12 @@ geueoman-app/
 - 상권 데이터는 스크립트에서만 부르고, 앱 실행 중에는 부르지 않는다 (하루 호출 제한).
 - **분기마다 한 번** `pnpm data:refresh`를 돌린다.
   - 번화가 중심, 묶음, 역에서 먼 번화가와 그 이름(동네 별명 "신불당" 포함)을 새 상권 데이터로 다시 계산한다.
+  - 번화가 별명 확인에는 네이버 검색 API 키(`NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`)도 `.env.local`에 필요하다.
   - 호출량: 공공데이터 약 2,000회, 카카오 약 3,000회, 네이버 수십 회.
   - 끝나면 `pnpm eval`로 추천 결과를 확인하고, `data/hubs.json`에서 바뀐 이름을 훑어본 뒤 커밋한다.
   - 이상한 이름은 `data/hub-names.json`에 `{ "hub-번호": "이름" }`으로 고친다.
 - 지방 도시 노선을 다시 만들 때는 이 순서로 돌린다 (`pnpm data:metro-cities`, 카카오 약 400회):
   `data:metro-cities` → `data:profiles` → `tsx scripts/build-auto-hotspots.ts --add-cities` → `data:commerce` → `data:price` → `tsx scripts/add-city-places.ts` → `data:districts` → `data:strips` → `data:hubs` → `data:hub-names`.
-- `data:content`(동네별 컨텐츠 개수)는 번화가 경계 기준이 정해질 때까지 쓰지 않는다.
 
 ---
 
@@ -344,7 +322,6 @@ geueoman-app/
 - **결과 ID는 서명한다.** 위조된 조건으로 만남 지도나 👍를 오염시킬 수 없다.
 - **비밀값 위치**: 서버 환경변수에만 둔다. 주소, 로그, 커밋에는 절대 넣지 않는다.
 - **평점·리뷰·혼잡도를 지어내지 않는다.** 출처가 없으면 "정보 없음"이나 "추정"으로 표시한다.
-- **광고 표시**: 나중에 광고를 넣으면 항상 "광고"라고 표시하고, 추천 순서를 몰래 바꾸지 않는다.
 
 ---
 
